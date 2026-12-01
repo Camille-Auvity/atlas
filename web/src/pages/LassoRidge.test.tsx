@@ -70,4 +70,18 @@ describe("LassoRidge page", () => {
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
   });
+
+  it("shows a cours section citing the methodology doc, with the penalized objectives rendered via KaTeX", () => {
+    render(<LassoRidge />);
+    // Section heading: resilient to KaTeX's internal DOM (never asserted on
+    // directly), just the presence of a "cours" section.
+    expect(screen.getByRole("heading", { name: /cours/i })).toBeInTheDocument();
+    // Citation line pointing to the authoritative long-form doc, instead of
+    // duplicating its content on the page.
+    expect(screen.getByText(/docs\/METHODOLOGIE\.md/)).toBeInTheDocument();
+    // The two penalized objectives, rendered through KaTeX: assert on
+    // KaTeX's own public marker class rather than its generated span tree.
+    const renderedFormulas = document.querySelectorAll(".katex");
+    expect(renderedFormulas.length).toBeGreaterThanOrEqual(2);
+  });
 });

@@ -1,9 +1,51 @@
 import { useEffect, useState, type JSX } from "react";
+import katex from "katex";
+import "katex/dist/katex.min.css";
 import { subscribeEngine, startEngine, callEngine, type EngineState } from "../engine/bridge";
 import { ConstraintRegionDiagram } from "../components/ConstraintRegionDiagram";
 import { RegularizationPathChart } from "../components/RegularizationPathChart";
 import { parseCsv, CsvParseError } from "../lib/csv";
 import { datasetFromCsv, loadDiabetesDataset, type Dataset } from "../lib/dataset";
+
+// Penalized objectives (Ridge / LASSO), pre-rendered to KaTeX's HTML once at
+// module load rather than on every component render — the LaTeX source
+// never changes, so there is no reason to call katex.renderToString() on
+// each re-render. See docs/METHODOLOGIE.md §1 for the derivation this
+// mirrors (kept short here on purpose; that doc is the long-form reference).
+const RIDGE_OBJECTIVE_HTML = katex.renderToString(
+  String.raw`\hat\beta_{ridge} = \arg\min_{\beta} \ \lVert y - X\beta \rVert_2^2 + \alpha \lVert \beta \rVert_2^2`,
+  { throwOnError: false, displayMode: true },
+);
+const LASSO_OBJECTIVE_HTML = katex.renderToString(
+  String.raw`\hat\beta_{lasso} = \arg\min_{\beta} \ \lVert y - X\beta \rVert_2^2 + \alpha \lVert \beta \rVert_1`,
+  { throwOnError: false, displayMode: true },
+);
+
+// The "cours" gabarit element (design doc §6, element 1): the theory behind
+// the two penalized objectives, kept short. The full derivation — including
+// the closed-form Ridge solve, the LASSO coordinate-descent update and the
+// soft-thresholding operator — lives in docs/METHODOLOGIE.md and is cited
+// rather than duplicated here.
+function CoursSection(): JSX.Element {
+  return (
+    <section className="lasso-ridge-cours" aria-label="Cours">
+      <h2>Cours</h2>
+      <p>
+        Ridge et LASSO ajoutent tous les deux une pénalité à l&apos;objectif des moindres carrés pour limiter la
+        taille des coefficients, mais avec des normes différentes :
+      </p>
+      <div dangerouslySetInnerHTML={{ __html: RIDGE_OBJECTIVE_HTML }} />
+      <div dangerouslySetInnerHTML={{ __html: LASSO_OBJECTIVE_HTML }} />
+      <p>
+        La pénalité L2 (Ridge) est différentiable partout, ce qui donne une solution fermée en une étape (résolution
+        d&apos;un système linéaire). La pénalité L1 (LASSO) n&apos;est pas différentiable en zéro : il n&apos;existe
+        pas de solution fermée pour l&apos;ensemble du vecteur, donc LASSO est résolu par descente de coordonnées
+        (une coordonnée à la fois, avec seuillage doux).
+      </p>
+      <p>Voir docs/METHODOLOGIE.md pour la dérivation complète et la source du cours.</p>
+    </section>
+  );
+}
 
 type Method = "ridge" | "lasso";
 type DataSource = "synthetic" | "diabetes" | "csv";
@@ -156,9 +198,14 @@ export default function LassoRidge(): JSX.Element {
     }
   }
 
+  // The cours section is static theory content, independent of the engine's
+  // load state, so it's rendered unconditionally below — only the
+  // interactive demo (fieldsets, diagram, chart) depends on `engineState`.
   if (engineState.status === "error") {
     return (
       <div className="lasso-ridge-page">
+        <h1>Régularisation : Ridge &amp; LASSO</h1>
+        <CoursSection />
         <div role="alert">Le moteur de calcul a échoué : {engineState.message}</div>
       </div>
     );
@@ -167,6 +214,8 @@ export default function LassoRidge(): JSX.Element {
   if (engineState.status !== "ready") {
     return (
       <div className="lasso-ridge-page">
+        <h1>Régularisation : Ridge &amp; LASSO</h1>
+        <CoursSection />
         <p>Chargement du moteur de calcul… {engineState.progress.step}</p>
       </div>
     );
@@ -175,6 +224,8 @@ export default function LassoRidge(): JSX.Element {
   return (
     <div className="lasso-ridge-page">
       <h1>Régularisation : Ridge &amp; LASSO</h1>
+
+      <CoursSection />
 
       <fieldset>
         <legend>Méthode</legend>
