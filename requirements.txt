@@ -1,0 +1,10 @@
+# Atlas pilot — Python engine dependencies.
+# Install with: pip install -r requirements.txt
+
+numpy==1.26.4
+
+# Dev/test only — used to validate the engine's solvers (pytest) and to
+# export the diabetes dataset (scripts/export_diabetes.py, Task 6).
+# Never shipped to the browser: Pyodide loads numpy only.
+pytest==7.4.4
+scikit-learn==1.5.1
