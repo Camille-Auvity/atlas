@@ -33,6 +33,19 @@ pytest
 
 ## App web
 
+⚠️ Avant `npm run dev`/`npm run build`, générer les deux artefacts dont
+dépend l'app web — ils sont ignorés par git (`.gitignore`) et ne sont donc
+**pas** présents sur un clone frais :
+
+```bash
+# depuis la racine du dépôt
+python scripts/bundle_engine.py    # produit web/public/engine/regularization.zip
+python scripts/export_diabetes.py  # produit web/public/data/diabetes.csv
+```
+
+Sans ces deux fichiers, l'app affiche une erreur explicite (plutôt qu'un
+échec silencieux ou un message cryptique) demandant de lancer ces scripts.
+
 ```bash
 cd web
 npm install

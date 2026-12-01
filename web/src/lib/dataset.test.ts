@@ -24,7 +24,11 @@ describe("datasetFromCsv", () => {
 
 describe("loadDiabetesDataset", () => {
   beforeEach(() => {
-    global.fetch = vi.fn().mockResolvedValue({ text: () => Promise.resolve("a,b,target\n1,2,3\n4,5,6\n") });
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => "text/csv" },
+      text: () => Promise.resolve("a,b,target\n1,2,3\n4,5,6\n"),
+    });
   });
 
   it("fetches and parses the bundled CSV", async () => {

@@ -19,4 +19,13 @@ describe("parseCsv", () => {
   it("rejects a non-numeric cell", () => {
     expect(() => parseCsv("a,b\n1,oops\n")).toThrow(CsvParseError);
   });
+
+  it("rejects an empty cell", () => {
+    expect(() => parseCsv("a,b\n1,\n")).toThrow(CsvParseError);
+  });
+
+  it("rejects a non-finite cell (Infinity / 1e999)", () => {
+    expect(() => parseCsv("a,b\n1,Infinity\n")).toThrow(CsvParseError);
+    expect(() => parseCsv("a,b\n1,1e999\n")).toThrow(CsvParseError);
+  });
 });

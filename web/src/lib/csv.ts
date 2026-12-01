@@ -20,17 +20,33 @@ export function parseCsv(text: string): ParsedCsv {
 
   const headers = lines[0].split(",");
 
-  const rows = lines.slice(1).map((line) => {
+  const rows = lines.slice(1).map((line, lineIndex) => {
+    // `lineIndex` is 0-based within the data rows (line 0 of `lines` is the
+    // header), so the 1-based line number in the original file is + 2.
+    const rowNumber = lineIndex + 2;
     const cells = line.split(",");
     if (cells.length !== headers.length) {
       throw new CsvParseError(
         `Expected ${headers.length} columns, got ${cells.length}: "${line}"`,
       );
     }
-    return cells.map((cell) => {
+    return cells.map((cell, columnIndex) => {
+      // `Number("")`/`Number(" ")` is 0 (not NaN), so a missing value would
+      // otherwise silently become 0 instead of erroring. Reject it explicitly.
+      if (cell.trim() === "") {
+        throw new CsvParseError(
+          `Cellule vide ou non numérique à la ligne ${rowNumber}, colonne "${headers[columnIndex]}"`,
+        );
+      }
       const value = Number(cell);
-      if (Number.isNaN(value)) {
-        throw new CsvParseError(`Non-numeric cell: "${cell}"`);
+      // Catches NaN (non-numeric text) as well as non-finite values like
+      // Infinity/-Infinity (`Number("Infinity")`) or overflow (`Number("1e999")`),
+      // which would otherwise parse "successfully" and crash later, deep in
+      // the Python engine, with a confusing error.
+      if (!Number.isFinite(value)) {
+        throw new CsvParseError(
+          `Cellule vide ou non numérique à la ligne ${rowNumber}, colonne "${headers[columnIndex]}": "${cell}"`,
+        );
       }
       return value;
     });

@@ -16,8 +16,14 @@ const RIDGE_OBJECTIVE_HTML = katex.renderToString(
   String.raw`\hat\beta_{ridge} = \arg\min_{\beta} \ \lVert y - X\beta \rVert_2^2 + \alpha \lVert \beta \rVert_2^2`,
   { throwOnError: false, displayMode: true },
 );
+// Includes the 1/(2n) averaging factor on the squared-error term, matching
+// both scikit-learn's convention and docs/METHODOLOGIE.md §3 ("Détail du
+// seuil t") — the engine (engine/regularization/lasso.py) reproduces this
+// exact convention, so the formula shown here must include it too; omitting
+// it would show a visitor an alpha scale that is ~884x off from the one the
+// slider actually controls on the diabetes dataset.
 const LASSO_OBJECTIVE_HTML = katex.renderToString(
-  String.raw`\hat\beta_{lasso} = \arg\min_{\beta} \ \lVert y - X\beta \rVert_2^2 + \alpha \lVert \beta \rVert_1`,
+  String.raw`\hat\beta_{lasso} = \arg\min_{\beta} \ \frac{1}{2n}\lVert y - X\beta \rVert_2^2 + \alpha \lVert \beta \rVert_1`,
   { throwOnError: false, displayMode: true },
 );
 
@@ -41,6 +47,12 @@ function CoursSection(): JSX.Element {
         d&apos;un système linéaire). La pénalité L1 (LASSO) n&apos;est pas différentiable en zéro : il n&apos;existe
         pas de solution fermée pour l&apos;ensemble du vecteur, donc LASSO est résolu par descente de coordonnées
         (une coordonnée à la fois, avec seuillage doux).
+      </p>
+      <p>
+        Attention : dans cette implémentation, les alpha de Ridge et de LASSO ne sont <em>pas</em> sur la même
+        échelle — le terme d&apos;erreur de Ridge n&apos;est pas moyenné, alors que celui de LASSO l&apos;est (facteur
+        1/(2n)) pour reproduire la convention de scikit-learn ; déplacer le curseur alpha d&apos;une méthode à
+        l&apos;autre ne compare donc pas la même pénalisation.
       </p>
       <p>Voir docs/METHODOLOGIE.md pour la dérivation complète et la source du cours.</p>
     </section>
@@ -300,15 +312,22 @@ export default function LassoRidge(): JSX.Element {
       {datasetError && <div role="alert">{datasetError}</div>}
       {pathError && <div role="alert">Le calcul a échoué : {pathError}</div>}
 
-      <div className="lasso-ridge-visuals">
+      <div
+        className="lasso-ridge-visuals"
+        style={{ display: "flex", flexWrap: "wrap", gap: "2rem", alignItems: "flex-start" }}
+      >
         <ConstraintRegionDiagram method={method} />
-        {pathResult && (
+        {pathResult ? (
           <RegularizationPathChart
             alphas={pathResult.alphas}
             coefs={pathResult.coefs}
             featureNames={dataset.featureNames}
             activeAlpha={alphaIndex}
           />
+        ) : (
+          // In-flight state (dataset/method just changed, result not back
+          // yet): never leave this area blank with no feedback (Finding I3).
+          !pathError && <p>Calcul en cours…</p>
         )}
       </div>
     </div>

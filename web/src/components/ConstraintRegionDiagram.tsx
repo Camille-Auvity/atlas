@@ -27,6 +27,11 @@ export function ConstraintRegionDiagram({ method }: ConstraintRegionDiagramProps
   return (
     <svg
       viewBox="0 0 200 200"
+      // Without an explicit size, this SVG stretches to the full width of
+      // its container (~1126px, the page's #root width) since it has no
+      // intrinsic width/height — pushing the path chart below the fold
+      // (Finding I6). Bound it to a sensible fixed-ish square instead.
+      style={{ width: "100%", maxWidth: "340px", height: "auto", flexShrink: 0 }}
       role="img"
       aria-label={
         method === "lasso"

@@ -38,7 +38,16 @@ async function init() {
   await pyodide.loadPackage(PYODIDE_PACKAGES);
 
   post({ type: "progress", step: "Loading the regularization engine", done: 2, total });
-  const code = await fetch("/engine/regularization.zip").then((r) => r.arrayBuffer());
+  const zipResponse = await fetch("/engine/regularization.zip");
+  // `response.ok` alone isn't enough: Vite's dev server answers a missing
+  // static asset with a 200 and its `index.html` fallback body (SPA
+  // fallback), not a 404 — so also reject an HTML body where a zip is
+  // expected, or unpackArchive would otherwise choke on it cryptically.
+  const zipContentType = zipResponse.headers.get("content-type") ?? "";
+  if (!zipResponse.ok || zipContentType.includes("html")) {
+    throw new Error("regularization.zip introuvable — lancer scripts/bundle_engine.py");
+  }
+  const code = await zipResponse.arrayBuffer();
   pyodide.unpackArchive(code, "zip", { extractDir: "/home/pyodide/regularization" });
 
   await pyodide.runPythonAsync(`
