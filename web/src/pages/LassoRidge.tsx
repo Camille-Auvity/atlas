@@ -17,6 +17,12 @@ type PathResult = {
 // Fixed range of regularization strengths shown on the path chart, shared
 // by every dataset/method combination (log-spaced from 0.01 to 100).
 const ALPHAS: number[] = Array.from({ length: 21 }, (_, i) => Number((10 ** (-2 + i * 0.2)).toFixed(4)));
+// Index into ALPHAS whose value is exactly 1.0 — a reasonable default alpha.
+const DEFAULT_ALPHA_INDEX = ALPHAS.findIndex((a) => a === 1);
+
+function formatAlpha(value: number): string {
+  return value < 1 ? value.toFixed(4) : value.toFixed(2);
+}
 
 // Deliberate simplification (see Task 10 brief / Task 7's plan): Python's
 // `make_correlated_regression` was never exposed through the browser
@@ -51,10 +57,17 @@ export default function LassoRidge(): JSX.Element {
     progress: { step: "", done: 0, total: 1 },
   });
   const [method, setMethod] = useState<Method>("ridge");
-  const [alpha, setAlpha] = useState(1.0);
+  // An index into ALPHAS, not the alpha value itself: `buildPathChartOption`
+  // (Task 9) places its "selected alpha" markLine on a category axis, and
+  // ECharts' ordinal scale treats a non-string xAxis value as a (rounded)
+  // category *index*, not a value to look up — see OrdinalScale.parse in
+  // echarts/lib/scale/Ordinal.js. So the index is what actually has to be
+  // passed as `activeAlpha` for the marker to land on the right category.
+  const [alphaIndex, setAlphaIndex] = useState(DEFAULT_ALPHA_INDEX);
   const [dataSource, setDataSource] = useState<DataSource>("synthetic");
   const [dataset, setDataset] = useState<Dataset>(SYNTHETIC_DATASET);
   const [pathResult, setPathResult] = useState<PathResult | null>(null);
+  const [pathError, setPathError] = useState<string | null>(null);
   const [csvError, setCsvError] = useState<string | null>(null);
   const [datasetError, setDatasetError] = useState<string | null>(null);
 
@@ -76,14 +89,24 @@ export default function LassoRidge(): JSX.Element {
   useEffect(() => {
     if (engineState.status !== "ready") return;
     let cancelled = false;
+    // Clear any previous result/error immediately: `pathResult.coefs` is
+    // only meaningful alongside the `featureNames` of the dataset it was
+    // computed from, so a stale result must never be shown once `dataset`
+    // (or `method`) has already moved on to a new value.
+    setPathResult(null);
+    setPathError(null);
     callEngine<PathResult>("path", {
       X: dataset.X,
       y: dataset.y,
       alphas: ALPHAS,
       method,
-    }).then((result) => {
-      if (!cancelled) setPathResult(result);
-    });
+    })
+      .then((result) => {
+        if (!cancelled) setPathResult(result);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setPathError(err instanceof Error ? err.message : String(err));
+      });
     return () => {
       cancelled = true;
     };
@@ -92,12 +115,14 @@ export default function LassoRidge(): JSX.Element {
   function selectSynthetic() {
     setDataSource("synthetic");
     setDatasetError(null);
+    setCsvError(null);
     setDataset(SYNTHETIC_DATASET);
   }
 
   function selectDiabetes() {
     setDataSource("diabetes");
     setDatasetError(null);
+    setCsvError(null);
     loadDiabetesDataset()
       .then((ds) => setDataset(ds))
       .catch((err: unknown) => {
@@ -106,7 +131,8 @@ export default function LassoRidge(): JSX.Element {
   }
 
   async function handleCsvImport(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const inputEl = event.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
     try {
       const text = await file.text();
@@ -123,6 +149,10 @@ export default function LassoRidge(): JSX.Element {
       } else {
         throw err;
       }
+    } finally {
+      // Reset so re-selecting the very same (now-corrected) file still fires
+      // a "change" event — the browser otherwise treats it as a no-op.
+      inputEl.value = "";
     }
   }
 
@@ -171,14 +201,14 @@ export default function LassoRidge(): JSX.Element {
       </fieldset>
 
       <label>
-        alpha = {alpha.toFixed(2)}
+        alpha = {formatAlpha(ALPHAS[alphaIndex])}
         <input
           type="range"
-          min={0.01}
-          max={10}
-          step={0.01}
-          value={alpha}
-          onChange={(e) => setAlpha(Number(e.target.value))}
+          min={0}
+          max={ALPHAS.length - 1}
+          step={1}
+          value={alphaIndex}
+          onChange={(e) => setAlphaIndex(Number(e.target.value))}
         />
       </label>
 
@@ -217,6 +247,7 @@ export default function LassoRidge(): JSX.Element {
 
       {csvError && <div role="alert">{csvError}</div>}
       {datasetError && <div role="alert">{datasetError}</div>}
+      {pathError && <div role="alert">Le calcul a échoué : {pathError}</div>}
 
       <div className="lasso-ridge-visuals">
         <ConstraintRegionDiagram method={method} />
@@ -225,7 +256,7 @@ export default function LassoRidge(): JSX.Element {
             alphas={pathResult.alphas}
             coefs={pathResult.coefs}
             featureNames={dataset.featureNames}
-            activeAlpha={alpha}
+            activeAlpha={alphaIndex}
           />
         )}
       </div>

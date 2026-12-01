@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import LassoRidge from "./LassoRidge";
 import * as bridge from "../engine/bridge";
@@ -18,10 +18,26 @@ vi.mock("echarts", () => ({
 
 describe("LassoRidge page", () => {
   beforeEach(() => {
+    // The page calls startEngine() itself on mount (subscribeEngine alone
+    // never starts the worker); stub it so no real Worker/Pyodide bootstrap
+    // is attempted in jsdom.
+    vi.spyOn(bridge, "startEngine").mockResolvedValue(undefined);
     vi.spyOn(bridge, "subscribeEngine").mockImplementation((listener) => {
       listener({ status: "loading", progress: { step: "Chargement", done: 0, total: 1 } });
       return () => {};
     });
+    // Default callEngine stub so tests that don't care about the path
+    // result (e.g. the CSV-import test) don't exercise the real bridge —
+    // which would try to talk to a real Worker in jsdom and reject, now
+    // that a rejection surfaces as its own "role=alert" error banner.
+    // Tests that care about the actual resolved value override this.
+    vi.spyOn(bridge, "callEngine").mockResolvedValue({ alphas: [], coefs: [], mse: [] });
+  });
+
+  afterEach(() => {
+    // Mocks are re-established per test above; restore between tests so
+    // none of them leaks into the next (e.g. a stale callEngine resolution).
+    vi.restoreAllMocks();
   });
 
   it("shows a loading state before the engine is ready", () => {
