@@ -1,0 +1,234 @@
+import { useEffect, useState, type JSX } from "react";
+import { subscribeEngine, startEngine, callEngine, type EngineState } from "../engine/bridge";
+import { ConstraintRegionDiagram } from "../components/ConstraintRegionDiagram";
+import { RegularizationPathChart } from "../components/RegularizationPathChart";
+import { parseCsv, CsvParseError } from "../lib/csv";
+import { datasetFromCsv, loadDiabetesDataset, type Dataset } from "../lib/dataset";
+
+type Method = "ridge" | "lasso";
+type DataSource = "synthetic" | "diabetes" | "csv";
+
+type PathResult = {
+  alphas: number[];
+  coefs: number[][];
+  mse: number[];
+};
+
+// Fixed range of regularization strengths shown on the path chart, shared
+// by every dataset/method combination (log-spaced from 0.01 to 100).
+const ALPHAS: number[] = Array.from({ length: 21 }, (_, i) => Number((10 ** (-2 + i * 0.2)).toFixed(4)));
+
+// Deliberate simplification (see Task 10 brief / Task 7's plan): Python's
+// `make_correlated_regression` was never exposed through the browser
+// bridge, and exposing it would mean widening an already-reviewed task's
+// interface. So the "synthetic" data source here is a small, fixed dataset
+// hardcoded directly in TypeScript — two visibly correlated features
+// (x1, x2) and two weaker ones — which is enough to show ridge/lasso
+// shrinkage behave differently on correlated inputs for a live demo,
+// without adding a new engine call.
+const SYNTHETIC_DATASET: Dataset = {
+  featureNames: ["x1", "x2", "x3", "x4"],
+  X: [
+    [0.9, 0.8, 0.1, -0.3],
+    [-0.6, -0.5, 0.4, 0.2],
+    [1.2, 1.1, -0.2, 0.5],
+    [-1.4, -1.3, 0.3, -0.6],
+    [0.3, 0.2, -0.5, 0.9],
+    [-0.8, -0.7, 0.6, -0.2],
+    [1.6, 1.5, -0.4, 0.1],
+    [-0.2, -0.1, 0.2, -0.8],
+    [0.7, 0.6, -0.1, 0.4],
+    [-1.1, -1.0, 0.5, -0.3],
+    [0.4, 0.5, -0.3, 0.6],
+    [-0.9, -0.8, 0.2, -0.1],
+  ],
+  y: [2.4, -1.5, 3.1, -3.8, 1.0, -2.0, 4.2, -0.6, 1.9, -2.9, 1.3, -2.3],
+};
+
+export default function LassoRidge(): JSX.Element {
+  const [engineState, setEngineState] = useState<EngineState>({
+    status: "loading",
+    progress: { step: "", done: 0, total: 1 },
+  });
+  const [method, setMethod] = useState<Method>("ridge");
+  const [alpha, setAlpha] = useState(1.0);
+  const [dataSource, setDataSource] = useState<DataSource>("synthetic");
+  const [dataset, setDataset] = useState<Dataset>(SYNTHETIC_DATASET);
+  const [pathResult, setPathResult] = useState<PathResult | null>(null);
+  const [csvError, setCsvError] = useState<string | null>(null);
+  const [datasetError, setDatasetError] = useState<string | null>(null);
+
+  // Subscribe to the engine's loading/ready/error state for the page's
+  // lifetime, and kick off the worker's startup (nothing else does: the
+  // bridge only starts the Pyodide worker lazily, the first time something
+  // calls startEngine/callEngine).
+  useEffect(() => {
+    const unsubscribe = subscribeEngine(setEngineState);
+    startEngine().catch(() => {
+      // Surfaced via the "error" EngineState pushed to subscribers; nothing
+      // further to do here.
+    });
+    return unsubscribe;
+  }, []);
+
+  // Once the engine is ready, (re)compute the regularization path whenever
+  // the active dataset or method changes.
+  useEffect(() => {
+    if (engineState.status !== "ready") return;
+    let cancelled = false;
+    callEngine<PathResult>("path", {
+      X: dataset.X,
+      y: dataset.y,
+      alphas: ALPHAS,
+      method,
+    }).then((result) => {
+      if (!cancelled) setPathResult(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [engineState.status, dataset, method]);
+
+  function selectSynthetic() {
+    setDataSource("synthetic");
+    setDatasetError(null);
+    setDataset(SYNTHETIC_DATASET);
+  }
+
+  function selectDiabetes() {
+    setDataSource("diabetes");
+    setDatasetError(null);
+    loadDiabetesDataset()
+      .then((ds) => setDataset(ds))
+      .catch((err: unknown) => {
+        setDatasetError(err instanceof Error ? err.message : String(err));
+      });
+  }
+
+  async function handleCsvImport(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseCsv(text);
+      // No column picker in this pilot: the last column is treated as the target.
+      const targetColumn = parsed.headers[parsed.headers.length - 1];
+      const ds = datasetFromCsv(parsed, targetColumn);
+      setDataset(ds);
+      setDataSource("csv");
+      setCsvError(null);
+    } catch (err) {
+      if (err instanceof CsvParseError) {
+        setCsvError(err.message);
+      } else {
+        throw err;
+      }
+    }
+  }
+
+  if (engineState.status === "error") {
+    return (
+      <div className="lasso-ridge-page">
+        <div role="alert">Le moteur de calcul a échoué : {engineState.message}</div>
+      </div>
+    );
+  }
+
+  if (engineState.status !== "ready") {
+    return (
+      <div className="lasso-ridge-page">
+        <p>Chargement du moteur de calcul… {engineState.progress.step}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="lasso-ridge-page">
+      <h1>Régularisation : Ridge &amp; LASSO</h1>
+
+      <fieldset>
+        <legend>Méthode</legend>
+        <label>
+          <input
+            type="radio"
+            name="method"
+            value="ridge"
+            checked={method === "ridge"}
+            onChange={() => setMethod("ridge")}
+          />
+          Ridge (L2)
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="method"
+            value="lasso"
+            checked={method === "lasso"}
+            onChange={() => setMethod("lasso")}
+          />
+          LASSO (L1)
+        </label>
+      </fieldset>
+
+      <label>
+        alpha = {alpha.toFixed(2)}
+        <input
+          type="range"
+          min={0.01}
+          max={10}
+          step={0.01}
+          value={alpha}
+          onChange={(e) => setAlpha(Number(e.target.value))}
+        />
+      </label>
+
+      <fieldset>
+        <legend>Jeu de données</legend>
+        <label>
+          <input
+            type="radio"
+            name="dataSource"
+            value="synthetic"
+            checked={dataSource === "synthetic"}
+            onChange={selectSynthetic}
+          />
+          Synthétique
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="dataSource"
+            value="diabetes"
+            checked={dataSource === "diabetes"}
+            onChange={selectDiabetes}
+          />
+          Diabetes (réel)
+        </label>
+        <label>
+          <input type="radio" name="dataSource" value="csv" checked={dataSource === "csv"} readOnly />
+          CSV importé
+        </label>
+      </fieldset>
+
+      <div>
+        <label htmlFor="csv-file-input">Importer un fichier CSV</label>
+        <input id="csv-file-input" type="file" accept=".csv,text/csv" onChange={handleCsvImport} />
+      </div>
+
+      {csvError && <div role="alert">{csvError}</div>}
+      {datasetError && <div role="alert">{datasetError}</div>}
+
+      <div className="lasso-ridge-visuals">
+        <ConstraintRegionDiagram method={method} />
+        {pathResult && (
+          <RegularizationPathChart
+            alphas={pathResult.alphas}
+            coefs={pathResult.coefs}
+            featureNames={dataset.featureNames}
+            activeAlpha={alpha}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
