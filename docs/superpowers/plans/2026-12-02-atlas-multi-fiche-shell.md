@@ -38,6 +38,7 @@
 - Create: `web/src/lib/nav.ts`
 - Create: `web/src/components/Layout.tsx`
 - Create: `web/src/pages/Overview.tsx`
+- Create: `web/src/pages/Pipeline.tsx`, `web/src/pages/Regression.tsx`, `web/src/pages/Trees.tsx`, `web/src/pages/GradientDescent.tsx`, `web/src/pages/Unsupervised.tsx` (minimal stubs only — each replaced by its own task, 2 through 6)
 - Modify: `web/src/App.tsx`
 - Modify: `web/src/main.tsx`
 - Modify: `web/package.json`
