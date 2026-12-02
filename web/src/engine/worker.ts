@@ -38,7 +38,7 @@ async function init() {
   await pyodide.loadPackage(PYODIDE_PACKAGES);
 
   post({ type: "progress", step: "Loading the regularization engine", done: 2, total });
-  const zipResponse = await fetch("/engine/regularization.zip");
+  const zipResponse = await fetch(`${import.meta.env.BASE_URL}engine/regularization.zip`);
   // `response.ok` alone isn't enough: Vite's dev server answers a missing
   // static asset with a 200 and its `index.html` fallback body (SPA
   // fallback), not a 404 — so also reject an HTML body where a zip is

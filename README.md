@@ -21,8 +21,9 @@ docs/                     # design, plan, méthodologie
 ```
 
 Aucun backend : le moteur Python tourne dans le navigateur via Pyodide
-(chargé uniquement avec numpy), en dev comme en "prod" (pas de déploiement
-prévu pour ce pilote — voir le design doc §5).
+(chargé uniquement avec numpy), en dev comme en "prod". Le pilote n'incluait
+pas de déploiement (voir le design doc §2), mais le site est maintenant
+publié sur GitHub Pages — voir [Déploiement](#déploiement) ci-dessous.
 
 ## Moteur Python
 
@@ -52,4 +53,21 @@ npm install
 npm run dev      # serveur de dev avec hot reload
 npm run build    # build de production
 npm run test -- --run   # tests vitest
+```
+
+## Déploiement
+
+Le site est publié sur GitHub Pages à chaque push sur `main`
+([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) : le workflow
+régénère les deux artefacts ci-dessus, construit l'app avec
+`npm run build:pages` (base `/atlas/`), puis déploie `web/dist/`. Aucune
+donnée live à rafraîchir contrairement à Argus — pas de cron, juste un build
+sur push.
+
+Pour tester le build "Pages" en local avant de pousser :
+
+```bash
+cd web
+VITE_BASE=/atlas/ npm run build:pages
+VITE_BASE=/atlas/ npx vite preview --outDir dist
 ```

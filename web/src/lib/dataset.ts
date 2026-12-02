@@ -43,7 +43,7 @@ export function datasetFromCsv(parsed: ParsedCsv, targetColumn: string): Dataset
 
 /** Fetch the bundled diabetes CSV and parse it, treating `target` as `y`. */
 export async function loadDiabetesDataset(): Promise<Dataset> {
-  const response = await fetch("/data/diabetes.csv");
+  const response = await fetch(`${import.meta.env.BASE_URL}data/diabetes.csv`);
   // `response.ok` alone isn't enough: Vite's dev server answers a missing
   // static asset with a 200 and its `index.html` fallback body (SPA
   // fallback), not a 404 — so also reject an HTML body where a CSV is
