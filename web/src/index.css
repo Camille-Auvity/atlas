@@ -603,6 +603,36 @@ input[type="range"]::-moz-range-track {
   gap: 12px;
 }
 
+/* --- Pipeline ML fiche: page shell + cours section (mirrors the
+   lasso-ridge page shell/cours box — same visual tokens, generic name
+   since this page has no compass/cartouche of its own) --- */
+
+.pipeline-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.pipeline-cours {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-raised);
+  padding: 22px clamp(18px, 3vw, 32px);
+}
+
+.pipeline-cours h2 {
+  margin-bottom: 14px;
+}
+
+.pipeline-cours p {
+  max-width: var(--measure);
+}
+
+.pipeline-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 /* --- Live-alpha result panel --- */
 
 .live-result-panel {
