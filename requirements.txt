@@ -8,3 +8,4 @@ numpy==1.26.4
 # Never shipped to the browser: Pyodide loads numpy only.
 pytest==7.4.4
 scikit-learn==1.5.1
+pandas==2.2.2
