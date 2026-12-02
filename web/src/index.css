@@ -538,6 +538,71 @@ input[type="range"]::-moz-range-track {
   padding: 10px 14px;
 }
 
+/* --- Navigation shell (functional only — a separate design pass handles
+   the final look of the sidebar/layout) --- */
+
+.shell {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.sidebar {
+  flex: 0 0 220px;
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-right: 8px;
+}
+
+.sidebar .brand {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-section-title {
+  font-family: var(--data);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.nav-link {
+  text-decoration: none;
+  color: var(--blue-deep);
+  font-size: 14px;
+}
+
+.nav-link.active {
+  color: var(--vermillion);
+  font-weight: 700;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.overview-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 /* --- Live-alpha result panel --- */
 
 .live-result-panel {

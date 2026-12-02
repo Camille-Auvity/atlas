@@ -1,7 +1,32 @@
-import LassoRidge from './pages/LassoRidge'
+import { Suspense, lazy } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Layout } from "./components/Layout";
 
-function App() {
-  return <LassoRidge />
+const Overview = lazy(() => import("./pages/Overview"));
+const Pipeline = lazy(() => import("./pages/Pipeline"));
+const Regression = lazy(() => import("./pages/Regression"));
+const LassoRidge = lazy(() => import("./pages/LassoRidge"));
+const Trees = lazy(() => import("./pages/Trees"));
+const GradientDescent = lazy(() => import("./pages/GradientDescent"));
+const Unsupervised = lazy(() => import("./pages/Unsupervised"));
+
+export function App() {
+  return (
+    <Layout>
+      <Suspense fallback={<p>Chargement…</p>}>
+        <Routes>
+          <Route path="/" element={<Overview />} />
+          <Route path="/pipeline" element={<Pipeline />} />
+          <Route path="/regression" element={<Regression />} />
+          <Route path="/ridge-lasso" element={<LassoRidge />} />
+          <Route path="/arbres" element={<Trees />} />
+          <Route path="/descente-de-gradient" element={<GradientDescent />} />
+          <Route path="/non-supervise" element={<Unsupervised />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </Layout>
+  );
 }
 
-export default App
+export default App;
