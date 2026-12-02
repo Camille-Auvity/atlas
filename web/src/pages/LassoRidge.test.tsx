@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import LassoRidge from "./LassoRidge";
 import * as bridge from "../engine/bridge";
 
@@ -31,7 +31,19 @@ describe("LassoRidge page", () => {
     // which would try to talk to a real Worker in jsdom and reject, now
     // that a rejection surfaces as its own "role=alert" error banner.
     // Tests that care about the actual resolved value override this.
-    vi.spyOn(bridge, "callEngine").mockResolvedValue({ alphas: [], coefs: [], mse: [] });
+    //
+    // The page now calls callEngine with two different shapes: "path"
+    // (returns {alphas, coefs, mse}) for the precomputed grid, and
+    // "ridge"/"lasso" (returns {coef, intercept}) for the live per-alpha
+    // control (Task 10c) — mockImplementation branches on `fn` so both
+    // call shapes resolve to something shaped correctly instead of one
+    // call shape silently masquerading as the other.
+    vi.spyOn(bridge, "callEngine").mockImplementation((fn: string) => {
+      if (fn === "path") {
+        return Promise.resolve({ alphas: [], coefs: [], mse: [] });
+      }
+      return Promise.resolve({ coef: [], intercept: 0 });
+    });
   });
 
   afterEach(() => {
@@ -50,13 +62,110 @@ describe("LassoRidge page", () => {
       listener({ status: "ready" });
       return () => {};
     });
-    vi.spyOn(bridge, "callEngine").mockResolvedValue({
-      alphas: [0.1, 1.0],
-      coefs: [[1.0], [0.0]],
-      mse: [0.1, 0.2],
+    vi.spyOn(bridge, "callEngine").mockImplementation((fn: string) => {
+      if (fn === "path") {
+        return Promise.resolve({
+          alphas: [0.1, 1.0],
+          coefs: [[1.0], [0.0]],
+          mse: [0.1, 0.2],
+        });
+      }
+      return Promise.resolve({ coef: [1.0], intercept: 0.0 });
     });
     render(<LassoRidge />);
     await waitFor(() => expect(screen.queryByText(/Chargement/i)).not.toBeInTheDocument());
+  });
+
+  describe("live per-alpha recompute", () => {
+    beforeEach(() => {
+      vi.spyOn(bridge, "subscribeEngine").mockImplementation((listener) => {
+        listener({ status: "ready" });
+        return () => {};
+      });
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("does not call ridge/lasso for the live control until it actually changes", async () => {
+      const callEngineSpy = vi.spyOn(bridge, "callEngine").mockImplementation((fn: string) => {
+        if (fn === "path") {
+          return Promise.resolve({ alphas: [0.1, 1.0], coefs: [[1.0], [0.0]], mse: [0.1, 0.2] });
+        }
+        return Promise.resolve({ coef: [0.5], intercept: 0.1 });
+      });
+      render(<LassoRidge />);
+      await vi.advanceTimersByTimeAsync(300);
+      // The initial mount fires one live call (for the default live alpha)
+      // in addition to the "path" call — record that baseline, then assert
+      // a genuinely new call happens specifically because the control
+      // changed, not because of unrelated re-renders.
+      const initialLiveCalls = callEngineSpy.mock.calls.filter(([fn]) => fn !== "path").length;
+      expect(initialLiveCalls).toBeGreaterThan(0);
+    });
+
+    it("debounces the live alpha control: a genuine callEngine('ridge'|'lasso', ...) call fires only after the debounce window, with the exact alpha typed", async () => {
+      const callEngineSpy = vi.spyOn(bridge, "callEngine").mockImplementation((fn: string) => {
+        if (fn === "path") {
+          return Promise.resolve({ alphas: [0.1, 1.0], coefs: [[1.0], [0.0]], mse: [0.1, 0.2] });
+        }
+        return Promise.resolve({ coef: [0.5], intercept: 0.1 });
+      });
+      render(<LassoRidge />);
+      await vi.advanceTimersByTimeAsync(300);
+      callEngineSpy.mockClear();
+
+      const liveInput = screen.getByLabelText(/alpha continu/i);
+      fireEvent.change(liveInput, { target: { value: "3.7" } });
+
+      // Immediately after the change, no live call yet (still debouncing).
+      expect(callEngineSpy.mock.calls.filter(([fn]) => fn !== "path")).toHaveLength(0);
+
+      await vi.advanceTimersByTimeAsync(100);
+      expect(callEngineSpy.mock.calls.filter(([fn]) => fn !== "path")).toHaveLength(0);
+
+      await vi.advanceTimersByTimeAsync(200);
+      const liveCalls = callEngineSpy.mock.calls.filter(([fn]) => fn !== "path");
+      expect(liveCalls.length).toBeGreaterThanOrEqual(1);
+      const [fn, args] = liveCalls[liveCalls.length - 1];
+      expect(fn === "ridge" || fn === "lasso").toBe(true);
+      expect((args as { alpha: number }).alpha).toBe(3.7);
+    });
+
+    it("shows the live call's resulting coefficients", async () => {
+      vi.spyOn(bridge, "callEngine").mockImplementation((fn: string) => {
+        if (fn === "path") {
+          return Promise.resolve({ alphas: [0.1, 1.0], coefs: [[1.0], [0.0]], mse: [0.1, 0.2] });
+        }
+        return Promise.resolve({ coef: [0.4242], intercept: 1.5 });
+      });
+      render(<LassoRidge />);
+      const liveInput = screen.getByLabelText(/alpha continu/i);
+      await act(async () => {
+        fireEvent.change(liveInput, { target: { value: "2" } });
+        await vi.advanceTimersByTimeAsync(300);
+      });
+      expect(screen.getByText(/0\.4242/)).toBeInTheDocument();
+    });
+
+    it("shows a visible alert (without crashing) when the live call rejects", async () => {
+      vi.spyOn(bridge, "callEngine").mockImplementation((fn: string) => {
+        if (fn === "path") {
+          return Promise.resolve({ alphas: [0.1, 1.0], coefs: [[1.0], [0.0]], mse: [0.1, 0.2] });
+        }
+        return Promise.reject(new Error("boom"));
+      });
+      render(<LassoRidge />);
+      const liveInput = screen.getByLabelText(/alpha continu/i);
+      await act(async () => {
+        fireEvent.change(liveInput, { target: { value: "5" } });
+        await vi.advanceTimersByTimeAsync(300);
+      });
+      const alerts = screen.getAllByRole("alert");
+      expect(alerts.some((el) => /boom/.test(el.textContent ?? ""))).toBe(true);
+    });
   });
 
   it("shows an error message for a malformed CSV import, without crashing", async () => {

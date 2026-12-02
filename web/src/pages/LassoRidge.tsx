@@ -68,6 +68,23 @@ type PathResult = {
   mse: number[];
 };
 
+// Result shape of a direct "ridge"/"lasso" callEngine call (engine/
+// regularization/browser.py's `_fit_to_dict`), as opposed to "path"'s
+// {alphas, coefs, mse}.
+type FitResult = {
+  coef: number[];
+  intercept: number;
+};
+
+// Debounce window for the live per-alpha control (Task 10c): long enough
+// that dragging/typing doesn't flood the single-threaded worker queue with
+// superseded calls, short enough to still feel "live".
+const LIVE_ALPHA_DEBOUNCE_MS = 200;
+// Default value for the continuous live-alpha control — distinct from
+// ALPHAS/DEFAULT_ALPHA_INDEX (the 21-point grid), since this control is
+// explicitly *not* snapped to that grid.
+const DEFAULT_LIVE_ALPHA = 1.0;
+
 // Fixed range of regularization strengths shown on the path chart, shared
 // by every dataset/method combination (log-spaced from 0.01 to 100).
 const ALPHAS: number[] = Array.from({ length: 21 }, (_, i) => Number((10 ** (-2 + i * 0.2)).toFixed(4)));
@@ -124,6 +141,11 @@ export default function LassoRidge(): JSX.Element {
   const [pathError, setPathError] = useState<string | null>(null);
   const [csvError, setCsvError] = useState<string | null>(null);
   const [datasetError, setDatasetError] = useState<string | null>(null);
+  // Continuous alpha control (Task 10c): a plain number, not an index into
+  // ALPHAS, so it can hold any value — not just the 21-point grid.
+  const [liveAlpha, setLiveAlpha] = useState(DEFAULT_LIVE_ALPHA);
+  const [liveResult, setLiveResult] = useState<FitResult | null>(null);
+  const [liveError, setLiveError] = useState<string | null>(null);
 
   // Subscribe to the engine's loading/ready/error state for the page's
   // lifetime, and kick off the worker's startup (nothing else does: the
@@ -165,6 +187,49 @@ export default function LassoRidge(): JSX.Element {
       cancelled = true;
     };
   }, [engineState.status, dataset, method]);
+
+  // The live result's `coef` is only meaningful alongside the
+  // `featureNames` of the dataset it was computed from (same reasoning as
+  // the "path" effect above) — clear it immediately when the dataset or
+  // method changes, but *not* when only `liveAlpha` changes, so dragging
+  // the live-alpha control doesn't blank the display between debounced
+  // calls.
+  useEffect(() => {
+    setLiveResult(null);
+    setLiveError(null);
+  }, [dataset, method]);
+
+  // Live per-alpha recompute (Task 10c, design-doc "exemple dynamique"):
+  // a genuine callEngine("ridge"|"lasso", ...) round trip fired directly
+  // from the continuous alpha control, debounced so dragging it doesn't
+  // flood the worker's single-threaded queue with superseded calls. This
+  // deliberately never reads from `pathResult` — the whole point is that
+  // moving this control triggers a fresh calculation, not a lookup into
+  // the already-computed 21-point grid.
+  useEffect(() => {
+    if (engineState.status !== "ready") return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      callEngine<FitResult>(method, {
+        X: dataset.X,
+        y: dataset.y,
+        alpha: liveAlpha,
+      })
+        .then((result) => {
+          if (!cancelled) {
+            setLiveResult(result);
+            setLiveError(null);
+          }
+        })
+        .catch((err: unknown) => {
+          if (!cancelled) setLiveError(err instanceof Error ? err.message : String(err));
+        });
+    }, LIVE_ALPHA_DEBOUNCE_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [engineState.status, dataset, method, liveAlpha]);
 
   function selectSynthetic() {
     setDataSource("synthetic");
@@ -275,6 +340,19 @@ export default function LassoRidge(): JSX.Element {
         />
       </label>
 
+      <label htmlFor="live-alpha-input">
+        alpha continu (calcul en direct) = {liveAlpha}
+        <input
+          id="live-alpha-input"
+          type="range"
+          min={0.01}
+          max={100}
+          step={0.01}
+          value={liveAlpha}
+          onChange={(e) => setLiveAlpha(Number(e.target.value))}
+        />
+      </label>
+
       <fieldset>
         <legend>Jeu de données</legend>
         <label>
@@ -311,6 +389,7 @@ export default function LassoRidge(): JSX.Element {
       {csvError && <div role="alert">{csvError}</div>}
       {datasetError && <div role="alert">{datasetError}</div>}
       {pathError && <div role="alert">Le calcul a échoué : {pathError}</div>}
+      {liveError && <div role="alert">Le calcul en direct a échoué : {liveError}</div>}
 
       <div
         className="lasso-ridge-visuals"
@@ -321,6 +400,7 @@ export default function LassoRidge(): JSX.Element {
           <RegularizationPathChart
             alphas={pathResult.alphas}
             coefs={pathResult.coefs}
+            mse={pathResult.mse}
             featureNames={dataset.featureNames}
             activeAlpha={alphaIndex}
           />
@@ -330,6 +410,29 @@ export default function LassoRidge(): JSX.Element {
           !pathError && <p>Calcul en cours…</p>
         )}
       </div>
+
+      <section aria-label="Résultat du calcul en direct">
+        <h2>Calcul en direct</h2>
+        <p>
+          Contrairement au graphe ci-dessus (calculé une fois sur une grille de 21 valeurs d&apos;alpha), ce
+          contrôle relance un vrai calcul ({method}) à chaque changement, pour n&apos;importe quelle valeur
+          d&apos;alpha.
+        </p>
+        {liveResult ? (
+          <div>
+            <ul>
+              {dataset.featureNames.map((name, i) => (
+                <li key={name}>
+                  {name} : {liveResult.coef[i]?.toFixed(4) ?? "—"}
+                </li>
+              ))}
+            </ul>
+            <p>Intercept : {liveResult.intercept.toFixed(4)}</p>
+          </div>
+        ) : (
+          !liveError && <p>Calcul en cours…</p>
+        )}
+      </section>
     </div>
   );
 }

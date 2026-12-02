@@ -7,6 +7,11 @@ export type PathChartData = {
   coefs: number[][];
   featureNames: string[];
   activeAlpha: number;
+  // Per-alpha MSE from compute_path (Task 10c): optional because older
+  // callers (and the pure buildPathChartOption tests) don't need it — when
+  // present, the component also renders a small error-vs-alpha chart next
+  // to the coefficients chart.
+  mse?: number[];
 };
 
 type PathSeries = {
@@ -77,12 +82,57 @@ export function buildPathChartOption(data: PathChartData): PathChartOption {
   };
 }
 
+/**
+ * Builds the ECharts option for an MSE-vs-alpha error curve: a single
+ * series tracing `mse` across alphas, plus the same vertical marker at the
+ * currently active alpha used by the coefficients chart. Mirrors
+ * `buildPathChartOption`'s shape so both charts share rendering code.
+ */
+export function buildErrorChartOption(data: {
+  alphas: number[];
+  mse: number[];
+  activeAlpha: number;
+}): PathChartOption {
+  const { alphas, mse, activeAlpha } = data;
+
+  const series: PathSeries[] = [
+    {
+      name: "MSE",
+      type: "line",
+      data: mse,
+      showSymbol: false,
+      markLine: {
+        symbol: "none",
+        label: { formatter: "selected alpha" },
+        data: [{ xAxis: activeAlpha }],
+      },
+    },
+  ];
+
+  return {
+    xAxis: {
+      type: "category",
+      name: "alpha",
+      data: alphas,
+    },
+    yAxis: {
+      type: "value",
+      name: "mse",
+    },
+    series,
+    legend: { data: ["MSE"] },
+    tooltip: { trigger: "axis" },
+  };
+}
+
 export function RegularizationPathChart(props: PathChartData) {
-  const domRef = useRef<HTMLDivElement>(null);
+  const coefRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const hasMse = props.mse !== undefined;
 
   useEffect(() => {
-    if (!domRef.current) return;
-    const instance = echarts.init(domRef.current);
+    if (!coefRef.current) return;
+    const instance = echarts.init(coefRef.current);
     return () => {
       instance.dispose();
     };
@@ -90,13 +140,60 @@ export function RegularizationPathChart(props: PathChartData) {
   }, []);
 
   useEffect(() => {
-    if (!domRef.current) return;
-    const instance = echarts.getInstanceByDom(domRef.current);
+    if (!coefRef.current) return;
+    const instance = echarts.getInstanceByDom(coefRef.current);
     // buildPathChartOption's return type is narrower than EChartsOption
     // (fixed-shape series/xAxis instead of ECharts' T | T[] unions) so
     // callers can index into it directly; it remains a valid EChartsOption.
     instance?.setOption(buildPathChartOption(props) as EChartsOption);
   }, [props]);
 
-  return <div ref={domRef} style={{ width: "100%", height: "400px" }} />;
+  // Error chart: only mounted (and its echarts instance only created) when
+  // `mse` is actually supplied, so callers that don't pass it (none today,
+  // but keeps the component backward-compatible) never pay for a second
+  // chart instance.
+  useEffect(() => {
+    if (!hasMse || !errorRef.current) return;
+    const instance = echarts.init(errorRef.current);
+    return () => {
+      instance.dispose();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasMse]);
+
+  useEffect(() => {
+    if (!hasMse || !errorRef.current || !props.mse) return;
+    const instance = echarts.getInstanceByDom(errorRef.current);
+    instance?.setOption(
+      buildErrorChartOption({
+        alphas: props.alphas,
+        mse: props.mse,
+        activeAlpha: props.activeAlpha,
+      }) as EChartsOption,
+    );
+  }, [hasMse, props.alphas, props.mse, props.activeAlpha]);
+
+  return (
+    // Fixed pixel widths on the two chart divs, not percentages: this
+    // wrapper is itself a flex item one level down from
+    // LassoRidge.tsx's outer flex row (which also holds
+    // ConstraintRegionDiagram), and a flex item with no explicit
+    // width/flex-basis sizes itself from its children's content — a
+    // percentage-width child then has nothing concrete to resolve
+    // against, which collapses both the wrapper and its children to a
+    // few px. Fixed widths give the wrapper a real content size to report
+    // upward, so it (and the charts inside it) render at their intended
+    // size instead of collapsing.
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "flex-start" }}>
+      <div ref={coefRef} style={{ width: "500px", height: "400px" }} />
+      {hasMse && (
+        <div
+          ref={errorRef}
+          role="img"
+          aria-label="Erreur quadratique moyenne en fonction de alpha"
+          style={{ width: "400px", height: "300px" }}
+        />
+      )}
+    </div>
+  );
 }
