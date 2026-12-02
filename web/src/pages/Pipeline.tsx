@@ -126,9 +126,10 @@ function CoursSection(): JSX.Element {
         trop rigide <strong>sous-apprend</strong> : il ne capture pas la relation réelle, même sur l&apos;échantillon
         d&apos;entraînement. Un modèle trop flexible <strong>sur-apprend</strong> : il atteint une erreur
         d&apos;entraînement minuscule en épousant le bruit de l&apos;échantillon, et prédit mal sur des points
-        nouveaux. Dans la démonstration ci-dessous, un polynôme de degré 9 ajusté sur seulement 12 points illustre
-        ce second cas de façon flagrante : il ne lui reste presque aucun degré de liberté résiduel pour faire autre
-        chose que mémoriser le bruit.
+        nouveaux. Dans la démonstration ci-dessous, un polynôme de degré 9 (10 coefficients) ajusté sur exactement 10
+        points illustre ce second cas de façon flagrante : la courbe est forcée de passer exactement par chaque point
+        bruité (interpolation exacte, aucun degré de liberté résiduel), et oscille violemment entre les points pour y
+        parvenir — le phénomène de Runge.
       </p>
       <div dangerouslySetInnerHTML={{ __html: BIAS_VARIANCE_HTML }} />
       <p>
@@ -258,7 +259,7 @@ export default function Pipeline(): JSX.Element {
       <section aria-label="Exemple dynamique" className="pipeline-demo">
         <h2>Exemple dynamique — sur-apprentissage polynomial</h2>
         <p>
-          12 points d&apos;entraînement générés par <code>y = 2x + 1 + bruit</code> sur [-1, 1] : un échantillon
+          10 points d&apos;entraînement générés par <code>y = 2x + 1 + bruit</code> sur [-1, 1] : un échantillon
           volontairement petit. Changez le degré du polynôme ajusté par moindres carrés et observez l&apos;écart
           entre l&apos;erreur d&apos;entraînement et l&apos;erreur de test — tout est recalculé en direct, rien
           n&apos;est préenregistré.

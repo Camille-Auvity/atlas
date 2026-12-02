@@ -12,39 +12,42 @@ export type PipelineDataset = {
   yTest: number[];
 };
 
-const N_TRAIN = 12;
+const N_TRAIN = 10;
 const N_TEST = 15;
 
 /**
  * Generate a small synthetic dataset for the overfitting demo: `xTrain` is
- * deliberately tiny (12 points) — a degree-9 polynomial fit then has almost
- * no residual degrees of freedom (10 coefficients for 12 points), which is
- * exactly what makes the overfitting dramatic and reliable.
+ * deliberately tiny (10 points) — a degree-9 polynomial has exactly 10
+ * coefficients, so fitting it to 10 points is an *exact interpolation*
+ * (zero residual degrees of freedom). That is the textbook setup for
+ * Runge's phenomenon: the interpolating polynomial is forced through every
+ * noisy training point and oscillates wildly *inside* the domain to do it,
+ * not just at/past its edges — which is what makes the degree-9 vs
+ * degree-1 out-of-sample gap large and reliable.
+ *
+ * `xTest` is an independent, denser 15-point grid, also equally spaced
+ * across `[-1, 1]` — not derived from `xTrain`'s mesh in any way. With an
+ * exact interpolant, the oscillation is severe enough that a dense,
+ * same-domain test grid already exposes it; no mesh-shift or
+ * out-of-domain trick is needed (an earlier version of this function did
+ * shift `xTest` by half of `xTrain`'s mesh and let it run past `x = 1` —
+ * that was a workaround for the previous `xTrain` size of 12, which left
+ * degree 9 with 2 spare degrees of freedom and too little in-domain
+ * wobble; it's removed now that `xTrain` is sized to force exact
+ * interpolation instead).
  *
  * `yTrain`/`yTest` both follow `y = 2*x + 1 + noise`, `noise ~ N(0, noiseStd^2)`,
  * drawn from a single seeded generator (so `xTest`'s noise is an independent
  * draw from `xTrain`'s, not a re-used one, while the whole dataset stays
  * deterministic for a given `(seed, noiseStd)`).
- *
- * `xTest` reuses `xTrain`'s mesh width, started half a mesh to the right of
- * `xTrain`'s first point (`-1 + mesh/2` instead of `-1`) — so test points
- * fall *between* training points, never on top of one. Since it has more
- * points (15) than `xTrain` (12) at the same step, the grid runs a bit past
- * `+1` at the far end; that is deliberate, not an oversight: it is exactly
- * where an unregularized high-degree fit (no data constraining it beyond
- * the training span) diverges fastest, so it is what makes the degree-9 vs
- * degree-1 out-of-sample gap large and reliable rather than a narrow, noise
- * -sensitive margin confined to the training interval.
  */
 export function generatePipelineDataset(seed: number, noiseStd: number): PipelineDataset {
   const rng = createRng(seed);
 
-  const trainStep = 2 / (N_TRAIN - 1);
-  const xTrain = Array.from({ length: N_TRAIN }, (_, i) => -1 + i * trainStep);
+  const xTrain = Array.from({ length: N_TRAIN }, (_, i) => -1 + (2 * i) / (N_TRAIN - 1));
   const yTrain = xTrain.map((x) => 2 * x + 1 + gaussian(rng) * noiseStd);
 
-  const halfMesh = trainStep / 2;
-  const xTest = Array.from({ length: N_TEST }, (_, i) => -1 + halfMesh + i * trainStep);
+  const xTest = Array.from({ length: N_TEST }, (_, i) => -1 + (2 * i) / (N_TEST - 1));
   const yTest = xTest.map((x) => 2 * x + 1 + gaussian(rng) * noiseStd);
 
   return { xTrain, yTrain, xTest, yTest };
