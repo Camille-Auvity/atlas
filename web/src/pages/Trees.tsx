@@ -4,6 +4,7 @@ import "katex/dist/katex.min.css";
 import { buildTree, predict, type Point, type TreeNode } from "../lib/demos/trees";
 import { createRng } from "../lib/rng";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { HeaderBand, TickValue } from "../components/FicheHeader";
 
 // Gini impurity (S04_IML.pdf, "Classification trees: impurity") and the
 // size-weighted split score (S04_IML.pdf, "Regression trees: choose the
@@ -62,7 +63,7 @@ function accuracyOf(points: Point[], tree: TreeNode): number {
 /** The "cours" section: why trees, CART/Gini, overfitting & pruning, random forests (S04_IML.pdf). */
 function CoursSection(): JSX.Element {
   return (
-    <section className="pipeline-cours" aria-label="Cours">
+    <section className="fiche-cours" aria-label="Cours">
       <h2>Cours</h2>
       <p>
         Un modèle linéaire ou logistique impose deux hypothèses fortes : une pente identique partout, et des effets{" "}
@@ -246,7 +247,7 @@ function TreesChart({ trainPoints, testPoints, tree }: TreesChartProps): JSX.Ele
           y={toPy(region.bounds.yMax)}
           width={Math.max(0, toPx(region.bounds.xMax) - toPx(region.bounds.xMin))}
           height={Math.max(0, toPy(region.bounds.yMin) - toPy(region.bounds.yMax))}
-          fill={region.prediction === 1 ? "var(--blue-deep)" : "var(--ink)"}
+          fill={region.prediction === 1 ? "var(--teal)" : "var(--ink)"}
           fillOpacity={0.1}
           stroke="var(--rule)"
           strokeWidth={1}
@@ -258,7 +259,7 @@ function TreesChart({ trainPoints, testPoints, tree }: TreesChartProps): JSX.Ele
           cx={toPx(p.x)}
           cy={toPy(p.y)}
           r={3}
-          fill={p.label === 1 ? "var(--blue-deep)" : "var(--ink)"}
+          fill={p.label === 1 ? "var(--teal)" : "var(--ink)"}
           fillOpacity={0.8}
         />
       ))}
@@ -269,7 +270,7 @@ function TreesChart({ trainPoints, testPoints, tree }: TreesChartProps): JSX.Ele
           cy={toPy(p.y)}
           r={3.5}
           fill="none"
-          stroke={p.label === 1 ? "var(--blue-deep)" : "var(--ink)"}
+          stroke={p.label === 1 ? "var(--teal)" : "var(--ink)"}
           strokeWidth={1.5}
         />
       ))}
@@ -297,8 +298,8 @@ export default function Trees(): JSX.Element {
   const leafCount = useMemo(() => countLeaves(tree), [tree]);
 
   return (
-    <div className="pipeline-page">
-      <h1>Arbres de décision &amp; forêts aléatoires (Session 4)</h1>
+    <div className="fiche-page">
+      <HeaderBand title="Arbres de décision & forêts aléatoires" session="Session 4" status="cours-leger" />
 
       <CoursSection />
 
@@ -309,7 +310,7 @@ export default function Trees(): JSX.Element {
         </div>
       </div>
 
-      <section aria-label="Exemple dynamique" className="pipeline-demo">
+      <section aria-label="Exemple dynamique" className="fiche-demo">
         <h2>Exemple dynamique — construction d&apos;un arbre par impureté de Gini</h2>
         <p>
           {N_POINTS} points tirés dans le carré [0,&nbsp;10] × [0,&nbsp;10] et séparés en {TRAIN_SIZE} points
@@ -347,25 +348,29 @@ export default function Trees(): JSX.Element {
           </div>
         </div>
 
-        <div className="live-result-panel">
-          <ul>
-            <li>
-              <span>Précision — entraînement</span>
-              <span data-testid="trees-accuracy">{(trainAccuracy * 100).toFixed(1)}%</span>
-            </li>
-            <li>
-              <span>Précision — test</span>
-              <span data-testid="trees-test-accuracy">{(testAccuracy * 100).toFixed(1)}%</span>
-            </li>
-            <li>
-              <span>Nombre de feuilles</span>
-              <span data-testid="trees-leaves">{leafCount}</span>
-            </li>
-          </ul>
+        <div className="stat-tiles">
+          <div className="stat-tile">
+            <div className="lbl">Précision — entraînement</div>
+            <div className="val" data-testid="trees-accuracy">
+              <TickValue>{(trainAccuracy * 100).toFixed(1)}%</TickValue>
+            </div>
+          </div>
+          <div className="stat-tile">
+            <div className="lbl">Précision — test</div>
+            <div className="val" data-testid="trees-test-accuracy">
+              <TickValue>{(testAccuracy * 100).toFixed(1)}%</TickValue>
+            </div>
+          </div>
+          <div className="stat-tile">
+            <div className="lbl">Nombre de feuilles</div>
+            <div className="val" data-testid="trees-leaves">
+              <TickValue>{leafCount}</TickValue>
+            </div>
+          </div>
         </div>
       </section>
 
-      <p>
+      <p className="footnote">
         Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 4.
       </p>
     </div>

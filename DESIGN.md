@@ -1,41 +1,38 @@
 ---
 name: Atlas
-description: A living ML dictionary drawn as a 19th-century Admiralty hydrographic survey chart — a fiche is a chart to navigate, not an article to scroll.
+description: A living ML dictionary drawn as a fund factsheet for a model — a fiche is an instrument's key-figures sheet, not an article with a toy attached.
 colors:
-  paper: "#f1eee3"
-  paper-raised: "#f8f6ee"
-  ink: "#1c1a16"
-  ink-soft: "#1c1a16b3"
-  rule: "#1c1a1640"
-  rule-strong: "#1c1a16cc"
-  blue-deep: "#173a56"
-  blue-mid: "#2e6090"
-  blue-pale: "#8fb6cf"
-  blue-channel: "#5d87a8"
-  blue-slate: "#436e8f"
-  vermillion: "#a9382b"
-  vermillion-wash: "#a9382b1a"
+  paper: "#f4f2ec"
+  paper-raised: "#ffffff"
+  ink: "#1c2430"
+  ink-soft: "#1c2430b0"
+  rule: "#1c243024"
+  rule-strong: "#1c243040"
+  teal: "#2f6f5e"
+  teal-wash: "#2f6f5e1a"
+  rust: "#b5482f"
+  rust-wash: "#b5482f1a"
 typography:
   display:
-    fontFamily: "Cinzel, serif"
-    fontSize: "clamp(28px, 3.4vw, 40px)"
+    fontFamily: "Newsreader, serif"
+    fontSize: "clamp(26px, 3vw, 36px)"
     fontWeight: 600
     lineHeight: 1.2
-    letterSpacing: "0.01em"
+    letterSpacing: "-0.01em"
   headline:
-    fontFamily: "Cinzel, serif"
-    fontSize: "18px"
+    fontFamily: "'IBM Plex Mono', ui-monospace, monospace"
+    fontSize: "11px"
     fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "0.08em"
+    lineHeight: 1.4
+    letterSpacing: "0.1em"
   body:
-    fontFamily: "Spectral, serif"
-    fontSize: "17px"
+    fontFamily: "'Public Sans', sans-serif"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: "'Courier Prime', ui-monospace, monospace"
-    fontSize: "12px"
+    fontFamily: "'IBM Plex Mono', ui-monospace, monospace"
+    fontSize: "10px"
     fontWeight: 400
     letterSpacing: "0.08em"
 spacing:
@@ -45,32 +42,31 @@ spacing:
   lg: "20px"
   xl: "28px"
 components:
-  cartouche:
-    backgroundColor: "{colors.paper-raised}"
-    textColor: "{colors.ink}"
+  header-band:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
     typography: "{typography.display}"
-    padding: "20px 24px 34px"
-  legend-box:
+    padding: "20px 26px"
+  stat-tile:
     backgroundColor: "{colors.paper-raised}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    padding: "16px 20px"
-  compass-toggle:
+    padding: "14px 16px"
+  method-toggle:
     backgroundColor: "{colors.paper-raised}"
-    textColor: "{colors.ink}"
-    padding: "18px 20px"
+    textColor: "{colors.ink-soft}"
+    padding: "14px 16px"
   scale-bar:
     backgroundColor: "{colors.paper-raised}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.ink-soft}"
     typography: "{typography.label}"
-    padding: "14px 20px 18px"
+    padding: "14px 18px 18px"
   chart-plate:
     backgroundColor: "{colors.paper-raised}"
     textColor: "{colors.ink}"
     padding: "16px"
   alert:
-    backgroundColor: "{colors.vermillion-wash}"
-    textColor: "{colors.vermillion}"
+    backgroundColor: "{colors.rust-wash}"
+    textColor: "{colors.rust}"
     typography: "{typography.label}"
     padding: "10px 14px"
 ---
@@ -79,121 +75,121 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Admiralty Plate"**
+**Creative North Star: "The Factsheet"**
 
-Atlas renders each fiche as a plate out of a 19th-century Admiralty hydrographic survey — chart paper, depth soundings, a cartouche, a compass rose — because the product's own mechanism ("understand a model by manipulating it, not reading about it") is itself a navigation act. The thesis the build commits to is explicit in the code: *a fiche is a chart to navigate, not an article to scroll*. Everything visible is either an instrument (a real `<input type="radio">` or `<input type="range">` wearing cartographic skin) or a plate (a bordered rectangle of chart paper holding one piece of content) — never decoration with no function underneath.
+Atlas renders each fiche as a fund factsheet for a model — a dense header band, a row of ticking key figures, a compact chart, a footnote-weight source line — because the product's own mechanism ("understand a model by manipulating it, not reading about it") reads as a live instrument's own reporting sheet, not a styled blog post or a generic "ML explainer" hero-plus-cards page. This replaces the build's previous world (a 19th-century Admiralty hydrographic chart: cartouche, compass rose, isobath chart). That system is gone from the code; nothing below describes it.
 
-The world is deliberately restrained: one warm paper ground, one working color (the Prussian-blue depth family, which does real magnitude-encoding on the chart), and one accent (vermillion) held in reserve for exactly two things — the active/selected state and errors. The reading column (`.lasso-ridge-cours`) stays in a plain serif and is never costumed in the display caps; mode-read means the frame carries the world's identity while the prose itself stays calm and legible. Confirmed rejection, recorded directly in the shipped CSS and TSX comments: no kicker/eyebrow line is ever placed above a heading — the plate number that would tempt that placement is deliberately stamped in the cartouche's corner instead, like a chart's catalogue reference, never introducing the `h1`.
+The palette is deliberately four roles and no fifth: a warm paper ground, ink-navy carrying every structural element (nav rail, header bands, headings, body text), teal as the single positive/converged/active signal, and rust as the single attention/cours-léger/error signal. One disciplined borrowing survives from the exploration that didn't become the world: the market-data-ticker direction's signature move — continuous live remap plus an always-visible live readout, with a post-change highlight hold — was carried into the factsheet by explicit request and is now the system's own signature interaction (`TickValue`), not a second world's costume. The one-numeral-face convention carries over unchanged from the previous system: every number, tabular figure, and small-caps structural label renders in the monospace data face, never the display or body face.
 
 **Key Characteristics:**
-- Flat chart-paper ground with a faint graticule grid behind all content — no shadows anywhere.
-- Prussian-blue depth tints encode real magnitude (chart line color, area-fill depth); vermillion is rationed to active/selected/error only.
-- Three self-hosted faces, each with one job: Cinzel (engraved caps, structural labels only), Spectral (the calm reading column), Courier Prime (every numeral, coordinate, and tick).
-- Every interactive-looking device — compass rose, scale-bar — is a skinned native control (radio, range), never a div-only fake.
-- Zero border-radius; every container is a sharp-cornered plate, bordered single or double rule.
+- Flat chart-paper ground, no shadows, no border-radius anywhere (`border-radius: 0` is explicit in the one place a native thumb needed resetting).
+- Four UI chrome roles only (paper, ink-navy, teal, rust); a separate categorical chart/cluster palette extends teal to graduated tints plus rust as a 5th series, kept distinct from the chrome roles.
+- Three self-hosted faces, each with one job: Newsreader (display — titles, header bands), Public Sans (body prose, the course column), IBM Plex Mono (every number, tabular figure, and small-caps label).
+- Every live-computed number ticks in and holds a highlight on change (`TickValue`); native range inputs already remap dependent visuals continuously while dragging, not only on release.
+- A full-fill active state on the sidebar (`background: var(--teal)`), not a one-sided border accent — the craft floor's one-sided-bar ban is honored by construction, not by exception.
 
 ## Colors
 
-Pale chart-paper and ink carry the page; the Prussian-blue family is the system's one working color, doing real encoding rather than decorating; vermillion is the single, strictly-rationed signal color.
+Paper and ink-navy carry the page; teal and rust are each rationed to exactly one signal role — nothing decorative, nothing resting.
 
 ### Primary
-- **Admiralty Deep** (`#173a56`): the deepest/strongest line on the regularization-path chart and the compass rose's L2 (Ridge) bearing; also body link color (`a`).
-- **Channel Blue** (`#2e6090`): mid-depth chart line, scrollbar thumb, text-selection background — the blue most often seen at rest.
-- **Shoal Pale** (`#8fb6cf`): the palest depth tint, used for the lightest chart line/area-fill band.
-- **Chart Channel** (`#5d87a8`) / **Chart Slate** (`#436e8f`): two intermediate tints that extend the three CSS-level depth tones into the chart canvas's five-line cycle (`CHART_LINES` in `RegularizationPathChart.tsx`) — ECharts renders to `<canvas>` and cannot resolve CSS custom properties, so these live as literal hex constants kept in sync with the palette by hand.
+- **Ink Navy** (`#1c2430`): all structure — nav rail background, header-band background, `h1`/`h2` color, body text, focus-adjacent chrome. The one neutral doing double duty as the system's only "ink."
 
 ### Secondary
-- **Chart Vermillion** (`#a9382b`): reserved strictly for the active/selected state (compass-toggle active label, legend-box active item, scale-bar's current value, range-input thumb, the selected-alpha `markLine` on the chart) and for errors (`[role="alert"]`, form validation). Never used decoratively or for a resting state.
-- **Vermillion Wash** (`#a9382b1a`): the same accent at low opacity, used only as the alert background tint.
+- **Teal** (`#2f6f5e`): the single positive/converged/active signal — the nav rail's active-item full-fill, the "fiche complète" status chip, the tick-in highlight hold on a changed value, link color, and the chart's primary data-series family (graduated tints below).
+- **Rust** (`#b5482f`): the single attention/cours-léger/error signal — the "cours léger" status chip, the range-input thumb and its live-value readout, `[role="alert"]`, focus-visible outlines, and the chart's selected-alpha marker line.
 
 ### Neutral
-- **Chart Paper** (`#f1eee3`): the page ground (`body` background); the graticule grid is drawn directly onto it.
-- **Vellum Panel** (`#f8f6ee`): the slightly lighter, slightly warmer surface every plate/box/panel sits on (`--paper-raised`) — the one tonal step the system uses to lift content off the page without a shadow.
-- **Survey Ink** (`#1c1a16`): primary text and every structural border.
-- **Soft Ink** (`#1c1a16b3`): secondary text — the cartouche's italic thesis line.
-- **Graticule Rule** (`#1c1a1640`): the faint grid lines behind the whole page and the dashed dividers inside the live-result list.
-- **Rule Strong** (`#1c1a16cc`): the stronger single-rule border used under legend/cours headers and around most plates.
+- **Paper** (`#f4f2ec`): the page ground (`body` background).
+- **Paper Raised** (`#ffffff`): every plate/panel surface (header band aside) sits on this — the one tonal lift the system uses in place of a shadow.
+- **Ink Soft** (`#1c2430b0`): secondary text — section labels, captions, meta text in the header band.
+- **Rule** (`#1c243024`) / **Rule Strong** (`#1c243040`): the faint and the stronger single-rule borders used around every plate and under section labels.
+
+### Chart / Cluster Categorical Palette (distinct from the 4 chrome roles)
+A separate set reused for data-series and cluster identity, not for UI chrome: `#1f4f43`, `#2f6f5e` (= Teal), `#4f9484`, `#7bb8aa`, and `#b5482f` (= Rust, as the 5th series/cluster color) — see `CLUSTER_COLORS` in `Unsupervised.tsx` and `CHART_LINES`/`CHART_MARK` in `RegularizationPathChart.tsx`. Cluster identity also carries in marker shape (`ShapeMark`: circle/square/triangle/diamond/cross), so two tints that read close are still distinguishable without color.
 
 ### Named Rules
-**The Reserved Signal Rule.** Vermillion marks the active/selected state and errors, and nothing else — not a resting accent, not a hover color, not a decorative highlight. Its rarity is what makes the active state legible at a glance.
+**The Four-Role Rule.** The UI chrome uses exactly four colors — paper, ink-navy, teal, rust — and no fifth accent. A new surface introducing a fifth UI color is a drift from the system, not an extension of it.
 
-**The Working Color Rule.** The Prussian-blue family is not a brand accent; it is doing real magnitude-encoding (the chart's line colors and graduated area-fill depth) wherever it appears. A new surface may not introduce a blue that doesn't correspond to an actual value or depth being encoded.
+**The Reserved Signal Rule.** Teal marks positive/converged/active states; rust marks attention/cours-léger/error states. Neither is ever a resting accent, a hover color, or decoration — their rarity is what makes the signal legible.
 
 ## Typography
 
-**Display Font:** Cinzel (with serif fallback) — engraved Roman capitals.
-**Body Font:** Spectral (with serif fallback) — the calm reading column.
-**Label/Mono Font:** Courier Prime (with ui-monospace, monospace fallback) — the data/measurement register.
+**Display Font:** Newsreader (with serif fallback) — fiche titles and header bands. (Swapped in mid-build from Fraunces after a design-quality check flagged Fraunces as an overused AI-default display face; Newsreader is the current and only display face in the build.)
+**Body Font:** Public Sans (with sans-serif fallback) — the course-reading column.
+**Label/Mono Font:** IBM Plex Mono (with ui-monospace, monospace fallback) — the data register.
 
-**Character:** An engraved cartographic caps face paired with a legible literary serif and a typewriter data face — the three never substitute for one another. Display caps are structural (titles, legends, plate labels), the serif is for reading, and the monospace face is reserved for anything that is a number, coordinate, or measured value.
+**Character:** A literary serif display paired with a calm sans body and a typewriter-mono data face; the three never substitute for one another.
 
 ### Hierarchy
-- **Display** (600, `clamp(28px, 3.4vw, 40px)`, line-height 1.2, letter-spacing 0.01em, uppercase): the cartouche's `h1` — the fiche's title, appearing exactly once per page.
-- **Headline** (600, 18px, line-height 1.2, letter-spacing 0.08em, uppercase): `h2` — section headers (Cours, Légende) and any `legend` element.
-- **Body** (400, 17px, line-height 1.6): the reading column's paragraphs, capped at 68ch (`--measure`) so a line never runs the full width of a wide plate.
-- **Label** (400, 11–13px, letter-spacing 0.08–0.14em, uppercase, Courier Prime): plate titles, legend-box items, scale-bar values, compass-option labels, data-row values, tick labels — anything on the data/measurement register.
+- **Display** (600, `clamp(26px, 3vw, 36px)`, line-height 1.2, letter-spacing -0.01em): the header band's `h1` — the fiche title.
+- **Headline** (600, 11px, letter-spacing 0.1em, uppercase, IBM Plex Mono): `h2` — section labels (not a display-face headline; the build renders every `h2` in the data face at small size).
+- **Body** (400, 16px, line-height 1.6): the course column's paragraphs, capped at 68ch (`--measure`).
+- **Label** (400, 10–13px, letter-spacing 0.06–0.1em, uppercase, IBM Plex Mono): status chips, stat-tile labels and values, scale-bar values, plate titles, data-panel labels, footnote text.
 
 ### Named Rules
-**The Caps-For-Instruments Rule.** Cinzel uppercase is reserved for structural labels (titles, section headers, legends) and never appears in running prose. The reading column stays in Spectral at all times — mode-read means the frame is costumed, the content is not.
-
-**The One Numeral Face Rule.** Every number, coordinate, tick, and measured value on the page renders in Courier Prime, never in the display or body face — a visitor should be able to tell at a glance which text is data versus prose versus structure.
+**The One Numeral Face Rule.** Every number, tabular figure, and small-caps structural label renders in IBM Plex Mono, never in the display or body face — carried over unchanged from the previous system.
 
 ## Layout
 
-A single-column page shell (`#root`, max-width 1320px, centered, `clamp(20px, 4vw, 48px)` side padding) holds a vertical stack of plates with a consistent 28px gap (`.lasso-ridge-page`). Within that stack, two-column header rows (`.chart-header`, `minmax(280px, 420px) 1fr`) pair the cartouche with the legend box, and separately the compass toggle with the alpha scale-bar; both collapse to one column under 760px. A faint graticule grid (64px cells, drawn with `repeating-linear-gradient` at 1px lines) sits behind the entire page as a structural backdrop, not a decorative texture — it is present whether or not any content plate sits over it. Internal spacing is modest and consistent: 6–8px for tight list/option gaps, 16–20px for a plate's internal padding, 28px between major page sections.
+A single-column page shell (`#root`, max-width 1320px, centered) sits beside a sticky dark ink-navy sidebar rail (`.sidebar`, 240px); the rail and main canvas stack vertically under 820px width rather than side-by-side. Within a fiche, a vertical stack of plates holds a 26px gap (`.fiche-page`); a `.chart-header` two-column grid (`minmax(240px, 360px) 1fr`) pairs narrower controls with wider chart plates, collapsing to one column under 760px. The header band runs full-width at the top of the page in place of a hero. Internal spacing is modest: 14–18px for stat-tile and scale-bar padding, 16–20px for a plate's internal padding, 26–28px between major page sections.
 
 ## Elevation & Depth
 
-This system is flat by design — there is no shadow vocabulary anywhere in the build. Depth is conveyed two other ways: a border-weight hierarchy (a double rule, `border: 2px double`, marks the cartouche as the page's single most important plate; every other plate uses a single 1px rule; a dashed rule marks the live-result list's internal dividers) and, on the charts specifically, graduated area-fill tints under each line (`areaStyle.opacity` increasing slightly per line in `RegularizationPathChart.tsx`) that encode which line sits "deeper." Surfaces are only ever lifted by one tonal step, from chart paper (`#f1eee3`) to the slightly lighter vellum panel (`#f8f6ee`) — never by a shadow.
+Flat by construction — no `box-shadow` appears anywhere in the build. Depth is carried by a single tonal step (paper `#f4f2ec` to paper-raised `#ffffff`) and by border weight (1px rule vs. dashed divider in the live-result list), never by a cast shadow.
 
 ### Named Rules
-**The Flat Plate Rule.** No `box-shadow` appears anywhere in the system. Depth is drawn with border weight (double vs. single vs. dashed rule) and, on charts, graduated area-fill opacity — never with a cast shadow.
+**The Flat Plate Rule.** No `box-shadow` appears anywhere in the system. Depth is drawn with a one-step tonal lift and border weight only.
 
 ## Shapes
 
-Zero border-radius throughout — no rounded corner appears anywhere in the stylesheet. Every container is a sharp rectangular plate bordered in ink: 2px double for the cartouche, 1px solid for every other box (legend, compass-toggle, scale-bar, chart-plate, data-panel, live-result-panel). The one deliberate silhouette exception is the compass rose itself (an SVG, not a CSS shape) and the triangular range-input thumb, built from CSS border-triangles rather than a radius or a bitmap.
+Zero border-radius throughout. The only `border-radius` declaration in the stylesheet is an explicit `border-radius: 0` resetting a native range-input thumb to a sharp rectangle — confirming the rule rather than exempting anything from it. Every plate, chip, and tile is a sharp rectangle bordered in a single rule.
 
 ### Named Rules
-**The Square Corner Rule.** No `border-radius` is used anywhere in the build. A rounded corner on any new component would be the first one in the system and should not be introduced without a direction change.
+**The Square Corner Rule.** No rounded corner appears anywhere in the build. A rounded corner on any new component would be the first one in the system and should not be introduced without a direction change.
 
 ## Components
 
-Every component here either wraps a real native form control in cartographic skin, or is a bordered chart-paper plate holding one piece of content. Nothing is purely decorative chrome.
+### Header Band (signature component)
+The factsheet masthead replacing a generic hero (`HeaderBand` in `FicheHeader.tsx`): a full-width ink-navy band holding the fiche `h1` in white, an optional italic thesis line, and a right-aligned meta cluster — a session tag plus a `.status-chip` reading "Fiche complète" (teal wash) or "Cours léger" (rust wash).
 
-### Cartouche (signature component)
-The title block that replaces a generic hero. A double-ruled plate (`border: 2px double var(--ink)`) on the vellum surface, holding the fiche's `h1` and an italic one-line thesis. A plate/fiche number is stamped in the bottom-right corner (`position: absolute`, 10px Courier Prime, uppercase, `--blue-deep`) as a catalogue reference — deliberately never positioned as a kicker above the `h1`; the codebase comments call this out explicitly as a craft-floor distinction, not a stylistic preference.
+### TickValue (signature component)
+The build's one signature interaction (`TickValue` in `FicheHeader.tsx`): wraps every live-computed number, keyed on its own value so a value change forces a React remount, which retriggers the `tick-in`/`tick-hold` CSS animation (index.css) — a 0.28s roll-in followed by a 1.1s teal-wash highlight hold that fades to transparent. Disabled under `prefers-reduced-motion: reduce`. A value that changes never snaps silently.
 
-### Legend Box (signature component)
-Wayfinding in place of a feature list: a single-rule plate restating the fiche's fixed five-element gabarit (Cours, Implémentation, Schéma, Exemple dynamique, Données réelles) as a flat, comma-less list. The element the visitor is currently exercising is marked `data-active="true"`, which turns it vermillion and bold (700) — the legend's only use of the accent.
+### Stat Tiles
+The factsheet's key-figures row (`.stat-tiles`/`.stat-tile`): a flex row of bordered paper-raised tiles, each with a small-caps label, a bold 24px IBM Plex Mono value (optionally tinted teal for a positive reading or rust for a negative one via `.val.pos`/`.val.neg`), and a caption line. Used on all 6 fiches.
 
-### Compass Toggle (signature component)
-The Ridge/LASSO method switch: a `fieldset` of two real `<input type="radio">`s, visually fronted by an SVG compass rose whose needle (two crossed diamonds, vermillion for L1/LASSO, Admiralty Deep for L2/Ridge) rotates 90° at rest between methods. Only a 90° turn is meaningful — the shape is point-symmetric, so a 180° turn is a visual no-op; this was a shipped defect, fixed, and the CSS comment records why 90° is the only correct value.
+### Method Toggle
+A plain segmented control (`.method-toggle`/`.segmented`, `MethodToggle` in `LassoRidge.tsx`): two radio inputs whose labels form a visual tab pair, the active one filled teal. The input itself covers its whole label (`position: absolute; inset: 0; opacity: 0`) so a click anywhere in the segment hits a real form control, not a label-forwarding decoy.
 
-### Scale Bar (signature component, canonical input)
-The alpha control redrawn as a chart's linear scale rather than a generic slider: a native `<input type="range">` with its track replaced by tick marks (`repeating-linear-gradient`) and its thumb replaced by a vermillion CSS-triangle marker (`border-top` triangle, no radius, no native thumb silhouette). The current value is echoed in Courier Prime, vermillion, bold, to its right — the only other accent use besides the legend box and the compass toggle.
+### Scale Bar
+A native `<input type="range">` with its own live readout to the right in rust, bold, IBM Plex Mono (`.scale-bar .scale-label .value`). The thumb is a flat rust square (`border-radius: 0` explicit), not a native roundel. Dragging remaps dependent tiles and the chart continuously, not only on release — confirmed in the finish review as native behavior needing no extra wiring.
 
-### Chart Plate (canonical container)
-The frame around every chart or diagram: a single-rule vellum plate with a Courier Prime, uppercase, 11px title bar (`"Fig. 1 — …"`) across the top, bottom-ruled, and a padded body underneath. Used identically for the constraint-region SVG diagram and the regularization-path ECharts canvas, so both read as plates in the same atlas rather than two different widget styles.
+### Chart Plate
+The frame around every chart or diagram (`.chart-plate`): a single-rule paper-raised plate with an IBM Plex Mono, uppercase, 11px title bar across the top, bottom-ruled, and a padded body underneath.
 
-### Alert
-A single-rule, vermillion-on-wash banner (`[role="alert"]`, 1px solid vermillion border, `#a9382b1a` background, vermillion text, Courier Prime 13px). Used for every failure state (engine error, CSV validation error, dataset error, live-calculation error) — the only place vermillion appears outside the active-state uses above, and the error convention called for explicitly in PRODUCT.md's "never leave the visitor without feedback" principle.
+### Data Panel
+The dataset-source selector (`.data-panel`): a single-rule plate holding a radio `fieldset` plus a file input, both in IBM Plex Mono, with rust `accent-color` on the radios.
 
-### Data Panel (canonical input group)
-The dataset-source selector: a single-rule plate holding a radio `fieldset` (Synthétique / Diabetes / CSV importé) plus a file input, both in Courier Prime with vermillion `accent-color` on the radios — the same native-control-plus-skin pattern as the scale bar and compass toggle, applied to a plain form rather than a custom chart control.
+### Footnote
+The factsheet's small-print source citation (`.footnote`): bordered-top, IBM Plex Mono, uppercase, set apart from body prose rather than folded into a paragraph. Used site-wide.
+
+### Navigation (sidebar rail)
+Dark ink-navy rail, sticky, 240px. Nav links are plain text at rest; the active link gets a full `background: var(--teal)` fill plus white bold text — not a one-sided border accent.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** reserve vermillion (`#a9382b`) strictly for the active/selected state and for errors — never for a resting or hover treatment.
-- **Do** let the Prussian-blue family encode real magnitude (chart line color, area-fill depth) wherever it's used; it is a working color, not a brand accent.
-- **Do** back every custom-looking control (compass rose, scale-bar triangle thumb) with a real native input underneath (`<input type="radio">`, `<input type="range">`) — never a div-only fake control.
-- **Do** label chart lines at their own end (the isobath convention: `endLabel` per series) instead of a swatch legend, and resolve end-label collisions with `labelLayout: { moveOverlap: "shiftY" }` rather than hand-rolled positioning.
-- **Do** stamp supplementary metadata (a plate or fiche number) as an absolutely-positioned corner stamp, in Courier Prime, never above the heading it accompanies.
-- **Do** keep the reading column (`.lasso-ridge-cours`) in Spectral at body size, even though the rest of the page is costumed in display caps and chart-paper borders.
+- **Do** keep the UI chrome to exactly four colors (paper, ink-navy, teal, rust) — the Four-Role Rule.
+- **Do** reserve teal for positive/converged/active states and rust for attention/cours-léger/error states; never as a resting or hover-only treatment.
+- **Do** render every number, tabular figure, and small-caps structural label in IBM Plex Mono — the One Numeral Face Rule.
+- **Do** wrap a live-computed value in `TickValue`, keyed on the value itself, so every change rolls in and holds a highlight rather than snapping silently.
+- **Do** mark the active nav-link state with a full background fill, not a one-sided border accent.
+- **Do** let a cluster/chart categorical palette extend teal to graduated tints plus rust as a 5th series, kept distinct from the 4 UI chrome roles, and pair it with marker shape (not color alone) when identity must survive close tints.
 
 ### Don't:
-- **Don't** place a kicker or eyebrow line above any heading. The craft floor bans this pattern outright; this build's plate-number metadata is deliberately a corner stamp instead — never promote the banned pattern into a system rule even where a corner-stamp-style use case tempts it.
-- **Don't** add a `box-shadow` or any elevation lift anywhere; the system is flat by construction, and depth is carried by border weight and chart area-fill opacity instead.
-- **Don't** add a `border-radius` to any container; every plate in the build is a sharp rectangle, and a rounded corner would be the first exception.
-- **Don't** rotate the compass rose a full 180° between methods — the shape is point-symmetric, so a 180° turn renders identically to 0° and silently breaks the control's one job. Only 90° is correct.
-- **Don't** introduce an icon-font glyph or a generic icon-library import. The compass rose and the constraint-region diagram are both hand-drawn inline SVG using direct paths/`currentColor`, not an icon set.
+- **Don't** introduce a fifth UI chrome color. A new accent is drift, not extension.
+- **Don't** add a `box-shadow` or a rounded corner anywhere; the system is flat and sharp-cornered by construction (the one `border-radius: 0` in the build exists only to flatten a native control, confirming rather than breaking the rule).
+- **Don't** place a kicker or eyebrow line above any heading — not observed in this build, and not to be introduced; the header band's session tag and status chip sit beside the title, never above it as a kicker.
+- **Don't** reintroduce any element of the previous hydrographic-chart world (cartouche, legend-box, compass-rose toggle, isobath/no-legend chart convention, graticule background, Cinzel/Spectral/Courier Prime, the Prussian-blue/vermillion palette) — it has been fully replaced and none of it exists in the current code.
+- **Don't** treat the donated market-data-ticker interaction (continuous remap, live readout, highlight hold) as a second world's costume riding alongside the factsheet. It is now the factsheet's own signature move, owned by one world.

@@ -8,6 +8,7 @@ import {
   principalComponent,
 } from "../lib/demos/unsupervised";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { HeaderBand, TickValue } from "../components/FicheHeader";
 
 // Variance-maximization objective PC1 solves (S06_IML.pdf, "PC1 maximizes
 // the variance of the projection"), the resulting eigen-relation and
@@ -36,7 +37,7 @@ const REGIME_MODEL_HTML = katex.renderToString(
 /** The "cours" section: unsupervised learning without a target, PCA on the yield curve, k-means on industries, regime detection (S06_IML.pdf, parts A-D). */
 function CoursSection(): JSX.Element {
   return (
-    <section className="pipeline-cours" aria-label="Cours">
+    <section className="fiche-cours" aria-label="Cours">
       <h2>Cours</h2>
       <p>
         Jusqu&apos;ici (sessions 2 à 5), chaque modèle avait une cible <code>y</code> et une erreur à mesurer hors
@@ -179,7 +180,7 @@ function PcaDiagram(): JSX.Element {
         y1={toPy(minorStart[1])}
         x2={toPx(minorEnd[0])}
         y2={toPy(minorEnd[1])}
-        stroke="var(--blue-deep)"
+        stroke="var(--teal)"
         strokeWidth={1.5}
         strokeDasharray="5 4"
       />
@@ -188,13 +189,13 @@ function PcaDiagram(): JSX.Element {
         y1={toPy(majorStart[1])}
         x2={toPx(majorEnd[0])}
         y2={toPy(majorEnd[1])}
-        stroke="var(--vermillion)"
+        stroke="var(--rust)"
         strokeWidth={2.5}
       />
-      <text x={toPx(majorEnd[0]) + 6} y={toPy(majorEnd[1])} fontSize="11" fill="var(--vermillion)">
+      <text x={toPx(majorEnd[0]) + 6} y={toPy(majorEnd[1])} fontSize="11" fill="var(--rust)">
         PC1
       </text>
-      <text x={toPx(minorEnd[0]) + 6} y={toPy(minorEnd[1])} fontSize="11" fill="var(--blue-deep)">
+      <text x={toPx(minorEnd[0]) + 6} y={toPy(minorEnd[1])} fontSize="11" fill="var(--teal)">
         PC2
       </text>
     </svg>
@@ -211,12 +212,37 @@ const DEFAULT_CORRELATION = 0.7;
 type ScatterProps = {
   points: Array<[number, number]>;
   colors?: string[];
+  shapes?: number[];
   markers?: Array<[number, number]>;
   axis?: { mean: [number, number]; direction: [number, number] } | null;
 };
 
+/**
+ * One SVG mark per shape index — so cluster identity survives even where
+ * two cluster colors read close to each other at a glance, not hue alone.
+ */
+function ShapeMark({ shape, x, y, r, fill }: { shape: number; x: number; y: number; r: number; fill: string }): JSX.Element {
+  switch (shape % 5) {
+    case 1:
+      return <rect x={x - r} y={y - r} width={r * 2} height={r * 2} fill={fill} fillOpacity={0.8} />;
+    case 2:
+      return <polygon points={`${x},${y - r * 1.2} ${x - r * 1.1},${y + r} ${x + r * 1.1},${y + r}`} fill={fill} fillOpacity={0.8} />;
+    case 3:
+      return <polygon points={`${x},${y - r * 1.3} ${x + r * 1.3},${y} ${x},${y + r * 1.3} ${x - r * 1.3},${y}`} fill={fill} fillOpacity={0.8} />;
+    case 4:
+      return (
+        <g stroke={fill} strokeWidth={2} strokeOpacity={0.85}>
+          <line x1={x - r} y1={y} x2={x + r} y2={y} />
+          <line x1={x} y1={y - r} x2={x} y2={y + r} />
+        </g>
+      );
+    default:
+      return <circle cx={x} cy={y} r={r} fill={fill} fillOpacity={0.75} />;
+  }
+}
+
 /** Auto-scaled 2D scatter, with an optional principal-axis line and/or marker points — recomputed from live data, never a precomputed illustration. */
-function Scatter({ points, colors, markers, axis }: ScatterProps): JSX.Element {
+function Scatter({ points, colors, shapes, markers, axis }: ScatterProps): JSX.Element {
   const width = 440;
   const height = 360;
   const margin = { top: 16, right: 16, bottom: 16, left: 16 };
@@ -254,7 +280,14 @@ function Scatter({ points, colors, markers, axis }: ScatterProps): JSX.Element {
   return (
     <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }} aria-hidden="true">
       {points.map(([x, y], i) => (
-        <circle key={`${x}-${y}-${i}`} cx={toPx(x)} cy={toPy(y)} r={3.5} fill={colors ? colors[i] : "var(--ink)"} fillOpacity={0.75} />
+        <ShapeMark
+          key={`${x}-${y}-${i}`}
+          shape={shapes ? shapes[i] : 0}
+          x={toPx(x)}
+          y={toPy(y)}
+          r={3.5}
+          fill={colors ? colors[i] : "var(--ink)"}
+        />
       ))}
       {axisLine && (
         <line
@@ -262,7 +295,7 @@ function Scatter({ points, colors, markers, axis }: ScatterProps): JSX.Element {
           y1={toPy(axisLine.y1)}
           x2={toPx(axisLine.x2)}
           y2={toPy(axisLine.y2)}
-          stroke="var(--vermillion)"
+          stroke="var(--rust)"
           strokeWidth={2.5}
         />
       )}
@@ -286,8 +319,10 @@ const KMEANS_MAX_ITERATIONS = 50;
 const K_OPTIONS = [2, 3, 4, 5];
 const DEFAULT_K = 4;
 
-// Distinguishable colors for up to 5 clusters, drawn from the page's own palette.
-const CLUSTER_COLORS = ["var(--ink)", "var(--vermillion)", "var(--blue-deep)", "var(--blue-mid)", "var(--blue-pale)"];
+// Distinguishable colors for up to 5 clusters — the same graduated teal
+// family RegularizationPathChart uses for multi-series data, so cluster
+// identity reads as data, not as UI chrome (which stays to ink/teal/rust).
+const CLUSTER_COLORS = ["#1f4f43", "#2f6f5e", "#4f9484", "#7bb8aa", "#b5482f"];
 
 function computeWcss(points: Array<[number, number]>, centroids: Array<[number, number]>, assignments: number[]): number {
   let total = 0;
@@ -324,8 +359,8 @@ export default function Unsupervised(): JSX.Element {
   const pointColors = useMemo(() => assignments.map((a) => CLUSTER_COLORS[a % CLUSTER_COLORS.length]), [assignments]);
 
   return (
-    <div className="pipeline-page">
-      <h1>PCA, k-means &amp; détection de régimes (Session 6)</h1>
+    <div className="fiche-page">
+      <HeaderBand title="PCA, k-means & détection de régimes" session="Session 6" status="cours-leger" />
 
       <CoursSection />
 
@@ -336,7 +371,7 @@ export default function Unsupervised(): JSX.Element {
         </div>
       </div>
 
-      <section aria-label="Exemple dynamique — PCA" className="pipeline-demo">
+      <section aria-label="Exemple dynamique — PCA" className="fiche-demo">
         <h2>Exemple dynamique — analyse en composantes principales</h2>
         <p>
           {PCA_N} points dont les deux coordonnées partagent un facteur commun pondéré par la corrélation choisie.
@@ -349,7 +384,9 @@ export default function Unsupervised(): JSX.Element {
           <div className="scale-bar" style={{ flex: "1 1 240px" }}>
             <div className="scale-label">
               <label htmlFor="pca-correlation">Corrélation</label>
-              <span className="value">{correlation.toFixed(2)}</span>
+              <span className="value">
+                <TickValue>{correlation.toFixed(2)}</TickValue>
+              </span>
             </div>
             <input
               id="pca-correlation"
@@ -370,17 +407,17 @@ export default function Unsupervised(): JSX.Element {
           </div>
         </div>
 
-        <div className="live-result-panel">
-          <ul>
-            <li>
-              <span>Variance expliquée par PC1</span>
-              <span data-testid="pca-explained-variance">{(pc.explainedVarianceRatio * 100).toFixed(1)}%</span>
-            </li>
-          </ul>
+        <div className="stat-tiles">
+          <div className="stat-tile">
+            <div className="lbl">Variance expliquée par PC1</div>
+            <div className="val" data-testid="pca-explained-variance">
+              <TickValue>{(pc.explainedVarianceRatio * 100).toFixed(1)}%</TickValue>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section aria-label="Exemple dynamique — k-means" className="pipeline-demo">
+      <section aria-label="Exemple dynamique — k-means" className="fiche-demo">
         <h2>Exemple dynamique — k-means</h2>
         <p>
           {TRUE_CLUSTERS_COUNT * POINTS_PER_CLUSTER} points organisés en {TRUE_CLUSTERS_COUNT} groupes bien séparés.
@@ -406,25 +443,27 @@ export default function Unsupervised(): JSX.Element {
         <div className="chart-plate">
           <div className="plate-title">Fig. 3 — Points colorés par groupe assigné et centroïdes (k={k})</div>
           <div className="plate-body">
-            <Scatter points={kmeansPoints} colors={pointColors} markers={centroids} />
+            <Scatter points={kmeansPoints} colors={pointColors} shapes={assignments} markers={centroids} />
           </div>
         </div>
 
-        <div className="live-result-panel">
-          <ul>
-            <li>
-              <span>Somme des carrés intra-groupe (WCSS)</span>
-              <span data-testid="kmeans-wcss">{wcss.toFixed(1)}</span>
-            </li>
-            <li>
-              <span>Nombre de groupes</span>
-              <span data-testid="kmeans-k">{k}</span>
-            </li>
-          </ul>
+        <div className="stat-tiles">
+          <div className="stat-tile">
+            <div className="lbl">Somme des carrés intra-groupe (WCSS)</div>
+            <div className="val" data-testid="kmeans-wcss">
+              <TickValue>{wcss.toFixed(1)}</TickValue>
+            </div>
+          </div>
+          <div className="stat-tile">
+            <div className="lbl">Nombre de groupes</div>
+            <div className="val" data-testid="kmeans-k">
+              <TickValue>{k}</TickValue>
+            </div>
+          </div>
         </div>
       </section>
 
-      <p>
+      <p className="footnote">
         Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 6.
       </p>
     </div>

@@ -12,6 +12,7 @@ import {
 } from "../lib/demos/regression";
 import { createRng, gaussian } from "../lib/rng";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { HeaderBand, TickValue } from "../components/FicheHeader";
 
 // OLS normal equation (S02_IML.pdf, "OLS: empirical risk minimisation with
 // squared loss") and the logistic link function (S02_IML.pdf, "The logistic
@@ -89,7 +90,7 @@ function generateOverlappingLogisticDataset(
 /** The "cours" section: OLS, its assumptions, factor vs. predictive regressions, and logistic regression (S02_IML.pdf). */
 function CoursSection(): JSX.Element {
   return (
-    <section className="pipeline-cours" aria-label="Cours">
+    <section className="fiche-cours" aria-label="Cours">
       <h2>Cours</h2>
       <p>
         Le modèle linéaire s&apos;écrit <code>y = Xβ + ε</code>, où <code>X</code> inclut une colonne de 1 (l&apos;
@@ -172,7 +173,7 @@ function SigmoidDiagram(): JSX.Element {
       {/* Reference line at p=0.5, z=0. */}
       <line x1={toPx(0)} y1={margin.top} x2={toPx(0)} y2={height - margin.bottom} stroke="currentColor" strokeOpacity={0.25} />
 
-      <path d={path} fill="none" stroke="var(--vermillion)" strokeWidth={2} />
+      <path d={path} fill="none" stroke="var(--rust)" strokeWidth={2} />
 
       <text x={margin.left} y={toPy(0) - 6} fontSize="10" fill="currentColor">
         p = 0
@@ -216,7 +217,7 @@ function LinearChart({ x, y, coefs }: LinearChartProps): JSX.Element {
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }} aria-hidden="true">
-      <path d={linePath} fill="none" stroke="var(--vermillion)" strokeWidth={2} />
+      <path d={linePath} fill="none" stroke="var(--rust)" strokeWidth={2} />
       {x.map((xi, i) => (
         <circle key={`${xi}-${y[i]}`} cx={toPx(xi)} cy={toPy(y[i])} r={3.5} fill="var(--ink)" />
       ))}
@@ -263,19 +264,19 @@ function LogisticChart({ x, classes, coefs }: LogisticChartProps): JSX.Element {
           y1={margin.top}
           x2={toPx(boundaryX)}
           y2={height - margin.bottom}
-          stroke="var(--blue-deep)"
+          stroke="var(--teal)"
           strokeWidth={1.5}
           strokeDasharray="4 3"
         />
       )}
-      <path d={curvePath} fill="none" stroke="var(--vermillion)" strokeWidth={2} />
+      <path d={curvePath} fill="none" stroke="var(--rust)" strokeWidth={2} />
       {x.map((xi, i) => (
         <circle
           key={`${xi}-${classes[i]}-${i}`}
           cx={toPx(xi)}
           cy={toPy(classes[i])}
           r={3}
-          fill={classes[i] === 1 ? "var(--blue-deep)" : "var(--ink)"}
+          fill={classes[i] === 1 ? "var(--teal)" : "var(--ink)"}
           fillOpacity={0.6}
         />
       ))}
@@ -334,8 +335,8 @@ export default function Regression(): JSX.Element {
   }, [logisticTest, logisticCoefs]);
 
   return (
-    <div className="pipeline-page">
-      <h1>Régression linéaire &amp; logistique (Session 2)</h1>
+    <div className="fiche-page">
+      <HeaderBand title="Régression linéaire & logistique" session="Session 2" status="cours-leger" />
 
       <CoursSection />
 
@@ -346,7 +347,7 @@ export default function Regression(): JSX.Element {
         </div>
       </div>
 
-      <section aria-label="Exemple dynamique — régression linéaire (OLS)" className="pipeline-demo">
+      <section aria-label="Exemple dynamique — régression linéaire (OLS)" className="fiche-demo">
         <h2>Exemple dynamique — régression linéaire (OLS)</h2>
         <p>
           {LINEAR_N} points générés par <code>y = 1 + 2x + bruit</code>. Déplacez le curseur de bruit : le jeu de
@@ -358,7 +359,9 @@ export default function Regression(): JSX.Element {
           <div className="scale-bar" style={{ flex: "1 1 240px" }}>
             <div className="scale-label">
               <label htmlFor="ols-noise">Bruit (écart-type)</label>
-              <span className="value">{noiseStd.toFixed(2)}</span>
+              <span className="value">
+                <TickValue>{noiseStd.toFixed(2)}</TickValue>
+              </span>
             </div>
             <input
               id="ols-noise"
@@ -379,21 +382,23 @@ export default function Regression(): JSX.Element {
           </div>
         </div>
 
-        <div className="live-result-panel">
-          <ul>
-            <li>
-              <span>Intercept estimé (β̂₀)</span>
-              <span data-testid="ols-intercept">{olsCoefs[0].toFixed(4)}</span>
-            </li>
-            <li>
-              <span>Pente estimée (β̂₁)</span>
-              <span data-testid="ols-slope">{olsCoefs[1].toFixed(4)}</span>
-            </li>
-          </ul>
+        <div className="stat-tiles">
+          <div className="stat-tile">
+            <div className="lbl">Intercept estimé (β̂₀)</div>
+            <div className="val" data-testid="ols-intercept">
+              <TickValue>{olsCoefs[0].toFixed(4)}</TickValue>
+            </div>
+          </div>
+          <div className="stat-tile">
+            <div className="lbl">Pente estimée (β̂₁)</div>
+            <div className="val" data-testid="ols-slope">
+              <TickValue>{olsCoefs[1].toFixed(4)}</TickValue>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section aria-label="Exemple dynamique — régression logistique" className="pipeline-demo">
+      <section aria-label="Exemple dynamique — régression logistique" className="fiche-demo">
         <h2>Exemple dynamique — régression logistique</h2>
         <p>
           {LOGISTIC_N} points d&apos;entraînement et {LOGISTIC_N} points de test, deux classes qui se
@@ -408,7 +413,9 @@ export default function Regression(): JSX.Element {
           <div className="scale-bar" style={{ flex: "1 1 240px" }}>
             <div className="scale-label">
               <label htmlFor="logistic-learning-rate">Taux d&apos;apprentissage</label>
-              <span className="value">{learningRate.toFixed(2)}</span>
+              <span className="value">
+                <TickValue>{learningRate.toFixed(2)}</TickValue>
+              </span>
             </div>
             <input
               id="logistic-learning-rate"
@@ -429,25 +436,29 @@ export default function Regression(): JSX.Element {
           </div>
         </div>
 
-        <div className="live-result-panel">
-          <ul>
-            <li>
-              <span>Précision sur le jeu de test</span>
-              <span data-testid="logistic-accuracy">{(accuracy * 100).toFixed(1)}%</span>
-            </li>
-            <li>
-              <span>Intercept estimé (β̂₀)</span>
-              <span data-testid="logistic-intercept">{logisticCoefs[0].toFixed(3)}</span>
-            </li>
-            <li>
-              <span>Pente estimée (β̂₁)</span>
-              <span data-testid="logistic-slope">{logisticCoefs[1].toFixed(3)}</span>
-            </li>
-          </ul>
+        <div className="stat-tiles">
+          <div className="stat-tile">
+            <div className="lbl">Précision sur le jeu de test</div>
+            <div className="val" data-testid="logistic-accuracy">
+              <TickValue>{(accuracy * 100).toFixed(1)}%</TickValue>
+            </div>
+          </div>
+          <div className="stat-tile">
+            <div className="lbl">Intercept estimé (β̂₀)</div>
+            <div className="val" data-testid="logistic-intercept">
+              <TickValue>{logisticCoefs[0].toFixed(3)}</TickValue>
+            </div>
+          </div>
+          <div className="stat-tile">
+            <div className="lbl">Pente estimée (β̂₁)</div>
+            <div className="val" data-testid="logistic-slope">
+              <TickValue>{logisticCoefs[1].toFixed(3)}</TickValue>
+            </div>
+          </div>
         </div>
       </section>
 
-      <p>
+      <p className="footnote">
         Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 2.
       </p>
     </div>

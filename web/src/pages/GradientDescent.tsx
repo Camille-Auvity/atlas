@@ -3,6 +3,7 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import { gradientDescentPath, lossValue, type LossSurface } from "../lib/demos/gradientDescent";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { HeaderBand, TickValue } from "../components/FicheHeader";
 
 // Update rule (S05_IML.pdf, "Why we need an algorithm": β_{k+1} = β_k − η∇L(β_k))
 // and the gradient vector (same slide), pre-rendered to KaTeX's HTML once at
@@ -44,7 +45,7 @@ const LOSS_FORMULA = `L(a, b) = (${formatQuadraticTerm("a", SURFACE.a0)})² + ${
 /** The "cours" section: the gradient, the update rule, the role of the learning rate, and training a network as repeated gradient descent (S05_IML.pdf). */
 function CoursSection(): JSX.Element {
   return (
-    <section className="pipeline-cours" aria-label="Cours">
+    <section className="fiche-cours" aria-label="Cours">
       <h2>Cours</h2>
       <p>
         Les moindres carrés ont une formule fermée (<code>β̂ = (XᵗX)⁻¹Xᵗy</code>), mais ni la régression logistique,
@@ -224,11 +225,11 @@ function GradientDescentChart({ surface, path }: GradientDescentChartProps): JSX
           return <path key={fraction} d={d} fill="none" stroke="var(--rule)" strokeWidth={1} />;
         })}
 
-      <circle cx={toPx(surface.a0)} cy={toPy(surface.b0)} r={4} fill="var(--blue-deep)" />
+      <circle cx={toPx(surface.a0)} cy={toPy(surface.b0)} r={4} fill="var(--teal)" />
 
-      <path d={pathD} fill="none" stroke="var(--vermillion)" strokeWidth={1.5} />
+      <path d={pathD} fill="none" stroke="var(--rust)" strokeWidth={1.5} />
       {path.map((p, i) => (
-        <circle key={i} cx={toPx(p[0])} cy={toPy(p[1])} r={2.5} fill="var(--vermillion)" fillOpacity={0.8} />
+        <circle key={i} cx={toPx(p[0])} cy={toPy(p[1])} r={2.5} fill="var(--rust)" fillOpacity={0.8} />
       ))}
       <circle cx={toPx(start[0])} cy={toPy(start[1])} r={4} fill="var(--ink)" />
       <circle cx={toPx(last[0])} cy={toPy(last[1])} r={4} fill="none" stroke="var(--ink)" strokeWidth={2} />
@@ -257,8 +258,8 @@ export default function GradientDescent(): JSX.Element {
   const finalLoss = useMemo(() => lossValue(SURFACE, ...path[path.length - 1]), [path]);
 
   return (
-    <div className="pipeline-page">
-      <h1>Descente de gradient &amp; réseaux de neurones (Session 5)</h1>
+    <div className="fiche-page">
+      <HeaderBand title="Descente de gradient & réseaux de neurones" session="Session 5" status="cours-leger" />
 
       <CoursSection />
 
@@ -269,7 +270,7 @@ export default function GradientDescent(): JSX.Element {
         </div>
       </div>
 
-      <section aria-label="Exemple dynamique" className="pipeline-demo">
+      <section aria-label="Exemple dynamique" className="fiche-demo">
         <h2>Exemple dynamique — descente de gradient sur un bol quadratique</h2>
         <p>
           La perte <code>{LOSS_FORMULA}</code> est un bol quadratique, plus raide selon{" "}
@@ -282,7 +283,9 @@ export default function GradientDescent(): JSX.Element {
           <div className="scale-bar" style={{ flex: "1 1 240px" }}>
             <div className="scale-label">
               <label htmlFor="gd-learning-rate">Taux d&apos;apprentissage (η)</label>
-              <span className="value">{learningRate.toFixed(2)}</span>
+              <span className="value">
+                <TickValue>{learningRate.toFixed(2)}</TickValue>
+              </span>
             </div>
             <input
               id="gd-learning-rate"
@@ -303,21 +306,23 @@ export default function GradientDescent(): JSX.Element {
           </div>
         </div>
 
-        <div className="live-result-panel">
-          <ul>
-            <li>
-              <span>Perte au départ</span>
-              <span data-testid="gd-initial-loss">{formatLoss(initialLoss)}</span>
-            </li>
-            <li>
-              <span>Perte après {STEPS} pas</span>
-              <span data-testid="gd-final-loss">{formatLoss(finalLoss)}</span>
-            </li>
-          </ul>
+        <div className="stat-tiles">
+          <div className="stat-tile">
+            <div className="lbl">Perte au départ</div>
+            <div className="val" data-testid="gd-initial-loss">
+              <TickValue>{formatLoss(initialLoss)}</TickValue>
+            </div>
+          </div>
+          <div className="stat-tile">
+            <div className="lbl">Perte après {STEPS} pas</div>
+            <div className="val" data-testid="gd-final-loss">
+              <TickValue>{formatLoss(finalLoss)}</TickValue>
+            </div>
+          </div>
         </div>
       </section>
 
-      <p>
+      <p className="footnote">
         Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 5.
       </p>
     </div>

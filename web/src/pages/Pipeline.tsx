@@ -8,6 +8,7 @@ import {
   meanSquaredError,
 } from "../lib/demos/pipeline";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { HeaderBand, TickValue } from "../components/FicheHeader";
 
 // The bias-variance decomposition of the expected test error at a point x0
 // (S01_IML.pdf, "The bias-variance decomposition"), pre-rendered to KaTeX's
@@ -110,7 +111,7 @@ function PipelineDiagram(): JSX.Element {
 /** The "cours" section: pipeline, over/underfitting and the bias-variance trade-off (S01_IML.pdf). */
 function CoursSection(): JSX.Element {
   return (
-    <section className="pipeline-cours" aria-label="Cours">
+    <section className="fiche-cours" aria-label="Cours">
       <h2>Cours</h2>
       <p>
         Construire un modèle, c&apos;est suivre un pipeline : cadrer le problème (quelle cible, à quel horizon,
@@ -209,10 +210,10 @@ function FitChart({ xTrain, yTrain, xTest, yTest, coefs }: FitChartProps): JSX.E
         <line x1={toPx(0)} y1={margin.top} x2={toPx(0)} y2={height - margin.bottom} stroke="currentColor" strokeOpacity={0.25} />
       )}
 
-      <path d={curvePath} fill="none" stroke="var(--vermillion)" strokeWidth={2} />
+      <path d={curvePath} fill="none" stroke="var(--rust)" strokeWidth={2} />
 
       {xTest.map((x, i) => (
-        <circle key={`test-${x}`} cx={toPx(x)} cy={toPy(yTest[i])} r={4} fill="none" stroke="var(--blue-mid)" strokeWidth={2} />
+        <circle key={`test-${x}`} cx={toPx(x)} cy={toPy(yTest[i])} r={4} fill="none" stroke="var(--teal)" strokeWidth={2} />
       ))}
       {xTrain.map((x, i) => (
         <circle key={`train-${x}`} cx={toPx(x)} cy={toPy(yTrain[i])} r={4} fill="var(--ink)" />
@@ -247,8 +248,8 @@ export default function Pipeline(): JSX.Element {
   );
 
   return (
-    <div className="pipeline-page">
-      <h1>Pipeline de modélisation (Session 1)</h1>
+    <div className="fiche-page">
+      <HeaderBand title="Pipeline de modélisation" session="Session 1" status="cours-leger" />
 
       <CoursSection />
 
@@ -259,7 +260,7 @@ export default function Pipeline(): JSX.Element {
         </div>
       </div>
 
-      <section aria-label="Exemple dynamique" className="pipeline-demo">
+      <section aria-label="Exemple dynamique" className="fiche-demo">
         <h2>Exemple dynamique — sur-apprentissage polynomial</h2>
         <p>
           10 points d&apos;entraînement générés par <code>y = 2x + 1 + bruit</code> sur [-1, 1] : un échantillon
@@ -288,7 +289,9 @@ export default function Pipeline(): JSX.Element {
           <div className="scale-bar" style={{ flex: "1 1 240px" }}>
             <div className="scale-label">
               <label htmlFor="pipeline-noise">Bruit (écart-type)</label>
-              <span className="value">{noiseStd.toFixed(2)}</span>
+              <span className="value">
+                <TickValue>{noiseStd.toFixed(2)}</TickValue>
+              </span>
             </div>
             <input
               id="pipeline-noise"
@@ -315,21 +318,23 @@ export default function Pipeline(): JSX.Element {
           </div>
         </div>
 
-        <div className="live-result-panel">
-          <ul>
-            <li>
-              <span>Erreur quadratique moyenne — entraînement</span>
-              <span data-testid="train-mse">{trainMse.toFixed(4)}</span>
-            </li>
-            <li>
-              <span>Erreur quadratique moyenne — test</span>
-              <span data-testid="test-mse">{testMse.toFixed(4)}</span>
-            </li>
-          </ul>
+        <div className="stat-tiles">
+          <div className="stat-tile">
+            <div className="lbl">Erreur quadratique moyenne — entraînement</div>
+            <div className="val" data-testid="train-mse">
+              <TickValue>{trainMse.toFixed(4)}</TickValue>
+            </div>
+          </div>
+          <div className="stat-tile">
+            <div className="lbl">Erreur quadratique moyenne — test</div>
+            <div className="val" data-testid="test-mse">
+              <TickValue>{testMse.toFixed(4)}</TickValue>
+            </div>
+          </div>
         </div>
       </section>
 
-      <p>
+      <p className="footnote">
         Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 1.
       </p>
     </div>

@@ -7,6 +7,7 @@ import { RegularizationPathChart } from "../components/RegularizationPathChart";
 import { parseCsv, CsvParseError } from "../lib/csv";
 import { datasetFromCsv, loadDiabetesDataset, type Dataset } from "../lib/dataset";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { HeaderBand, TickValue } from "../components/FicheHeader";
 
 // Penalized objectives (Ridge / LASSO), pre-rendered to KaTeX's HTML once at
 // module load rather than on every component render — the LaTeX source
@@ -28,47 +29,9 @@ const LASSO_OBJECTIVE_HTML = katex.renderToString(
   { throwOnError: false, displayMode: true },
 );
 
-// The cartouche: the page's title block, in place of a generic hero — the
-// direction contract's signature move for "a chart to navigate, not an
-// article to scroll."
-function Cartouche(): JSX.Element {
-  return (
-    <header className="cartouche">
-      <h1>Atlas — Régularisation : Ridge &amp; LASSO</h1>
-      <p className="thesis">Comprendre en manipulant un vrai calcul, pas en lisant une explication.</p>
-      {/* A plate number stamped in the corner, like a chart's catalogue
-          reference — not a kicker introducing the heading (craft-floor
-          bans the latter outright; this is a different, legitimate
-          cartographic convention). */}
-      <div className="fiche-number">Dictionnaire vivant · Fiche N° 01</div>
-    </header>
-  );
-}
-
-// The legend box: the fiche's wayfinding device (mode-read requires the
-// frame to carry navigation, never the reading column) — restates the
-// 5-element gabarit as a chart's key, with the element the visitor is
-// currently exercising (or revisiting) highlighted.
-function LegendBox({ highlight }: { highlight?: string }): JSX.Element {
-  const items = ["Cours", "Implémentation", "Schéma", "Exemple dynamique", "Données réelles"];
-  return (
-    <aside className="legend-box">
-      <h2>Légende</h2>
-      <ul>
-        {items.map((item) => (
-          <li key={item} data-active={item === highlight}>
-            {item}
-          </li>
-        ))}
-      </ul>
-    </aside>
-  );
-}
-
-// Compass rose: the Ridge/LASSO method toggle, a real control (two native
-// radios underneath, never decoration) whose needle points to the active
-// method — the direction contract's other named signature interaction.
-function CompassToggle({
+// The Ridge/LASSO method toggle: a plain segmented control, two native
+// radios underneath, never decoration.
+function MethodToggle({
   method,
   onChange,
 }: {
@@ -76,15 +39,9 @@ function CompassToggle({
   onChange: (m: Method) => void;
 }): JSX.Element {
   return (
-    <fieldset className="compass-toggle">
+    <fieldset className="method-toggle">
       <legend>Méthode</legend>
-      <svg className="compass-rose" data-method={method} viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="46" fill="none" stroke="var(--ink)" strokeWidth="1" />
-        <polygon points="50,6 58,50 50,94 42,50" fill="var(--vermillion)" />
-        <polygon points="6,50 50,42 94,50 50,58" fill="var(--blue-deep)" />
-        <circle cx="50" cy="50" r="4" fill="var(--ink)" />
-      </svg>
-      <div className="compass-options">
+      <div className="segmented">
         <label data-active={method === "ridge"}>
           <input type="radio" name="method" value="ridge" checked={method === "ridge"} onChange={() => onChange("ridge")} />
           Ridge (L2)
@@ -105,7 +62,7 @@ function CompassToggle({
 // rather than duplicated here.
 function CoursSection(): JSX.Element {
   return (
-    <section className="lasso-ridge-cours" aria-label="Cours">
+    <section className="fiche-cours" aria-label="Cours">
       <h2>Cours</h2>
       <p>
         Ridge et LASSO ajoutent tous les deux une pénalité à l&apos;objectif des moindres carrés pour limiter la
@@ -353,11 +310,8 @@ export default function LassoRidge(): JSX.Element {
   // interactive demo (fieldsets, diagram, chart) depends on `engineState`.
   if (engineState.status === "error") {
     return (
-      <div className="lasso-ridge-page">
-        <div className="chart-header">
-          <Cartouche />
-          <LegendBox />
-        </div>
+      <div className="fiche-page">
+        <HeaderBand title="Régularisation : Ridge & LASSO" session="Session 3" status="complete" />
         <CoursSection />
         <div role="alert">Le moteur de calcul a échoué : {engineState.message}</div>
       </div>
@@ -366,11 +320,8 @@ export default function LassoRidge(): JSX.Element {
 
   if (engineState.status !== "ready") {
     return (
-      <div className="lasso-ridge-page">
-        <div className="chart-header">
-          <Cartouche />
-          <LegendBox />
-        </div>
+      <div className="fiche-page">
+        <HeaderBand title="Régularisation : Ridge & LASSO" session="Session 3" status="complete" />
         <CoursSection />
         <p>Chargement du moteur de calcul… {engineState.progress.step}</p>
       </div>
@@ -378,21 +329,57 @@ export default function LassoRidge(): JSX.Element {
   }
 
   return (
-    <div className="lasso-ridge-page">
-      <div className="chart-header">
-        <Cartouche />
-        <LegendBox highlight="Exemple dynamique" />
-      </div>
+    <div className="fiche-page">
+      <HeaderBand
+        title="Régularisation : Ridge & LASSO"
+        session="Session 3"
+        status="complete"
+        thesis="Comprendre en manipulant un vrai calcul, pas en lisant une explication."
+      />
 
       <CoursSection />
 
+      {/* Guard each lookup independently, not just on `pathResult` itself:
+          `coefs`/`mse` are indexed in lockstep with ALPHAS in production,
+          but a test double or an in-flight response for a different alpha
+          grid can legitimately be shorter — never assume the index lines up. */}
+      {pathResult && pathResult.coefs[alphaIndex] && pathResult.mse[alphaIndex] !== undefined && (
+        <div className="stat-tiles">
+          <div className="stat-tile">
+            <div className="lbl">Alpha sélectionné</div>
+            <div className="val">
+              <TickValue>{formatAlpha(ALPHAS[alphaIndex])}</TickValue>
+            </div>
+            <div className="cap">sur la grille de 21 valeurs</div>
+          </div>
+          <div className="stat-tile">
+            <div className="lbl">Coefficients non nuls</div>
+            <div className="val">
+              <TickValue>
+                {pathResult.coefs[alphaIndex].filter((c) => Math.abs(c) > 1e-6).length} / {dataset.featureNames.length}
+              </TickValue>
+            </div>
+            <div className="cap">{method === "lasso" ? "seuillage doux" : "Ridge ne force jamais un coefficient à zéro"}</div>
+          </div>
+          <div className="stat-tile">
+            <div className="lbl">Erreur quadratique moyenne</div>
+            <div className="val">
+              <TickValue>{pathResult.mse[alphaIndex].toFixed(4)}</TickValue>
+            </div>
+            <div className="cap">à l&apos;alpha sélectionné</div>
+          </div>
+        </div>
+      )}
+
       <div className="chart-header">
-        <CompassToggle method={method} onChange={setMethod} />
+        <MethodToggle method={method} onChange={setMethod} />
 
         <div className="scale-bar">
           <div className="scale-label">
             <span>Échelle — alpha (grille)</span>
-            <span className="value">{formatAlpha(ALPHAS[alphaIndex])}</span>
+            <span className="value">
+              <TickValue>{formatAlpha(ALPHAS[alphaIndex])}</TickValue>
+            </span>
           </div>
           <input
             type="range"
@@ -486,7 +473,9 @@ export default function LassoRidge(): JSX.Element {
             <span>
               <label htmlFor="live-alpha-input">Alpha continu</label>
             </span>
-            <span className="value">{liveAlpha}</span>
+            <span className="value">
+              <TickValue>{liveAlpha}</TickValue>
+            </span>
           </div>
           <input
             id="live-alpha-input"
@@ -507,16 +496,22 @@ export default function LassoRidge(): JSX.Element {
               {dataset.featureNames.map((name, i) => (
                 <li key={name} className="data-row">
                   <span>{name}</span>
-                  <span>{liveResult.coef[i]?.toFixed(4) ?? "—"}</span>
+                  <TickValue>{liveResult.coef[i]?.toFixed(4) ?? "—"}</TickValue>
                 </li>
               ))}
             </ul>
-            <p className="intercept">Intercept : {liveResult.intercept.toFixed(4)}</p>
+            <p className="intercept">
+              Intercept : <TickValue>{liveResult.intercept.toFixed(4)}</TickValue>
+            </p>
           </div>
         ) : (
           !liveError && <p>Calcul en cours…</p>
         )}
       </section>
+
+      <p className="footnote">
+        Source : <em>docs/METHODOLOGIE.md</em>, Session 3.
+      </p>
     </div>
   );
 }

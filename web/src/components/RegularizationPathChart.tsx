@@ -4,12 +4,12 @@ import type { EChartsOption } from "echarts";
 
 // ECharts renders to <canvas>, which cannot resolve CSS custom properties —
 // these must stay literal and in sync with the chart tokens in index.css
-// (--ink, --blue-deep/--blue-mid/--blue-pale, --vermillion, --rule).
-const CHART_INK = "#1c1a16";
-const CHART_RULE = "#1c1a164d";
-const CHART_LINES = ["#173a56", "#2e6090", "#5d87a8", "#8fb6cf", "#436e8f"];
-const CHART_MARK = "#a9382b";
-const CHART_FONT_DATA = "'Courier Prime', ui-monospace, monospace";
+// (--ink, --teal, --rust, --rule).
+const CHART_INK = "#1c2430";
+const CHART_RULE = "#1c243040";
+const CHART_LINES = ["#1f4f43", "#2f6f5e", "#4f9484", "#7bb8aa", "#a8d2c7"];
+const CHART_MARK = "#b5482f";
+const CHART_FONT_DATA = "'IBM Plex Mono', ui-monospace, monospace";
 
 export type PathChartData = {
   alphas: number[];

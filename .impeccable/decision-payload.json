@@ -1,0 +1,128 @@
+{
+  "title": "Choisir le monde visuel d'Atlas",
+  "question": "Le tirage a assigné \"Ruban de données de marché\". Le garder, prendre une alternative, ou relancer.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Ruban de données de marché",
+      "kicker": "LE TIRAGE",
+      "lineage": "bandeau de téléscripteur boursier",
+      "thesis": "Chaque chiffre qui change défile comme un ticker — jamais une valeur statique qui saute.",
+      "palette": ["#14181f", "#f7f7f3", "#1fae8e", "#d94f30", "#3454d1"],
+      "materials": ["Space Grotesk", "Space Mono", "rail sombre", "chiffres tabulaires"],
+      "viewport": "Rail de navigation sombre à gauche, bandeau de titre, colonne de cours, puis rangée de tuiles-statistiques en Space Mono qui défilent à chaque recalcul, graphique en dessous.",
+      "risk": "Peut lire comme un énième dashboard fintech si le geste de défilement n'est pas assez marqué.",
+      "raised": [
+        {"from": "vernacular-ephemera-boarding-pass-and-gate-board", "raise": "Une valeur qui vient de changer garde brièvement sa teinte de surbrillance après son défilement, pour rester visible même après coup."},
+        {"from": "variable-font-specimen", "raise": "Quand le calcul le permet, un curseur remappe ses visuels en continu pendant qu'on le déplace, pas seulement au relâchement, et affiche toujours sa propre valeur en direct dans la police de données."}
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Fiche signalétique financière",
+      "kicker": "LE CHOIX D'IMPECCABLE",
+      "lineage": "fund factsheet / fiche signalétique de fonds",
+      "thesis": "Chaque fiche se lit comme la fiche signalétique d'un instrument financier : bandeau, tuiles de chiffres-clés, petit graphique, notes de bas de page.",
+      "palette": ["#f4f2ec", "#1c2430", "#2f6f5e", "#b5482f"],
+      "materials": ["grille de tuiles", "bandeau d'en-tête", "petites capitales"],
+      "viewport": "Bandeau d'en-tête dense, grille de tuiles-chiffres sous le cours, petit graphique de synthèse, notes en bas de page.",
+      "risk": "C'est aussi la direction où atterrissent le plus de dashboards IA génériques — le risque de familiarité est réel.",
+      "html": ".impeccable/mocks/decision/model-pick.html"
+    },
+    {
+      "id": "challenger-variable-font",
+      "kind": "challenger",
+      "catalogId": "variable-font-specimen",
+      "label": "Spécimen de police variable",
+      "verdict": "competitive",
+      "lineage": "spécimen interactif de police à axes variables",
+      "thesis": "Un curseur unique remappe en continu toute une grille de verres — exactement le geste pédagogique d'Atlas, rendu typographique.",
+      "palette": ["#fafaf8", "#15120f", "#c2410c"],
+      "materials": ["grande échelle d'affichage", "grille de base stricte", "étiquettes mono minuscules"],
+      "viewport": "Une grande valeur affichée à l'échelle, un curseur qui la fait bouger en direct, une grille de petites valeurs dérivées en dessous qui respirent au même rythme.",
+      "case": "Fusionne très bien sur la clarté du produit (même geste que la manipulation d'Atlas) ; perd de justesse sur l'identification du public, moins ancré dans le monde quant/finance que le ticker.",
+      "risk": "Peut sembler être une démo de typographie plutôt qu'un outil de données.",
+      "html": ".impeccable/mocks/decision/challenger-variable-font.html"
+    },
+    {
+      "id": "challenger-centre-rail",
+      "kind": "challenger",
+      "catalogId": "rw-centre-rail-reference-setting",
+      "label": "Édition savante à rail central",
+      "verdict": "competitive",
+      "lineage": "page de référence à deux colonnes, rail de renvois vermillon, large marge d'annotation",
+      "thesis": "Un dictionnaire vivant composé comme une édition savante à large marge, avec un rail de renvois entre les colonnes.",
+      "palette": ["#1c1a16", "#efe8d8", "#a9382b"],
+      "materials": ["deux colonnes", "rail de clés vermillon", "marge d'annotation"],
+      "viewport": "Deux colonnes de cours autour d'un rail de renvois, large marge où vivent les contrôles et les notes.",
+      "case": "Fusionne bien sur l'identification \"dictionnaire de référence\" ; perd sur la clarté produit — risque de lire comme un artefact imprimé plutôt qu'un outil qu'on manipule.",
+      "risk": "Un écran de travail qui lit comme une page imprimée, pas comme un outil.",
+      "html": ".impeccable/mocks/decision/challenger-centre-rail.html"
+    },
+    {
+      "id": "challenger-boarding-pass",
+      "kind": "challenger",
+      "catalogId": "vernacular-ephemera-boarding-pass-and-gate-board",
+      "label": "Carte d'embarquement & tableau des portes",
+      "verdict": "declined",
+      "lineage": "carte d'embarquement segmentée + tableau d'affichage qui reclasse en direct",
+      "palette": ["#101317", "#f2f2ee", "#d94f30"],
+      "materials": ["bloc scannable mono", "colonnes à priorité"],
+      "case": "Identification faible pour un public finance/ML (le voyage n'est pas leur monde) ; l'idée de reclassement en direct n'apporte rien que le ticker n'ait déjà.",
+      "kept": "Une valeur qui change garde sa couleur d'alerte au lieu de revenir discrètement à la normale."
+    },
+    {
+      "id": "challenger-bitmap",
+      "kind": "challenger",
+      "catalogId": "emigre-bitmap-specimen",
+      "label": "Spécimen bitmap Emigre",
+      "verdict": "declined",
+      "lineage": "typographie pixel à l'échelle affiche",
+      "palette": ["#fdfdfb", "#111111", "#ff3366"],
+      "materials": ["pixels honnêtes", "spécimen répété"],
+      "case": "Aucun lien avec le public quant/ML ni avec la manipulation de données ; un pur jeu typographique.",
+      "kept": "—"
+    },
+    {
+      "id": "challenger-zoo-map",
+      "kind": "challenger",
+      "catalogId": "aww2-zoo-gardens-guide-map",
+      "label": "Plan de parc zoologique",
+      "verdict": "declined",
+      "lineage": "plan illustré à lobes de couleur plate",
+      "palette": ["#8ed462", "#f5f1e4", "#2c2e2a"],
+      "materials": ["lobes de couleur plate", "littoral qui divise"],
+      "case": "Retombe exactement dans la lecture cartographique \"Atlas = carte\" déjà tentée et rejetée ; aucune prise sur un outil de calcul.",
+      "kept": "—"
+    },
+    {
+      "id": "challenger-mascots",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-character-goods-catalog",
+      "label": "Catalogue de figurines",
+      "verdict": "declined",
+      "lineage": "catalogue de mascottes pastel classées par popularité",
+      "palette": ["#ffd6e8", "#fff6e5", "#6ec6ca"],
+      "materials": ["grille pastel", "plaques nominatives arrondies"],
+      "case": "Registre enfantin/consumériste sans aucune prise sur l'audience ou le produit.",
+      "kept": "—"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code" },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "Le standard de la catégorie",
+    "thesis": "Ce que livre cette catégorie, exécuté proprement : hero bleu/violet, cartes arrondies, Inter partout.",
+    "palette": ["#ffffff", "#111827", "#6366f1"],
+    "materials": ["grille propre", "cartes à coins arrondis"],
+    "viewport": "L'agencement attendu par n'importe quel outil ML interactif, au plein niveau de finition.",
+    "risk": "Indifférenciable de la concurrence par construction.",
+    "html": ".impeccable/mocks/decision/canon.html"
+  },
+  "steer": true
+}
