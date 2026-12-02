@@ -18,7 +18,7 @@ Atlas is a living dictionary of ML models, methods and tools. Its core mechanism
 
 Success: a fiche's five elements (course/theory, a readable reference implementation, a diagram of the mechanism, a live manipulable example on synthetic data, and the same model run on real/imported data) are all genuinely functional, not just present.
 
-This repo currently holds one fiche (the pilot: LASSO/Ridge), meant to validate the format before it's repeated for other models as Camille's coursework continues.
+The site now has a persistent sidebar navigation shell listing six fiches. Two kinds of fiche coexist. A **fiche complète** (Ridge & LASSO) carries the full five-element format, with its validated Python/Pyodide engine. The five **fiches cours léger** (Pipeline ML, Régression linéaire & logistique, Arbres de décision & forêts aléatoires, Descente de gradient & réseaux de neurones, PCA/k-means & détection de régimes) carry a short course section and a real interactive demo computed in TypeScript, with no dedicated Python engine. They are meant to be deepened to the Ridge/LASSO level later, if needed. The format is still being validated, so the light fiches are a deliberate first pass rather than a finished standard.
 
 ## Positioning
 
