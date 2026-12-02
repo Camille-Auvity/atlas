@@ -1,3 +1,311 @@
-export default function Trees() {
-  return <h1>À venir</h1>;
+import { useMemo, useState, type JSX } from "react";
+import katex from "katex";
+import "katex/dist/katex.min.css";
+import { buildTree, generateTreeDataset, predict, type Point, type TreeNode } from "../lib/demos/trees";
+
+// Gini impurity (S04_IML.pdf, "Classification trees: impurity") and the
+// size-weighted split score (S04_IML.pdf, "Regression trees: choose the
+// split that most reduces the error" / its classification counterpart),
+// pre-rendered to KaTeX's HTML once at module load — the LaTeX source never
+// changes across renders.
+const GINI_HTML = katex.renderToString(
+  String.raw`G(R) = 1 - \sum_{k \in \{0,1\}} \hat p_k^2`,
+  { throwOnError: false, displayMode: true },
+);
+const SPLIT_SCORE_HTML = katex.renderToString(
+  String.raw`\frac{n_1}{n}\,G(R_1) \;+\; \frac{n_2}{n}\,G(R_2)`,
+  { throwOnError: false, displayMode: true },
+);
+
+// Fixed seed/size for the demo dataset: only the max-depth control (a real
+// control) should change what is computed, not an arbitrary re-roll.
+const SEED = 7;
+const N_POINTS = 150;
+const MAX_DEPTH_OPTIONS = [0, 1, 2, 3, 4, 5];
+const DEFAULT_MAX_DEPTH = 2;
+
+/** The "cours" section: why trees, CART/Gini, overfitting & pruning, random forests (S04_IML.pdf). */
+function CoursSection(): JSX.Element {
+  return (
+    <section className="pipeline-cours" aria-label="Cours">
+      <h2>Cours</h2>
+      <p>
+        Un modèle linéaire ou logistique impose deux hypothèses fortes : une pente identique partout, et des effets{" "}
+        <strong>additifs</strong> (l&apos;effet d&apos;un prédicteur ne dépend pas des autres, sauf à ajouter des
+        termes d&apos;interaction à la main). Un <strong>arbre de décision</strong> abandonne ces deux hypothèses :
+        il pose une suite de questions oui/non, chacune sur un seul prédicteur à la fois, et découpe ainsi
+        l&apos;espace des prédicteurs en rectangles (parallèles aux axes) auxquels il associe une prédiction
+        constante. Seuils et interactions apparaissent donc sans travail supplémentaire, et comme une coupure ne
+        dépend que de l&apos;<em>ordre</em> des valeurs, aucune standardisation n&apos;est nécessaire : x, log x ou
+        x/1000 donnent le même arbre.
+      </p>
+      <p>
+        La construction (algorithme <strong>CART</strong>) est <strong>récursive</strong> et{" "}
+        <strong>gloutonne</strong> : à chaque nœud, on cherche le couple (prédicteur, seuil) qui réduit le plus
+        l&apos;impureté pondérée des deux enfants, sans jamais revenir sur un choix déjà fait — ce qui trouve un bon
+        arbre, pas nécessairement le meilleur (les explorer tous est hors de portée). Pour une cible binaire,
+        l&apos;impureté d&apos;un nœud est mesurée par l&apos;indice de <strong>Gini</strong>, qui vaut 0 si le nœud
+        est pur (une seule classe) et son maximum si les classes y sont à 50/50 :
+      </p>
+      <div dangerouslySetInnerHTML={{ __html: GINI_HTML }} />
+      <p>Un split est noté par l&apos;impureté de ses deux enfants, pondérée par leur taille :</p>
+      <div dangerouslySetInnerHTML={{ __html: SPLIT_SCORE_HTML }} />
+      <p>
+        Un arbre que l&apos;on laisse grandir jusqu&apos;à ce que chaque feuille soit pure atteint une erreur
+        d&apos;entraînement nulle — il a appris l&apos;échantillon par cœur — mais son erreur de test se dégrade :
+        c&apos;est le <strong>sur-apprentissage</strong>. On le contrôle en limitant la profondeur maximale ou le
+        nombre minimal d&apos;observations par feuille, ou en élaguant après coup (pruning à coût-complexité), le
+        niveau étant choisi par validation croisée, jamais sur le jeu de test. Un arbre a aussi des faiblesses
+        structurelles : une frontière diagonale est approximée par un escalier de rectangles (là où une régression
+        logistique n&apos;aurait besoin que de deux coefficients), il ne peut pas <strong>extrapoler</strong>{" "}
+        au-delà du domaine d&apos;entraînement (la prédiction reste plate, celle de la dernière feuille), et il est{" "}
+        <strong>instable</strong> — un petit changement dans les données peut changer le premier split et, en
+        cascade, tout l&apos;arbre en dessous.
+      </p>
+      <p>
+        Les <strong>forêts aléatoires</strong> exploitent cette instabilité plutôt que de la subir. Le{" "}
+        <strong>bagging</strong> construit B arbres profonds sur B échantillons bootstrap (tirés avec remise dans
+        l&apos;échantillon d&apos;entraînement) et moyenne leurs prédictions : chaque arbre garde un biais faible, et
+        la moyenne réduit la variance. Mais des arbres baggés restent corrélés, car ils ouvrent presque tous sur le
+        même prédicteur fort. La forêt aléatoire ajoute un second ingrédient de hasard : à chaque split, seul un
+        sous-ensemble de m prédicteurs tirés au hasard (parmi p) est autorisé à concourir, ce qui décorrèle les
+        arbres. La variance de la moyenne de B arbres de corrélation ρ et de variance σ² vaut ρσ² + (1-ρ)σ²/B : plus
+        d&apos;arbres fait tendre le second terme vers 0, mais seul un m plus petit abaisse le plancher ρσ². m est
+        donc un arbitrage (trop petit, chaque arbre devient trop faible) ; en pratique on le règle, ainsi que la
+        taille des feuilles, par l&apos;erreur <strong>out-of-bag</strong> (chaque arbre n&apos;ayant pas vu environ
+        37&nbsp;% de l&apos;échantillon, elle sert de validation gratuite) plutôt que sur le jeu de test. Le prix à
+        payer : contrairement à un petit arbre, une forêt de centaines d&apos;arbres ne se lit plus directement, et
+        son interprétation passe par des mesures d&apos;importance des variables (à prendre avec précaution si des
+        prédicteurs sont corrélés).
+      </p>
+    </section>
+  );
+}
+
+type DiagramNode = { label: string; left?: DiagramNode; right?: DiagramNode; leaf?: boolean };
+
+// A small, static illustrative tree (not the live demo's tree): three
+// levels, two questions on two different features, four leaves — enough to
+// show the mechanism (a threshold on one feature at a time) without being
+// tied to the dataset below.
+const DIAGRAM_TREE: DiagramNode = {
+  label: "x ≤ 5 ?",
+  left: {
+    label: "y ≤ 3 ?",
+    left: { label: "classe 0", leaf: true },
+    right: { label: "classe 0", leaf: true },
+  },
+  right: {
+    label: "y ≤ 7 ?",
+    left: { label: "classe 1", leaf: true },
+    right: { label: "classe 1", leaf: true },
+  },
+};
+
+/** Static illustration of a small binary decision tree (S04_IML.pdf, "The idea: cut the space into rectangles"). */
+function TreeDiagram(): JSX.Element {
+  const width = 520;
+  const height = 230;
+  const boxWidth = 96;
+  const boxHeight = 40;
+  const levelY = [20, 100, 180];
+  const levelX = [[260], [130, 390], [65, 195, 325, 455]];
+
+  const box = (x: number, y: number, label: string) => (
+    <g key={`${x}-${y}-${label}`}>
+      <rect x={x - boxWidth / 2} y={y} width={boxWidth} height={boxHeight} fill="none" stroke="currentColor" />
+      <text x={x} y={y + boxHeight / 2 + 4} textAnchor="middle" fontSize="12" fill="currentColor">
+        {label}
+      </text>
+    </g>
+  );
+
+  const edge = (x1: number, y1: number, x2: number, y2: number, label: string) => (
+    <g key={`${x1}-${y1}-${x2}-${y2}`}>
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={1} />
+      <text x={(x1 + x2) / 2 + (x2 > x1 ? 8 : -8)} y={(y1 + y2) / 2} fontSize="10" fill="currentColor" textAnchor="middle">
+        {label}
+      </text>
+    </g>
+  );
+
+  const root = DIAGRAM_TREE;
+  const l1 = [root.left!, root.right!];
+  const l2 = [root.left!.left!, root.left!.right!, root.right!.left!, root.right!.right!];
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }}
+      role="img"
+      aria-label={
+        "Arbre de décision à trois niveaux : la racine pose la question « x est-il inférieur ou égal à 5 ? », " +
+        "chacun de ses deux enfants pose une question sur y avec un seuil différent, et les quatre feuilles " +
+        "prédisent une classe constante. Chaque question ne porte que sur un seul prédicteur à la fois."
+      }
+    >
+      {box(levelX[0][0], levelY[0], root.label)}
+      {l1.map((node, i) => box(levelX[1][i], levelY[1], node.label))}
+      {l2.map((node, i) => box(levelX[2][i], levelY[2], node.label))}
+
+      {edge(levelX[0][0] - 20, levelY[0] + boxHeight, levelX[1][0] + 10, levelY[1], "oui")}
+      {edge(levelX[0][0] + 20, levelY[0] + boxHeight, levelX[1][1] - 10, levelY[1], "non")}
+
+      {edge(levelX[1][0] - 20, levelY[1] + boxHeight, levelX[2][0] + 10, levelY[2], "oui")}
+      {edge(levelX[1][0] + 20, levelY[1] + boxHeight, levelX[2][1] - 10, levelY[2], "non")}
+      {edge(levelX[1][1] - 20, levelY[1] + boxHeight, levelX[2][2] + 10, levelY[2], "oui")}
+      {edge(levelX[1][1] + 20, levelY[1] + boxHeight, levelX[2][3] - 10, levelY[2], "non")}
+    </svg>
+  );
+}
+
+type Bounds = { xMin: number; xMax: number; yMin: number; yMax: number };
+
+const DOMAIN: Bounds = { xMin: 0, xMax: 10, yMin: 0, yMax: 10 };
+
+/** Walk the (live, computed) tree and collect the axis-aligned rectangle + prediction of every leaf, clipped to `bounds`. */
+function collectRegions(node: TreeNode, bounds: Bounds): Array<{ bounds: Bounds; prediction: 0 | 1 }> {
+  if (node.kind === "leaf") return [{ bounds, prediction: node.prediction }];
+  if (node.feature === "x") {
+    return [
+      ...collectRegions(node.left, { ...bounds, xMax: node.threshold }),
+      ...collectRegions(node.right, { ...bounds, xMin: node.threshold }),
+    ];
+  }
+  return [
+    ...collectRegions(node.left, { ...bounds, yMax: node.threshold }),
+    ...collectRegions(node.right, { ...bounds, yMin: node.threshold }),
+  ];
+}
+
+function countLeaves(node: TreeNode): number {
+  return node.kind === "leaf" ? 1 : countLeaves(node.left) + countLeaves(node.right);
+}
+
+type TreesChartProps = { points: Point[]; tree: TreeNode };
+
+/**
+ * Plots the labelled scatter and the partition rectangles of `tree`, both
+ * recomputed from the live tree (never a precomputed illustration): the
+ * rectangles are `collectRegions(tree, DOMAIN)`, not hand-drawn shapes.
+ */
+function TreesChart({ points, tree }: TreesChartProps): JSX.Element {
+  const width = 440;
+  const height = 440;
+  const margin = { top: 10, right: 10, bottom: 10, left: 10 };
+  const innerWidth = width - margin.left - margin.right;
+  const innerHeight = height - margin.top - margin.bottom;
+
+  const toPx = (x: number) => margin.left + ((x - DOMAIN.xMin) / (DOMAIN.xMax - DOMAIN.xMin)) * innerWidth;
+  const toPy = (y: number) => margin.top + innerHeight - ((y - DOMAIN.yMin) / (DOMAIN.yMax - DOMAIN.yMin)) * innerHeight;
+
+  const regions = collectRegions(tree, DOMAIN);
+
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }} aria-hidden="true">
+      {regions.map((region, i) => (
+        <rect
+          key={`region-${i}`}
+          x={toPx(region.bounds.xMin)}
+          y={toPy(region.bounds.yMax)}
+          width={Math.max(0, toPx(region.bounds.xMax) - toPx(region.bounds.xMin))}
+          height={Math.max(0, toPy(region.bounds.yMin) - toPy(region.bounds.yMax))}
+          fill={region.prediction === 1 ? "var(--blue-deep)" : "var(--ink)"}
+          fillOpacity={0.1}
+          stroke="var(--rule)"
+          strokeWidth={1}
+        />
+      ))}
+      {points.map((p) => (
+        <circle
+          key={`${p.x}-${p.y}`}
+          cx={toPx(p.x)}
+          cy={toPy(p.y)}
+          r={3}
+          fill={p.label === 1 ? "var(--blue-deep)" : "var(--ink)"}
+          fillOpacity={0.8}
+        />
+      ))}
+    </svg>
+  );
+}
+
+export default function Trees(): JSX.Element {
+  const [maxDepth, setMaxDepth] = useState(DEFAULT_MAX_DEPTH);
+
+  // The dataset only depends on the fixed seed/size, never on the max-depth
+  // control — moving that control must regrow a tree on the *same* sample,
+  // not re-roll it.
+  const points = useMemo(() => generateTreeDataset(SEED, N_POINTS), []);
+  const tree = useMemo(() => buildTree(points, maxDepth), [points, maxDepth]);
+
+  const accuracy = useMemo(() => {
+    const correct = points.filter((p) => predict(tree, p) === p.label).length;
+    return correct / points.length;
+  }, [points, tree]);
+
+  const leafCount = useMemo(() => countLeaves(tree), [tree]);
+
+  return (
+    <div className="pipeline-page">
+      <h1>Arbres de décision &amp; forêts aléatoires (Session 4)</h1>
+
+      <CoursSection />
+
+      <div className="chart-plate">
+        <div className="plate-title">Fig. 1 — Un petit arbre de décision</div>
+        <div className="plate-body">
+          <TreeDiagram />
+        </div>
+      </div>
+
+      <section aria-label="Exemple dynamique" className="pipeline-demo">
+        <h2>Exemple dynamique — construction d&apos;un arbre par impureté de Gini</h2>
+        <p>
+          {N_POINTS} points tirés dans le carré [0,&nbsp;10] × [0,&nbsp;10], étiquetés uniquement selon leur
+          position par rapport à la droite x&nbsp;=&nbsp;5 (aucun bruit sur l&apos;étiquette). Changez la profondeur
+          maximale : l&apos;arbre (CART, impureté de Gini) et les rectangles de partition qu&apos;il définit sont
+          recalculés en direct à chaque changement, rien n&apos;est préenregistré.
+        </p>
+
+        <div className="data-panel">
+          <div>
+            <label htmlFor="trees-max-depth">Profondeur maximale</label>
+            <br />
+            <select
+              id="trees-max-depth"
+              value={maxDepth}
+              onChange={(e) => setMaxDepth(Number(e.target.value))}
+            >
+              {MAX_DEPTH_OPTIONS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="chart-plate">
+          <div className="plate-title">Fig. 2 — Nuage de points et partitions de l&apos;arbre (profondeur {maxDepth})</div>
+          <div className="plate-body">
+            <TreesChart points={points} tree={tree} />
+          </div>
+        </div>
+
+        <div className="live-result-panel">
+          <ul>
+            <li>
+              <span>Précision sur l&apos;échantillon</span>
+              <span data-testid="trees-accuracy">{(accuracy * 100).toFixed(1)}%</span>
+            </li>
+            <li>
+              <span>Nombre de feuilles</span>
+              <span data-testid="trees-leaves">{leafCount}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  );
 }
