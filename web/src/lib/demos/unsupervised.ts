@@ -16,11 +16,16 @@ import { createRng, gaussian } from "../rng";
  * same amount added to both `x` and `y`), so the cloud still spreads out
  * along the line without ever leaving it. `correlation = 0`: `x` and `y`
  * are drawn independently (two unrelated `gaussian` draws). In between,
- * `x` and `y` share a common factor weighted by `correlation` and each
- * carries its own independent noise weighted by
- * `sqrt(1 - correlation^2)`, a standard construction for a target linear
- * correlation between two unit-variance series. Deterministic for a given
- * `seed`.
+ * `x` and `y` share a common factor weighted by `sqrt(correlation)` and
+ * each carries its own independent noise weighted by
+ * `sqrt(1 - correlation)` — the standard one-factor construction: with
+ * `common`, `noiseX`, `noiseY` i.i.d. unit-variance, this gives
+ * `Var(x) = Var(y) = correlation + (1 - correlation) = 1` and
+ * `Cov(x, y) = correlation` exactly, so `Corr(x, y) = correlation` for the
+ * whole `[0, 1]` range (weighting both terms by `correlation`/
+ * `sqrt(1 - correlation^2)` instead would achieve `Corr(x, y) =
+ * correlation^2`, not `correlation` — only right at the `0`/`1` endpoints).
+ * Deterministic for a given `seed`.
  */
 export function generateCorrelatedCloud(seed: number, n: number, correlation: number): Array<[number, number]> {
   const rng = createRng(seed);
@@ -38,9 +43,10 @@ export function generateCorrelatedCloud(seed: number, n: number, correlation: nu
     }
     const noiseX = gaussian(rng);
     const noiseY = gaussian(rng);
-    const mix = Math.sqrt(1 - correlation * correlation);
-    const x = (correlation * common + mix * noiseX) * scale;
-    const y = (correlation * common + mix * noiseY) * scale;
+    const sharedWeight = Math.sqrt(correlation);
+    const noiseWeight = Math.sqrt(1 - correlation);
+    const x = (sharedWeight * common + noiseWeight * noiseX) * scale;
+    const y = (sharedWeight * common + noiseWeight * noiseY) * scale;
     points.push([x, y]);
   }
   return points;
