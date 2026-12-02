@@ -2,6 +2,15 @@ import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import type { EChartsOption } from "echarts";
 
+// ECharts renders to <canvas>, which cannot resolve CSS custom properties —
+// these must stay literal and in sync with the chart tokens in index.css
+// (--ink, --blue-deep/--blue-mid/--blue-pale, --vermillion, --rule).
+const CHART_INK = "#1c1a16";
+const CHART_RULE = "#1c1a164d";
+const CHART_LINES = ["#173a56", "#2e6090", "#5d87a8", "#8fb6cf", "#436e8f"];
+const CHART_MARK = "#a9382b";
+const CHART_FONT_DATA = "'Courier Prime', ui-monospace, monospace";
+
 export type PathChartData = {
   alphas: number[];
   coefs: number[][];
@@ -19,9 +28,25 @@ type PathSeries = {
   type: "line";
   data: number[];
   showSymbol: boolean;
+  lineStyle?: { width: number; color?: string };
+  // Isobath convention: each line carries its own name at its right-hand
+  // end (a depth sounding on its contour), not a top legend chip — read
+  // the direction contract's "contour/isobath lines, not a stock line
+  // chart" requirement for why.
+  endLabel?: { show: boolean; formatter: string; color: string; fontFamily: string; fontSize: number };
+  // Two lines whose values converge near the right edge would otherwise
+  // stack their endLabels into illegible overlapping text — ECharts' own
+  // overlap resolver nudges them apart vertically instead of us hand-rolling
+  // collision detection.
+  labelLayout?: { moveOverlap: "shiftY" };
+  // A graduated depth-tint band under each line (Prussian-blue, increasing
+  // opacity for the lower-valued/"deeper" lines) — the contract's
+  // "depth tints doing real magnitude-encoding work" line.
+  areaStyle?: { color: string; opacity: number };
   markLine?: {
     symbol: string;
-    label: { formatter: string };
+    label: { formatter: string; color: string; fontFamily: string };
+    lineStyle: { color: string; width: number };
     data: { xAxis: number }[];
   };
 };
@@ -33,10 +58,29 @@ type PathSeries = {
 // but keeping it precise here lets callers (and the test) index into
 // `series[i]` and `xAxis.data` without fighting ECharts' `T | T[]` unions.
 export type PathChartOption = {
-  xAxis: { type: "category"; name: string; data: number[] };
-  yAxis: { type: "value"; name: string };
+  backgroundColor?: string;
+  color?: string[];
+  textStyle?: { fontFamily: string; color: string };
+  grid?: { left: number; right: number; top: number; bottom: number };
+  xAxis: {
+    type: "category";
+    name: string;
+    data: number[];
+    axisLine?: { lineStyle: { color: string } };
+    axisLabel?: { fontFamily: string; color: string };
+    splitLine?: { show: boolean; lineStyle: { color: string } };
+  };
+  yAxis: {
+    type: "value";
+    name: string;
+    axisLine?: { lineStyle: { color: string } };
+    axisLabel?: { fontFamily: string; color: string };
+    splitLine?: { show: boolean; lineStyle: { color: string } };
+  };
   series: PathSeries[];
-  legend: { data: string[] };
+  // No legend: each series is labeled on its own line (endLabel above), the
+  // way a chart labels an isobath directly rather than via a swatch key.
+  legend?: { data: string[]; textStyle?: { fontFamily: string; color: string }; icon?: string; top?: number };
   tooltip: { trigger: "axis" };
 };
 
@@ -48,36 +92,58 @@ export type PathChartOption = {
 export function buildPathChartOption(data: PathChartData): PathChartOption {
   const { alphas, coefs, featureNames, activeAlpha } = data;
 
-  const series: PathSeries[] = featureNames.map((name, i) => ({
-    name,
-    type: "line",
-    data: coefs.map((row) => row[i]),
-    showSymbol: false,
-  }));
+  // Isobath convention: each line is labeled at its own end (like a depth
+  // sounding on a contour) and carries a graduated depth-tint fill, deeper
+  // (lower-valued) lines reading darker — a stock legend-of-swatches would
+  // be the "generic line chart" grammar the direction contract explicitly
+  // rules out by name.
+  const series: PathSeries[] = featureNames.map((name, i) => {
+    const lineColor = CHART_LINES[i % CHART_LINES.length];
+    return {
+      name,
+      type: "line",
+      data: coefs.map((row) => row[i]),
+      showSymbol: false,
+      lineStyle: { width: 2, color: lineColor },
+      endLabel: { show: true, formatter: "{a}", color: CHART_INK, fontFamily: CHART_FONT_DATA, fontSize: 11 },
+      areaStyle: { color: lineColor, opacity: 0.06 + (i % CHART_LINES.length) * 0.015 },
+      labelLayout: { moveOverlap: "shiftY" },
+    };
+  });
 
   if (series.length > 0) {
     series[0] = {
       ...series[0],
       markLine: {
         symbol: "none",
-        label: { formatter: "selected alpha" },
+        label: { formatter: "alpha sélectionné", color: CHART_MARK, fontFamily: CHART_FONT_DATA },
+        lineStyle: { color: CHART_MARK, width: 2 },
         data: [{ xAxis: activeAlpha }],
       },
     };
   }
 
   return {
+    backgroundColor: "transparent",
+    color: CHART_LINES,
+    textStyle: { fontFamily: CHART_FONT_DATA, color: CHART_INK },
+    grid: { left: 56, right: 72, top: 20, bottom: 44 },
     xAxis: {
       type: "category",
       name: "alpha",
       data: alphas,
+      axisLine: { lineStyle: { color: CHART_INK } },
+      axisLabel: { fontFamily: CHART_FONT_DATA, color: CHART_INK },
+      splitLine: { show: true, lineStyle: { color: CHART_RULE } },
     },
     yAxis: {
       type: "value",
       name: "coefficient",
+      axisLine: { lineStyle: { color: CHART_INK } },
+      axisLabel: { fontFamily: CHART_FONT_DATA, color: CHART_INK },
+      splitLine: { show: true, lineStyle: { color: CHART_RULE } },
     },
     series,
-    legend: { data: featureNames },
     tooltip: { trigger: "axis" },
   };
 }
@@ -101,26 +167,39 @@ export function buildErrorChartOption(data: {
       type: "line",
       data: mse,
       showSymbol: false,
+      lineStyle: { width: 2, color: CHART_LINES[1] },
+      endLabel: { show: true, formatter: "{a}", color: CHART_INK, fontFamily: CHART_FONT_DATA, fontSize: 11 },
+      areaStyle: { color: CHART_LINES[1], opacity: 0.08 },
       markLine: {
         symbol: "none",
-        label: { formatter: "selected alpha" },
+        label: { formatter: "alpha sélectionné", color: CHART_MARK, fontFamily: CHART_FONT_DATA },
+        lineStyle: { color: CHART_MARK, width: 2 },
         data: [{ xAxis: activeAlpha }],
       },
     },
   ];
 
   return {
+    backgroundColor: "transparent",
+    color: [CHART_LINES[1]],
+    textStyle: { fontFamily: CHART_FONT_DATA, color: CHART_INK },
+    grid: { left: 56, right: 60, top: 20, bottom: 44 },
     xAxis: {
       type: "category",
       name: "alpha",
       data: alphas,
+      axisLine: { lineStyle: { color: CHART_INK } },
+      axisLabel: { fontFamily: CHART_FONT_DATA, color: CHART_INK },
+      splitLine: { show: true, lineStyle: { color: CHART_RULE } },
     },
     yAxis: {
       type: "value",
       name: "mse",
+      axisLine: { lineStyle: { color: CHART_INK } },
+      axisLabel: { fontFamily: CHART_FONT_DATA, color: CHART_INK },
+      splitLine: { show: true, lineStyle: { color: CHART_RULE } },
     },
     series,
-    legend: { data: ["MSE"] },
     tooltip: { trigger: "axis" },
   };
 }
@@ -185,13 +264,13 @@ export function RegularizationPathChart(props: PathChartData) {
     // upward, so it (and the charts inside it) render at their intended
     // size instead of collapsing.
     <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "flex-start" }}>
-      <div ref={coefRef} style={{ width: "500px", height: "400px" }} />
+      <div ref={coefRef} style={{ width: "560px", height: "400px" }} />
       {hasMse && (
         <div
           ref={errorRef}
           role="img"
           aria-label="Erreur quadratique moyenne en fonction de alpha"
-          style={{ width: "400px", height: "300px" }}
+          style={{ width: "460px", height: "300px" }}
         />
       )}
     </div>

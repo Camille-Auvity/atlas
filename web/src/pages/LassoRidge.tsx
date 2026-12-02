@@ -27,6 +27,76 @@ const LASSO_OBJECTIVE_HTML = katex.renderToString(
   { throwOnError: false, displayMode: true },
 );
 
+// The cartouche: the page's title block, in place of a generic hero — the
+// direction contract's signature move for "a chart to navigate, not an
+// article to scroll."
+function Cartouche(): JSX.Element {
+  return (
+    <header className="cartouche">
+      <h1>Atlas — Régularisation : Ridge &amp; LASSO</h1>
+      <p className="thesis">Comprendre en manipulant un vrai calcul, pas en lisant une explication.</p>
+      {/* A plate number stamped in the corner, like a chart's catalogue
+          reference — not a kicker introducing the heading (craft-floor
+          bans the latter outright; this is a different, legitimate
+          cartographic convention). */}
+      <div className="fiche-number">Dictionnaire vivant · Fiche N° 01</div>
+    </header>
+  );
+}
+
+// The legend box: the fiche's wayfinding device (mode-read requires the
+// frame to carry navigation, never the reading column) — restates the
+// 5-element gabarit as a chart's key, with the element the visitor is
+// currently exercising (or revisiting) highlighted.
+function LegendBox({ highlight }: { highlight?: string }): JSX.Element {
+  const items = ["Cours", "Implémentation", "Schéma", "Exemple dynamique", "Données réelles"];
+  return (
+    <aside className="legend-box">
+      <h2>Légende</h2>
+      <ul>
+        {items.map((item) => (
+          <li key={item} data-active={item === highlight}>
+            {item}
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
+// Compass rose: the Ridge/LASSO method toggle, a real control (two native
+// radios underneath, never decoration) whose needle points to the active
+// method — the direction contract's other named signature interaction.
+function CompassToggle({
+  method,
+  onChange,
+}: {
+  method: Method;
+  onChange: (m: Method) => void;
+}): JSX.Element {
+  return (
+    <fieldset className="compass-toggle">
+      <legend>Méthode</legend>
+      <svg className="compass-rose" data-method={method} viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="var(--ink)" strokeWidth="1" />
+        <polygon points="50,6 58,50 50,94 42,50" fill="var(--vermillion)" />
+        <polygon points="6,50 50,42 94,50 50,58" fill="var(--blue-deep)" />
+        <circle cx="50" cy="50" r="4" fill="var(--ink)" />
+      </svg>
+      <div className="compass-options">
+        <label data-active={method === "ridge"}>
+          <input type="radio" name="method" value="ridge" checked={method === "ridge"} onChange={() => onChange("ridge")} />
+          Ridge (L2)
+        </label>
+        <label data-active={method === "lasso"}>
+          <input type="radio" name="method" value="lasso" checked={method === "lasso"} onChange={() => onChange("lasso")} />
+          LASSO (L1)
+        </label>
+      </div>
+    </fieldset>
+  );
+}
+
 // The "cours" gabarit element (design doc §6, element 1): the theory behind
 // the two penalized objectives, kept short. The full derivation — including
 // the closed-form Ridge solve, the LASSO coordinate-descent update and the
@@ -281,7 +351,10 @@ export default function LassoRidge(): JSX.Element {
   if (engineState.status === "error") {
     return (
       <div className="lasso-ridge-page">
-        <h1>Régularisation : Ridge &amp; LASSO</h1>
+        <div className="chart-header">
+          <Cartouche />
+          <LegendBox />
+        </div>
         <CoursSection />
         <div role="alert">Le moteur de calcul a échoué : {engineState.message}</div>
       </div>
@@ -291,7 +364,10 @@ export default function LassoRidge(): JSX.Element {
   if (engineState.status !== "ready") {
     return (
       <div className="lasso-ridge-page">
-        <h1>Régularisation : Ridge &amp; LASSO</h1>
+        <div className="chart-header">
+          <Cartouche />
+          <LegendBox />
+        </div>
         <CoursSection />
         <p>Chargement du moteur de calcul… {engineState.progress.step}</p>
       </div>
@@ -300,134 +376,139 @@ export default function LassoRidge(): JSX.Element {
 
   return (
     <div className="lasso-ridge-page">
-      <h1>Régularisation : Ridge &amp; LASSO</h1>
+      <div className="chart-header">
+        <Cartouche />
+        <LegendBox highlight="Exemple dynamique" />
+      </div>
 
       <CoursSection />
 
-      <fieldset>
-        <legend>Méthode</legend>
-        <label>
-          <input
-            type="radio"
-            name="method"
-            value="ridge"
-            checked={method === "ridge"}
-            onChange={() => setMethod("ridge")}
-          />
-          Ridge (L2)
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="method"
-            value="lasso"
-            checked={method === "lasso"}
-            onChange={() => setMethod("lasso")}
-          />
-          LASSO (L1)
-        </label>
-      </fieldset>
+      <div className="chart-header">
+        <CompassToggle method={method} onChange={setMethod} />
 
-      <label>
-        alpha = {formatAlpha(ALPHAS[alphaIndex])}
-        <input
-          type="range"
-          min={0}
-          max={ALPHAS.length - 1}
-          step={1}
-          value={alphaIndex}
-          onChange={(e) => setAlphaIndex(Number(e.target.value))}
-        />
-      </label>
-
-      <label htmlFor="live-alpha-input">
-        alpha continu (calcul en direct) = {liveAlpha}
-        <input
-          id="live-alpha-input"
-          type="range"
-          min={0.01}
-          max={100}
-          step={0.01}
-          value={liveAlpha}
-          onChange={(e) => setLiveAlpha(Number(e.target.value))}
-        />
-      </label>
-
-      <fieldset>
-        <legend>Jeu de données</legend>
-        <label>
+        <div className="scale-bar">
+          <div className="scale-label">
+            <span>Échelle — alpha (grille)</span>
+            <span className="value">{formatAlpha(ALPHAS[alphaIndex])}</span>
+          </div>
           <input
-            type="radio"
-            name="dataSource"
-            value="synthetic"
-            checked={dataSource === "synthetic"}
-            onChange={selectSynthetic}
+            type="range"
+            min={0}
+            max={ALPHAS.length - 1}
+            step={1}
+            value={alphaIndex}
+            onChange={(e) => setAlphaIndex(Number(e.target.value))}
+            aria-label="alpha (grille de 21 valeurs)"
           />
-          Synthétique
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="dataSource"
-            value="diabetes"
-            checked={dataSource === "diabetes"}
-            onChange={selectDiabetes}
-          />
-          Diabetes (réel)
-        </label>
-        <label>
-          <input type="radio" name="dataSource" value="csv" checked={dataSource === "csv"} readOnly />
-          CSV importé
-        </label>
-      </fieldset>
+        </div>
+      </div>
 
-      <div>
-        <label htmlFor="csv-file-input">Importer un fichier CSV</label>
-        <input id="csv-file-input" type="file" accept=".csv,text/csv" onChange={handleCsvImport} />
+      <div className="data-panel">
+        <fieldset>
+          <legend>Jeu de données</legend>
+          <label>
+            <input
+              type="radio"
+              name="dataSource"
+              value="synthetic"
+              checked={dataSource === "synthetic"}
+              onChange={selectSynthetic}
+            />
+            Synthétique
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="dataSource"
+              value="diabetes"
+              checked={dataSource === "diabetes"}
+              onChange={selectDiabetes}
+            />
+            Diabetes (réel)
+          </label>
+          <label>
+            <input type="radio" name="dataSource" value="csv" checked={dataSource === "csv"} readOnly />
+            CSV importé
+          </label>
+        </fieldset>
+
+        <div>
+          <label htmlFor="csv-file-input">Importer un fichier CSV</label>
+          <br />
+          <input id="csv-file-input" type="file" accept=".csv,text/csv" onChange={handleCsvImport} />
+        </div>
       </div>
 
       {csvError && <div role="alert">{csvError}</div>}
       {datasetError && <div role="alert">{datasetError}</div>}
       {pathError && <div role="alert">Le calcul a échoué : {pathError}</div>}
-      {liveError && <div role="alert">Le calcul en direct a échoué : {liveError}</div>}
 
-      <div
-        className="lasso-ridge-visuals"
-        style={{ display: "flex", flexWrap: "wrap", gap: "2rem", alignItems: "flex-start" }}
-      >
-        <ConstraintRegionDiagram method={method} />
-        {pathResult ? (
-          <RegularizationPathChart
-            alphas={pathResult.alphas}
-            coefs={pathResult.coefs}
-            mse={pathResult.mse}
-            featureNames={dataset.featureNames}
-            activeAlpha={alphaIndex}
-          />
-        ) : (
-          // In-flight state (dataset/method just changed, result not back
-          // yet): never leave this area blank with no feedback (Finding I3).
-          !pathError && <p>Calcul en cours…</p>
-        )}
+      <div className="visuals-grid">
+        <div className="chart-plate">
+          <div className="plate-title">Fig. 1 — Région de contrainte</div>
+          <div className="plate-body">
+            <ConstraintRegionDiagram method={method} />
+          </div>
+        </div>
+        <div className="chart-plate" style={{ flex: "1 1 520px" }}>
+          <div className="plate-title">Fig. 2 — Chemin de régularisation</div>
+          <div className="plate-body">
+            {pathResult ? (
+              <RegularizationPathChart
+                alphas={pathResult.alphas}
+                coefs={pathResult.coefs}
+                mse={pathResult.mse}
+                featureNames={dataset.featureNames}
+                activeAlpha={alphaIndex}
+              />
+            ) : (
+              // In-flight state (dataset/method just changed, result not back
+              // yet): never leave this area blank with no feedback (Finding I3).
+              !pathError && <p>Calcul en cours…</p>
+            )}
+          </div>
+        </div>
       </div>
 
-      <section aria-label="Résultat du calcul en direct">
+      <section aria-label="Résultat du calcul en direct" className="live-result-panel">
         <h2>Calcul en direct</h2>
         <p>
           Contrairement au graphe ci-dessus (calculé une fois sur une grille de 21 valeurs d&apos;alpha), ce
           contrôle relance un vrai calcul ({method}) à chaque changement, pour n&apos;importe quelle valeur
           d&apos;alpha.
         </p>
+
+        <div className="scale-bar" style={{ marginTop: "14px" }}>
+          <div className="scale-label">
+            <span>
+              <label htmlFor="live-alpha-input">Alpha continu</label>
+            </span>
+            <span className="value">{liveAlpha}</span>
+          </div>
+          <input
+            id="live-alpha-input"
+            type="range"
+            min={0.01}
+            max={100}
+            step={0.01}
+            value={liveAlpha}
+            onChange={(e) => setLiveAlpha(Number(e.target.value))}
+          />
+        </div>
+
+        {liveError && <div role="alert">Le calcul en direct a échoué : {liveError}</div>}
+
         {liveResult ? (
           <div>
             <ul>
               {dataset.featureNames.map((name, i) => (
-                <li key={name}>
-                  {name} : {liveResult.coef[i]?.toFixed(4) ?? "—"}
+                <li key={name} className="data-row">
+                  <span>{name}</span>
+                  <span>{liveResult.coef[i]?.toFixed(4) ?? "—"}</span>
                 </li>
               ))}
             </ul>
-            <p>Intercept : {liveResult.intercept.toFixed(4)}</p>
+            <p className="intercept">Intercept : {liveResult.intercept.toFixed(4)}</p>
           </div>
         ) : (
           !liveError && <p>Calcul en cours…</p>

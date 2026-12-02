@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T00:00:00Z",
+  "title": "Design System: Atlas",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Chart Paper", "canonical": "#f1eee3", "tonalRamp": ["#1c1a16", "#3a362f", "#584f44", "#7a6f5f", "#a99d87", "#d4c9b2", "#e9e2d2", "#f1eee3"] },
+      "paper-raised": { "role": "neutral", "displayName": "Vellum Panel", "canonical": "#f8f6ee", "tonalRamp": ["#1c1a16", "#3a362f", "#584f44", "#7a6f5f", "#a99d87", "#d8cfbd", "#eeeadf", "#f8f6ee"] },
+      "ink": { "role": "neutral", "displayName": "Survey Ink", "canonical": "#1c1a16", "tonalRamp": ["#0b0a08", "#1c1a16", "#332f28", "#4c463c", "#6b6356", "#948b78", "#bdb3a0", "#e4ddd0"] },
+      "ink-soft": { "role": "neutral", "displayName": "Soft Ink", "canonical": "#1c1a16b3" },
+      "rule": { "role": "neutral", "displayName": "Graticule Rule", "canonical": "#1c1a1640" },
+      "rule-strong": { "role": "neutral", "displayName": "Rule Strong", "canonical": "#1c1a16cc" },
+      "blue-deep": { "role": "primary", "displayName": "Admiralty Deep", "canonical": "#173a56", "tonalRamp": ["#040c13", "#0d1f2e", "#173a56", "#255a81", "#3a7cad", "#6ba3cb", "#a6c9e0", "#dbeaf4"] },
+      "blue-mid": { "role": "primary", "displayName": "Channel Blue", "canonical": "#2e6090", "tonalRamp": ["#0a141f", "#17293c", "#2e6090", "#3f7bb3", "#5f98c7", "#8fb6cf", "#c2d9e6", "#e9f1f6"] },
+      "blue-pale": { "role": "primary", "displayName": "Shoal Pale", "canonical": "#8fb6cf", "tonalRamp": ["#17293c", "#2e6090", "#4779a2", "#6a97ba", "#8fb6cf", "#b4cfe0", "#d7e6ee", "#f1f6f9"] },
+      "blue-channel": { "role": "primary", "displayName": "Chart Channel", "canonical": "#5d87a8", "tonalRamp": ["#17293c", "#2e6090", "#3f7390", "#5d87a8", "#7fa1be", "#a8c1d4", "#d0dfe9", "#eef3f6"] },
+      "blue-slate": { "role": "primary", "displayName": "Chart Slate", "canonical": "#436e8f", "tonalRamp": ["#0d1f2e", "#1f4258", "#2f5a75", "#436e8f", "#6690ab", "#93b2c6", "#c4d6e1", "#e8eff3"] },
+      "vermillion": { "role": "secondary", "displayName": "Chart Vermillion", "canonical": "#a9382b", "tonalRamp": ["#2c0b07", "#55150e", "#7f2217", "#a9382b", "#c25c4e", "#d78b7f", "#e8bcb3", "#f6e3de"] },
+      "vermillion-wash": { "role": "secondary", "displayName": "Vermillion Wash", "canonical": "#a9382b1a" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The cartouche's h1 only — the fiche title. Never used in running prose." },
+      "headline": { "displayName": "Headline", "purpose": "h2 section headers (Cours, Légende) and fieldset legends." },
+      "body": { "displayName": "Body", "purpose": "The reading column's paragraphs, capped at 68ch." },
+      "label": { "displayName": "Label / Data", "purpose": "Every number, coordinate, tick, and measured value — plate titles, legend items, scale values, data rows." }
+    },
+    "breakpoints": [
+      { "name": "stack", "value": "760px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Cartouche",
+      "kind": "custom",
+      "refersTo": "cartouche",
+      "description": "The title block replacing a generic hero: double-ruled plate with the fiche h1, an italic thesis line, and a corner-stamped plate number.",
+      "html": "<header class=\"ds-cartouche\"><h1 class=\"ds-cartouche-h1\">Atlas — Régularisation : Ridge &amp; LASSO</h1><p class=\"ds-cartouche-thesis\">Comprendre en manipulant un vrai calcul, pas en lisant une explication.</p><div class=\"ds-cartouche-stamp\">Dictionnaire vivant · Fiche N° 01</div></header>",
+      "css": ".ds-cartouche { position: relative; border: 2px double var(--ink, #1c1a16); background: var(--paper-raised, #f8f6ee); padding: 20px 24px 34px; } .ds-cartouche-h1 { margin: 0; font-family: 'Cinzel', serif; font-weight: 600; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.2; letter-spacing: 0.01em; text-transform: uppercase; color: var(--ink, #1c1a16); } .ds-cartouche-thesis { font-family: 'Spectral', serif; font-style: italic; font-weight: 400; color: var(--ink-soft, #1c1a16b3); margin-top: 10px; font-size: 15px; } .ds-cartouche-stamp { position: absolute; right: 14px; bottom: 10px; font-family: 'Courier Prime', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--blue-deep, #173a56); text-transform: uppercase; opacity: 0.8; }"
+    },
+    {
+      "name": "Legend Box",
+      "kind": "custom",
+      "refersTo": "legend-box",
+      "description": "Wayfinding device restating the fiche's five-element gabarit as a chart key, with the active element highlighted in vermillion.",
+      "html": "<aside class=\"ds-legend\"><h2 class=\"ds-legend-h2\">Légende</h2><ul class=\"ds-legend-list\"><li>Cours</li><li>Implémentation</li><li>Schéma</li><li class=\"ds-legend-active\">Exemple dynamique</li><li>Données réelles</li></ul></aside>",
+      "css": ".ds-legend { border: 1px solid var(--ink, #1c1a16); background: var(--paper-raised, #f8f6ee); padding: 16px 20px; } .ds-legend-h2 { font-family: 'Cinzel', serif; font-weight: 600; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid var(--rule-strong, #1c1a16cc); padding-bottom: 8px; margin: 0 0 10px; } .ds-legend-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: 'Courier Prime', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.04em; } .ds-legend-list li { opacity: 0.85; } .ds-legend-active { color: var(--vermillion, #a9382b); opacity: 1; font-weight: 700; }"
+    },
+    {
+      "name": "Compass Toggle",
+      "kind": "custom",
+      "refersTo": "compass-toggle",
+      "description": "Ridge/LASSO method switch: two real radio inputs fronted by an SVG compass rose whose needle rotates 90° between methods.",
+      "html": "<fieldset class=\"ds-compass\"><legend class=\"ds-compass-legend\">Méthode</legend><svg class=\"ds-compass-rose\" data-method=\"ridge\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"none\" stroke=\"var(--ink, #1c1a16)\" stroke-width=\"1\"/><polygon points=\"50,6 58,50 50,94 42,50\" fill=\"var(--vermillion, #a9382b)\"/><polygon points=\"6,50 50,42 94,50 50,58\" fill=\"var(--blue-deep, #173a56)\"/><circle cx=\"50\" cy=\"50\" r=\"4\" fill=\"var(--ink, #1c1a16)\"/></svg><div class=\"ds-compass-options\"><label class=\"ds-compass-active\"><input type=\"radio\" name=\"ds-method\" checked/> Ridge (L2)</label><label><input type=\"radio\" name=\"ds-method\"/> LASSO (L1)</label></div></fieldset>",
+      "css": ".ds-compass { border: 1px solid var(--ink, #1c1a16); background: var(--paper-raised, #f8f6ee); padding: 18px 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; } .ds-compass-legend { font-family: 'Cinzel', serif; font-weight: 600; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; } .ds-compass-rose { width: 104px; height: 104px; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); } .ds-compass-rose[data-method='lasso'] { transform: rotate(90deg); } .ds-compass-options { display: flex; gap: 18px; margin-top: 6px; } .ds-compass-options label { font-family: 'Courier Prime', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; display: flex; align-items: center; gap: 6px; cursor: pointer; opacity: 0.6; } .ds-compass-active { opacity: 1 !important; color: var(--vermillion, #a9382b); font-weight: 700; } .ds-compass-options input { accent-color: var(--vermillion, #a9382b); }"
+    },
+    {
+      "name": "Scale Bar",
+      "kind": "input",
+      "refersTo": "scale-bar",
+      "description": "The alpha control redrawn as a chart's linear scale: tick-marked track, triangular vermillion marker, value echoed in Courier Prime.",
+      "html": "<div class=\"ds-scale\"><div class=\"ds-scale-label\"><span>Échelle — alpha (grille)</span><span class=\"ds-scale-value\">1.00</span></div><input class=\"ds-scale-input\" type=\"range\" min=\"0\" max=\"20\" step=\"1\" value=\"10\" aria-label=\"alpha\"/></div>",
+      "css": ".ds-scale { border: 1px solid var(--ink, #1c1a16); background: var(--paper-raised, #f8f6ee); padding: 14px 20px 18px; } .ds-scale-label { display: flex; justify-content: space-between; font-family: 'Courier Prime', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; } .ds-scale-value { color: var(--vermillion, #a9382b); font-weight: 700; } .ds-scale-input { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: linear-gradient(to right, var(--ink, #1c1a16) 0 2px, transparent 2px) repeat-x, linear-gradient(var(--ink, #1c1a16) 0 2px, transparent 0) no-repeat; background-size: 11.11% 10px, 100% 2px; background-position: 0 100%, 0 100%; cursor: pointer; } .ds-scale-input::-webkit-slider-thumb { -webkit-appearance: none; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 14px solid var(--vermillion, #a9382b); margin-top: -2px; cursor: grab; } .ds-scale-input::-moz-range-thumb { width: 0; height: 0; border: none; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 14px solid var(--vermillion, #a9382b); cursor: grab; } .ds-scale-input::-moz-range-track { background: transparent; height: 22px; }"
+    },
+    {
+      "name": "Chart Plate",
+      "kind": "card",
+      "refersTo": "chart-plate",
+      "description": "The frame around every chart or diagram: a titled vellum plate, used identically for the SVG constraint diagram and the ECharts canvas.",
+      "html": "<div class=\"ds-plate\"><div class=\"ds-plate-title\">Fig. 1 — Région de contrainte</div><div class=\"ds-plate-body\">[chart or diagram]</div></div>",
+      "css": ".ds-plate { border: 1px solid var(--ink, #1c1a16); background: var(--paper-raised, #f8f6ee); } .ds-plate-title { font-family: 'Courier Prime', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 10px 16px; border-bottom: 1px solid var(--rule-strong, #1c1a16cc); } .ds-plate-body { padding: 16px; }"
+    },
+    {
+      "name": "Alert",
+      "kind": "custom",
+      "refersTo": "alert",
+      "description": "Error/failure banner: the only place vermillion appears outside the three active-state uses. Used for every engine, CSV, dataset, and live-calculation failure.",
+      "html": "<div class=\"ds-alert\" role=\"alert\">Le calcul a échoué : exemple de message.</div>",
+      "css": ".ds-alert { border: 1px solid var(--vermillion, #a9382b); background: var(--vermillion-wash, #a9382b1a); color: var(--vermillion, #a9382b); font-family: 'Courier Prime', ui-monospace, monospace; font-size: 13px; padding: 10px 14px; }"
+    },
+    {
+      "name": "Data Panel",
+      "kind": "input",
+      "refersTo": "data-panel",
+      "description": "Dataset-source selector: a radio fieldset plus file input, same native-control-plus-skin pattern as the scale bar and compass toggle.",
+      "html": "<div class=\"ds-data-panel\"><fieldset class=\"ds-data-fieldset\"><legend>Jeu de données</legend><label><input type=\"radio\" name=\"ds-source\" checked/> Synthétique</label><label><input type=\"radio\" name=\"ds-source\"/> Diabetes (réel)</label><label><input type=\"radio\" name=\"ds-source\"/> CSV importé</label></fieldset></div>",
+      "css": ".ds-data-panel { border: 1px solid var(--ink, #1c1a16); background: var(--paper-raised, #f8f6ee); padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; } .ds-data-fieldset { border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; } .ds-data-fieldset legend { font-family: 'Cinzel', serif; font-weight: 600; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; padding: 0; margin-bottom: 4px; } .ds-data-fieldset label { font-family: 'Courier Prime', ui-monospace, monospace; font-size: 13px; display: flex; align-items: center; gap: 8px; } .ds-data-fieldset input[type='radio'] { accent-color: var(--vermillion, #a9382b); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Admiralty Plate",
+    "overview": "Atlas renders each fiche as a plate out of a 19th-century Admiralty hydrographic survey — chart paper, depth soundings, a cartouche, a compass rose — because the product's own mechanism (\"understand a model by manipulating it, not reading about it\") is itself a navigation act. The thesis the build commits to is explicit in the code: a fiche is a chart to navigate, not an article to scroll. Everything visible is either an instrument (a real <input type=\"radio\"> or <input type=\"range\"> wearing cartographic skin) or a plate (a bordered rectangle of chart paper holding one piece of content) — never decoration with no function underneath. The world is deliberately restrained: one warm paper ground, one working color (the Prussian-blue depth family, which does real magnitude-encoding on the chart), and one accent (vermillion) held in reserve for exactly two things — the active/selected state and errors. The reading column stays in a plain serif and is never costumed in the display caps; mode-read means the frame carries the world's identity while the prose itself stays calm and legible. Confirmed rejection, recorded directly in the shipped CSS and TSX comments: no kicker/eyebrow line is ever placed above a heading — the plate number that would tempt that placement is deliberately stamped in the cartouche's corner instead, like a chart's catalogue reference, never introducing the h1.",
+    "keyCharacteristics": [
+      "Flat chart-paper ground with a faint graticule grid behind all content — no shadows anywhere.",
+      "Prussian-blue depth tints encode real magnitude (chart line color, area-fill depth); vermillion is rationed to active/selected/error only.",
+      "Three self-hosted faces, each with one job: Cinzel (engraved caps, structural labels only), Spectral (the calm reading column), Courier Prime (every numeral, coordinate, and tick).",
+      "Every interactive-looking device — compass rose, scale-bar — is a skinned native control (radio, range), never a div-only fake.",
+      "Zero border-radius; every container is a sharp-cornered plate, bordered single or double rule."
+    ],
+    "rules": [
+      { "name": "The Reserved Signal Rule", "body": "Vermillion marks the active/selected state and errors, and nothing else — not a resting accent, not a hover color, not a decorative highlight. Its rarity is what makes the active state legible at a glance.", "section": "colors" },
+      { "name": "The Working Color Rule", "body": "The Prussian-blue family is not a brand accent; it is doing real magnitude-encoding (the chart's line colors and graduated area-fill depth) wherever it appears. A new surface may not introduce a blue that doesn't correspond to an actual value or depth being encoded.", "section": "colors" },
+      { "name": "The Caps-For-Instruments Rule", "body": "Cinzel uppercase is reserved for structural labels (titles, section headers, legends) and never appears in running prose. The reading column stays in Spectral at all times — mode-read means the frame is costumed, the content is not.", "section": "typography" },
+      { "name": "The One Numeral Face Rule", "body": "Every number, coordinate, tick, and measured value on the page renders in Courier Prime, never in the display or body face — a visitor should be able to tell at a glance which text is data versus prose versus structure.", "section": "typography" },
+      { "name": "The Flat Plate Rule", "body": "No box-shadow appears anywhere in the system. Depth is drawn with border weight (double vs. single vs. dashed rule) and, on charts, graduated area-fill opacity — never with a cast shadow.", "section": "elevation" },
+      { "name": "The Square Corner Rule", "body": "No border-radius is used anywhere in the build. A rounded corner on any new component would be the first one in the system and should not be introduced without a direction change.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do reserve vermillion (#a9382b) strictly for the active/selected state and for errors — never for a resting or hover treatment.",
+      "Do let the Prussian-blue family encode real magnitude (chart line color, area-fill depth) wherever it's used; it is a working color, not a brand accent.",
+      "Do back every custom-looking control (compass rose, scale-bar triangle thumb) with a real native input underneath (<input type=\"radio\">, <input type=\"range\">) — never a div-only fake control.",
+      "Do label chart lines at their own end (the isobath convention: endLabel per series) instead of a swatch legend, and resolve end-label collisions with labelLayout: { moveOverlap: \"shiftY\" } rather than hand-rolled positioning.",
+      "Do stamp supplementary metadata (a plate or fiche number) as an absolutely-positioned corner stamp, in Courier Prime, never above the heading it accompanies.",
+      "Do keep the reading column (.lasso-ridge-cours) in Spectral at body size, even though the rest of the page is costumed in display caps and chart-paper borders."
+    ],
+    "donts": [
+      "Don't place a kicker or eyebrow line above any heading. The craft floor bans this pattern outright; this build's plate-number metadata is deliberately a corner stamp instead — never promote the banned pattern into a system rule even where a corner-stamp-style use case tempts it.",
+      "Don't add a box-shadow or any elevation lift anywhere; the system is flat by construction, and depth is carried by border weight and chart area-fill opacity instead.",
+      "Don't add a border-radius to any container; every plate in the build is a sharp rectangle, and a rounded corner would be the first exception.",
+      "Don't rotate the compass rose a full 180° between methods — the shape is point-symmetric, so a 180° turn renders identically to 0° and silently breaks the control's one job. Only 90° is correct.",
+      "Don't introduce an icon-font glyph or a generic icon-library import. The compass rose and the constraint-region diagram are both hand-drawn inline SVG using direct paths/currentColor, not an icon set."
+    ]
+  }
+}
