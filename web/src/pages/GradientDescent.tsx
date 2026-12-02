@@ -2,6 +2,7 @@ import { useMemo, useState, type JSX } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { gradientDescentPath, lossValue, type LossSurface } from "../lib/demos/gradientDescent";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 // Update rule (S05_IML.pdf, "Why we need an algorithm": β_{k+1} = β_k − η∇L(β_k))
 // and the gradient vector (same slide), pre-rendered to KaTeX's HTML once at
@@ -30,6 +31,15 @@ const STEPS = 40;
 const MIN_LEARNING_RATE = 0.01;
 const MAX_LEARNING_RATE = 0.6;
 const DEFAULT_LEARNING_RATE = 0.1;
+
+/** `"a − 2"` for `center = 2`, `"b + 3"` for `center = -3`: the sign that keeps `variable − center` readable. */
+function formatQuadraticTerm(variable: string, center: number): string {
+  return center >= 0 ? `${variable} − ${center}` : `${variable} + ${Math.abs(center)}`;
+}
+
+// Built from `SURFACE` itself (never hardcoded numbers) so the displayed
+// formula can't drift from the actual a0/b0/k the chart below computes with.
+const LOSS_FORMULA = `L(a, b) = (${formatQuadraticTerm("a", SURFACE.a0)})² + ${SURFACE.k}(${formatQuadraticTerm("b", SURFACE.b0)})²`;
 
 /** The "cours" section: the gradient, the update rule, the role of the learning rate, and training a network as repeated gradient descent (S05_IML.pdf). */
 function CoursSection(): JSX.Element {
@@ -235,6 +245,8 @@ function formatLoss(value: number): string {
 }
 
 export default function GradientDescent(): JSX.Element {
+  useDocumentTitle("Atlas — Descente de gradient & réseaux de neurones");
+
   const [learningRate, setLearningRate] = useState(DEFAULT_LEARNING_RATE);
 
   const path = useMemo(
@@ -260,7 +272,7 @@ export default function GradientDescent(): JSX.Element {
       <section aria-label="Exemple dynamique" className="pipeline-demo">
         <h2>Exemple dynamique — descente de gradient sur un bol quadratique</h2>
         <p>
-          La perte <code>L(a, b) = (a − 2)² + 4(b + 3)²</code> est un bol quadratique, plus raide selon{" "}
+          La perte <code>{LOSS_FORMULA}</code> est un bol quadratique, plus raide selon{" "}
           <code>b</code> que selon <code>a</code>. Partant de <code>(a, b) = ({START[0]}, {START[1]})</code>,{" "}
           {STEPS} pas de descente de gradient sont recalculés en direct à chaque changement du taux
           d&apos;apprentissage — rien n&apos;est préenregistré.
@@ -304,6 +316,10 @@ export default function GradientDescent(): JSX.Element {
           </ul>
         </div>
       </section>
+
+      <p>
+        Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 5.
+      </p>
     </div>
   );
 }

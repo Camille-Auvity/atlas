@@ -7,6 +7,7 @@ import {
   generatePipelineDataset,
   meanSquaredError,
 } from "../lib/demos/pipeline";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 // The bias-variance decomposition of the expected test error at a point x0
 // (S01_IML.pdf, "The bias-variance decomposition"), pre-rendered to KaTeX's
@@ -134,7 +135,7 @@ function CoursSection(): JSX.Element {
       <div dangerouslySetInnerHTML={{ __html: BIAS_VARIANCE_HTML }} />
       <p>
         L&apos;erreur de test attendue en un point se décompose en trois termes : un bruit{" "}
-        <strong>irréductible</strong> (σ², que aucun modèle ne peut éliminer), un <strong>biais</strong>² (l&apos;écart
+        <strong>irréductible</strong> (σ², qu&apos;aucun modèle ne peut éliminer), un <strong>biais</strong>² (l&apos;écart
         moyen entre le modèle et la vraie relation, grand quand le modèle est trop rigide) et une{" "}
         <strong>variance</strong> (à quel point le modèle ajusté changerait avec un autre échantillon
         d&apos;entraînement, qui augmente avec la flexibilité et diminue avec la taille de l&apos;échantillon). Choisir
@@ -221,6 +222,8 @@ function FitChart({ xTrain, yTrain, xTest, yTest, coefs }: FitChartProps): JSX.E
 }
 
 export default function Pipeline(): JSX.Element {
+  useDocumentTitle("Atlas — Pipeline ML");
+
   const [degree, setDegree] = useState(DEFAULT_DEGREE);
   const [noiseStd, setNoiseStd] = useState(DEFAULT_NOISE_STD);
 
@@ -325,6 +328,10 @@ export default function Pipeline(): JSX.Element {
           </ul>
         </div>
       </section>
+
+      <p>
+        Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 1.
+      </p>
     </div>
   );
 }

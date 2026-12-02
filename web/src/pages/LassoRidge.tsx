@@ -6,6 +6,7 @@ import { ConstraintRegionDiagram } from "../components/ConstraintRegionDiagram";
 import { RegularizationPathChart } from "../components/RegularizationPathChart";
 import { parseCsv, CsvParseError } from "../lib/csv";
 import { datasetFromCsv, loadDiabetesDataset, type Dataset } from "../lib/dataset";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 // Penalized objectives (Ridge / LASSO), pre-rendered to KaTeX's HTML once at
 // module load rather than on every component render — the LaTeX source
@@ -193,6 +194,8 @@ const SYNTHETIC_DATASET: Dataset = {
 };
 
 export default function LassoRidge(): JSX.Element {
+  useDocumentTitle("Atlas — Régularisation : Ridge & LASSO");
+
   const [engineState, setEngineState] = useState<EngineState>({
     status: "loading",
     progress: { step: "", done: 0, total: 1 },

@@ -1,7 +1,9 @@
 import { useMemo, useState, type JSX } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import { buildTree, generateTreeDataset, predict, type Point, type TreeNode } from "../lib/demos/trees";
+import { buildTree, predict, type Point, type TreeNode } from "../lib/demos/trees";
+import { createRng } from "../lib/rng";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 // Gini impurity (S04_IML.pdf, "Classification trees: impurity") and the
 // size-weighted split score (S04_IML.pdf, "Regression trees: choose the
@@ -20,9 +22,42 @@ const SPLIT_SCORE_HTML = katex.renderToString(
 // Fixed seed/size for the demo dataset: only the max-depth control (a real
 // control) should change what is computed, not an arbitrary re-roll.
 const SEED = 7;
-const N_POINTS = 150;
+const N_POINTS = 240;
+// Held out, never used to grow the tree — lets the demo show the train/test
+// accuracy gap that depth-driven overfitting produces (the same pattern as
+// Pipeline.tsx's train/test MSE readout).
+const TRAIN_SIZE = 160;
+// `generateTreeDataset` labels points deterministically by `x < 5`, which
+// is perfectly separable by one split — every depth from 1 to 5 would then
+// grow the identical two-leaf tree. This page's own demo flips this share
+// of labels at random instead, so no split sequence reaches 100% accuracy
+// and a deep-enough tree can genuinely overfit that noise.
+const LABEL_FLIP_PROB = 0.2;
 const MAX_DEPTH_OPTIONS = [0, 1, 2, 3, 4, 5];
 const DEFAULT_MAX_DEPTH = 2;
+
+/**
+ * Generate the page's own classification dataset: `n` points uniform in
+ * `[0, 10] x [0, 10]`, labelled by `x < 5` like `generateTreeDataset`, but
+ * with each label independently flipped with probability `flipProb` — real
+ * label noise, not a deterministic, perfectly separable rule. Deterministic
+ * for a given `seed`.
+ */
+function generateNoisyTreeDataset(seed: number, n: number, flipProb: number): Point[] {
+  const rng = createRng(seed);
+  return Array.from({ length: n }, () => {
+    const x = rng() * 10;
+    const y = rng() * 10;
+    const trueLabel: 0 | 1 = x < 5 ? 0 : 1;
+    const label: 0 | 1 = rng() < flipProb ? (trueLabel === 0 ? 1 : 0) : trueLabel;
+    return { x, y, label };
+  });
+}
+
+function accuracyOf(points: Point[], tree: TreeNode): number {
+  const correct = points.filter((p) => predict(tree, p) === p.label).length;
+  return correct / points.length;
+}
 
 /** The "cours" section: why trees, CART/Gini, overfitting & pruning, random forests (S04_IML.pdf). */
 function CoursSection(): JSX.Element {
@@ -182,14 +217,15 @@ function countLeaves(node: TreeNode): number {
   return node.kind === "leaf" ? 1 : countLeaves(node.left) + countLeaves(node.right);
 }
 
-type TreesChartProps = { points: Point[]; tree: TreeNode };
+type TreesChartProps = { trainPoints: Point[]; testPoints: Point[]; tree: TreeNode };
 
 /**
- * Plots the labelled scatter and the partition rectangles of `tree`, both
+ * Plots the labelled train/test scatter (test points as open rings, like
+ * Pipeline.tsx's FitChart) and the partition rectangles of `tree`, both
  * recomputed from the live tree (never a precomputed illustration): the
  * rectangles are `collectRegions(tree, DOMAIN)`, not hand-drawn shapes.
  */
-function TreesChart({ points, tree }: TreesChartProps): JSX.Element {
+function TreesChart({ trainPoints, testPoints, tree }: TreesChartProps): JSX.Element {
   const width = 440;
   const height = 440;
   const margin = { top: 10, right: 10, bottom: 10, left: 10 };
@@ -216,9 +252,9 @@ function TreesChart({ points, tree }: TreesChartProps): JSX.Element {
           strokeWidth={1}
         />
       ))}
-      {points.map((p) => (
+      {trainPoints.map((p) => (
         <circle
-          key={`${p.x}-${p.y}`}
+          key={`train-${p.x}-${p.y}`}
           cx={toPx(p.x)}
           cy={toPy(p.y)}
           r={3}
@@ -226,23 +262,37 @@ function TreesChart({ points, tree }: TreesChartProps): JSX.Element {
           fillOpacity={0.8}
         />
       ))}
+      {testPoints.map((p) => (
+        <circle
+          key={`test-${p.x}-${p.y}`}
+          cx={toPx(p.x)}
+          cy={toPy(p.y)}
+          r={3.5}
+          fill="none"
+          stroke={p.label === 1 ? "var(--blue-deep)" : "var(--ink)"}
+          strokeWidth={1.5}
+        />
+      ))}
     </svg>
   );
 }
 
 export default function Trees(): JSX.Element {
+  useDocumentTitle("Atlas — Arbres de décision & forêts aléatoires");
+
   const [maxDepth, setMaxDepth] = useState(DEFAULT_MAX_DEPTH);
 
   // The dataset only depends on the fixed seed/size, never on the max-depth
   // control — moving that control must regrow a tree on the *same* sample,
   // not re-roll it.
-  const points = useMemo(() => generateTreeDataset(SEED, N_POINTS), []);
-  const tree = useMemo(() => buildTree(points, maxDepth), [points, maxDepth]);
+  const points = useMemo(() => generateNoisyTreeDataset(SEED, N_POINTS, LABEL_FLIP_PROB), []);
+  const trainPoints = useMemo(() => points.slice(0, TRAIN_SIZE), [points]);
+  const testPoints = useMemo(() => points.slice(TRAIN_SIZE), [points]);
 
-  const accuracy = useMemo(() => {
-    const correct = points.filter((p) => predict(tree, p) === p.label).length;
-    return correct / points.length;
-  }, [points, tree]);
+  const tree = useMemo(() => buildTree(trainPoints, maxDepth), [trainPoints, maxDepth]);
+
+  const trainAccuracy = useMemo(() => accuracyOf(trainPoints, tree), [trainPoints, tree]);
+  const testAccuracy = useMemo(() => accuracyOf(testPoints, tree), [testPoints, tree]);
 
   const leafCount = useMemo(() => countLeaves(tree), [tree]);
 
@@ -262,10 +312,14 @@ export default function Trees(): JSX.Element {
       <section aria-label="Exemple dynamique" className="pipeline-demo">
         <h2>Exemple dynamique — construction d&apos;un arbre par impureté de Gini</h2>
         <p>
-          {N_POINTS} points tirés dans le carré [0,&nbsp;10] × [0,&nbsp;10], étiquetés uniquement selon leur
-          position par rapport à la droite x&nbsp;=&nbsp;5 (aucun bruit sur l&apos;étiquette). Changez la profondeur
-          maximale : l&apos;arbre (CART, impureté de Gini) et les rectangles de partition qu&apos;il définit sont
-          recalculés en direct à chaque changement, rien n&apos;est préenregistré.
+          {N_POINTS} points tirés dans le carré [0,&nbsp;10] × [0,&nbsp;10] et séparés en {TRAIN_SIZE} points
+          d&apos;entraînement (pleins) et {N_POINTS - TRAIN_SIZE} points de test (cerclés). L&apos;étiquette suit la
+          position par rapport à la droite x&nbsp;=&nbsp;5, mais {Math.round(LABEL_FLIP_PROB * 100)}&nbsp;% des
+          points sont volontairement mal étiquetés : aucune profondeur n&apos;atteint donc 100&nbsp;% de précision.
+          Changez la profondeur maximale : l&apos;arbre (CART, impureté de Gini) est reconstruit sur l&apos;échantillon
+          d&apos;entraînement et ses rectangles de partition sont recalculés en direct — au-delà d&apos;une certaine
+          profondeur, la précision d&apos;entraînement continue de monter alors que la précision de test stagne ou
+          se degrade : c&apos;est le sur-apprentissage décrit plus haut.
         </p>
 
         <div className="data-panel">
@@ -289,15 +343,19 @@ export default function Trees(): JSX.Element {
         <div className="chart-plate">
           <div className="plate-title">Fig. 2 — Nuage de points et partitions de l&apos;arbre (profondeur {maxDepth})</div>
           <div className="plate-body">
-            <TreesChart points={points} tree={tree} />
+            <TreesChart trainPoints={trainPoints} testPoints={testPoints} tree={tree} />
           </div>
         </div>
 
         <div className="live-result-panel">
           <ul>
             <li>
-              <span>Précision sur l&apos;échantillon</span>
-              <span data-testid="trees-accuracy">{(accuracy * 100).toFixed(1)}%</span>
+              <span>Précision — entraînement</span>
+              <span data-testid="trees-accuracy">{(trainAccuracy * 100).toFixed(1)}%</span>
+            </li>
+            <li>
+              <span>Précision — test</span>
+              <span data-testid="trees-test-accuracy">{(testAccuracy * 100).toFixed(1)}%</span>
             </li>
             <li>
               <span>Nombre de feuilles</span>
@@ -306,6 +364,10 @@ export default function Trees(): JSX.Element {
           </ul>
         </div>
       </section>
+
+      <p>
+        Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 4.
+      </p>
     </div>
   );
 }

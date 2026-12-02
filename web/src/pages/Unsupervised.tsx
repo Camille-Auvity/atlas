@@ -7,6 +7,7 @@ import {
   kMeans,
   principalComponent,
 } from "../lib/demos/unsupervised";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 // Variance-maximization objective PC1 solves (S06_IML.pdf, "PC1 maximizes
 // the variance of the projection"), the resulting eigen-relation and
@@ -300,6 +301,8 @@ function computeWcss(points: Array<[number, number]>, centroids: Array<[number, 
 }
 
 export default function Unsupervised(): JSX.Element {
+  useDocumentTitle("Atlas — PCA, k-means & détection de régimes");
+
   const [correlation, setCorrelation] = useState(DEFAULT_CORRELATION);
   const [k, setK] = useState(DEFAULT_K);
 
@@ -420,6 +423,10 @@ export default function Unsupervised(): JSX.Element {
           </ul>
         </div>
       </section>
+
+      <p>
+        Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 6.
+      </p>
     </div>
   );
 }

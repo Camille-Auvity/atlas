@@ -5,11 +5,13 @@ import {
   fitLogistic,
   fitOls,
   generateLinearDataset,
-  generateLogisticDataset,
   predictLinear,
   predictProba,
   sigmoid,
+  type RegressionDataset,
 } from "../lib/demos/regression";
+import { createRng, gaussian } from "../lib/rng";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 // OLS normal equation (S02_IML.pdf, "OLS: empirical risk minimisation with
 // squared loss") and the logistic link function (S02_IML.pdf, "The logistic
@@ -36,8 +38,53 @@ const LOGISTIC_TRAIN_SEED = 10;
 const LOGISTIC_TEST_SEED = 11;
 const LOGISTIC_N = 200;
 const LOGISTIC_TRUE_COEFS = [0, 1];
-const LOGISTIC_ITERATIONS = 2000;
+// Unlike `generateLogisticDataset` (centers at ±5, std 0.5 — well separated
+// by construction, the case this page's own course text calls out as the
+// one where logistic regression "fails"), this page's demo wants genuine
+// class overlap: closer centers, a wider spread, and a *noisy* Bernoulli
+// label (not a deterministic threshold) so the best possible fit still has
+// an accuracy ceiling below 100%.
+const LOGISTIC_CLASS_CENTER = 1.3;
+const LOGISTIC_CLASS_STD = 1;
+// Deliberately small: with a convex loss and 2000+ iterations every
+// learning rate above converges to the same optimum, which would once again
+// make the slider inert. At 60 iterations, a small learning rate hasn't
+// finished converging yet — moving the slider changes both the displayed
+// coefficients and the test accuracy.
+const LOGISTIC_ITERATIONS = 60;
 const DEFAULT_LEARNING_RATE = 0.1;
+
+/**
+ * Generate the page's own logistic-demo dataset: two overlapping Gaussian
+ * clusters (centered at ±`center`, std `std`) and a label sampled from
+ * `Bernoulli(sigmoid(trueCoefs · x))` rather than a deterministic threshold,
+ * so even the best possible fit has an irreducible error rate — the model
+ * genuinely cannot reach 100% accuracy, matching the course text just above
+ * this demo. Deterministic for a given `seed`.
+ */
+function generateOverlappingLogisticDataset(
+  seed: number,
+  n: number,
+  trueCoefs: number[],
+  center: number,
+  std: number,
+): RegressionDataset {
+  const rng = createRng(seed);
+  const nFeatures = trueCoefs.length - 1;
+
+  const X: number[][] = Array.from({ length: n }, (_, i) => {
+    const classCenter = i < n / 2 ? -center : center;
+    const row = [1];
+    for (let j = 0; j < nFeatures; j++) {
+      row.push(classCenter + gaussian(rng) * std);
+    }
+    return row;
+  });
+
+  const y = X.map((row) => (rng() < sigmoid(predictLinear(trueCoefs, row)) ? 1 : 0));
+
+  return { X, y };
+}
 
 /** The "cours" section: OLS, its assumptions, factor vs. predictive regressions, and logistic regression (S02_IML.pdf). */
 function CoursSection(): JSX.Element {
@@ -53,7 +100,8 @@ function CoursSection(): JSX.Element {
       <p>
         Cette solution n&apos;a de sens — au sens statistique, pas seulement numérique — que sous plusieurs
         hypothèses : linéarité du modèle, échantillonnage i.i.d., absence de colinéarité parfaite (pour que{" "}
-        <code>XᵗX</code> soit inversible), exogénéité stricte (<code>E[ε|X]=0</code>, qui donne la non-biaisure de{" "}
+        <code>XᵗX</code> soit inversible), exogénéité stricte (<code>E[ε|X]=0</code>, qui donne l&apos;absence de
+        biais de{" "}
         <code>β̂</code>) et homoscédasticité (variance constante des erreurs, qui donne les écarts-types usuels).
         En finance, l&apos;homoscédasticité et l&apos;indépendance échouent souvent : résidus autocorrélés,
         rendements qui se chevauchent, séries non stationnaires (régression fallacieuse entre deux marches
@@ -236,6 +284,8 @@ function LogisticChart({ x, classes, coefs }: LogisticChartProps): JSX.Element {
 }
 
 export default function Regression(): JSX.Element {
+  useDocumentTitle("Atlas — Régression linéaire & logistique");
+
   const [noiseStd, setNoiseStd] = useState(DEFAULT_NOISE_STD);
   const [learningRate, setLearningRate] = useState(DEFAULT_LEARNING_RATE);
 
@@ -250,11 +300,25 @@ export default function Regression(): JSX.Element {
   // coefficients, never on the learning-rate control — moving that control
   // must refit the *same* sample, not re-roll it.
   const logisticTrain = useMemo(
-    () => generateLogisticDataset(LOGISTIC_TRAIN_SEED, LOGISTIC_N, LOGISTIC_TRUE_COEFS),
+    () =>
+      generateOverlappingLogisticDataset(
+        LOGISTIC_TRAIN_SEED,
+        LOGISTIC_N,
+        LOGISTIC_TRUE_COEFS,
+        LOGISTIC_CLASS_CENTER,
+        LOGISTIC_CLASS_STD,
+      ),
     [],
   );
   const logisticTest = useMemo(
-    () => generateLogisticDataset(LOGISTIC_TEST_SEED, LOGISTIC_N, LOGISTIC_TRUE_COEFS),
+    () =>
+      generateOverlappingLogisticDataset(
+        LOGISTIC_TEST_SEED,
+        LOGISTIC_N,
+        LOGISTIC_TRUE_COEFS,
+        LOGISTIC_CLASS_CENTER,
+        LOGISTIC_CLASS_STD,
+      ),
     [],
   );
   const logisticCoefs = useMemo(
@@ -332,10 +396,12 @@ export default function Regression(): JSX.Element {
       <section aria-label="Exemple dynamique — régression logistique" className="pipeline-demo">
         <h2>Exemple dynamique — régression logistique</h2>
         <p>
-          {LOGISTIC_N} points d&apos;entraînement et {LOGISTIC_N} points de test, deux classes nettement séparées.
-          Déplacez le curseur du taux d&apos;apprentissage : la descente de gradient ({LOGISTIC_ITERATIONS}{" "}
-          itérations) est relancée à chaque changement et la précision est réévaluée sur le jeu de test, jamais
-          vu pendant l&apos;entraînement.
+          {LOGISTIC_N} points d&apos;entraînement et {LOGISTIC_N} points de test, deux classes qui se
+          chevauchent nettement (la précision maximale atteignable est donc bien inférieure à 100&nbsp;%, même
+          pour le meilleur ajustement possible). Déplacez le curseur du taux d&apos;apprentissage : la descente de
+          gradient n&apos;est relancée que pour {LOGISTIC_ITERATIONS} itérations à chaque changement, si bien
+          qu&apos;un taux trop faible n&apos;a pas le temps de converger — les coefficients affichés et la précision,
+          réévaluée sur le jeu de test jamais vu pendant l&apos;entraînement, en dépendent donc visiblement.
         </p>
 
         <div className="data-panel">
@@ -380,6 +446,10 @@ export default function Regression(): JSX.Element {
           </ul>
         </div>
       </section>
+
+      <p>
+        Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 2.
+      </p>
     </div>
   );
 }

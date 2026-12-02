@@ -1,4 +1,8 @@
+import { useDocumentTitle } from "../lib/useDocumentTitle";
+
 export default function Overview() {
+  useDocumentTitle("Atlas");
+
   return (
     <section className="overview-page">
       <h1>Atlas</h1>

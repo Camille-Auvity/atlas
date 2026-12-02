@@ -24,4 +24,15 @@ describe("Regression page", () => {
     fireEvent.change(learningRateControl, { target: { value: "0.01" } });
     expect(screen.getByTestId("logistic-slope").textContent).not.toEqual(before);
   });
+
+  // Regression guard: the logistic demo's default dataset must have genuine
+  // class overlap (not the lib's well-separated ±5 clusters), so the
+  // displayed test accuracy is a real, sub-100% number — not every slider
+  // setting silently reporting a perfect, uninformative 100%.
+  test("the default logistic demo accuracy is below 100% (classes genuinely overlap)", () => {
+    render(<Regression />);
+    const accuracyText = screen.getByTestId("logistic-accuracy").textContent ?? "";
+    const accuracy = parseFloat(accuracyText);
+    expect(accuracy).toBeLessThan(100);
+  });
 });
