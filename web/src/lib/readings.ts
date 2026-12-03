@@ -7,8 +7,7 @@ const several = (n: number, one: string, many: string) => `${n} ${n > 1 ? many :
 const percent = (v: number) => `${fr(v * 100, 1)} %`;
 const average = (values: number[]) => values.reduce((t, v) => t + v, 0) / values.length;
 
-export function testReading(gap: number, se: number, leak: boolean): string {
-  if (leak) return "Le « test » est fait des points d’entraînement : cette note ne dit rien du neuf.";
+export function testReading(gap: number, se: number): string {
   if (gap > 1.96 * se) return "Le test est nettement plus dur que l’entraînement : le modèle généralise moins bien qu’il ne le laisse croire.";
   if (gap < -1.96 * se) return "Le test ressort nettement plus facile que l’entraînement : cela tient à ce découpage.";
   return "L’écart avec l’entraînement reste dans l’incertitude : on ne peut pas conclure qu’il existe.";

@@ -1,0 +1,61 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ComponentType } from "react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, test } from "vitest";
+import BiasVariance from "./BiasVariance";
+import CrossValidation from "./CrossValidation";
+import DecisionTree from "./DecisionTree";
+import DescentLab from "./DescentLab";
+import ElasticNet from "./ElasticNet";
+import Lasso from "./Lasso";
+import LinearRegression from "./LinearRegression";
+import KMeansLab from "./KMeansLab";
+import LogisticRegression from "./LogisticRegression";
+import NeuralNet from "./NeuralNet";
+import PcaLab from "./PcaLab";
+import RandomForest from "./RandomForest";
+import RegimeLab from "./RegimeLab";
+import Ridge from "./Ridge";
+import TrainTest from "./TrainTest";
+
+const FICHES: [name: string, Page: ComponentType][] = [
+  ["train / test", TrainTest],
+  ["bias and variance", BiasVariance],
+  ["cross-validation", CrossValidation],
+  ["gradient descent", DescentLab],
+  ["linear regression", LinearRegression],
+  ["logistic regression", LogisticRegression],
+  ["decision tree", DecisionTree],
+  ["random forest", RandomForest],
+  ["neural network", NeuralNet],
+  ["principal components", PcaLab],
+  ["k-means", KMeansLab],
+  ["regime detection", RegimeLab],
+  ["ridge", Ridge],
+  ["lasso", Lasso],
+  ["elastic net", ElasticNet],
+];
+
+const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
+
+afterEach(cleanup);
+
+describe("every fiche comes in three moments", () => {
+  test.each(FICHES)("%s", async (_, Page) => {
+    render(<MemoryRouter><Page /></MemoryRouter>);
+    expect(screen.getByRole("tab", { name: "Manipuler" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("region", { name: "Résultat" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Défis" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: /./ })).not.toBeInTheDocument();
+
+    await tab("Casser");
+    expect(screen.getByRole("group", { name: "Défis" })).toBeInTheDocument();
+    expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+
+    await tab("Cours");
+    expect(screen.getByRole("heading", { name: "L'idée en mots simples" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "À retenir" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Résultat" })).not.toBeInTheDocument();
+  });
+});

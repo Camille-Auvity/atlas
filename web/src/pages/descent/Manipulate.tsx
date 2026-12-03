@@ -1,9 +1,9 @@
 import { useMemo, useState, type JSX } from "react";
 import { BowlPlot, LogLines, ParabolaPlot } from "../../components/lab/descentCharts";
-import { Parts } from "../../components/lab/Parts";
 import { PlayBar } from "../../components/lab/PlayBar";
 import { ResultCard } from "../../components/lab/ResultCard";
 import { useStepper } from "../../components/lab/useStepper";
+import { Workbench } from "../../components/lab/Workbench";
 import { AMBER, CORAL, MINT, MUTED } from "../../components/lab/view";
 import { descend, distance, eigen, makeDesign, parabola, parabolaPath, regime, stepsToShrink, stochastic, TARGET } from "../../lib/demos/descent";
 import { EPOCHS, STEPS } from "../../lib/demos/descentChallenges";
@@ -78,14 +78,74 @@ export function Manipulate({ settings, onSettings, onBreak }: {
     show(part);
   };
 
-  const index = PARTS.findIndex((p) => p.id === part);
-  const following = PARTS[index + 1];
-
   return (
-    <>
-      <Parts parts={PARTS} value={part} onChange={open} />
-      <div className="lab">
-        <section className="stage panel" aria-label="Graphique">
+    <Workbench parts={PARTS} part={part} onPart={open} onBreak={onBreak} ask={ASK[part]}
+      controls={
+        <>
+            {part === "step" && <EtaSlider value={eta} onChange={setEta} />}
+            {part === "plane" && (
+              <>
+                <EtaSlider value={eta} onChange={setEta} />
+                <RhoSlider value={rho} onChange={(v) => change({ rho: v })} />
+                <details className="more">
+                  <summary>Un autre réglage</summary>
+                  <ScaleChoice value={scale} onChange={(v) => change({ scale: v })} />
+                </details>
+              </>
+            )}
+            {part === "batches" && (
+              <>
+                <BatchChoice value={batch} onChange={(v) => change({ batch: v })} />
+                <DecayChoice value={decay} onChange={(v) => change({ decay: v })} />
+                <details className="more">
+                  <summary>Les autres réglages</summary>
+                  <div className="control-block"><EtaSlider value={eta} onChange={setEta} /></div>
+                  <RhoSlider value={rho} onChange={(v) => change({ rho: v })} />
+                  <ScaleChoice value={scale} onChange={(v) => change({ scale: v })} />
+                  <OrderChoice value={sorted} onChange={(v) => change({ sorted: v })} />
+                </details>
+              </>
+            )}
+        </>
+      }
+      result={
+        <>
+          {part === "walk" && (
+            <ResultCard headline={[`b après ${frame} pas`, fr(b, 3)]} reading={walkReading(frame, b, eta)}
+              figures={[
+                ["Pente en ce point", fr(2 * (b - TARGET), 2)],
+                ["Prochain pas", fr(-eta * 2 * (b - TARGET), 2)],
+                ["Perte (b − 3)²", fr(parabola(b)), "train"],
+              ]} />
+          )}
+          {part === "step" && (
+            <ResultCard headline={[`b après ${frame} pas`, fr(b, 3)]} reading={parabolaReading(b, factor)}
+              figures={[
+                ["Perte (b − 3)²", fr(parabola(b)), "train"],
+                ["Facteur 1 − 2η", fr(factor)],
+                ["Descente", regime(factor)],
+              ]} />
+          )}
+          {part === "plane" && (
+            <ResultCard wide headline={["Distance à la solution", size(distance(beta, design.best))]}
+              reading={planeReading(eta, 1 / axes.big, distance(beta, design.best), distance(start2, design.best))}
+              figures={[
+                ["Pas maximal 1/λmax", fr(1 / axes.big)],
+                ["Conditionnement κ", fr(axes.big / axes.small, 1)],
+                ["Pour être 1 000 fois plus près", steps(stepsToShrink(eta, axes)), "test"],
+              ]} />
+          )}
+          {part === "batches" && (
+            <ResultCard headline={["Écart au minimum, par paquets", size(noisy.gaps[wholeEpoch])]}
+              reading={batchReading(wholeEpoch, batch, noisy.gaps[wholeEpoch], full.gaps[wholeEpoch])}
+              figures={[
+                ["Écart, sur les 400", size(full.gaps[wholeEpoch])],
+                ["Pas par époque", noisy.perEpoch],
+                ["Pas maximal, sur les 400", fr(1 / axes.big)],
+              ]} />
+          )}
+        </>
+      }>
           <div className="stage-top">
             <p className="hint">
               {flat ? "Cliquez ou glissez pour changer le point de départ." : "Cliquez ou glissez pour déplacer le départ. L’étoile est la solution."}
@@ -141,78 +201,6 @@ export function Manipulate({ settings, onSettings, onBreak }: {
             onBack={() => stepper.go(stepper.step - 1)} onForward={() => stepper.go(stepper.step + 1)}
             onReset={reset} speed={stepper.speed} onSpeed={stepper.setSpeed}
             label={part === "batches" ? `époque ${fr(epoch, 1)} / ${EPOCHS}` : `pas ${frame} / ${LENGTH[part]}`} />
-        </section>
-
-        <aside className="controls side-stack" aria-label="Réglages">
-          <div className="panel">
-            <h2 className="panel-title">{PARTS[index].name}</h2>
-            <p className="ask">{ASK[part]}</p>
-            {part === "step" && <EtaSlider value={eta} onChange={setEta} />}
-            {part === "plane" && (
-              <>
-                <EtaSlider value={eta} onChange={setEta} />
-                <RhoSlider value={rho} onChange={(v) => change({ rho: v })} />
-                <details className="more">
-                  <summary>Un autre réglage</summary>
-                  <ScaleChoice value={scale} onChange={(v) => change({ scale: v })} />
-                </details>
-              </>
-            )}
-            {part === "batches" && (
-              <>
-                <BatchChoice value={batch} onChange={(v) => change({ batch: v })} />
-                <DecayChoice value={decay} onChange={(v) => change({ decay: v })} />
-                <details className="more">
-                  <summary>Les autres réglages</summary>
-                  <div className="control-block"><EtaSlider value={eta} onChange={setEta} /></div>
-                  <RhoSlider value={rho} onChange={(v) => change({ rho: v })} />
-                  <ScaleChoice value={scale} onChange={(v) => change({ scale: v })} />
-                  <OrderChoice value={sorted} onChange={(v) => change({ sorted: v })} />
-                </details>
-              </>
-            )}
-          </div>
-
-          {part === "walk" && (
-            <ResultCard headline={[`b après ${frame} pas`, fr(b, 3)]} reading={walkReading(frame, b, eta)}
-              figures={[
-                ["Pente en ce point", fr(2 * (b - TARGET), 2)],
-                ["Prochain pas", fr(-eta * 2 * (b - TARGET), 2)],
-                ["Perte (b − 3)²", fr(parabola(b)), "train"],
-              ]} />
-          )}
-          {part === "step" && (
-            <ResultCard headline={[`b après ${frame} pas`, fr(b, 3)]} reading={parabolaReading(b, factor)}
-              figures={[
-                ["Perte (b − 3)²", fr(parabola(b)), "train"],
-                ["Facteur 1 − 2η", fr(factor)],
-                ["Descente", regime(factor)],
-              ]} />
-          )}
-          {part === "plane" && (
-            <ResultCard wide headline={["Distance à la solution", size(distance(beta, design.best))]}
-              reading={planeReading(eta, 1 / axes.big, distance(beta, design.best), distance(start2, design.best))}
-              figures={[
-                ["Pas maximal 1/λmax", fr(1 / axes.big)],
-                ["Conditionnement κ", fr(axes.big / axes.small, 1)],
-                ["Pour être 1 000 fois plus près", steps(stepsToShrink(eta, axes)), "test"],
-              ]} />
-          )}
-          {part === "batches" && (
-            <ResultCard headline={["Écart au minimum, par paquets", size(noisy.gaps[wholeEpoch])]}
-              reading={batchReading(wholeEpoch, batch, noisy.gaps[wholeEpoch], full.gaps[wholeEpoch])}
-              figures={[
-                ["Écart, sur les 400", size(full.gaps[wholeEpoch])],
-                ["Pas par époque", noisy.perEpoch],
-                ["Pas maximal, sur les 400", fr(1 / axes.big)],
-              ]} />
-          )}
-
-          <button type="button" className="btn next" onClick={following ? () => open(following.id) : onBreak}>
-            {following ? `Partie suivante : ${following.name}` : "Passer au moment « Casser »"}
-          </button>
-        </aside>
-      </div>
-    </>
+    </Workbench>
   );
 }

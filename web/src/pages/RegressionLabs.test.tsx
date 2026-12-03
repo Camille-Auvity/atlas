@@ -8,6 +8,7 @@ import LogisticRegression from "./LogisticRegression";
 const open = (page: React.JSX.Element) => render(<MemoryRouter>{page}</MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
+const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 
 test("placing the line on the least squares reaches the minimal loss", async () => {
   open(<LinearRegression />);
@@ -20,19 +21,34 @@ test("one descent step lowers the loss, and moving a slider restarts it", async 
   open(<LinearRegression />);
   const value = () => Number(stat("Perte de votre droite")!.replace(",", "."));
   const before = value();
+  await press("La descente");
   await press("Étape suivante");
   expect(screen.getByText("pas 1 / 40")).toBeInTheDocument();
   expect(value()).toBeLessThan(before);
+  await press("Poser la droite");
   fireEvent.change(screen.getByRole("slider", { name: "Quelle pente (β) ?" }), { target: { value: "2" } });
+  await press("La descente");
   expect(screen.getByText("pas 0 / 40")).toBeInTheDocument();
 });
 
-test("an outlier changes the estimated slope and says so", async () => {
+test("an outlier tilts the slope, and removing it repairs the fit", async () => {
   open(<LinearRegression />);
-  const before = stat("Pente estimée β̂");
-  await press("Ajouter un point aberrant");
-  expect(stat("Pente estimée β̂")).not.toBe(before);
+  const clean = stat("Pente estimée β̂");
+  await tab("Casser");
   expect(screen.getByText(/Un seul point ajouté sur 25/)).toBeInTheDocument();
+  expect(stat("Pente estimée β̂")).not.toBe(clean);
+  await press("le retirer");
+  expect(stat("Pente estimée β̂")).toBe(clean);
+  expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
+});
+
+test("a squared feature repairs a bell-shaped relation", async () => {
+  open(<LinearRegression />);
+  await tab("Casser");
+  await press("Une relation en cloche");
+  expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+  await press("x²");
+  expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
 test("the logistic fiche opens on the estimate and can replay the search", async () => {
@@ -45,15 +61,27 @@ test("the logistic fiche opens on the estimate and can replay the search", async
 
 test("a lower threshold catches more recessions", async () => {
   open(<LogisticRegression />);
+  await press("Le seuil d’alerte");
   const caught = () => Number(within(screen.getByRole("table", { name: "Matrice de confusion" })).getByText(/détectées/).textContent!.split(" ")[0]);
   const before = caught();
-  await press("Baisser le seuil");
+  fireEvent.change(screen.getByRole("slider", { name: "À partir de quelle probabilité alerter ?" }), { target: { value: "0.2" } });
   expect(caught()).toBeGreaterThan(before);
 });
 
-test("perfect separation runs every iteration without settling", async () => {
+test("perfect separation never settles, until the slope is penalised", async () => {
   open(<LogisticRegression />);
+  await tab("Casser");
   await press("Séparation parfaite");
-  expect(screen.getByText("itération 25 / 25")).toBeInTheDocument();
-  expect(screen.getByText(/pas d'estimation finie/)).toBeInTheDocument();
+  expect(screen.getByText(/pas d’estimation finie/)).toBeInTheDocument();
+  expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+  fireEvent.change(screen.getByRole("slider", { name: "Quelle pénalité sur la pente (λ) ?" }), { target: { value: "0.5" } });
+  expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
+});
+
+test("a straight line gives impossible probabilities; the S does not", async () => {
+  open(<LogisticRegression />);
+  await tab("Casser");
+  expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+  await press("la courbe en S");
+  expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });

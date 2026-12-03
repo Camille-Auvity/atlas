@@ -41,13 +41,13 @@ const sentence = () => card().querySelector("p")!.textContent!;
 const FICHES: Fiche[] = [
   {
     name: "train / test", Page: TrainTest, headline: /^Erreur test$/,
-    sliders: ["Quel degré pour la courbe ?", "Combien de points mis de côté ?"],
-    act: () => press("Tester sur l'entraînement"), says: /points d’entraînement/,
+    sliders: ["Quel degré pour la courbe ?"],
+    act: () => set("Quel degré pour la courbe ?", 12), says: /nettement plus dur|reste dans l’incertitude/,
   },
   {
     name: "bias and variance", Page: BiasVariance, headline: /^Erreur attendue en x₀$/,
-    sliders: ["Quel degré pour la courbe ?", "Combien de points par échantillon ?", "Quel niveau de bruit ?", "Où mesurer l’erreur (x₀) ?"],
-    act: () => press("Trop rigide"), says: /biais domine/,
+    sliders: ["Quel degré pour la courbe ?"],
+    act: () => set("Quel degré pour la courbe ?", 1), says: /biais domine/,
   },
   {
     name: "cross-validation", Page: CrossValidation, headline: /^Score sur 5 blocs$/,
@@ -61,28 +61,31 @@ const FICHES: Fiche[] = [
   },
   {
     name: "logistic regression", Page: LogisticRegression, headline: /^Précision$/,
-    sliders: ["Combien d’alertes en général (β₀) ?", "Quelle raideur pour le S (β₁) ?", "À partir de quelle probabilité alerter ?"],
-    act: () => set("À partir de quelle probabilité alerter ?", 0.98), says: /aucune des \d+ récessions/,
+    sliders: ["Combien d’alertes en général (β₀) ?", "Quelle raideur pour le S (β₁) ?"],
+    act: async () => {
+      await press("Le seuil d’alerte");
+      set("À partir de quelle probabilité alerter ?", 0.98);
+    }, says: /aucune des \d+ récessions/,
   },
   {
     name: "ridge", Page: Ridge, headline: /^Erreur test$/,
     sliders: ["Quelle force de pénalité (λ) ?"],
-    act: () => press("Retirer la pénalité"), says: /Trop peu de pénalité/,
+    act: () => set("Quelle force de pénalité (λ) ?", 0), says: /Trop peu de pénalité/,
   },
   {
     name: "lasso", Page: Lasso, headline: /^Erreur test$/,
     sliders: ["Quelle force de pénalité (λ) ?"],
-    act: () => press("Pénaliser à fond"), says: /Tous les coefficients sont nuls/,
+    act: () => set("Quelle force de pénalité (λ) ?", 100), says: /Tous les coefficients sont nuls/,
   },
   {
     name: "elastic net", Page: ElasticNet, headline: /^Erreur test$/,
     sliders: ["Quelle force de pénalité (λ) ?", "Quelle part pour L1 (α) ?"],
-    act: () => press("Pénaliser à fond"), says: /Tous les coefficients sont nuls|Trop de pénalité/,
+    act: () => set("Quelle force de pénalité (λ) ?", 100), says: /Tous les coefficients sont nuls|Trop de pénalité/,
   },
   {
     name: "decision tree", Page: DecisionTree, headline: /^Erreur test$/,
-    sliders: ["Jusqu’à combien de questions d’affilée ?", "Combien d’observations par feuille, au moins ?", "Combien élaguer (α) ?"],
-    act: () => press("Pousser jusqu'au bout"), says: /appris le bruit/,
+    sliders: ["Jusqu’à combien de questions d’affilée ?"],
+    act: () => set("Jusqu’à combien de questions d’affilée ?", 15), says: /appris le bruit/,
   },
   {
     name: "random forest", Page: RandomForest, headline: /^Erreur sur du neuf$/,
@@ -98,7 +101,7 @@ const FICHES: Fiche[] = [
   {
     name: "neural network", Page: NeuralNet, headline: /^Perte validation$/,
     sliders: ["Combien de neurones par couche ?", "Quelle taille de pas (η, Adam) ?", "Quelle pénalité sur les poids (α) ?"],
-    act: () => press("Entraîner trop longtemps"), says: /apprend maintenant le bruit/,
+    act: () => set("Quelle taille de pas (η, Adam) ?", 0), says: /La validation était meilleure à l’époque/,
   },
   {
     name: "principal components", Page: PcaLab, headline: /^Part de la variance totale$/,

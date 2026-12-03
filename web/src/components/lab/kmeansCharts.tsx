@@ -19,7 +19,8 @@ export function GroupPlot({ points, labels, centres, trails, claim, onCentre, on
   points: Pt[]; labels: number[] | null; centres: Pt[]; trails: Pt[][];
   /** Group claiming a place of the square. */
   claim: (x: number, y: number) => number;
-  onCentre: (index: number, x: number, y: number) => void; onToggle: (index: number, x: number, y: number) => void;
+  /** Without them, the groups are only looked at. */
+  onCentre?: (index: number, x: number, y: number) => void; onToggle?: (index: number, x: number, y: number) => void;
 }): JSX.Element {
   const drag = useRef<number | null>(null);
   const H = tall();
@@ -32,20 +33,22 @@ export function GroupPlot({ points, labels, centres, trails, claim, onCentre, on
     return { px, py, x: clamp((px - W / 2) / UNIT + 0.5), y: clamp((H - P - py) / UNIT) };
   };
   return (
-    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Les observations, les centres et leurs régions"
-      onPointerDown={(e) => {
-        const at = read(e);
-        const hit = centres.findIndex((c) => Math.hypot(gx(c[0]) - at.px, gy(c[1]) - at.py) < 18);
-        if (hit < 0) return;
-        drag.current = hit;
-        e.currentTarget.setPointerCapture(e.pointerId);
-      }}
-      onPointerMove={(e) => { if (drag.current !== null) { const at = read(e); onCentre(drag.current, at.x, at.y); } }}
-      onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
-      onDoubleClick={(e) => {
-        const at = read(e);
-        onToggle(points.findIndex((p) => Math.hypot(gx(p[0]) - at.px, gy(p[1]) - at.py) < 9), at.x, at.y);
-      }}>
+    <svg className={onCentre ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Les observations, les centres et leurs régions"
+      {...(onCentre && onToggle ? {
+        onPointerDown: (e: PointerEvent<SVGSVGElement>) => {
+          const at = read(e);
+          const hit = centres.findIndex((c) => Math.hypot(gx(c[0]) - at.px, gy(c[1]) - at.py) < 18);
+          if (hit < 0) return;
+          drag.current = hit;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        },
+        onPointerMove: (e: PointerEvent<SVGSVGElement>) => { if (drag.current !== null) { const at = read(e); onCentre(drag.current, at.x, at.y); } },
+        onPointerUp: () => { drag.current = null; }, onPointerCancel: () => { drag.current = null; },
+        onDoubleClick: (e: MouseEvent<SVGSVGElement>) => {
+          const at = read(e);
+          onToggle(points.findIndex((p) => Math.hypot(gx(p[0]) - at.px, gy(p[1]) - at.py) < 9), at.x, at.y);
+        },
+      } : {})}>
       {labels && Array.from({ length: COLS * ROWS }, (_, i) => {
         const col = i % COLS;
         const row = Math.floor(i / COLS);
@@ -56,7 +59,7 @@ export function GroupPlot({ points, labels, centres, trails, claim, onCentre, on
       {points.map((p, i) => <circle key={i} cx={gx(p[0])} cy={gy(p[1])} r={4.5} fill={labels ? GROUP_COLORS[labels[i]] : MUTED} stroke={BG} strokeWidth={1.2} />)}
       {trails.map((t, k) => <polyline key={k} points={join(t.map((c) => [gx(c[0]), gy(c[1])]))} fill="none" stroke={TEXT} strokeWidth={1.5} strokeDasharray="3 4" />)}
       {centres.map((c, k) => (
-        <g key={k} transform={`translate(${gx(c[0])} ${gy(c[1])})`} cursor="grab">
+        <g key={k} transform={`translate(${gx(c[0])} ${gy(c[1])})`} cursor={onCentre ? "grab" : undefined}>
           <rect x={-10} y={-10} width={20} height={20} rx={4} fill={GROUP_COLORS[k]} stroke={TEXT} strokeWidth={2.5} />
           <text y={4} fill={BG} fontSize={12} fontWeight={700} textAnchor="middle">{k + 1}</text>
         </g>
@@ -66,8 +69,8 @@ export function GroupPlot({ points, labels, centres, trails, claim, onCentre, on
 }
 
 /** The industries on the first two components of their return series. */
-export function IndustryMap({ coords, labels, names, picked, onPick }: {
-  coords: Pt[]; labels: number[]; names: string[]; picked: [number, number]; onPick: (industry: number) => void;
+export function IndustryMap({ coords, labels, names, picked = [], onPick }: {
+  coords: Pt[]; labels: number[]; names: string[]; picked?: number[]; onPick?: (industry: number) => void;
 }): JSX.Element {
   const height = 480;
   const xs = coords.map((c) => c[0]);
@@ -100,13 +103,13 @@ export function IndustryMap({ coords, labels, names, picked, onPick }: {
     written.set(i, { x: side.end ? px - 12 : px + 12, end: side.end });
   }
   return (
-    <svg className="viz clickable" viewBox={`0 0 ${W} ${height}`} role="img" aria-label="Les 49 industries sur les deux premières composantes">
+    <svg className={onPick ? "viz clickable" : "viz"} viewBox={`0 0 ${W} ${height}`} role="img" aria-label="Les 49 industries sur les deux premières composantes">
       <line x1={x(x0)} x2={x(x1)} y1={height - 36} y2={height - 36} stroke={LINE} />
       <text x={W - 16} y={height - 12} fill={MUTED} fontSize={12} textAnchor="end">première composante</text>
       <text x={12} y={16} fill={MUTED} fontSize={12}>deuxième composante</text>
       {picked[0] !== picked[1] && <line x1={x(coords[picked[0]][0])} y1={y(coords[picked[0]][1])} x2={x(coords[picked[1]][0])} y2={y(coords[picked[1]][1])} stroke={TEXT} strokeDasharray="4 5" />}
       {coords.map((c, i) => (
-        <g key={i} onClick={() => onPick(i)}>
+        <g key={i} onClick={onPick && (() => onPick(i))}>
           <title>{names[i]}</title>
           <circle cx={x(c[0])} cy={y(c[1])} r={13} fill="transparent" />
           <circle cx={x(c[0])} cy={y(c[1])} r={picked.includes(i) ? 9 : 6} fill={GROUP_COLORS[labels[i]]} stroke={picked.includes(i) ? TEXT : BG} strokeWidth={picked.includes(i) ? 2.5 : 1.5} />

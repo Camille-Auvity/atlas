@@ -14,6 +14,12 @@ const CONFIG: LabConfig = {
       <p>Les variables sont standardisées avant le calcul, pour que la pénalité les traite à égalité.</p>
     </>
   ),
+  retain: [
+    "Ridge ajoute au risque la somme des carrés des coefficients, multipliée par λ.",
+    "Quand λ monte, les coefficients se resserrent vers zéro sans jamais s’annuler.",
+    "Un peu de biais contre beaucoup moins de variance : λ se choisit par validation croisée.",
+    "Les variables sont standardisées avant le calcul, pour que la pénalité les traite à égalité.",
+  ],
   exponents: [-5, 3],
   start: 45,
 };

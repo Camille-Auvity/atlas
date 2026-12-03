@@ -13,7 +13,7 @@ export type Series = { name: string; color: string; values: number[]; dashed?: b
 
 /** Errors against polynomial degree, on a log scale; a click picks the degree. */
 export function SemiLog({ degrees, series, selected, marks = [], label, onSelect }: {
-  degrees: number[]; series: Series[]; selected: number; marks?: { degree: number; text: string }[]; label: string; onSelect: (degree: number) => void;
+  degrees: number[]; series: Series[]; selected: number; marks?: { degree: number; text: string }[]; label: string; onSelect?: (degree: number) => void;
 }): JSX.Element {
   const all = series.flatMap((s) => s.values).filter((v) => Number.isFinite(v) && v > 0);
   const low = Math.floor(Math.log10(Math.max(Math.min(...all), 1e-5)));
@@ -29,11 +29,11 @@ export function SemiLog({ degrees, series, selected, marks = [], label, onSelect
 
   const pick = (event: PointerEvent<SVGSVGElement>) => {
     const [px] = svgPoint(event.currentTarget, event);
-    onSelect(degrees.reduce((a, b) => (Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a)));
+    onSelect?.(degrees.reduce((a, b) => (Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a)));
   };
 
   return (
-    <svg className="viz clickable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} onPointerDown={pick}>
+    <svg className={onSelect ? "viz clickable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} onPointerDown={onSelect ? pick : undefined}>
       {ticks.map((e) => (
         <g key={e}>
           <line x1={L} y1={y(10 ** e)} x2={W - R} y2={y(10 ** e)} stroke={LINE} />

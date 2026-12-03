@@ -17,22 +17,39 @@ test("the tree is replayed one cut at a time", async () => {
   expect(number("Feuilles")).toBe(leaves - 1);
 });
 
-test("growing to the end memorizes the training sample, pruning cuts it back", async () => {
+test("growing to the end memorizes the training sample, pruning repairs it", async () => {
   open(<DecisionTree />);
-  await press("Pousser jusqu'au bout");
+  await userEvent.setup().click(screen.getByRole("tab", { name: "Casser" }));
   expect(stat("Erreur entraînement")).toBe("0,0 %");
   const grown = number("Feuilles");
-  await press("Élaguer par validation croisée");
+  fireEvent.change(screen.getByRole("slider", { name: "Combien élaguer (α) ?" }), { target: { value: "0.03" } });
   expect(number("Feuilles")).toBeLessThan(grown / 2);
+  expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
+});
+
+test("a diagonal border is repaired by switching to a logistic regression", async () => {
+  open(<DecisionTree />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("tab", { name: "Casser" }));
+  await press("Une frontière en diagonale");
+  expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+  await press("une régression logistique");
+  expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
 test("the best cut minimizes the impurity shown by hand", async () => {
   open(<DecisionTree />);
-  const weighted = () => within(screen.getByRole("table", { name: "Impureté de la coupe" })).getByRole("row", { name: /Pondéré/ }).textContent!.split("= ")[1];
-  const before = weighted();
-  await userEvent.setup().click(screen.getByRole("tab", { name: "Couper à la main" }));
+  const user = userEvent.setup();
+  const weighted = async () => {
+    await user.click(screen.getByRole("tab", { name: "Cours" }));
+    const value = within(screen.getByRole("table", { name: "Impureté de la coupe" })).getByRole("row", { name: /Pondéré/ }).textContent!.split("= ")[1];
+    await user.click(screen.getByRole("tab", { name: "Manipuler" }));
+    return Number(value.replace(",", "."));
+  };
+  const before = await weighted();
+  await press("Couper à la main");
   await press("La meilleure coupe");
-  expect(Number(weighted().replace(",", "."))).toBeLessThan(Number(before.replace(",", ".")));
+  expect(await weighted()).toBeLessThan(before);
 });
 
 test("a hundred trees beat the average single tree", () => {
@@ -42,16 +59,24 @@ test("a hundred trees beat the average single tree", () => {
   expect(number("Erreur sur du neuf")).toBeLessThan(number("Un arbre seul, en moyenne"));
 });
 
-test("removing the draw of variables switches to bagging", async () => {
+test("bagging is repaired by drawing the variables at random again", async () => {
   open(<RandomForest />);
+  await userEvent.setup().click(screen.getByRole("tab", { name: "Casser" }));
   await press("Retirer le tirage des variables");
-  expect(screen.getByRole("button", { name: "les 2 (bagging)" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByText(/Bagging \(les 2 variables/)).toBeInTheDocument();
+  expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+  await press("1, au sort (forêt)");
+  expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
-test("the importance tab compares impurity with permutation", async () => {
+test("the importance of two columns of noise is repaired by permutation", async () => {
   open(<RandomForest />);
-  await press("Croire l'importance par impureté");
+  await press("Les colonnes de hasard");
   expect(screen.getByRole("heading", { name: /par permutation/i })).toBeInTheDocument();
+  await userEvent.setup().click(screen.getByRole("tab", { name: "Casser" }));
+  await press("Croire l’importance par impureté");
   expect(screen.getByText(/ils ne servent à rien/)).toBeInTheDocument();
+  expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+  await press("par permutation");
+  expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });

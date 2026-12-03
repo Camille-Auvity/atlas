@@ -18,15 +18,18 @@ const XS = Array.from({ length: 241 }, (_, i) => i / 240);
  * multiplied by before entering the network. When retraining is too slow to
  * follow the pointer (`live` false), a dragged point is committed on release.
  */
-export function WavePlot({ data, net, activation, scale, reach, selected, live, onMove, onToggle }: {
+export function WavePlot({ data, net, activation, scale, reach, covered = 3, selected, live, onMove, onToggle }: {
   data: Sample[]; net: Net; activation: Activation; scale: number; reach: number; selected: number; live: boolean;
-  onMove: (index: number, x: number, y: number) => void; onToggle: (index: number, x: number, y: number) => void;
+  /** How far the observations go; beyond, the chart is shaded. */
+  covered?: number;
+  /** Without them, the observations cannot be moved. */
+  onMove?: (index: number, x: number, y: number) => void; onToggle?: (index: number, x: number, y: number) => void;
 }): JSX.Element {
   const clip = useId();
   const drag = useRef<number | null>(null);
   const [pending, setPending] = useState<{ index: number; x: number; y: number } | null>(null);
   const release = () => {
-    if (pending) onMove(pending.index, pending.x, pending.y);
+    if (pending) onMove?.(pending.index, pending.x, pending.y);
     setPending(null);
     drag.current = null;
   };
@@ -47,11 +50,13 @@ export function WavePlot({ data, net, activation, scale, reach, selected, live, 
   const ticks = reach === 3 ? [-3, -2, -1, 0, 1, 2, 3] : [-6, -4, -2, 0, 2, 4, 6];
 
   return (
-    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Le réseau face aux observations"
-      onPointerDown={(e) => { const at = read(e); if (at.index < 0) return; drag.current = at.index; e.currentTarget.setPointerCapture(e.pointerId); }}
-      onPointerMove={(e) => { if (drag.current === null) return; const at = read(e); if (live) onMove(drag.current, at.x, at.y); else setPending({ index: drag.current, x: at.x, y: at.y }); }}
-      onPointerUp={release} onPointerCancel={release}
-      onDoubleClick={(e) => { const at = read(e); onToggle(at.index, at.x, at.y); }}>
+    <svg className={onMove ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Le réseau face aux observations"
+      {...(onMove && onToggle ? {
+        onPointerDown: (e: PointerEvent<SVGSVGElement>) => { const at = read(e); if (at.index < 0) return; drag.current = at.index; e.currentTarget.setPointerCapture(e.pointerId); },
+        onPointerMove: (e: PointerEvent<SVGSVGElement>) => { if (drag.current === null) return; const at = read(e); if (live) onMove(drag.current, at.x, at.y); else setPending({ index: drag.current, x: at.x, y: at.y }); },
+        onPointerUp: release, onPointerCancel: release,
+        onDoubleClick: (e: MouseEvent<SVGSVGElement>) => { const at = read(e); onToggle(at.index, at.x, at.y); },
+      } : {})}>
       <defs><clipPath id={clip}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
       {[-2, -1, 0, 1, 2].map((v) => (
         <g key={v}>
@@ -62,7 +67,7 @@ export function WavePlot({ data, net, activation, scale, reach, selected, live, 
       {ticks.map((v) => <text key={v} x={x(v)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{v}</text>)}
       <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">x</text>
       <g clipPath={`url(#${clip})`}>
-        {reach > 3 && [[-reach, -3], [3, reach]].map(([from, to]) => <rect key={from} x={x(from)} y={T} width={x(to) - x(from)} height={H - T - B} fill={BG} opacity={0.7} />)}
+        {reach > covered && [[-reach, -covered], [covered, reach]].map(([from, to]) => <rect key={from} x={x(from)} y={T} width={x(to) - x(from)} height={H - T - B} fill={BG} opacity={0.7} />)}
         {parts.map((n, j) => (
           <g key={j} opacity={j === selected ? 1 : 0.35}>
             <polyline points={line((v) => n.v * Math.max(0, n.w * v * scale + n.b))} fill="none" stroke={j === selected ? AMBER : MUTED} strokeWidth={j === selected ? 2.5 : 1} />
@@ -73,10 +78,10 @@ export function WavePlot({ data, net, activation, scale, reach, selected, live, 
         <polyline points={line((v) => predict(net, [v * scale], "regression", activation))} fill="none" stroke={CORAL} strokeWidth={3.5} />
         {data.map((p, i) => {
           const held = pending?.index === i ? pending : null;
-          return <circle key={i} cx={x(held ? held.x : p.x[0])} cy={y(held ? held.y : p.y)} r={5.5} fill={SKY} stroke={BG} strokeWidth={1.5} cursor="pointer" />;
+          return <circle key={i} cx={x(held ? held.x : p.x[0])} cy={y(held ? held.y : p.y)} r={5.5} fill={SKY} stroke={BG} strokeWidth={1.5} cursor={onMove ? "pointer" : undefined} />;
         })}
       </g>
-      {reach > 3 && <text x={W - R - 6} y={T + 14} fill={TEXT} fontSize={12} textAnchor="end">zones sombres : aucune observation</text>}
+      {reach > covered && <text x={W - R - 6} y={T + 14} fill={TEXT} fontSize={12} textAnchor="end">zones sombres : aucune observation</text>}
     </svg>
   );
 }

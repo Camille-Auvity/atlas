@@ -1,4 +1,4 @@
-import { CHALLENGES, START_B, START_BETA, type ChallengeId, type Knobs } from "../../lib/demos/descentChallenges";
+import { START_B, START_BETA } from "../../lib/demos/descentChallenges";
 import type { Beta } from "../../lib/demos/descent";
 
 export const PARTS = [
@@ -26,10 +26,3 @@ export const START = {
   sorted: false,
 };
 export type Settings = typeof START;
-
-/** The challenge on screen, and what the reader has set in each of them. */
-export type Broken = { open: ChallengeId; knobs: Record<ChallengeId, Knobs> };
-export const UNTOUCHED: Broken = {
-  open: "big",
-  knobs: Object.fromEntries(CHALLENGES.map((c) => [c.id, c.broken])) as Record<ChallengeId, Knobs>,
-};

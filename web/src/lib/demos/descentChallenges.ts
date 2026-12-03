@@ -1,3 +1,4 @@
+import type { Challenge as Shared, Judgement } from "../challenge";
 import { fr } from "../format";
 import { distance, descend, eigen, makeDesign, parabolaPath, regime, stepsToShrink, stochastic, TARGET, type Beta, type Eigen } from "./descent";
 
@@ -7,7 +8,7 @@ import { distance, descend, eigen, makeDesign, parabolaPath, regime, stepsToShri
 
 export type Knobs = { eta: number; rho: number; scale: number; batch: number; decay: boolean; sorted: boolean };
 export type ChallengeId = "big" | "small" | "valley" | "scale" | "constant" | "sorted";
-export type Challenge = {
+type Definition = {
   id: ChallengeId;
   name: string;
   view: "parabola" | "bowl" | "gaps";
@@ -16,6 +17,7 @@ export type Challenge = {
   offers: (keyof Knobs)[];
   broken: Knobs;
 };
+export type Challenge = Shared<Knobs> & Definition;
 
 export const STEPS = { parabola: 30, bowl: 80 };
 export const EPOCHS = 10;
@@ -38,7 +40,7 @@ const size = (v: number) => (!Number.isFinite(v) || v >= 1e6 ? "explose" : v < 0
 
 const BASE: Knobs = { eta: 0.1, rho: 0.9, scale: 1, batch: 1, decay: false, sorted: false };
 
-export const CHALLENGES: Challenge[] = [
+const DEFINITIONS: Definition[] = [
   {
     id: "big", name: "Un pas trop grand", view: "parabola", offers: ["eta"],
     goal: "Ramenez b à moins de 0,01 du minimum en 30 pas.",
@@ -83,7 +85,7 @@ function fewest(e: Eigen): number {
 
 /** What goes wrong in the starting state, in figures computed from it. */
 export function story(id: ChallengeId): string {
-  const { broken } = CHALLENGES.find((c) => c.id === id)!;
+  const { broken } = DEFINITIONS.find((c) => c.id === id)!;
   if (id === "big") {
     const path = parabolaPath(START_B, broken.eta, STEPS.parabola);
     return `Avec η = 1,1, chaque pas saute par-dessus le minimum et retombe 1,2 fois plus loin. Après ${STEPS.parabola} pas : b = ${fr(path[STEPS.parabola], 1)}, au lieu de 3.`;
@@ -107,13 +109,6 @@ export function story(id: ChallengeId): string {
   const [ordered, shuffled] = [batches(broken), batches({ ...broken, sorted: false })];
   return `Observations triées selon y et jamais mélangées : après ${EPOCHS} époques, l’écart au minimum vaut ${fr(ordered.gaps[EPOCHS])}, contre ${fr(shuffled.gaps[EPOCHS])} avec des paquets tirés au hasard. Un paquet trié n’est pas représentatif.`;
 }
-
-export type Judgement = {
-  measure: [label: string, value: string];
-  figures: [label: string, value: string][];
-  repaired: boolean;
-  status: string;
-};
 
 /** Where the current settings stand against the goal of a challenge. */
 export function judge(id: ChallengeId, k: Knobs): Judgement {
@@ -173,3 +168,5 @@ export const bowlRun = (k: Knobs) => {
 };
 export const gapRun = (k: Knobs): number[] => batches(k).gaps;
 export const QUIET_GAP = QUIET;
+
+export const CHALLENGES: Challenge[] = DEFINITIONS.map((c) => ({ ...c, story: () => story(c.id), judge: (k: Knobs) => judge(c.id, k) }));

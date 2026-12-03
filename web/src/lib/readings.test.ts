@@ -6,12 +6,9 @@ import {
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
-    expect(testReading(0.05, 0.05, false)).toMatch(/reste dans l’incertitude/);
-    expect(testReading(0.2, 0.05, false)).toMatch(/nettement plus dur/);
-    expect(testReading(-0.2, 0.05, false)).toMatch(/nettement plus facile/);
-  });
-  test("a test made of training points says so, whatever the gap", () => {
-    expect(testReading(0, 0.05, true)).toMatch(/points d’entraînement/);
+    expect(testReading(0.05, 0.05)).toMatch(/reste dans l’incertitude/);
+    expect(testReading(0.2, 0.05)).toMatch(/nettement plus dur/);
+    expect(testReading(-0.2, 0.05)).toMatch(/nettement plus facile/);
   });
 });
 

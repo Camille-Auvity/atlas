@@ -139,7 +139,18 @@ describe("gradient descent: three moments", () => {
   });
 });
 
-describe("neural network", () => {
+describe("neural network: three moments", () => {
+  const challenge = (name: string) => press(new RegExp(`^${name}`));
+  const told = (text: RegExp) => expect(screen.getByText(text, { selector: "p.verdict" })).toBeInTheDocument();
+
+  test("the fiche opens on the sine, with two settings in sight", () => {
+    open(<NeuralNet />);
+    expect(screen.getByRole("tab", { name: "Manipuler" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("button", { name: "Les plis ReLU" })).toHaveAttribute("aria-current", "step");
+    expect(screen.getByRole("slider", { name: "Combien de neurones par couche ?" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Combien de couches cachées ?" })).toBeInTheDocument();
+  });
+
   test("training lowers the loss and can be replayed", async () => {
     open(<NeuralNet />);
     const trained = number("Perte validation");
@@ -150,68 +161,87 @@ describe("neural network", () => {
     expect(number("Perte validation")).toBeGreaterThanOrEqual(trained * 0.9);
   });
 
-  test("without activation the fit is much worse", async () => {
+  test("the parts lead from the sine to the frontier and to the ten seeds", async () => {
     open(<NeuralNet />);
-    const bent = number("Perte validation");
-    await press("Retirer l'activation");
-    expect(number("Perte validation")).toBeGreaterThan(2 * bent);
-    verdict(/une droite/);
-  });
-
-  test("the other demonstrations leave the overfitting data behind", async () => {
-    open(<NeuralNet />);
-    await press("Entraîner trop longtemps");
-    await press("Retirer l'activation");
-    expect(stat("Paramètres")).toBe("13");
-    expect(screen.getByText("époque 500 / 500")).toBeInTheDocument();
+    await press(/^Partie suivante/);
+    expect(screen.getByRole("button", { name: "Une frontière courbe" })).toHaveAttribute("aria-current", "step");
+    expect(number("Erreur sur du neuf")).toBeLessThan(20);
+    await press(/^Partie suivante/);
+    expect(screen.getByRole("button", { name: "Dix graines" })).toHaveAttribute("aria-current", "step");
   }, 30000);
 
-  test("keeping the best seed starts again from a ReLU network", async () => {
+  test("averaging ten networks beats the typical one", async () => {
     open(<NeuralNet />);
-    await tab("Une frontière courbe");
-    await press("Retirer l'activation");
-    verdict(/tous les clients comme remboursés/);
-    await press("Garder la meilleure graine");
-    expect(screen.getByRole("button", { name: "ReLU" })).toHaveAttribute("aria-pressed", "true");
+    await press("Dix graines");
+    expect(number("Moyenne des dix réseaux")).toBeLessThan(number("En moyenne"));
+  }, 30000);
+
+  test("a broken network has its own moment, away from the manipulation", async () => {
+    open(<NeuralNet />);
+    expect(screen.queryByRole("button", { name: /^Oublier l’activation/ })).not.toBeInTheDocument();
+    await tab("Casser");
+    expect(screen.getByRole("button", { name: /^Oublier l’activation/ })).toHaveAttribute("aria-pressed", "true");
+    told(/une droite/);
+    expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+    await press("ReLU");
+    expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Oublier l’activation.*réparé/ })).toBeInTheDocument();
   }, 30000);
 
   test("equal starting weights leave a single distinct neuron", async () => {
     open(<NeuralNet />);
-    await press("Partir de poids égaux");
+    await tab("Casser");
+    await challenge("Partir de poids égaux");
     expect(stat("Neurones différents, couche 1")).toBe("1 / 4");
-  });
+    await press("au hasard");
+    expect(stat("Neurones différents, couche 1")).toBe("4 / 4");
+    expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
+  }, 30000);
 
-  test("unscaled inputs ruin the training", async () => {
+  test("unscaled inputs ruin the training until they are scaled", async () => {
     open(<NeuralNet />);
-    const fair = number("Perte validation");
-    await press("Oublier de standardiser");
-    expect(number("Perte validation")).toBeGreaterThan(5 * fair);
-  });
+    await tab("Casser");
+    await challenge("Oublier de standardiser");
+    const ruined = number("Perte de validation");
+    await press("à leur échelle");
+    expect(number("Perte de validation")).toBeLessThan(ruined / 5);
+    expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
+  }, 30000);
 
-  test("training too long raises the validation loss again", async () => {
+  test("training too long raises the validation loss again, and stopping earlier repairs it", async () => {
     open(<NeuralNet />);
-    await press("Entraîner trop longtemps");
+    await tab("Casser");
+    await challenge("Entraîner trop longtemps");
     const text = screen.getByText(/puis remonte/, { selector: "p.verdict" }).textContent!;
     const [low, end] = [...text.matchAll(/\((0,\d+)\), puis remonte à (0,\d+)/g)][0].slice(1).map((v) => Number(v.replace(",", ".")));
     expect(end).toBeGreaterThan(low * 1.2);
+    slide("Combien d’époques ?", 100);
+    expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
   }, 30000);
 
-  test("a network draws a curved frontier that a linear model cannot", async () => {
+  test("a network is only right where it has seen data", async () => {
     open(<NeuralNet />);
-    await tab("Une frontière courbe");
-    const curved = number("Erreur sur du neuf");
-    await press("Retirer l'activation");
-    expect(number("Erreur sur du neuf")).toBeGreaterThan(curved + 8);
-  });
-
-  test("averaging ten networks beats the typical one", async () => {
-    open(<NeuralNet />);
-    await tab("Dix graines");
-    expect(number("Moyenne des dix réseaux")).toBeLessThan(number("En moyenne"));
+    await tab("Casser");
+    await challenge("Sortir des données");
+    told(/continue en ligne droite/);
+    slide("Jusqu’où vont les observations ?", 6);
+    expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
   }, 30000);
 
-  test("the hand calculation follows the course", () => {
+  test("keeping the best seed does worse than averaging the ten networks", async () => {
     open(<NeuralNet />);
+    await tab("Casser");
+    await challenge("Garder la meilleure graine");
+    told(/gagne sur la validation/);
+    expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+    await press("la moyenne des dix");
+    expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
+  }, 60000);
+
+  test("the course holds the hand calculation of the session", async () => {
+    open(<NeuralNet />);
+    await tab("Cours");
+    expect(screen.getByRole("heading", { name: "À retenir" })).toBeInTheDocument();
     const forward = screen.getByRole("table", { name: "Passage avant du cours" });
     expect(within(forward).getByRole("row", { name: /Sortie/ })).toHaveTextContent("ŷ = 2,5");
     slide("Pas du calcul à la main", 0.1);

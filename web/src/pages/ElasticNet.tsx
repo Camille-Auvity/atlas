@@ -14,6 +14,12 @@ const CONFIG: LabConfig = {
       <p>En pratique, λ et α se choisissent tous les deux par validation croisée.</p>
     </>
   ),
+  retain: [
+    "Elastic Net additionne une pénalité L1 et une pénalité L2 ; α règle le mélange.",
+    "À α = 1 on retrouve LASSO, à α = 0 Ridge.",
+    "La part L1 sélectionne, la part L2 stabilise et garde ensemble les variables corrélées.",
+    "λ et α se choisissent tous les deux par validation croisée.",
+  ],
   exponents: [-4, 0.5],
   start: 50,
 };

@@ -13,7 +13,7 @@ const LEFT = 8;
  * the top and marked in coral, so one explosion does not flatten the others.
  */
 export function ErrorBars({ values, slots, current, mean, label, onSelect }: {
-  values: (number | null)[]; slots: number; current: number; mean: number; label: string; onSelect: (index: number) => void;
+  values: (number | null)[]; slots: number; current: number; mean: number; label: string; onSelect?: (index: number) => void;
 }): JSX.Element {
   const finite = values.filter((v): v is number => v !== null).sort((a, b) => a - b);
   const typical = finite.length ? finite[Math.floor((finite.length - 1) * 0.8)] : 1;
@@ -25,7 +25,7 @@ export function ErrorBars({ values, slots, current, mean, label, onSelect }: {
     <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       <line x1={LEFT} y1={BASE} x2={W - LEFT} y2={BASE} stroke={LINE} />
       {values.map((v, i) => (
-        <g key={i} onClick={() => onSelect(i)} cursor="pointer">
+        <g key={i} onClick={onSelect && (() => onSelect(i))} cursor={onSelect ? "pointer" : undefined}>
           <rect x={LEFT + i * width} y={TOP} width={width} height={BASE - TOP + 18} fill="transparent" />
           {v !== null && (
             <rect x={LEFT + i * width + width * 0.12} y={BASE - height(v)} width={width * 0.76} height={Math.max(1.5, height(v))} rx={2}

@@ -12,7 +12,7 @@ const B = 40;
 
 /** Histogram of the monthly returns with the two normal curves, each weighted by its long-run share. */
 export function MixPlot({ returns, params, month, onMonth }: {
-  returns: number[]; params: Params; month: number; onMonth: (r: number) => void;
+  returns: number[]; params: Params; month: number; onMonth?: (r: number) => void;
 }): JSX.Element {
   const H = 380;
   const dragging = useRef(false);
@@ -29,12 +29,15 @@ export function MixPlot({ returns, params, month, onMonth }: {
   const curve = (f: (r: number) => number) => join(grid.map((r) => [x(r), y(f(r))]));
   const place = (event: PointerEvent<SVGSVGElement>) => {
     const [px] = svgPoint(event.currentTarget, event);
-    onMonth(Math.round(Math.max(LOW, Math.min(HIGH, LOW + ((px - L) / (W - L - R)) * (HIGH - LOW))) * 10) / 10);
+    onMonth?.(Math.round(Math.max(LOW, Math.min(HIGH, LOW + ((px - L) / (W - L - R)) * (HIGH - LOW))) * 10) / 10);
   };
   return (
-    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Répartition des rendements mensuels et les deux lois"
-      onPointerDown={(e) => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); place(e); }}
-      onPointerMove={(e) => { if (dragging.current) place(e); }} onPointerUp={() => { dragging.current = false; }} onPointerCancel={() => { dragging.current = false; }}>
+    <svg className={onMonth ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Répartition des rendements mensuels et les deux lois"
+      {...(onMonth ? {
+        onPointerDown: (e: PointerEvent<SVGSVGElement>) => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); place(e); },
+        onPointerMove: (e: PointerEvent<SVGSVGElement>) => { if (dragging.current) place(e); },
+        onPointerUp: () => { dragging.current = false; }, onPointerCancel: () => { dragging.current = false; },
+      } : {})}>
       {[-20, -10, 0, 10, 20].map((r) => (
         <g key={r}>
           <line x1={x(r)} x2={x(r)} y1={T} y2={H - B} stroke={LINE} />
@@ -46,7 +49,7 @@ export function MixPlot({ returns, params, month, onMonth }: {
       <polyline points={curve((r) => part(0, r))} fill="none" stroke={MINT} strokeWidth={2.5} />
       <polyline points={curve((r) => part(1, r))} fill="none" stroke={CORAL} strokeWidth={2.5} />
       <polyline points={curve((r) => part(0, r) + part(1, r))} fill="none" stroke={TEXT} strokeWidth={1.5} strokeDasharray="5 5" />
-      <line x1={x(month)} x2={x(month)} y1={T} y2={H - B} stroke={AMBER} strokeWidth={2.5} cursor="ew-resize" />
+      <line x1={x(month)} x2={x(month)} y1={T} y2={H - B} stroke={AMBER} strokeWidth={2.5} cursor={onMonth ? "ew-resize" : undefined} />
       <circle cx={x(month)} cy={y(part(0, month))} r={5.5} fill={MINT} stroke={BG} strokeWidth={1.5} />
       <circle cx={x(month)} cy={y(part(1, month))} r={5.5} fill={CORAL} stroke={BG} strokeWidth={1.5} />
       <text x={x(month)} y={T + 12} dx={month > -2 ? -8 : 8} fill={AMBER} fontSize={13} textAnchor={month > -2 ? "end" : "start"} stroke={BG} strokeWidth={4} paintOrder="stroke">{fr(month, 1)} %</text>
@@ -57,7 +60,9 @@ export function MixPlot({ returns, params, month, onMonth }: {
 /** A window of months: the returns above, the probability of turbulence below. */
 export function MonthsPlot({ returns, states, filtered, smoothed, from, size, current, onPick, onDrag }: {
   returns: number[]; states: number[] | null; filtered: number[]; smoothed: number[] | null;
-  from: number; size: number; current: number; onPick: (t: number) => void; onDrag: (t: number, value: number) => void;
+  from: number; size: number; current: number;
+  /** Without them, the months are only looked at. */
+  onPick?: (t: number) => void; onDrag?: (t: number, value: number) => void;
 }): JSX.Element {
   const H = 470;
   const TOP = { y: T, h: 190 };
@@ -74,19 +79,21 @@ export function MonthsPlot({ returns, states, filtered, smoothed, from, size, cu
   const now = current - from;
   const upTo = (values: number[]) => join(values.slice(from, current + 1).map((p, i) => [x(i), yp(p)]));
   return (
-    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Rendements mois par mois et probabilité du régime agité"
-      onPointerDown={(e) => {
-        const [px, py] = svgPoint(e.currentTarget, e);
-        const i = index(px);
-        onPick(from + i);
-        if (py < TOP.y + TOP.h + 8) { drag.current = i; e.currentTarget.setPointerCapture(e.pointerId); }
-      }}
-      onPointerMove={(e) => {
-        if (drag.current === null) return;
-        const [, py] = svgPoint(e.currentTarget, e);
-        onDrag(from + drag.current, Math.round(Math.max(-reach, Math.min(reach, reach - ((py - TOP.y) / TOP.h) * 2 * reach)) * 10) / 10);
-      }}
-      onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+    <svg className={onPick && onDrag ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Rendements mois par mois et probabilité du régime agité"
+      {...(onPick && onDrag ? {
+        onPointerDown: (e: PointerEvent<SVGSVGElement>) => {
+          const [px, py] = svgPoint(e.currentTarget, e);
+          const i = index(px);
+          onPick(from + i);
+          if (py < TOP.y + TOP.h + 8) { drag.current = i; e.currentTarget.setPointerCapture(e.pointerId); }
+        },
+        onPointerMove: (e: PointerEvent<SVGSVGElement>) => {
+          if (drag.current === null) return;
+          const [, py] = svgPoint(e.currentTarget, e);
+          onDrag(from + drag.current, Math.round(Math.max(-reach, Math.min(reach, reach - ((py - TOP.y) / TOP.h) * 2 * reach)) * 10) / 10);
+        },
+        onPointerUp: () => { drag.current = null; }, onPointerCancel: () => { drag.current = null; },
+      } : {})}>
       <defs><clipPath id={clip}><rect x={L} y={TOP.y} width={W - L - R} height={TOP.h} /></clipPath></defs>
       {states && months.map((_, i) => states[from + i] === 1 && <rect key={i} x={L + i * slot} y={TOP.y} width={slot + 0.5} height={LOWER.y + LOWER.h - TOP.y} fill={AMBER} opacity={0.11} />)}
       {[-reach, 0, reach].map((r) => (
@@ -97,7 +104,7 @@ export function MonthsPlot({ returns, states, filtered, smoothed, from, size, cu
       ))}
       <g clipPath={`url(#${clip})`}>
         {months.map((r, i) => <rect key={i} x={x(i) - slot * 0.34} y={Math.min(yr(r), yr(0))} width={slot * 0.68} height={Math.max(1, Math.abs(yr(r) - yr(0)))}
-          fill={i === now ? TEXT : r >= 0 ? MINT : CORAL} opacity={i <= now ? 1 : 0.28} cursor="ns-resize" />)}
+          fill={i === now ? TEXT : r >= 0 ? MINT : CORAL} opacity={i <= now ? 1 : 0.28} cursor={onDrag ? "ns-resize" : undefined} />)}
       </g>
       {[0, 0.5, 1].map((p) => (
         <g key={p}>

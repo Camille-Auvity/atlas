@@ -30,7 +30,8 @@ export function CloudPlot({ points, mean, angle, first, reach, names, onTurn, on
   first: number;
   /** Half-height of the chart, in data units. */
   reach: number; names: [string, string];
-  onTurn: (degrees: number) => void; onMove: (index: number, x: number, y: number) => void; onToggle: (index: number, x: number, y: number) => void;
+  /** Without them, the cloud is only looked at. */
+  onTurn?: (degrees: number) => void; onMove?: (index: number, x: number, y: number) => void; onToggle?: (index: number, x: number, y: number) => void;
 }): JSX.Element {
   // On a phone the height stays under the width, so that the horizontal reach is never the smaller one.
   const H = isNarrow() ? 340 : 430;
@@ -63,21 +64,23 @@ export function CloudPlot({ points, mean, angle, first, reach, names, onTurn, on
     return <line x1={x(mean[0] - far * Math.cos(a))} y1={y(mean[1] - far * Math.sin(a))} x2={x(mean[0] + far * Math.cos(a))} y2={y(mean[1] + far * Math.sin(a))} stroke={color} strokeWidth={width} strokeDasharray={dash} />;
   };
   return (
-    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Le nuage des deux variables et la direction de projection"
-      onPointerDown={(e) => {
-        const at = read(e);
-        drag.current = at.index >= 0 ? at.index : "turn";
-        e.currentTarget.setPointerCapture(e.pointerId);
-        if (at.index < 0) onTurn(at.degrees);
-      }}
-      onPointerMove={(e) => {
-        if (drag.current === null) return;
-        const at = read(e);
-        if (drag.current === "turn") onTurn(at.degrees);
-        else onMove(drag.current, at.x, at.y);
-      }}
-      onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
-      onDoubleClick={(e) => { const at = read(e); onToggle(at.index, at.x, at.y); }}>
+    <svg className={onTurn ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Le nuage des deux variables et la direction de projection"
+      {...(onTurn && onMove && onToggle ? {
+        onPointerDown: (e: PointerEvent<SVGSVGElement>) => {
+          const at = read(e);
+          drag.current = at.index >= 0 ? at.index : "turn";
+          e.currentTarget.setPointerCapture(e.pointerId);
+          if (at.index < 0) onTurn(at.degrees);
+        },
+        onPointerMove: (e: PointerEvent<SVGSVGElement>) => {
+          if (drag.current === null) return;
+          const at = read(e);
+          if (drag.current === "turn") onTurn(at.degrees);
+          else onMove(drag.current, at.x, at.y);
+        },
+        onPointerUp: () => { drag.current = null; }, onPointerCancel: () => { drag.current = null; },
+        onDoubleClick: (e: MouseEvent<SVGSVGElement>) => { const at = read(e); onToggle(at.index, at.x, at.y); },
+      } : {})}>
       <defs><clipPath id={clip}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
       {ticks(-reach, reach).map((v) => (
         <g key={v}>
@@ -91,7 +94,7 @@ export function CloudPlot({ points, mean, angle, first, reach, names, onTurn, on
         {points.map((p, i) => { const q = on(p); return <line key={i} x1={x(p[0])} y1={y(p[1])} x2={x(q[0])} y2={y(q[1])} stroke={MUTED} opacity={0.3} />; })}
         {line(first, CORAL, 2, "7 6")}
         {line(angle, AMBER, 2.5)}
-        {points.map((p, i) => <circle key={i} cx={x(p[0])} cy={y(p[1])} r={4.5} fill={SKY} stroke={BG} strokeWidth={1.5} cursor="pointer" />)}
+        {points.map((p, i) => <circle key={i} cx={x(p[0])} cy={y(p[1])} r={4.5} fill={SKY} stroke={BG} strokeWidth={1.5} cursor={onTurn ? "pointer" : undefined} />)}
         {points.map((p, i) => { const q = on(p); return <circle key={i} cx={x(q[0])} cy={y(q[1])} r={2.5} fill={AMBER} />; })}
       </g>
       <text x={L + 6} y={T + 14} fill={TEXT} fontSize={12} stroke={BG} strokeWidth={4} paintOrder="stroke">{names[1]}</text>
@@ -142,14 +145,14 @@ export function MonthPlot({ actual, rebuilt, low, high, onDrag }: {
 }
 
 /** Share of the total variance carried by each of the first components. */
-export function ShareBars({ shares, kept, onPick }: { shares: number[]; kept: number; onPick: (k: number) => void }): JSX.Element {
+export function ShareBars({ shares, kept, onPick }: { shares: number[]; kept: number; onPick?: (k: number) => void }): JSX.Element {
   const H = 250;
   const shown = shares.slice(0, 8);
   const y = (v: number) => T + (1 - v) * (H - T - B);
   const slot = (W - L - R) / shown.length;
   const totals = shown.map((_, i) => shown.slice(0, i + 1).reduce((a, b) => a + b, 0));
   return (
-    <svg className="viz clickable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Part de variance des huit premières composantes">
+    <svg className={onPick ? "viz clickable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Part de variance des huit premières composantes">
       {[0, 0.25, 0.5, 0.75, 1].map((v) => (
         <g key={v}>
           <line x1={L} y1={y(v)} x2={W - R} y2={y(v)} stroke={LINE} />
@@ -157,7 +160,7 @@ export function ShareBars({ shares, kept, onPick }: { shares: number[]; kept: nu
         </g>
       ))}
       {shown.map((v, i) => (
-        <g key={i} onClick={() => onPick(i + 1)}>
+        <g key={i} onClick={onPick && (() => onPick(i + 1))}>
           <rect x={L + i * slot} y={T} width={slot} height={H - T - B} fill="transparent" />
           <rect x={L + i * slot + slot * 0.2} y={y(v)} width={slot * 0.6} height={Math.max(1.5, H - B - y(v))} rx={3} fill={i < kept ? CORAL : MUTED} opacity={i < kept ? 1 : 0.45} />
           <text x={L + (i + 0.5) * slot} y={y(v) - 6} fill={TEXT} fontSize={12} textAnchor="middle">{v >= 0.0005 ? `${fr(v * 100, 1)}${isNarrow() ? "" : " %"}` : ""}</text>
@@ -192,15 +195,15 @@ export function LoadingsPlot({ vectors, kept }: { vectors: number[][]; kept: num
 }
 
 /** A score month after month. */
-export function ScorePlot({ scores, month, onPick }: { scores: number[]; month: number; onPick: (month: number) => void }): JSX.Element {
+export function ScorePlot({ scores, month, onPick }: { scores: number[]; month: number; onPick?: (month: number) => void }): JSX.Element {
   const H = 220;
   const low = Math.min(...scores);
   const high = Math.max(...scores);
   const x = (i: number) => L + (i / (scores.length - 1)) * (W - L - R);
   const y = (v: number) => T + ((high - v) / (high - low || 1)) * (H - T - B);
   return (
-    <svg className="viz clickable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Score de la première composante au fil des mois"
-      onPointerDown={(e) => { const [px] = svgPoint(e.currentTarget, e); onPick(Math.max(0, Math.min(scores.length - 1, Math.round(((px - L) / (W - L - R)) * (scores.length - 1))))); }}>
+    <svg className={onPick ? "viz clickable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Score de la première composante au fil des mois"
+      onPointerDown={onPick && ((e) => { const [px] = svgPoint(e.currentTarget, e); onPick(Math.max(0, Math.min(scores.length - 1, Math.round(((px - L) / (W - L - R)) * (scores.length - 1))))); })}>
       {ticks(low, high).map((v) => (
         <g key={v}>
           <line x1={L} y1={y(v)} x2={W - R} y2={y(v)} stroke={LINE} />
