@@ -9,6 +9,7 @@ export const TEXT = "#edf7f5";
 export const MUTED = "#a3c0bd";
 export const LINE = "#234850";
 export const BG = "#06161a";
+export const SURFACE = "#0d2328";
 export const SERIES = [CORAL, MINT, AMBER, SKY, "#f59ac9", "#c3e86b", "#ffa94d", "#8fd9e8", "#e6d3ff"];
 export const CURVE_LEGEND: [string, string][] = [
   [CORAL, "modèle ajusté"], [MINT, "vraie relation"], [SKY, "points d'entraînement"], [AMBER, "points de test"],

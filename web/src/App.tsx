@@ -8,6 +8,8 @@ const BiasVariance = lazy(() => import("./pages/BiasVariance"));
 const CrossValidation = lazy(() => import("./pages/CrossValidation"));
 const LinearRegression = lazy(() => import("./pages/LinearRegression"));
 const LogisticRegression = lazy(() => import("./pages/LogisticRegression"));
+const DecisionTree = lazy(() => import("./pages/DecisionTree"));
+const RandomForest = lazy(() => import("./pages/RandomForest"));
 const Ridge = lazy(() => import("./pages/Ridge"));
 const Lasso = lazy(() => import("./pages/Lasso"));
 const ElasticNet = lazy(() => import("./pages/ElasticNet"));
@@ -29,6 +31,8 @@ export function App() {
           <Route path="/validation-croisee" element={<CrossValidation />} />
           <Route path="/regression-lineaire" element={<LinearRegression />} />
           <Route path="/regression-logistique" element={<LogisticRegression />} />
+          <Route path="/arbre-de-decision" element={<DecisionTree />} />
+          <Route path="/foret-aleatoire" element={<RandomForest />} />
           <Route path="/ridge" element={<Ridge />} />
           <Route path="/lasso" element={<Lasso />} />
           <Route path="/elastic-net" element={<ElasticNet />} />
