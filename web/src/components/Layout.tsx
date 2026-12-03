@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { FICHES, THEME_COLORS, THEMES, type Theme } from "../lib/catalog";
+import { useAppearance, type Appearance } from "../lib/theme";
 import { Logo } from "./Logo";
 
 /**
@@ -45,6 +46,19 @@ function Brand(): JSX.Element {
         <small>Le machine learning à manipuler</small>
       </span>
     </Link>
+  );
+}
+
+const APPEARANCES: [Appearance, string][] = [["dark", "Sombre"], ["light", "Clair"]];
+
+function AppearanceSwitch(): JSX.Element {
+  const [appearance, choose] = useAppearance();
+  return (
+    <div className="seg appearance" role="group" aria-label="Apparence">
+      {APPEARANCES.map(([value, name]) => (
+        <button key={value} type="button" aria-pressed={appearance === value} onClick={() => choose(value)}>{name}</button>
+      ))}
+    </div>
   );
 }
 
@@ -107,6 +121,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           ))}
         </div>
+        <AppearanceSwitch />
       </nav>
       {drawer && <div className="scrim" onClick={() => setOpenedOn(null)} />}
       <main className="main" inert={drawer}>{children}</main>

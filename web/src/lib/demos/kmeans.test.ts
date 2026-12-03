@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-  agreement, best, compact, correlationSplit, industries, lloyd, longGroups, manyStarts, randomStart, roundGroups, strayPoint, unequalGroups,
+  agreement, best, compact, correlationSplit, industries, lloyd, longGroups, manyStarts, randomStart, roundGroups, startReading, strayPoint, unequalGroups,
 } from "./kmeans";
 
 describe("Lloyd's algorithm", () => {
@@ -68,5 +68,18 @@ describe("simulated industries", () => {
     expect(runs.slice(0, 20).every((r) => r.wcss > top + 1)).toBe(true);
     const split = correlationSplit(data.series, best(runs).labels);
     expect(split.within).toBeGreaterThan(split.between + 0.1);
+  });
+});
+
+describe("what a start is worth, in words", () => {
+  test("says nothing of quality before the algorithm has stopped", () => {
+    expect(startReading(null, false, 1, 40)).toBe("Les points ne sont pas encore répartis.");
+    expect(startReading(2, false, 1, 40)).toBe("En cours : l’algorithme n’a pas fini.");
+  });
+
+  test("compares a finished run with the best of the random starts", () => {
+    expect(startReading(1 + 1e-12, true, 1, 40)).toBe("Aussi bien que le meilleur de 40 départs.");
+    expect(startReading(4, true, 1, 40)).toBe("Moins bon que le meilleur de 40 départs : un autre départ ferait mieux.");
+    expect(startReading(0.5, true, 1, 40)).toBe("Mieux que le meilleur de 40 départs tirés au hasard.");
   });
 });

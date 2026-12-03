@@ -79,6 +79,25 @@ describe("k-means", () => {
     expect(screen.getByText("tour 1 : affecter chaque point")).toBeInTheDocument();
   });
 
+  test("the result is said in a sentence, at every stage of the run", async () => {
+    open(<KMeansLab />);
+    const said = () => document.querySelector(".result p")!.textContent;
+    expect(said()).toBe("Aussi bien que le meilleur de 40 départs.");
+    for (let i = 0; i < 20; i++) await press("Étape précédente");
+    expect(said()).toBe("Les points ne sont pas encore répartis.");
+    await press("Étape suivante");
+    expect(said()).toBe("En cours : l’algorithme n’a pas fini.");
+    await press("Un mauvais départ");
+    expect(said()).toBe("Moins bon que le meilleur de 40 départs : un autre départ ferait mieux.");
+  });
+
+  test("the settings are asked in plain words", () => {
+    open(<KMeansLab />);
+    expect(screen.getByRole("slider", { name: "Combien de groupes ?" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Quelle forme ?" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Quelle unité pour x₂ ?" })).toBeInTheDocument();
+  });
+
   test("a trapped start stays far from the best", async () => {
     open(<KMeansLab />);
     await press("Un mauvais départ");

@@ -5,11 +5,11 @@ import { truth, type Point } from "../lib/demos/penalized";
 import { fr } from "../lib/format";
 import { svgPoint } from "../lib/svg";
 
-const SKY = "#6cc4ff";
-const AMBER = "#ffc857";
-const CORAL = "#ff8a6b";
-const MINT = "#5fe0b0";
-const LINE = "#234850";
+const SKY = "var(--sky)";
+const AMBER = "var(--amber)";
+const CORAL = "var(--coral)";
+const MINT = "var(--mint)";
+const LINE = "var(--line)";
 const W = 600;
 const H = 380;
 const SPAN_X = 1.08;
@@ -76,7 +76,7 @@ export function CurveDemo(): JSX.Element {
         {points.map((p, i) => <line key={i} x1={toX(p.x)} x2={toX(p.x)} y1={toY(p.y)} y2={toY(clamp(model(p.x), 10))} stroke={AMBER} strokeWidth={2} opacity={0.7} />)}
         {reveal && unseen.map((p, i) => <circle key={i} className="unseen" cx={toX(p.x)} cy={toY(p.y)} r={4} fill="none" stroke={AMBER} strokeWidth={1.5} />)}
         <polyline points={path(model)} fill="none" stroke={CORAL} strokeWidth={4} strokeLinejoin="round" />
-        {points.map((p, i) => <circle key={i} className="seen" cx={toX(p.x)} cy={toY(p.y)} r={7} fill={SKY} stroke="#06161a" strokeWidth={2} cursor="grab" />)}
+        {points.map((p, i) => <circle key={i} className="seen" cx={toX(p.x)} cy={toY(p.y)} r={7} fill={SKY} stroke="var(--bg)" strokeWidth={2} cursor="grab" />)}
       </svg>
       <div className="legend">
         <span><i style={{ background: CORAL }} />votre modèle</span>

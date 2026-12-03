@@ -18,16 +18,16 @@ export function LiveFormula({ kind, n, trainError, weights, lambda, lambdaText, 
   return (
     <>
       <div className="formula panel">
-        <Term expr="J(w)" name="coût total" value={fr(error + lambda * penalty)} color="#edf7f5" />
+        <Term expr="J(w)" name="coût total" value={fr(error + lambda * penalty)} color="var(--text)" />
         <span>=</span>
-        <Term expr={kind === "ridge" ? squaredResiduals : <>(1/2n) {squaredResiduals}</>} name="erreur" value={fr(error)} color="#6cc4ff" />
+        <Term expr={kind === "ridge" ? squaredResiduals : <>(1/2n) {squaredResiduals}</>} name="erreur" value={fr(error)} color="var(--sky)" />
         <span>+</span>
-        <Term expr="λ" name="force" value={lambdaText} color="#ff8a6b" />
+        <Term expr="λ" name="force" value={lambdaText} color="var(--coral)" />
         <span>×</span>
-        {kind === "ridge" && <Term expr={<>Σ w<sub>j</sub><sup>2</sup></>} name="pénalité L2" value={fr(penalty, 2)} color="#5fe0b0" />}
-        {kind === "lasso" && <Term expr={<>Σ |w<sub>j</sub>|</>} name="pénalité L1" value={fr(penalty, 2)} color="#5fe0b0" />}
+        {kind === "ridge" && <Term expr={<>Σ w<sub>j</sub><sup>2</sup></>} name="pénalité L2" value={fr(penalty, 2)} color="var(--mint)" />}
+        {kind === "lasso" && <Term expr={<>Σ |w<sub>j</sub>|</>} name="pénalité L1" value={fr(penalty, 2)} color="var(--mint)" />}
         {kind === "elastic" && (
-          <Term expr={<>α Σ |w<sub>j</sub>| + (1−α)/2 Σ w<sub>j</sub><sup>2</sup></>} name={`mélange, α = ${fr(alpha, 2)}`} value={fr(penalty, 2)} color="#5fe0b0" />
+          <Term expr={<>α Σ |w<sub>j</sub>| + (1−α)/2 Σ w<sub>j</sub><sup>2</sup></>} name={`mélange, α = ${fr(alpha, 2)}`} value={fr(penalty, 2)} color="var(--mint)" />
         )}
       </div>
       <p className="muted small-text">

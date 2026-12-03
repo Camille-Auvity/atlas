@@ -83,6 +83,15 @@ export const manyStarts = (points: Pt[], k: number, runs: number): Run[] =>
 
 export const best = (runs: Run[]): Run => runs.reduce((a, b) => (b.wcss < a.wcss ? b : a));
 
+/** What one start is worth beside the best of `runs` random starts, in a sentence. `wcss` is null until points are assigned. */
+export function startReading(wcss: number | null, finished: boolean, top: number, runs: number): string {
+  if (wcss === null) return "Les points ne sont pas encore répartis.";
+  if (!finished) return "En cours : l’algorithme n’a pas fini.";
+  if (Math.abs(wcss - top) <= 1e-6 * Math.max(1, top)) return `Aussi bien que le meilleur de ${runs} départs.`;
+  if (wcss > top) return `Moins bon que le meilleur de ${runs} départs : un autre départ ferait mieux.`;
+  return `Mieux que le meilleur de ${runs} départs tirés au hasard.`;
+}
+
 /**
  * Share of points whose group matches the true one, under the best one-to-one
  * naming of the groups.

@@ -17,12 +17,12 @@ export type Fiche = {
 } & ({ status: "nouvelle" | "classique"; to: string } | { status: "bientot" });
 
 export const THEME_COLORS: Record<Theme, string> = {
-  "Fondations": "#5fe0b0",
-  "Régression": "#6cc4ff",
-  "Pénalisation": "#ff8a6b",
-  "Arbres": "#c3e86b",
-  "Réseaux": "#f59ac9",
-  "Non supervisé": "#ffc857",
+  "Fondations": "var(--mint)",
+  "Régression": "var(--sky)",
+  "Pénalisation": "var(--coral)",
+  "Arbres": "var(--lime)",
+  "Réseaux": "var(--pink)",
+  "Non supervisé": "var(--amber)",
 };
 
 export const THEMES = Object.keys(THEME_COLORS) as Theme[];

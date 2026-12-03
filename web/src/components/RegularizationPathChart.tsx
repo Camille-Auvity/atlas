@@ -1,15 +1,27 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import * as echarts from "echarts";
 import type { EChartsOption } from "echarts";
+import { resolveColours } from "../lib/colours";
 
-// ECharts renders to <canvas>, which cannot resolve CSS custom properties —
-// these must stay literal and in sync with the chart tokens in index.css
-// (--muted, --line, --coral, --mint, --amber, --sky, --text).
-const CHART_INK = "#a3c0bd";
-const CHART_RULE = "#234850";
-const CHART_LINES = ["#ff8a6b", "#5fe0b0", "#ffc857", "#6cc4ff", "#f59ac9"];
-const CHART_MARK = "#edf7f5";
+// ECharts renders to <canvas>, which cannot resolve CSS custom properties:
+// `resolveColours` turns these into the current theme's values before drawing.
+const CHART_INK = "var(--muted)";
+const CHART_RULE = "var(--line)";
+const CHART_LINES = ["var(--coral)", "var(--mint)", "var(--amber)", "var(--sky)", "var(--pink)"];
+const CHART_MARK = "var(--text)";
 const CHART_FONT_DATA = "'IBM Plex Mono', ui-monospace, monospace";
+
+const inThemeOf = (element: Element, option: PathChartOption) => {
+  const style = getComputedStyle(element);
+  return resolveColours(option, (name) => style.getPropertyValue(name).trim()) as EChartsOption;
+};
+
+/** The appearance painted on the page, so that the canvas is redrawn when it changes. */
+function watchAppearance(changed: () => void) {
+  const observer = new MutationObserver(changed);
+  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
 
 export type PathChartData = {
   alphas: number[];
@@ -208,6 +220,7 @@ export function RegularizationPathChart(props: PathChartData) {
   const coefRef = useRef<HTMLDivElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const hasMse = props.mse !== undefined;
+  const appearance = useSyncExternalStore(watchAppearance, () => document.documentElement.dataset.theme);
 
   useEffect(() => {
     if (!coefRef.current) return;
@@ -224,8 +237,8 @@ export function RegularizationPathChart(props: PathChartData) {
     // buildPathChartOption's return type is narrower than EChartsOption
     // (fixed-shape series/xAxis instead of ECharts' T | T[] unions) so
     // callers can index into it directly; it remains a valid EChartsOption.
-    instance?.setOption(buildPathChartOption(props) as EChartsOption);
-  }, [props]);
+    instance?.setOption(inThemeOf(coefRef.current, buildPathChartOption(props)));
+  }, [props, appearance]);
 
   // Error chart: only mounted (and its echarts instance only created) when
   // `mse` is actually supplied, so callers that don't pass it (none today,
@@ -244,13 +257,13 @@ export function RegularizationPathChart(props: PathChartData) {
     if (!hasMse || !errorRef.current || !props.mse) return;
     const instance = echarts.getInstanceByDom(errorRef.current);
     instance?.setOption(
-      buildErrorChartOption({
+      inThemeOf(errorRef.current, buildErrorChartOption({
         alphas: props.alphas,
         mse: props.mse,
         activeAlpha: props.activeAlpha,
-      }) as EChartsOption,
+      })),
     );
-  }, [hasMse, props.alphas, props.mse, props.activeAlpha]);
+  }, [hasMse, props.alphas, props.mse, props.activeAlpha, appearance]);
 
   return (
     // Fixed pixel widths on the two chart divs, not percentages: this

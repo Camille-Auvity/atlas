@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { resolveColours } from "../lib/colours";
 import { buildPathChartOption, buildErrorChartOption } from "./RegularizationPathChart";
 
 describe("buildPathChartOption", () => {
@@ -39,5 +40,19 @@ describe("buildErrorChartOption", () => {
     const data = option.series[0].data;
     expect(new Set(data).size).toBeGreaterThan(1);
     expect(data.some((v) => v !== 0)).toBe(true);
+  });
+});
+
+describe("resolveColours", () => {
+  // A canvas cannot read CSS variables: every colour has to reach ECharts as the theme's actual value.
+  it("hands the canvas the theme's values instead of variable names, and leaves the data alone", () => {
+    const option = buildPathChartOption({ alphas: [0.1, 1], coefs: [[1], [0.5]], featureNames: ["a"], activeAlpha: 1 });
+    const painted = resolveColours(option, (name) => `value of ${name}`);
+    expect(painted.series[0].lineStyle?.color).toBe("value of --coral");
+    expect(painted.textStyle?.color).toBe("value of --muted");
+    expect(painted.series[0].data).toEqual([1, 0.5]);
+    expect(painted.series[0].name).toBe("a");
+    expect(JSON.stringify(painted)).not.toContain("var(--");
+    expect(option.series[0].lineStyle?.color).toBe("var(--coral)");
   });
 });

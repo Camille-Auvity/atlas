@@ -258,9 +258,9 @@ export default function TrainTest(): JSX.Element {
         <section>
           <h2>La formule, en direct</h2>
           <div className="formula panel">
-            <Term expr={<>(1/m) Σ (y<sub>j</sub> − f̂(x<sub>j</sub>))<sup>2</sup></>} name={`erreur test, m = ${m}`} value={fr(now.testError)} color="#ffc857" />
+            <Term expr={<>(1/m) Σ (y<sub>j</sub> − f̂(x<sub>j</sub>))<sup>2</sup></>} name={`erreur test, m = ${m}`} value={fr(now.testError)} color="var(--amber)" />
             <span>=</span>
-            <Term expr={<>R̂<sub>n</sub>(f̂)</>} name="erreur entraînement" value={fr(now.trainError)} color="#6cc4ff" />
+            <Term expr={<>R̂<sub>n</sub>(f̂)</>} name="erreur entraînement" value={fr(now.trainError)} color="var(--sky)" />
             <span>+</span>
             <Term expr="écart" name="de généralisation" value={fr(now.gap)} color={TEXT} />
           </div>

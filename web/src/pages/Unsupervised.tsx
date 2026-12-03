@@ -321,7 +321,7 @@ const DEFAULT_K = 4;
 
 // Distinguishable colors for up to 5 clusters on the dark ground. Cluster
 // identity is also carried by shape (see ShapeMark), never by hue alone.
-const CLUSTER_COLORS = ["#6cc4ff", "#ffc857", "#5fe0b0", "#f59ac9", "#c3e86b"];
+const CLUSTER_COLORS = ["var(--sky)", "var(--amber)", "var(--mint)", "var(--pink)", "var(--lime)"];
 
 function computeWcss(points: Array<[number, number]>, centroids: Array<[number, number]>, assignments: number[]): number {
   let total = 0;

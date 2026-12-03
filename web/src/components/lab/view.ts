@@ -2,18 +2,18 @@ import type { Point } from "../../lib/demos/penalized";
 import { chartWidth } from "./frame";
 
 // Colours, scales and hit-testing shared by the lab's charts.
-export const CORAL = "#ff8a6b";
-export const MINT = "#5fe0b0";
-export const AMBER = "#ffc857";
-export const SKY = "#6cc4ff";
-export const TEXT = "#edf7f5";
-export const MUTED = "#a3c0bd";
-export const LINE = "#234850";
-export const BG = "#06161a";
-export const SURFACE = "#0d2328";
-export const SERIES = [CORAL, MINT, AMBER, SKY, "#f59ac9", "#c3e86b", "#ffa94d", "#8fd9e8", "#e6d3ff"];
+export const CORAL = "var(--coral)";
+export const MINT = "var(--mint)";
+export const AMBER = "var(--amber)";
+export const SKY = "var(--sky)";
+export const TEXT = "var(--text)";
+export const MUTED = "var(--muted)";
+export const LINE = "var(--line)";
+export const BG = "var(--bg)";
+export const SURFACE = "var(--surface)";
+export const SERIES = [CORAL, MINT, AMBER, SKY, "var(--pink)", "var(--lime)", "var(--orange)", "var(--ice)", "var(--lilac)"];
 /** One colour per group of a clustering, up to twelve. */
-export const GROUP_COLORS = [...SERIES, "#b4a7ff", "#d9b38c", "#7fd68a"];
+export const GROUP_COLORS = [...SERIES, "var(--violet)", "var(--sand)", "var(--leaf)"];
 /** The first three principal components. */
 export const LOADING_COLORS = [CORAL, MINT, AMBER];
 export const CURVE_LEGEND: [string, string][] = [

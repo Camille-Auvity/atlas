@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type JSX, type PointerEvent } from "react"
 import { accuracy, descend, probability, startCloud, START_WEIGHTS, type Labelled, type Weights } from "../lib/demos/classifier";
 import { svgPoint } from "../lib/svg";
 
-const SKY = "#6cc4ff";
-const AMBER = "#ffc857";
-const CORAL = "#ff8a6b";
+const SKY = "var(--sky)";
+const AMBER = "var(--amber)";
+const CORAL = "var(--coral)";
 const W = 600;
 const H = 380;
 const CELL = 20;

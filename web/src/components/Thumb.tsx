@@ -2,12 +2,12 @@ import type { JSX, ReactNode } from "react";
 import type { ThumbKind } from "../lib/catalog";
 import { createRng } from "../lib/rng";
 
-const SKY = "#6cc4ff";
-const AMBER = "#ffc857";
-const MINT = "#5fe0b0";
-const MUTED = "#a3c0bd";
-const LINE = "#234850";
-const TEXT = "#edf7f5";
+const SKY = "var(--sky)";
+const AMBER = "var(--amber)";
+const MINT = "var(--mint)";
+const MUTED = "var(--muted)";
+const LINE = "var(--line)";
+const TEXT = "var(--text)";
 
 /** A small schematic drawing of a method, for its gallery card. Decorative. */
 export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.Element {

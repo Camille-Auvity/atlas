@@ -8,7 +8,7 @@ import { Term } from "../components/lab/Term";
 import { useStepper } from "../components/lab/useStepper";
 import { AMBER, CORAL, GROUP_COLORS, SKY, TEXT } from "../components/lab/view";
 import {
-  agreement, best, compact, correlationSplit, industries, lloyd, longGroups, manyStarts, nearest, randomStart, roundGroups, strayPoint, unequalGroups,
+  agreement, best, compact, correlationSplit, industries, lloyd, longGroups, manyStarts, nearest, randomStart, roundGroups, startReading, strayPoint, unequalGroups,
   type Cloud, type Pt, type Run,
 } from "../lib/demos/kmeans";
 import { fr } from "../lib/format";
@@ -268,70 +268,82 @@ export default function KMeansLab(): JSX.Element {
           ) : null}
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          {tab === "steps" ? (
-            <>
-              <label className="slider">
-                <span className="slider-label"><span>Nombre de groupes k</span><output>{s.k}</output></span>
-                <input type="range" min={2} max={8} step={1} value={s.k} aria-label="Nombre de groupes" onChange={(e) => { const n = Number(e.target.value); change({ k: n, start: randomStart(s.cloud.points, n, s.seed) }); }} />
-                <span className="ends"><span>2</span><span>8</span></span>
-              </label>
-              <div className="control-block">
-                <span className="slider-label">Forme des groupes</span>
-                <div className="seg" role="group" aria-label="Forme des groupes">
-                  {(Object.keys(SHAPES) as Shape[]).map((shape) => <button key={shape} type="button" aria-pressed={s.shape === shape} onClick={() => reshape(shape)}>{SHAPES[shape].name}</button>)}
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            {tab === "steps" ? (
+              <>
+                <label className="slider">
+                  <span className="slider-label"><span>Combien de groupes ?</span><output>{s.k}</output></span>
+                  <input type="range" min={2} max={8} step={1} value={s.k} aria-label="Combien de groupes ?" onChange={(e) => { const n = Number(e.target.value); change({ k: n, start: randomStart(s.cloud.points, n, s.seed) }); }} />
+                  <span className="ends"><span>2</span><span>8</span></span>
+                </label>
+                <div className="control-block">
+                  <span className="slider-label">Quelle forme ?</span>
+                  <div className="seg" role="group" aria-label="Quelle forme ?">
+                    {(Object.keys(SHAPES) as Shape[]).map((shape) => <button key={shape} type="button" aria-pressed={s.shape === shape} onClick={() => reshape(shape)}>{SHAPES[shape].name}</button>)}
+                  </div>
                 </div>
-              </div>
-              <div className="control-block">
-                <span className="slider-label">Unité de x₂</span>
-                <div className="seg" role="group" aria-label="Unité de la deuxième variable">
-                  <button type="button" aria-pressed={!s.stretched} onClick={() => change({ stretched: false })}>comme x₁</button>
-                  <button type="button" aria-pressed={s.stretched} onClick={() => change({ stretched: true })}>10 fois plus fine</button>
+                <div className="control-block">
+                  <span className="slider-label">Quelle unité pour x₂ ?</span>
+                  <div className="seg" role="group" aria-label="Quelle unité pour x₂ ?">
+                    <button type="button" aria-pressed={!s.stretched} onClick={() => change({ stretched: false })}>comme x₁</button>
+                    <button type="button" aria-pressed={s.stretched} onClick={() => change({ stretched: true })}>10 fois plus fine</button>
+                  </div>
                 </div>
-              </div>
-              <button type="button" className="btn small control-block" onClick={() => change({ seed: s.seed + 1, start: randomStart(s.cloud.points, s.k, s.seed + 1) })}>Nouveau départ au hasard</button>
-              <dl className="stats">
-                <div><dt>Critère WCSS</dt><dd className="test">{frame.wcss === null ? "–" : fr(frame.wcss, 2)}</dd></div>
-                <div><dt>Meilleur de {RUNS} départs</dt><dd className="train">{fr(top.wcss, 2)}</dd></div>
+                <button type="button" className="btn small control-block" onClick={() => change({ seed: s.seed + 1, start: randomStart(s.cloud.points, s.k, s.seed + 1) })}>Nouveau départ au hasard</button>
+              </>
+            ) : grouping && champion && runs && split ? (
+              <>
+                <label className="slider">
+                  <span className="slider-label"><span>Combien de groupes ?</span><output>{k}</output></span>
+                  <input type="range" min={2} max={12} step={1} value={k} aria-label="Combien de groupes ?" onChange={(e) => { setVerdict(null); setSingle(null); setK(Number(e.target.value)); }} />
+                  <span className="ends"><span>2</span><span>12</span></span>
+                </label>
+                <div className="control-block">
+                  <span className="slider-label">Groupes affichés</span>
+                  <div className="seg" role="group" aria-label="Groupes affichés">
+                    <button type="button" aria-pressed={single === null} onClick={() => { setVerdict(null); setSingle(null); }}>meilleur de 100</button>
+                    <button type="button" aria-pressed={single !== null} onClick={() => { setVerdict(null); setSingle(single === null ? 1 : (single % SEEDS.length) + 1); }}>{single === null ? "un seul départ" : `lancement ${single}`}</button>
+                  </div>
+                </div>
+                <dl className="stats">
+                  <div><dt>Critère affiché</dt><dd className="test">{whole(grouping.wcss)}</dd></div>
+                  <div><dt>Meilleur de 100 départs</dt><dd className="train">{whole(champion.wcss)}</dd></div>
+                  <div><dt>Corrélation dans un groupe</dt><dd>{fr(split.within, 2)}</dd></div>
+                  <div><dt>Corrélation entre groupes</dt><dd>{fr(split.between, 2)}</dd></div>
+                  <div><dt>Départs sur 100 au meilleur</dt><dd>{runs.filter((r) => r.wcss < champion.wcss + 1e-6).length}</dd></div>
+                </dl>
+              </>
+            ) : null}
+          </div>
+
+          {tab === "steps" && (
+            <section className="result" aria-label="Résultat">
+              <dl className="headline">
+                <div><dt>Critère WCSS</dt><dd>{frame.wcss === null ? "–" : fr(frame.wcss, 2)}</dd></div>
+              </dl>
+              <p aria-live="polite">{startReading(frame.wcss, stepper.step >= run.frames.length, top.wcss, RUNS)}</p>
+              <dl>
+                <div><dt>Meilleur de {RUNS} départs</dt><dd>{fr(top.wcss, 2)}</dd></div>
                 <div><dt>Tours jusqu'à l'arrêt</dt><dd>{run.rounds}</dd></div>
                 <div><dt>Bien classés (vrais groupes)</dt><dd>{frame.labels ? percent(agreement(frame.labels, s.cloud.truth)) : "–"}</dd></div>
               </dl>
-            </>
-          ) : grouping && champion && runs && split ? (
-            <>
-              <label className="slider">
-                <span className="slider-label"><span>Nombre de groupes k</span><output>{k}</output></span>
-                <input type="range" min={2} max={12} step={1} value={k} aria-label="Nombre de groupes" onChange={(e) => { setVerdict(null); setSingle(null); setK(Number(e.target.value)); }} />
-                <span className="ends"><span>2</span><span>12</span></span>
-              </label>
-              <div className="control-block">
-                <span className="slider-label">Groupes affichés</span>
-                <div className="seg" role="group" aria-label="Groupes affichés">
-                  <button type="button" aria-pressed={single === null} onClick={() => { setVerdict(null); setSingle(null); }}>meilleur de 100</button>
-                  <button type="button" aria-pressed={single !== null} onClick={() => { setVerdict(null); setSingle(single === null ? 1 : (single % SEEDS.length) + 1); }}>{single === null ? "un seul départ" : `lancement ${single}`}</button>
-                </div>
-              </div>
-              <dl className="stats">
-                <div><dt>Critère affiché</dt><dd className="test">{whole(grouping.wcss)}</dd></div>
-                <div><dt>Meilleur de 100 départs</dt><dd className="train">{whole(champion.wcss)}</dd></div>
-                <div><dt>Corrélation dans un groupe</dt><dd>{fr(split.within, 2)}</dd></div>
-                <div><dt>Corrélation entre groupes</dt><dd>{fr(split.between, 2)}</dd></div>
-                <div><dt>Départs sur 100 au meilleur</dt><dd>{runs.filter((r) => r.wcss < champion.wcss + 1e-6).length}</dd></div>
-              </dl>
-            </>
-          ) : null}
+            </section>
+          )}
 
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("trap")}>Un mauvais départ</button>
-            <button type="button" className="btn" onClick={() => breakWith("long")}>Des groupes allongés</button>
-            <button type="button" className="btn" onClick={() => breakWith("unequal")}>Des tailles inégales</button>
-            <button type="button" className="btn" onClick={() => breakWith("stray")}>Un point isolé</button>
-            <button type="button" className="btn" onClick={() => breakWith("scale")}>Oublier de standardiser</button>
-            <button type="button" className="btn" onClick={() => breakWith("most")}>Minimiser le critère pour choisir k</button>
-            <button type="button" className="btn" onClick={() => breakWith("once")}>Se contenter d'un départ</button>
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("trap")}>Un mauvais départ</button>
+              <button type="button" className="btn" onClick={() => breakWith("long")}>Des groupes allongés</button>
+              <button type="button" className="btn" onClick={() => breakWith("unequal")}>Des tailles inégales</button>
+              <button type="button" className="btn" onClick={() => breakWith("stray")}>Un point isolé</button>
+              <button type="button" className="btn" onClick={() => breakWith("scale")}>Oublier de standardiser</button>
+              <button type="button" className="btn" onClick={() => breakWith("most")}>Minimiser le critère pour choisir k</button>
+              <button type="button" className="btn" onClick={() => breakWith("once")}>Se contenter d'un départ</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
         </aside>
       </div>
 
