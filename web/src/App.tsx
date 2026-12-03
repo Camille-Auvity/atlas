@@ -8,6 +8,7 @@ const Home = lazy(() => import("./pages/Home"));
 
 // The type makes this table list exactly the paths that the build writes a file for.
 const PAGES: Record<PagePath, ComponentType> = {
+  "/fiches": lazy(() => import("./pages/Fiches")),
   "/train-test": lazy(() => import("./pages/TrainTest")),
   "/biais-variance": lazy(() => import("./pages/BiasVariance")),
   "/validation-croisee": lazy(() => import("./pages/CrossValidation")),

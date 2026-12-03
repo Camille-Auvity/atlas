@@ -8,7 +8,7 @@ export function LabHead({ to, title, lead }: { to: string; title: string; lead: 
   const siblings = FICHES.flatMap((f) => (f.status === "nouvelle" && f.theme === fiche.theme ? [f] : []));
   return (
     <div className="fiche-head">
-      <p className="crumbs"><Link to="/">Les fiches</Link> / {fiche.theme}</p>
+      <p className="crumbs"><Link to="/fiches">Les fiches</Link> / {fiche.theme}</p>
       <h1>{title}</h1>
       <div className="tags">
         <span className="tag" style={{ "--c": THEME_COLORS[fiche.theme] } as CSSProperties}>{fiche.theme}</span>

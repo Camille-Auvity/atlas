@@ -18,7 +18,7 @@ Atlas is a living dictionary of ML models, methods and tools. Its core mechanism
 
 Success: a fiche's five elements (course/theory, a readable reference implementation, a diagram of the mechanism, a live manipulable example on synthetic data, and the same model run on real/imported data) are all genuinely functional, not just present (the cours-léger fiches are a deliberate, temporary exception to this while their format is still being validated).
 
-The site opens on a gallery of fifteen method cards under a persistent top bar, on a dark ground. Train / test, bias and variance, cross-validation, linear and logistic regression, decision tree, random forest, gradient descent, neural network, PCA, k-means, regime detection, Ridge, LASSO and Elastic Net each have their own interactive fiche (step-by-step animation, direct manipulation of the chart, "break the model" scenarios, live formula and hand calculation), computed in TypeScript with the course's definitions and objectives.
+The site opens on a landing page with two models to play with (a logistic classifier and a polynomial regression), on a dark ground. A side menu, folded by theme, lists the fiches (a drawer on narrow screens), and `/fiches` shows the fifteen method cards with search and filters. Train / test, bias and variance, cross-validation, linear and logistic regression, decision tree, random forest, gradient descent, neural network, PCA, k-means, regime detection, Ridge, LASSO and Elastic Net each have their own interactive fiche (step-by-step animation, direct manipulation of the chart, "break the model" scenarios, live formula and hand calculation), computed in TypeScript with the course's definitions and objectives.
 
 Six earlier pages remain. Two kinds of fiche coexist. A **fiche complète** (Ridge & LASSO) carries the full five-element format, with its validated Python/Pyodide engine. The five **fiches cours léger** (Pipeline ML, Régression linéaire & logistique, Arbres de décision & forêts aléatoires, Descente de gradient & réseaux de neurones, PCA/k-means & détection de régimes) carry a short course section and a real interactive demo computed in TypeScript, with no dedicated Python engine. They are meant to be deepened to the Ridge/LASSO level later, if needed. The format is still being validated, so the light fiches are a deliberate first pass rather than a finished standard.
 
@@ -26,7 +26,7 @@ Six earlier pages remain. Two kinds of fiche coexist. A **fiche complète** (Rid
 
 Distinct from a textbook, a blog explainer, or a static slide deck: nothing here is pre-rendered or faked. Every chart and every number on the page is produced by a real model fit running live — on the fiche complète (Ridge & LASSO), that includes a fit on the visitor's own imported data; the five cours-léger fiches compute their own live demos just as genuinely, in TypeScript, but on synthetic/bundled data only, with no import yet. The nearest comparable idea is an "explorable explanation," but Atlas ties that manipulation to actual statistical/ML code the visitor could also read and reuse, not just a toy visualization.
 
-Distinct from Camille's other public project, Argus (a quant pricing/risk platform, "the hundred eyes" watching markets): Argus is a working tool used to price something; Atlas is an encyclopedia used to learn and remember. Same author, same rigor (real computation, no server, methodology notes citing sources), different purpose and — intentionally — a different visual identity. Argus uses an "ocelli" (eye-spot) motif; Atlas must not reuse it.
+Distinct from Camille's other public project, Argus (a quant pricing/risk platform, "the hundred eyes" watching markets): Argus is a working tool used to price something; Atlas is an encyclopedia used to learn and remember. Same author, same rigor (real computation, no server, methodology notes citing sources), different purpose and — intentionally — a different visual identity. Argus uses an "ocelli" (eye-spot) motif; Atlas shares its family look (side menu, ringed flat-disc mark) without reusing the eye.
 
 ## Operating Context
 
@@ -47,8 +47,8 @@ Distinct from Camille's other public project, Argus (a quant pricing/risk platfo
 ## Brand Commitments
 
 - Project name: **Atlas** — a collection of maps, chosen because an ML model is literally a function that "maps" inputs to an output; deliberately named in the same spirit as Argus ("the hundred eyes," watching markets continuously) but for a different purpose.
-- No existing visual identity yet: current favicon/icons are the default Vite placeholders, never designed. A map/exploration motif was floated as one candidate direction when the project was scoped, but explicitly left open to decide at design time — not a binding constraint.
-- Must NOT reuse or echo Argus's ocelli (eye-spot) motif or its specific color system; the two projects should read as being by the same hand (same rigor, same "real computation, cited sources" ethic) without looking like the same product.
+- Mark: a ringed globe split by a decision boundary, drawn in flat discs, with "ATLAS" in spaced capitals (`web/src/components/Logo.tsx`, `web/public/favicon.svg`). Camille asked (December 2026) for a logo and a left menu in the same family as Argus.
+- Still its own product: Argus's eye motif and color system are not copied; Atlas keeps its dark teal palette. Camille likes the current theme and wants to explore other art directions later (see `A-FAIRE.md`).
 
 ## Evidence on Hand
 

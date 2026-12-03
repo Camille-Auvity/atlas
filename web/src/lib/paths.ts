@@ -3,6 +3,7 @@
  * one HTML file for each, so that GitHub Pages answers its direct link with a 200 instead of a 404.
  */
 export const PAGE_PATHS = [
+  "/fiches",
   "/train-test", "/biais-variance", "/validation-croisee",
   "/regression-lineaire", "/regression-logistique",
   "/ridge", "/lasso", "/elastic-net",
