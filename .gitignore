@@ -15,3 +15,6 @@ web/public/data/diabetes.csv
 
 # Subagent-driven-development scratch workspace (ledgers, briefs, review packages)
 .superpowers/
+
+# Throwaway design prototype, ported into web/
+prototype/

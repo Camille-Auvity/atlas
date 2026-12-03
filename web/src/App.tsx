@@ -2,7 +2,10 @@ import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 
-const Overview = lazy(() => import("./pages/Overview"));
+const Home = lazy(() => import("./pages/Home"));
+const Ridge = lazy(() => import("./pages/Ridge"));
+const Lasso = lazy(() => import("./pages/Lasso"));
+const ElasticNet = lazy(() => import("./pages/ElasticNet"));
 const Pipeline = lazy(() => import("./pages/Pipeline"));
 const Regression = lazy(() => import("./pages/Regression"));
 const LassoRidge = lazy(() => import("./pages/LassoRidge"));
@@ -15,7 +18,10 @@ export function App() {
     <Layout>
       <Suspense fallback={<p>Chargement…</p>}>
         <Routes>
-          <Route path="/" element={<Overview />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/ridge" element={<Ridge />} />
+          <Route path="/lasso" element={<Lasso />} />
+          <Route path="/elastic-net" element={<ElasticNet />} />
           <Route path="/pipeline" element={<Pipeline />} />
           <Route path="/regression" element={<Regression />} />
           <Route path="/ridge-lasso" element={<LassoRidge />} />

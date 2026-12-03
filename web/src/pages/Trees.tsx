@@ -247,9 +247,9 @@ function TreesChart({ trainPoints, testPoints, tree }: TreesChartProps): JSX.Ele
           y={toPy(region.bounds.yMax)}
           width={Math.max(0, toPx(region.bounds.xMax) - toPx(region.bounds.xMin))}
           height={Math.max(0, toPy(region.bounds.yMin) - toPy(region.bounds.yMax))}
-          fill={region.prediction === 1 ? "var(--teal)" : "var(--ink)"}
+          fill={region.prediction === 1 ? "var(--amber)" : "var(--sky)"}
           fillOpacity={0.1}
-          stroke="var(--rule)"
+          stroke="var(--line)"
           strokeWidth={1}
         />
       ))}
@@ -259,7 +259,7 @@ function TreesChart({ trainPoints, testPoints, tree }: TreesChartProps): JSX.Ele
           cx={toPx(p.x)}
           cy={toPy(p.y)}
           r={3}
-          fill={p.label === 1 ? "var(--teal)" : "var(--ink)"}
+          fill={p.label === 1 ? "var(--amber)" : "var(--sky)"}
           fillOpacity={0.8}
         />
       ))}
@@ -270,7 +270,7 @@ function TreesChart({ trainPoints, testPoints, tree }: TreesChartProps): JSX.Ele
           cy={toPy(p.y)}
           r={3.5}
           fill="none"
-          stroke={p.label === 1 ? "var(--teal)" : "var(--ink)"}
+          stroke={p.label === 1 ? "var(--amber)" : "var(--sky)"}
           strokeWidth={1.5}
         />
       ))}

@@ -173,14 +173,14 @@ function PcaDiagram(): JSX.Element {
       }
     >
       {points.map(([x, y], i) => (
-        <circle key={`${x}-${y}-${i}`} cx={toPx(x)} cy={toPy(y)} r={3} fill="var(--ink)" fillOpacity={0.55} />
+        <circle key={`${x}-${y}-${i}`} cx={toPx(x)} cy={toPy(y)} r={3} fill="var(--sky)" fillOpacity={0.55} />
       ))}
       <line
         x1={toPx(minorStart[0])}
         y1={toPy(minorStart[1])}
         x2={toPx(minorEnd[0])}
         y2={toPy(minorEnd[1])}
-        stroke="var(--teal)"
+        stroke="var(--mint)"
         strokeWidth={1.5}
         strokeDasharray="5 4"
       />
@@ -189,13 +189,13 @@ function PcaDiagram(): JSX.Element {
         y1={toPy(majorStart[1])}
         x2={toPx(majorEnd[0])}
         y2={toPy(majorEnd[1])}
-        stroke="var(--rust)"
+        stroke="var(--coral)"
         strokeWidth={2.5}
       />
-      <text x={toPx(majorEnd[0]) + 6} y={toPy(majorEnd[1])} fontSize="11" fill="var(--rust)">
+      <text x={toPx(majorEnd[0]) + 6} y={toPy(majorEnd[1])} fontSize="11" fill="var(--coral)">
         PC1
       </text>
-      <text x={toPx(minorEnd[0]) + 6} y={toPy(minorEnd[1])} fontSize="11" fill="var(--teal)">
+      <text x={toPx(minorEnd[0]) + 6} y={toPy(minorEnd[1])} fontSize="11" fill="var(--mint)">
         PC2
       </text>
     </svg>
@@ -286,7 +286,7 @@ function Scatter({ points, colors, shapes, markers, axis }: ScatterProps): JSX.E
           x={toPx(x)}
           y={toPy(y)}
           r={3.5}
-          fill={colors ? colors[i] : "var(--ink)"}
+          fill={colors ? colors[i] : "var(--sky)"}
         />
       ))}
       {axisLine && (
@@ -295,14 +295,14 @@ function Scatter({ points, colors, shapes, markers, axis }: ScatterProps): JSX.E
           y1={toPy(axisLine.y1)}
           x2={toPx(axisLine.x2)}
           y2={toPy(axisLine.y2)}
-          stroke="var(--rust)"
+          stroke="var(--coral)"
           strokeWidth={2.5}
         />
       )}
       {markers?.map(([x, y], i) => (
         <g key={`marker-${x}-${y}-${i}`}>
-          <line x1={toPx(x) - 6} y1={toPy(y) - 6} x2={toPx(x) + 6} y2={toPy(y) + 6} stroke="var(--ink)" strokeWidth={2.5} />
-          <line x1={toPx(x) - 6} y1={toPy(y) + 6} x2={toPx(x) + 6} y2={toPy(y) - 6} stroke="var(--ink)" strokeWidth={2.5} />
+          <line x1={toPx(x) - 6} y1={toPy(y) - 6} x2={toPx(x) + 6} y2={toPy(y) + 6} stroke="var(--sky)" strokeWidth={2.5} />
+          <line x1={toPx(x) - 6} y1={toPy(y) + 6} x2={toPx(x) + 6} y2={toPy(y) - 6} stroke="var(--sky)" strokeWidth={2.5} />
         </g>
       ))}
     </svg>
@@ -319,10 +319,9 @@ const KMEANS_MAX_ITERATIONS = 50;
 const K_OPTIONS = [2, 3, 4, 5];
 const DEFAULT_K = 4;
 
-// Distinguishable colors for up to 5 clusters — the same graduated teal
-// family RegularizationPathChart uses for multi-series data, so cluster
-// identity reads as data, not as UI chrome (which stays to ink/teal/rust).
-const CLUSTER_COLORS = ["#1f4f43", "#2f6f5e", "#4f9484", "#7bb8aa", "#b5482f"];
+// Distinguishable colors for up to 5 clusters on the dark ground. Cluster
+// identity is also carried by shape (see ShapeMark), never by hue alone.
+const CLUSTER_COLORS = ["#6cc4ff", "#ffc857", "#5fe0b0", "#f59ac9", "#c3e86b"];
 
 function computeWcss(points: Array<[number, number]>, centroids: Array<[number, number]>, assignments: number[]): number {
   let total = 0;

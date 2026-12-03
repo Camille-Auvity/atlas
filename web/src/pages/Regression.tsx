@@ -173,7 +173,7 @@ function SigmoidDiagram(): JSX.Element {
       {/* Reference line at p=0.5, z=0. */}
       <line x1={toPx(0)} y1={margin.top} x2={toPx(0)} y2={height - margin.bottom} stroke="currentColor" strokeOpacity={0.25} />
 
-      <path d={path} fill="none" stroke="var(--rust)" strokeWidth={2} />
+      <path d={path} fill="none" stroke="var(--coral)" strokeWidth={2} />
 
       <text x={margin.left} y={toPy(0) - 6} fontSize="10" fill="currentColor">
         p = 0
@@ -217,9 +217,9 @@ function LinearChart({ x, y, coefs }: LinearChartProps): JSX.Element {
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }} aria-hidden="true">
-      <path d={linePath} fill="none" stroke="var(--rust)" strokeWidth={2} />
+      <path d={linePath} fill="none" stroke="var(--coral)" strokeWidth={2} />
       {x.map((xi, i) => (
-        <circle key={`${xi}-${y[i]}`} cx={toPx(xi)} cy={toPy(y[i])} r={3.5} fill="var(--ink)" />
+        <circle key={`${xi}-${y[i]}`} cx={toPx(xi)} cy={toPy(y[i])} r={3.5} fill="var(--sky)" />
       ))}
     </svg>
   );
@@ -264,19 +264,19 @@ function LogisticChart({ x, classes, coefs }: LogisticChartProps): JSX.Element {
           y1={margin.top}
           x2={toPx(boundaryX)}
           y2={height - margin.bottom}
-          stroke="var(--teal)"
+          stroke="var(--mint)"
           strokeWidth={1.5}
           strokeDasharray="4 3"
         />
       )}
-      <path d={curvePath} fill="none" stroke="var(--rust)" strokeWidth={2} />
+      <path d={curvePath} fill="none" stroke="var(--coral)" strokeWidth={2} />
       {x.map((xi, i) => (
         <circle
           key={`${xi}-${classes[i]}-${i}`}
           cx={toPx(xi)}
           cy={toPy(classes[i])}
           r={3}
-          fill={classes[i] === 1 ? "var(--teal)" : "var(--ink)"}
+          fill={classes[i] === 1 ? "var(--amber)" : "var(--sky)"}
           fillOpacity={0.6}
         />
       ))}

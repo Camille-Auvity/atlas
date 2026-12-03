@@ -1,0 +1,65 @@
+export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Réseaux" | "Non supervisé";
+export type Level = "Débutant" | "Intermédiaire" | "Avancé";
+export type ThumbKind =
+  | "split" | "ushape" | "folds" | "line" | "sigmoid" | "ridge" | "lasso" | "elastic"
+  | "tree" | "forest" | "descent" | "net" | "pca" | "kmeans" | "regimes";
+
+/**
+ * "nouvelle": the full interactive fiche. "classique": the method is covered
+ * by an earlier page, not yet rebuilt. "bientot": nothing to open yet.
+ */
+export type Fiche = {
+  name: string;
+  theme: Theme;
+  level: Level;
+  blurb: string;
+  thumb: ThumbKind;
+} & ({ status: "nouvelle" | "classique"; to: string } | { status: "bientot" });
+
+export const THEME_COLORS: Record<Theme, string> = {
+  "Fondations": "#5fe0b0",
+  "Régression": "#6cc4ff",
+  "Pénalisation": "#ff8a6b",
+  "Arbres": "#c3e86b",
+  "Réseaux": "#f59ac9",
+  "Non supervisé": "#ffc857",
+};
+
+export const THEMES = Object.keys(THEME_COLORS) as Theme[];
+export const LEVELS: Level[] = ["Débutant", "Intermédiaire", "Avancé"];
+
+export const FICHES: Fiche[] = [
+  { name: "Train / test", theme: "Fondations", level: "Débutant", thumb: "split", status: "classique", to: "/pipeline",
+    blurb: "Garder des données de côté pour mesurer la vraie performance." },
+  { name: "Biais et variance", theme: "Fondations", level: "Débutant", thumb: "ushape", status: "classique", to: "/pipeline",
+    blurb: "Voir l'erreur de test remonter quand le modèle se complique." },
+  { name: "Validation croisée", theme: "Fondations", level: "Intermédiaire", thumb: "folds", status: "bientot",
+    blurb: "Faire tourner le bloc de validation pour une estimation stable." },
+  { name: "Régression linéaire", theme: "Régression", level: "Débutant", thumb: "line", status: "classique", to: "/regression",
+    blurb: "Tracer la droite qui minimise les erreurs au carré." },
+  { name: "Régression logistique", theme: "Régression", level: "Débutant", thumb: "sigmoid", status: "classique", to: "/regression",
+    blurb: "Prédire une probabilité avec une courbe en S." },
+  { name: "Ridge (L2)", theme: "Pénalisation", level: "Intermédiaire", thumb: "ridge", status: "nouvelle", to: "/ridge",
+    blurb: "Resserrer les coefficients pour calmer la variance." },
+  { name: "LASSO (L1)", theme: "Pénalisation", level: "Intermédiaire", thumb: "lasso", status: "nouvelle", to: "/lasso",
+    blurb: "Annuler des coefficients pour sélectionner les variables." },
+  { name: "Elastic Net", theme: "Pénalisation", level: "Avancé", thumb: "elastic", status: "nouvelle", to: "/elastic-net",
+    blurb: "Mélanger les pénalités L1 et L2." },
+  { name: "Arbre de décision", theme: "Arbres", level: "Débutant", thumb: "tree", status: "classique", to: "/arbres",
+    blurb: "Découper les données par une suite de questions." },
+  { name: "Forêt aléatoire", theme: "Arbres", level: "Intermédiaire", thumb: "forest", status: "bientot",
+    blurb: "Faire voter des arbres entraînés sur des tirages différents." },
+  { name: "Descente de gradient", theme: "Réseaux", level: "Intermédiaire", thumb: "descent", status: "classique", to: "/descente-de-gradient",
+    blurb: "Descendre la surface de perte pas à pas." },
+  { name: "Réseau de neurones", theme: "Réseaux", level: "Avancé", thumb: "net", status: "bientot",
+    blurb: "Empiler des neurones pour tracer des frontières courbes." },
+  { name: "Analyse en composantes (PCA)", theme: "Non supervisé", level: "Intermédiaire", thumb: "pca", status: "classique", to: "/non-supervise",
+    blurb: "Projeter sur les directions de plus grande variance." },
+  { name: "k-means", theme: "Non supervisé", level: "Débutant", thumb: "kmeans", status: "classique", to: "/non-supervise",
+    blurb: "Alterner affectation aux centres et déplacement des centres." },
+  { name: "Détection de régimes", theme: "Non supervisé", level: "Avancé", thumb: "regimes", status: "bientot",
+    blurb: "Repérer les périodes calmes et agitées d'un marché." },
+];
+
+/** Lowercase, accent-free form used by the gallery search. */
+export const plain = (s: string): string => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();

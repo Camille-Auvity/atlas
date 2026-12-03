@@ -222,17 +222,17 @@ function GradientDescentChart({ surface, path }: GradientDescentChartProps): JSX
         levelFractions.map((fraction) => {
           const points = ellipsePoints(fraction * startLoss);
           const d = points.map((p, i) => `${i === 0 ? "M" : "L"}${toPx(p.a)},${toPy(p.b)}`).join(" ") + " Z";
-          return <path key={fraction} d={d} fill="none" stroke="var(--rule)" strokeWidth={1} />;
+          return <path key={fraction} d={d} fill="none" stroke="var(--line)" strokeWidth={1} />;
         })}
 
-      <circle cx={toPx(surface.a0)} cy={toPy(surface.b0)} r={4} fill="var(--teal)" />
+      <circle cx={toPx(surface.a0)} cy={toPy(surface.b0)} r={4} fill="var(--mint)" />
 
-      <path d={pathD} fill="none" stroke="var(--rust)" strokeWidth={1.5} />
+      <path d={pathD} fill="none" stroke="var(--coral)" strokeWidth={1.5} />
       {path.map((p, i) => (
-        <circle key={i} cx={toPx(p[0])} cy={toPy(p[1])} r={2.5} fill="var(--rust)" fillOpacity={0.8} />
+        <circle key={i} cx={toPx(p[0])} cy={toPy(p[1])} r={2.5} fill="var(--coral)" fillOpacity={0.8} />
       ))}
-      <circle cx={toPx(start[0])} cy={toPy(start[1])} r={4} fill="var(--ink)" />
-      <circle cx={toPx(last[0])} cy={toPy(last[1])} r={4} fill="none" stroke="var(--ink)" strokeWidth={2} />
+      <circle cx={toPx(start[0])} cy={toPy(start[1])} r={4} fill="var(--sky)" />
+      <circle cx={toPx(last[0])} cy={toPy(last[1])} r={4} fill="none" stroke="var(--sky)" strokeWidth={2} />
     </svg>
   );
 }

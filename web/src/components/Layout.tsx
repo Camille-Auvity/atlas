@@ -1,12 +1,10 @@
 import { useEffect, type ReactNode } from "react";
-import { NavLink, useLocation } from "react-router-dom";
-import { NAV_SECTIONS } from "../lib/nav";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 /**
  * `BrowserRouter` (react-router 6) never restores or resets scroll position
- * on navigation by itself. Without this, a visitor scrolled down one fiche
- * who clicks another sidebar link lands mid-page on the new one, past its
- * `<h1>` and course section — so every route change scrolls back to the top.
+ * on navigation by itself. Without this, a visitor scrolled down one page
+ * who follows a link lands mid-page on the new one, past its `<h1>`.
  */
 function useScrollToTopOnNavigate(): void {
   const { pathname } = useLocation();
@@ -15,30 +13,30 @@ function useScrollToTopOnNavigate(): void {
   }, [pathname]);
 }
 
+const LINKS = [
+  { to: "/", label: "Toutes les fiches" },
+  { to: "/ridge", label: "Ridge" },
+  { to: "/lasso", label: "LASSO" },
+  { to: "/elastic-net", label: "Elastic Net" },
+];
+
 export function Layout({ children }: { children: ReactNode }) {
   useScrollToTopOnNavigate();
 
   return (
-    <div className="shell">
-      <nav className="sidebar" aria-label="Navigation principale">
-        <NavLink to="/" end className="brand">Atlas</NavLink>
-        {NAV_SECTIONS.map((section) => (
-          <div key={section.title} className="nav-section">
-            <div className="nav-section-title">{section.title}</div>
-            {section.items.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                data-status={item.status}
-                className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
-        ))}
-      </nav>
+    <>
+      <header className="topbar">
+        <Link to="/" className="brand">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M3 15c5 0 6-8 11-8 3 0 5 2 7 4" /></svg>
+          Atlas
+        </Link>
+        <nav aria-label="Navigation principale">
+          {LINKS.map((link) => (
+            <NavLink key={link.to} to={link.to} end>{link.label}</NavLink>
+          ))}
+        </nav>
+      </header>
       <main className="main">{children}</main>
-    </div>
+    </>
   );
 }

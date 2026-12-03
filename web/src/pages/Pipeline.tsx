@@ -210,13 +210,13 @@ function FitChart({ xTrain, yTrain, xTest, yTest, coefs }: FitChartProps): JSX.E
         <line x1={toPx(0)} y1={margin.top} x2={toPx(0)} y2={height - margin.bottom} stroke="currentColor" strokeOpacity={0.25} />
       )}
 
-      <path d={curvePath} fill="none" stroke="var(--rust)" strokeWidth={2} />
+      <path d={curvePath} fill="none" stroke="var(--coral)" strokeWidth={2} />
 
       {xTest.map((x, i) => (
-        <circle key={`test-${x}`} cx={toPx(x)} cy={toPy(yTest[i])} r={4} fill="none" stroke="var(--teal)" strokeWidth={2} />
+        <circle key={`test-${x}`} cx={toPx(x)} cy={toPy(yTest[i])} r={4} fill="none" stroke="var(--mint)" strokeWidth={2} />
       ))}
       {xTrain.map((x, i) => (
-        <circle key={`train-${x}`} cx={toPx(x)} cy={toPy(yTrain[i])} r={4} fill="var(--ink)" />
+        <circle key={`train-${x}`} cx={toPx(x)} cy={toPy(yTrain[i])} r={4} fill="var(--sky)" />
       ))}
     </svg>
   );

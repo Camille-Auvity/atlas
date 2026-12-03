@@ -1,0 +1,77 @@
+import type { JSX, ReactNode } from "react";
+import type { ThumbKind } from "../lib/catalog";
+import { createRng } from "../lib/rng";
+
+const SKY = "#6cc4ff";
+const AMBER = "#ffc857";
+const MINT = "#5fe0b0";
+const MUTED = "#a3c0bd";
+const LINE = "#234850";
+const TEXT = "#edf7f5";
+
+/** A small schematic drawing of a method, for its gallery card. Decorative. */
+export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.Element {
+  const rng = createRng(kind.length * 97 + kind.charCodeAt(0));
+
+  const dot = (x: number, y: number, fill = SKY, r = 3.2): ReactNode => (
+    <circle key={`d${x}-${y}`} cx={x} cy={y} r={r} fill={fill} />
+  );
+  const stroke = (d: string, color_ = color, width = 2.6): ReactNode => (
+    <path key={d} className="draw" d={d} fill="none" stroke={color_} strokeWidth={width} strokeLinecap="round" />
+  );
+  const box = (x: number, y: number, w: number, h: number, fill: string, opacity = 1): ReactNode => (
+    <rect key={`r${x}-${y}`} x={x} y={y} width={w} height={h} rx={2} fill={fill} opacity={opacity} />
+  );
+  const scatter = (n: number, fn: (x: number) => number): ReactNode[] =>
+    Array.from({ length: n }, (_, i) => {
+      const x = 14 + (132 * (i + rng())) / n;
+      return dot(x, fn(x) + (rng() - 0.5) * 15);
+    });
+
+  const drawings: Record<ThumbKind, () => ReactNode> = {
+    split: () => Array.from({ length: 10 }, (_, i) => box(15 + i * 13, 35, 11, 20, i < 7 ? SKY : color)),
+    ushape: () => [stroke("M15 20C40 65 65 72 85 70S125 55 145 18"), stroke("M15 24C45 62 90 74 145 80", SKY)],
+    folds: () => [0, 1, 2, 3].flatMap((k) => [0, 1, 2, 3].map((i) => box(28 + i * 27, 14 + k * 17, 24, 12, i === k ? color : LINE))),
+    line: () => [scatter(14, (x) => 75 - x * 0.38), stroke("M14 70L146 20")],
+    sigmoid: () => [
+      stroke("M14 72C70 72 74 66 80 45S92 18 146 18"),
+      [20, 32, 44, 58].map((x) => dot(x, 72)),
+      [100, 114, 126, 138].map((x) => dot(x, 18, AMBER)),
+    ],
+    ridge: () => [stroke("M14 14C70 16 90 42 146 44"), stroke("M14 78C60 76 90 50 146 47", SKY), stroke("M14 30C60 32 100 45 146 45", MINT)],
+    lasso: () => [stroke("M14 14L110 45H146"), stroke("M14 78L80 45H146", SKY), stroke("M14 30L52 45H146", MINT)],
+    elastic: () => [stroke("M14 14C60 20 90 45 120 45H146"), stroke("M14 78C45 70 70 45 96 45H146", SKY)],
+    tree: () => [
+      stroke("M80 18L45 46M80 18L115 46M45 46L28 72M45 46L62 72", MUTED, 1.5),
+      dot(80, 18, color, 8), dot(45, 46, color, 7), dot(115, 46, SKY, 7), dot(62, 72, SKY, 7), dot(28, 72, AMBER, 7),
+    ],
+    forest: () => [35, 80, 125].flatMap((x) => [
+      stroke(`M${x} 28L${x - 15} 62M${x} 28L${x + 15} 62`, MUTED, 1.5),
+      dot(x, 28, color, 7), dot(x - 15, 62, SKY, 5), dot(x + 15, 62, AMBER, 5),
+    ]),
+    descent: () => [
+      stroke("M18 16Q80 130 142 16", MUTED, 2),
+      [[30, 33], [44, 50], [57, 63], [69, 70], [80, 73]].map(([x, y], i) => dot(x, y, color, 3 + i * 0.8)),
+    ],
+    net: () => {
+      const layers: [number, number[]][] = [[28, [25, 45, 65]], [80, [15, 35, 55, 75]], [132, [45]]];
+      return [
+        layers.slice(1).flatMap(([x2, ys2], i) =>
+          layers[i][1].flatMap((y1) => ys2.map((y2) => stroke(`M${layers[i][0]} ${y1}L${x2} ${y2}`, LINE, 1)))),
+        layers.flatMap(([x, ys]) => ys.map((y) => dot(x, y, color, 5))),
+      ];
+    },
+    pca: () => [scatter(34, (x) => 78 - x * 0.42), stroke("M18 72L142 20"), stroke("M68 30L92 62", MINT)],
+    kmeans: () => ([[40, 30, SKY], [110, 28, AMBER], [78, 66, color]] as [number, number, string][]).flatMap(([x, y, fill]) => [
+      Array.from({ length: 9 }, () => dot(x + (rng() - 0.5) * 30, y + (rng() - 0.5) * 22, fill)),
+      stroke(`M${x - 4} ${y - 4}l8 8m0 -8l-8 8`, TEXT, 2),
+    ]),
+    regimes: () => [box(62, 8, 40, 74, color, 0.2), stroke("M12 56l10-5 9 3 11-7 10 2 10-6 6 22 7-34 8 40 8-28 11 12 10-5 11-6 10 3 13-8", TEXT, 1.8)],
+  };
+
+  return (
+    <svg className="thumb" viewBox="0 0 160 90" aria-hidden="true">
+      {drawings[kind]()}
+    </svg>
+  );
+}

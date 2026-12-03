@@ -4,11 +4,11 @@ import type { EChartsOption } from "echarts";
 
 // ECharts renders to <canvas>, which cannot resolve CSS custom properties —
 // these must stay literal and in sync with the chart tokens in index.css
-// (--ink, --teal, --rust, --rule).
-const CHART_INK = "#1c2430";
-const CHART_RULE = "#1c243040";
-const CHART_LINES = ["#1f4f43", "#2f6f5e", "#4f9484", "#7bb8aa", "#a8d2c7"];
-const CHART_MARK = "#b5482f";
+// (--muted, --line, --coral, --mint, --amber, --sky, --text).
+const CHART_INK = "#a3c0bd";
+const CHART_RULE = "#234850";
+const CHART_LINES = ["#ff8a6b", "#5fe0b0", "#ffc857", "#6cc4ff", "#f59ac9"];
+const CHART_MARK = "#edf7f5";
 const CHART_FONT_DATA = "'IBM Plex Mono', ui-monospace, monospace";
 
 export type PathChartData = {
@@ -106,7 +106,7 @@ export function buildPathChartOption(data: PathChartData): PathChartOption {
       showSymbol: false,
       lineStyle: { width: 2, color: lineColor },
       endLabel: { show: true, formatter: "{a}", color: CHART_INK, fontFamily: CHART_FONT_DATA, fontSize: 11 },
-      areaStyle: { color: lineColor, opacity: 0.06 + (i % CHART_LINES.length) * 0.015 },
+      areaStyle: { color: lineColor, opacity: 0.05 },
       labelLayout: { moveOverlap: "shiftY" },
     };
   });
