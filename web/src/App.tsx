@@ -12,6 +12,9 @@ const DecisionTree = lazy(() => import("./pages/DecisionTree"));
 const RandomForest = lazy(() => import("./pages/RandomForest"));
 const DescentLab = lazy(() => import("./pages/DescentLab"));
 const NeuralNet = lazy(() => import("./pages/NeuralNet"));
+const PcaLab = lazy(() => import("./pages/PcaLab"));
+const KMeansLab = lazy(() => import("./pages/KMeansLab"));
+const RegimeLab = lazy(() => import("./pages/RegimeLab"));
 const Ridge = lazy(() => import("./pages/Ridge"));
 const Lasso = lazy(() => import("./pages/Lasso"));
 const ElasticNet = lazy(() => import("./pages/ElasticNet"));
@@ -45,6 +48,9 @@ export function App() {
           <Route path="/descente-de-gradient" element={<DescentLab />} />
           <Route path="/reseau-de-neurones" element={<NeuralNet />} />
           <Route path="/gradient-et-neurones" element={<GradientDescent />} />
+          <Route path="/acp" element={<PcaLab />} />
+          <Route path="/k-means" element={<KMeansLab />} />
+          <Route path="/detection-de-regimes" element={<RegimeLab />} />
           <Route path="/non-supervise" element={<Unsupervised />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

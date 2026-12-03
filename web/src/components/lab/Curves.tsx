@@ -13,7 +13,7 @@ export type Line = { name: string; color: string; values: number[]; dashed?: boo
 
 /** Curves against one setting on a linear scale; a click picks the setting. */
 export function Curves({ xs, lines, selected, xName, label, format, zero = true, marks = [], onSelect }: {
-  xs: number[]; lines: Line[]; selected: number; xName: string; label: string; format: (v: number) => string;
+  xs: number[]; lines: Line[]; selected?: number; xName: string; label: string; format: (v: number) => string;
   zero?: boolean; marks?: { x: number; text: string }[]; onSelect?: (x: number) => void;
 }): JSX.Element {
   const all = lines.flatMap((l) => l.values.flatMap((v, i) => [v + (l.whiskers?.[i] ?? 0), v - (l.whiskers?.[i] ?? 0)])).filter(Number.isFinite);
@@ -48,7 +48,7 @@ export function Curves({ xs, lines, selected, xName, label, format, zero = true,
       {Number.isInteger(first) && labelled.map((v) => <text key={v} x={x(v)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{v}</text>)}
       {!Number.isInteger(first) && [0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={x(v)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{String(v).replace(".", ",")}</text>)}
       <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{xName}</text>
-      <line x1={x(selected)} x2={x(selected)} y1={T} y2={H - B} stroke={TEXT} strokeWidth={2} strokeDasharray="4 5" />
+      {selected !== undefined && <line x1={x(selected)} x2={x(selected)} y1={T} y2={H - B} stroke={TEXT} strokeWidth={2} strokeDasharray="4 5" />}
       {marks.map((m, i) => {
         const flip = x(m.x) > W / 2;
         return (

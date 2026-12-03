@@ -53,11 +53,11 @@ export const FICHES: Fiche[] = [
     blurb: "Descendre la surface de perte pas à pas." },
   { name: "Réseau de neurones", theme: "Réseaux", level: "Avancé", thumb: "net", status: "nouvelle", to: "/reseau-de-neurones",
     blurb: "Empiler des neurones pour tracer des frontières courbes." },
-  { name: "Analyse en composantes (PCA)", theme: "Non supervisé", level: "Intermédiaire", thumb: "pca", status: "classique", to: "/non-supervise",
+  { name: "Analyse en composantes (PCA)", theme: "Non supervisé", level: "Intermédiaire", thumb: "pca", status: "nouvelle", to: "/acp",
     blurb: "Projeter sur les directions de plus grande variance." },
-  { name: "k-means", theme: "Non supervisé", level: "Débutant", thumb: "kmeans", status: "classique", to: "/non-supervise",
+  { name: "k-means", theme: "Non supervisé", level: "Débutant", thumb: "kmeans", status: "nouvelle", to: "/k-means",
     blurb: "Alterner affectation aux centres et déplacement des centres." },
-  { name: "Détection de régimes", theme: "Non supervisé", level: "Avancé", thumb: "regimes", status: "bientot",
+  { name: "Détection de régimes", theme: "Non supervisé", level: "Avancé", thumb: "regimes", status: "nouvelle", to: "/detection-de-regimes",
     blurb: "Repérer les périodes calmes et agitées d'un marché." },
 ];
 
