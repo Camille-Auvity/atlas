@@ -369,10 +369,6 @@ a.stop:hover { border-color: var(--c); }
 .fiche-head { padding: 2rem 0 1.5rem; }
 .crumbs { font-size: 0.85rem; color: var(--muted); }
 .lead { font-size: 1.12rem; margin-top: 1rem; }
-.siblings { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1rem; }
-.siblings a { font-weight: 600; font-size: 0.82rem; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 99px; padding: 0.35rem 0.9rem; }
-.siblings a:hover { color: var(--text); border-color: var(--muted); }
-.siblings a[aria-current] { background: var(--act); border-color: var(--act); color: var(--on-act); }
 .lab { display: grid; grid-template-columns: minmax(0, 1fr) clamp(270px, 28cqw, 340px); gap: 1.2rem; align-items: start; }
 .stage, .controls { padding: 1.1rem; min-width: 0; }
 .stage h3, .controls h3 { margin-top: 1.6rem; }
@@ -432,7 +428,22 @@ a.stop:hover { border-color: var(--c); }
 .verdict { margin: 0.7rem 0 0; font-size: 0.87rem; border: 1px solid var(--accent); background: var(--accent-wash); border-radius: 18px; padding: 0.75rem 0.95rem; }
 
 /* A fiche in three moments: one on screen at a time. */
-.fiche-head.compact { padding: 1.1rem 0 0.9rem; }
+.fiche-head.compact { display: grid; grid-template-columns: minmax(0, 1fr) 12.5rem; gap: 0 2rem; align-items: center; padding: 1.1rem 0 0.9rem; }
+.fiche-head-text { min-width: 0; }
+.territory-mark svg { display: block; width: 100%; height: auto; max-height: 8rem; }
+.territory-mark .contour { fill: none; stroke: var(--c); stroke-opacity: 0.3; stroke-width: 1.4; }
+.territory-mark .coast { fill: color-mix(in srgb, var(--c) 8%, transparent); stroke: var(--c); stroke-opacity: 0.55; stroke-width: 2; }
+.territory-mark .point { fill: var(--c); stroke: var(--bg); stroke-width: 3; }
+.territory-mark .point.other { fill: var(--bg); stroke: var(--c); stroke-width: 3; }
+.territory-mark .level { fill: none; stroke: var(--c); stroke-opacity: 0.85; stroke-width: 2; }
+.territory-mark .here { fill: var(--c); opacity: 0.22; }
+.territory-mark a { cursor: pointer; outline: none; }
+.territory-mark a:hover .point.other { fill: var(--c); }
+.territory-mark svg a:focus-visible circle:first-child { stroke: var(--act); stroke-width: 3; }
+.route-steps { display: flex; justify-content: space-between; gap: 0.6rem; margin: 0.25rem 0 0; font-size: 0.75rem; }
+.route-steps a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); text-decoration: none; }
+.route-steps a:hover { color: var(--text); }
+.route-steps a[rel="next"] { margin-left: auto; text-align: right; }
 .fiche-head.compact .crumbs { margin: 0; }
 .fiche-head.compact h1 { font-size: clamp(1.8rem, 4.2cqw, 2.4rem); margin: 0.25rem 0 0; }
 .fiche-head.compact .lead { font-size: 0.98rem; margin: 0.35rem 0 0; max-width: 100ch; }
@@ -469,7 +480,7 @@ a.stop:hover { border-color: var(--c); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @container main (max-width: 560px) {
   /* On a phone the chart comes first: the introduction is in the course, the other fiches in the menu. */
-  .fiche-head.compact .lead, .fiche-head.compact .siblings { display: none; }
+  .fiche-head.compact .lead, .territory-mark { display: none; }
   #moment-panel .stage .viz { max-height: max(250px, 36vh); }
   .parts ol { display: grid; grid-template-columns: 1fr 1fr; }
   .parts li, .parts button { width: 100%; height: 100%; }
@@ -605,8 +616,6 @@ input[type="range"]:disabled { opacity: 0.45; cursor: default; }
 }
 
 @media (min-width: 961px) {
-  /* The menu already lists the fiches of the theme. */
-  .siblings { display: none; }
   .scrim { display: none; }
 }
 
