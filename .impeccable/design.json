@@ -1,132 +1,317 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T00:00:00Z",
+  "generatedAt": "2026-12-03T23:17:31Z",
   "title": "Design System: Atlas",
   "extensions": {
     "colorMeta": {
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#f4f2ec", "tonalRamp": ["#1c2430", "#3a4350", "#585f6c", "#7a8088", "#a8aca9", "#d4d1c4", "#e9e7dc", "#f4f2ec"] },
-      "paper-raised": { "role": "neutral", "displayName": "Paper Raised", "canonical": "#ffffff", "tonalRamp": ["#1c2430", "#3a4350", "#585f6c", "#7a8088", "#aeb1b0", "#dcdcd9", "#f0f0ef", "#ffffff"] },
-      "ink": { "role": "primary", "displayName": "Ink Navy", "canonical": "#1c2430", "tonalRamp": ["#07090c", "#1c2430", "#333c48", "#4c5460", "#6b7278", "#949a9a", "#bdc1bc", "#e4e4de"] },
-      "ink-soft": { "role": "neutral", "displayName": "Ink Soft", "canonical": "#1c2430b0" },
-      "rule": { "role": "neutral", "displayName": "Rule", "canonical": "#1c243024" },
-      "rule-strong": { "role": "neutral", "displayName": "Rule Strong", "canonical": "#1c243040" },
-      "teal": { "role": "secondary", "displayName": "Teal", "canonical": "#2f6f5e", "tonalRamp": ["#081a15", "#123529", "#1f4f43", "#2f6f5e", "#4f9484", "#7bb8aa", "#b3d6ca", "#e3f0eb"] },
-      "teal-wash": { "role": "secondary", "displayName": "Teal Wash", "canonical": "#2f6f5e1a" },
-      "rust": { "role": "secondary", "displayName": "Rust", "canonical": "#b5482f", "tonalRamp": ["#2e0f08", "#591f12", "#852f1b", "#b5482f", "#c96f55", "#da9a85", "#ebc2b5", "#f7e5de"] },
-      "rust-wash": { "role": "secondary", "displayName": "Rust Wash", "canonical": "#b5482f1a" },
-      "chart-sea-green": { "role": "chart", "displayName": "Chart Sea Green", "canonical": "#1f4f43" },
-      "chart-mist": { "role": "chart", "displayName": "Chart Mist", "canonical": "#4f9484" },
-      "chart-pale": { "role": "chart", "displayName": "Chart Pale", "canonical": "#7bb8aa" },
-      "chart-pale-alt": { "role": "chart", "displayName": "Chart Pale Line", "canonical": "#a8d2c7" }
+      "ground": {
+        "role": "neutral",
+        "displayName": "Lagoon Ground",
+        "canonical": "#06161a"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#0d2328"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#163640"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#234850"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#edf7f5"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#a3c0bd"
+      },
+      "coral": {
+        "role": "primary",
+        "displayName": "Coral",
+        "canonical": "#ff8a6b",
+        "tonalRamp": [
+          "#3a1409",
+          "#7a2a16",
+          "#b93d22",
+          "#e0603f",
+          "#ff8a6b",
+          "#ffab93",
+          "#ffcdbf",
+          "#ffeae3"
+        ]
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Mint",
+        "canonical": "#5fe0b0",
+        "tonalRamp": [
+          "#06251a",
+          "#0b4a36",
+          "#0f7055",
+          "#2fa57f",
+          "#5fe0b0",
+          "#8aebc7",
+          "#b9f3de",
+          "#e3fbf1"
+        ]
+      },
+      "sky": {
+        "role": "secondary",
+        "displayName": "Sky",
+        "canonical": "#6cc4ff",
+        "tonalRamp": [
+          "#06213a",
+          "#0d3f6b",
+          "#1b65ab",
+          "#3d93d6",
+          "#6cc4ff",
+          "#97d6ff",
+          "#c3e7ff",
+          "#e8f5ff"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Amber",
+        "canonical": "#ffc857",
+        "tonalRamp": [
+          "#2e2000",
+          "#5c4000",
+          "#855900",
+          "#b88410",
+          "#ffc857",
+          "#ffd986",
+          "#ffe8b6",
+          "#fff6df"
+        ]
+      },
+      "pink": {
+        "role": "secondary",
+        "displayName": "Pink",
+        "canonical": "#f59ac9",
+        "tonalRamp": [
+          "#33081f",
+          "#6a1342",
+          "#a82d73",
+          "#d2569d",
+          "#f59ac9",
+          "#f8b9da",
+          "#fbd6ea",
+          "#fdeef6"
+        ]
+      },
+      "lime": {
+        "role": "secondary",
+        "displayName": "Lime",
+        "canonical": "#c3e86b",
+        "tonalRamp": [
+          "#182400",
+          "#304a05",
+          "#4a6e0a",
+          "#7ba01c",
+          "#c3e86b",
+          "#d6f092",
+          "#e7f7bc",
+          "#f6fce3"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "The header band's h1 only — the fiche title. Never used in running prose." },
-      "headline": { "displayName": "Headline", "purpose": "h2 section labels, rendered in the data face at small size, not the display face." },
-      "body": { "displayName": "Body", "purpose": "The course column's paragraphs, capped at 68ch." },
-      "label": { "displayName": "Label / Data", "purpose": "Every number, tabular figure, and small-caps structural label — status chips, stat tiles, scale-bar value, plate titles, footnotes." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing and gallery titles; shrinks in a fiche header."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles of the course and the home page."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The one number of a result card."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Chart text, live values and hand-calculation tables."
+      }
     },
+    "shadows": [
+      {
+        "name": "floating-menu",
+        "value": "0 18px 44px #00000066",
+        "purpose": "The hidden theme menu over the page; the only cast shadow in the product."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Every transition and the route's trace."
+      },
+      {
+        "name": "route-trace",
+        "value": "2.6s",
+        "purpose": "The suggested route is drawn once on arrival; still under reduced motion."
+      },
+      {
+        "name": "state",
+        "value": "0.2s–0.35s",
+        "purpose": "Colour, border and opacity changes on hover and filter."
+      }
+    ],
     "breakpoints": [
-      { "name": "chart-header-stack", "value": "760px" },
-      { "name": "shell-stack", "value": "820px" }
+      {
+        "name": "container-wide",
+        "value": "900px"
+      },
+      {
+        "name": "container-phone",
+        "value": "560px"
+      },
+      {
+        "name": "drawer",
+        "value": "960px"
+      },
+      {
+        "name": "map",
+        "value": "1100px"
+      },
+      {
+        "name": "chart-phone",
+        "value": "600px"
+      }
     ]
   },
   "components": [
     {
-      "name": "Header Band",
-      "kind": "custom",
-      "refersTo": "header-band",
-      "description": "The factsheet masthead replacing a generic hero: ink-navy band with the fiche h1, optional thesis line, session tag, and a fiche-complète/cours-léger status chip.",
-      "html": "<header class=\"ds-header-band\"><div><h1 class=\"ds-header-h1\">Atlas — Régularisation : Ridge &amp; LASSO</h1><p class=\"ds-header-thesis\">Comprendre en manipulant un vrai calcul, pas en lisant une explication.</p></div><div class=\"ds-header-meta\"><span>Session 1</span><span class=\"ds-status-chip ds-status-complete\">Fiche complète</span></div></header>",
-      "css": ".ds-header-band { background: var(--ink, #1c2430); color: var(--paper, #f4f2ec); padding: 20px 26px; display: flex; align-items: baseline; justify-content: space-between; gap: 18px; flex-wrap: wrap; } .ds-header-h1 { margin: 0; font-family: 'Newsreader', serif; font-weight: 600; font-size: clamp(26px, 3vw, 36px); line-height: 1.2; letter-spacing: -0.01em; color: #fff; } .ds-header-thesis { font-style: italic; color: var(--ink-soft, #1c2430b0); margin-top: 8px; font-size: 14.5px; } .ds-header-meta { display: flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #ffffffa0; white-space: nowrap; } .ds-status-chip { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; } .ds-status-complete { background: #2f6f5e1a; color: #6fd3b8; border: 1px solid #6fd3b855; }"
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Coral pill for the one thing to do on a card.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Voir les 15 fiches</button>",
+      "css": ".ds-btn{font:600 0.9rem Figtree,sans-serif;border:1px solid #163640;border-radius:99px;padding:0.65rem 1.15rem;cursor:pointer;transition:border-color .2s,transform .2s} .ds-btn-primary{background:#ff8a6b;border-color:#ff8a6b;color:#06161a} .ds-btn:hover{border-color:#a3c0bd} .ds-btn:active{transform:scale(.97)} .ds-btn:focus-visible{outline:2px solid #ffc857;outline-offset:2px}"
     },
     {
-      "name": "TickValue",
-      "kind": "custom",
-      "refersTo": "tick-value",
-      "description": "The build's signature move: wraps a live-computed number so every change rolls in and holds a teal highlight before fading, instead of snapping silently. Keyed on its own value to force a remount.",
-      "html": "<span class=\"ds-tick-value\">12.4%</span>",
-      "css": "@keyframes ds-tick-in { from { transform: translateY(0.35em); opacity: 0; } to { transform: translateY(0); opacity: 1; } } @keyframes ds-tick-hold { 0% { background: #2f6f5e1a; } 70% { background: #2f6f5e1a; } 100% { background: transparent; } } .ds-tick-value { display: inline-block; font-family: 'IBM Plex Mono', ui-monospace, monospace; animation: ds-tick-in 0.28s cubic-bezier(0.22, 1, 0.36, 1), ds-tick-hold 1.1s ease-out; padding: 0 2px; } @media (prefers-reduced-motion: reduce) { .ds-tick-value { animation: none; } }"
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "button",
+      "description": "Filter pill; coral when pressed.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Avancé</button>",
+      "css": ".ds-chip{font:600 .82rem Figtree,sans-serif;color:#a3c0bd;background:none;border:1px solid #234850;border-radius:99px;padding:.35rem .9rem;cursor:pointer} .ds-chip[aria-pressed=true]{background:#ff8a6b;border-color:#ff8a6b;color:#06161a}"
     },
     {
-      "name": "Stat Tile",
+      "name": "Panel",
       "kind": "card",
-      "refersTo": "stat-tile",
-      "description": "The factsheet's key-figures row: bordered paper-raised tile with a small-caps label, a bold mono value (teal/rust tinted for positive/negative), and a caption.",
-      "html": "<div class=\"ds-stat-tile\"><div class=\"ds-stat-lbl\">R² (test)</div><div class=\"ds-stat-val ds-stat-pos\">0.812</div><div class=\"ds-stat-cap\">alpha = 1.0</div></div>",
-      "css": ".ds-stat-tile { flex: 1; min-width: 150px; background: var(--paper-raised, #ffffff); border: 1px solid var(--rule-strong, #1c243040); padding: 14px 16px; } .ds-stat-lbl { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft, #1c2430b0); } .ds-stat-val { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 700; font-size: 24px; margin: 5px 0 3px; color: var(--ink, #1c2430); display: inline-block; } .ds-stat-pos { color: var(--teal, #2f6f5e); } .ds-stat-cap { font-size: 11.5px; color: var(--ink-soft, #1c2430b0); }"
+      "refersTo": "panel",
+      "description": "Flat surface for a chart stage or a column of settings.",
+      "html": "<div class=\"ds-panel\"><h3>La courbe ajustée</h3><p>Montez λ : les coefficients se resserrent.</p></div>",
+      "css": ".ds-panel{background:#0d2328;color:#edf7f5;border:1px solid #234850;border-radius:26px;padding:1.1rem;font:400 16px/1.6 Figtree,sans-serif} .ds-panel h3{margin:0 0 .6rem;font-size:1.02rem}"
     },
     {
-      "name": "Method Toggle",
-      "kind": "input",
-      "refersTo": "method-toggle",
-      "description": "A plain segmented control (two radios as a visual tab pair) for the Ridge/LASSO method switch, replacing the previous system's compass-rose metaphor.",
-      "html": "<fieldset class=\"ds-method-toggle\"><legend>Méthode</legend><div class=\"ds-segmented\"><label data-active=\"true\"><input type=\"radio\" name=\"ds-method\" checked/> Ridge (L2)</label><label><input type=\"radio\" name=\"ds-method\"/> LASSO (L1)</label></div></fieldset>",
-      "css": ".ds-method-toggle { border: 1px solid var(--rule-strong, #1c243040); background: var(--paper-raised, #ffffff); padding: 14px 16px; border: none; } .ds-method-toggle legend { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft, #1c2430b0); padding: 0 0 10px; } .ds-segmented { display: flex; border: 1px solid var(--ink, #1c2430); } .ds-segmented label { position: relative; flex: 1; text-align: center; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px; letter-spacing: 0.04em; padding: 9px 10px; cursor: pointer; color: var(--ink-soft, #1c2430b0); } .ds-segmented label[data-active='true'] { background: var(--teal, #2f6f5e); color: #fff; font-weight: 600; }"
-    },
-    {
-      "name": "Scale Bar",
-      "kind": "input",
-      "refersTo": "scale-bar",
-      "description": "A native range input with its own always-visible live value readout in rust, flat square thumb (border-radius explicitly reset to 0).",
-      "html": "<div class=\"ds-scale-bar\"><div class=\"ds-scale-label\"><span>Alpha</span><span class=\"ds-scale-value\">1.00</span></div><input class=\"ds-scale-input\" type=\"range\" min=\"0\" max=\"20\" step=\"1\" value=\"10\" aria-label=\"alpha\"/></div>",
-      "css": ".ds-scale-bar { border: 1px solid var(--rule-strong, #1c243040); background: var(--paper-raised, #ffffff); padding: 14px 18px 18px; } .ds-scale-label { display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft, #1c2430b0); margin-bottom: 10px; } .ds-scale-value { color: var(--rust, #b5482f); font-weight: 700; text-transform: none; } .ds-scale-input { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; background: linear-gradient(var(--ink, #1c2430) 0 2px, transparent 0) no-repeat; background-size: 100% 2px; background-position: 0 100%; cursor: pointer; } .ds-scale-input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: var(--rust, #b5482f); border-radius: 0; margin-top: -6px; cursor: grab; }"
-    },
-    {
-      "name": "Chart Plate",
+      "name": "Result Card",
       "kind": "card",
-      "refersTo": "chart-plate",
-      "description": "The frame around every chart or diagram: a titled paper-raised plate, identical treatment for the SVG diagram and the ECharts canvas.",
-      "html": "<div class=\"ds-chart-plate\"><div class=\"ds-plate-title\">Fig. 1 — Chemin de régularisation</div><div class=\"ds-plate-body\">[chart or diagram]</div></div>",
-      "css": ".ds-chart-plate { border: 1px solid var(--rule-strong, #1c243040); background: var(--paper-raised, #ffffff); } .ds-plate-title { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft, #1c2430b0); padding: 10px 16px; border-bottom: 1px solid var(--rule-strong, #1c243040); } .ds-plate-body { padding: 16px; }"
+      "refersTo": "result-card",
+      "description": "Opposite-appearance card: one figure and a sentence that says what it means.",
+      "html": "<div class=\"ds-result\"><dl><dt>Erreur test</dt><dd>0,120</dd></dl><p>Près du meilleur de ce qu'on peut obtenir sur ces points de test.</p></div>",
+      "css": ".ds-result{background:#f6ecdd;color:#0d2328;border:1px solid #e0d3bf;border-radius:26px;padding:1.15rem 1.3rem 1.25rem;font:400 16px/1.6 Figtree,sans-serif} .ds-result dl{margin:0} .ds-result dt{font-size:.76rem;color:#4f6563} .ds-result dd{margin:0;font:800 2.9rem/1.15 Figtree,sans-serif;font-variant-numeric:tabular-nums;color:#0d2328} .ds-result p{margin:.35rem 0 0;font-size:.92rem;line-height:1.45}"
     },
     {
-      "name": "Alert",
-      "kind": "custom",
-      "refersTo": "alert",
-      "description": "Error/failure banner: the only place rust appears outside the active-state uses. Used for every engine, CSV, dataset, and live-calculation failure.",
-      "html": "<div class=\"ds-alert\" role=\"alert\">Le calcul a échoué : exemple de message.</div>",
-      "css": ".ds-alert { border: 1px solid var(--rust, #b5482f); background: var(--rust-wash, #b5482f1a); color: var(--rust, #b5482f); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; padding: 10px 14px; }"
+      "name": "Slider",
+      "kind": "input",
+      "refersTo": "panel",
+      "description": "A question as the label, its live value in the accent.",
+      "html": "<label class=\"ds-slider\"><span><b>Quelle force de pénalité ?</b><output>1,8e-2</output></span><input type=\"range\" min=\"0\" max=\"10\" value=\"6\"></label>",
+      "css": ".ds-slider{display:block;color:#edf7f5;font:600 1rem Figtree,sans-serif} .ds-slider span{display:flex;justify-content:space-between;gap:.8rem} .ds-slider output{color:#ff8a6b;font-family:'IBM Plex Mono',monospace} .ds-slider input{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:.4rem 0 0} .ds-slider input::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:#163640;box-shadow:inset 0 0 0 1px #234850} .ds-slider input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:#0d2328;border:7px solid #ff8a6b}"
     },
     {
-      "name": "Nav Link (active)",
+      "name": "Side Link",
       "kind": "nav",
-      "refersTo": "nav-link",
-      "description": "Sidebar nav item at rest and active: a full teal background fill marks the active state, replacing the one-sided border accent the finish review flagged for removal.",
-      "html": "<a class=\"ds-nav-link ds-nav-active\" href=\"#\">Ridge &amp; LASSO</a>",
-      "css": ".ds-nav-link { text-decoration: none; color: #c7ccd6; font-size: 13.5px; padding: 8px 24px; display: block; font-family: 'Public Sans', sans-serif; } .ds-nav-active { background: var(--teal, #2f6f5e); color: #fff; font-weight: 600; }"
+      "refersTo": "side-link",
+      "description": "Menu row; filled coral when current.",
+      "html": "<a class=\"ds-side\" href=\"#\">Ridge (L2)</a><a class=\"ds-side\" aria-current=\"page\" href=\"#\">LASSO (L1)</a>",
+      "css": ".ds-side{display:flex;padding:.45rem .6rem;border-radius:14px;color:#a3c0bd;font:400 .9rem/1.3 Figtree,sans-serif;text-decoration:none;transition:background-color .2s,color .2s} .ds-side:hover{color:#edf7f5;background:#163640} .ds-side[aria-current]{background:#ff8a6b;color:#06161a;font-weight:700}"
+    },
+    {
+      "name": "Map Point",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "A fiche on the map: a disc in its theme colour, one ring per level above beginner.",
+      "html": "<svg class=\"ds-point\" viewBox=\"0 0 120 60\" width=\"240\" height=\"120\"><ellipse cx=\"60\" cy=\"30\" rx=\"52\" ry=\"24\" class=\"coast\"/><ellipse cx=\"60\" cy=\"30\" rx=\"38\" ry=\"17\" class=\"contour\"/><ellipse cx=\"60\" cy=\"30\" rx=\"26\" ry=\"11\" class=\"contour\"/><circle cx=\"60\" cy=\"30\" r=\"11\" class=\"ring\"/><circle cx=\"60\" cy=\"30\" r=\"6.5\" fill=\"#ff8a6b\"/><text x=\"60\" y=\"57\" text-anchor=\"middle\">LASSO (L1)</text></svg>",
+      "css": ".ds-point{background:#0d2328;border-radius:18px} .ds-point .coast{fill:rgba(255,138,107,.08);stroke:#ff8a6b;stroke-opacity:.5;stroke-width:1.2} .ds-point .contour{fill:none;stroke:#ff8a6b;stroke-opacity:.26} .ds-point .ring{fill:none;stroke:#ff8a6b;stroke-opacity:.85} .ds-point text{fill:#edf7f5;font:600 7px Figtree,sans-serif}"
     }
   ],
   "narrative": {
-    "northStar": "The Factsheet",
-    "overview": "Atlas renders each fiche as a fund factsheet for a model — a dense header band, a row of ticking key figures, a compact chart, a footnote-weight source line — because the product's own mechanism (\"understand a model by manipulating it, not reading about it\") reads as a live instrument's own reporting sheet, not a styled blog post or a generic \"ML explainer\" hero-plus-cards page. This replaces the build's previous world (a 19th-century Admiralty hydrographic chart: cartouche, compass rose, isobath chart). That system is gone from the code; nothing here describes it. The palette is deliberately four roles and no fifth: a warm paper ground, ink-navy carrying every structural element (nav rail, header bands, headings, body text), teal as the single positive/converged/active signal, and rust as the single attention/cours-léger/error signal. One disciplined borrowing survives from the exploration that didn't become the world: the market-data-ticker direction's signature move — continuous live remap plus an always-visible live readout, with a post-change highlight hold — was carried into the factsheet by explicit request and is now the system's own signature interaction (TickValue), not a second world's costume. The one-numeral-face convention carries over unchanged from the previous system: every number, tabular figure, and small-caps structural label renders in the monospace data face, never the display or body face.",
+    "northStar": "The Surveyor's Bench",
+    "overview": "**Creative North Star: \"The Surveyor's Bench\"**\n\nAtlas is a map laid out on a warm bench. The name is literal: a model is a function that *maps* inputs to an output, and the mark is the contour lines of a map closing in on a summit, which is also a loss surface and its optimum. The site takes both halves seriously. The **map** is its identity: the fiches are points in territories drawn with contour lines, joined by a dashed route. The **bench** is its use: panels, sliders and result cards that invite a hand on them, in a dark teal room that turns light on request.\n\nSurfaces are large, rounded and flat, with a single coral for whatever can be acted on, and results said in a plain sentence beside a big figure. The tone is warm and capable rather than technical: a consumer app's friendliness around a real computation. Nothing is pre-rendered, and the design never decorates a number it did not compute. The map is the one place the design is allowed to be expressive; everywhere else it recedes behind the chart being manipulated.\n\nThe look replaced two earlier worlds, a 19th-century hydrographic chart and a \"fund factsheet\" with square corners and a single teal. None of their rules survive: corners are round, shadows are almost absent, and the data face is no longer the voice of the interface.",
     "keyCharacteristics": [
-      "Flat chart-paper ground, no shadows, no border-radius anywhere (border-radius: 0 is explicit in the one place a native thumb needed resetting).",
-      "Four UI chrome roles only (paper, ink-navy, teal, rust); a separate categorical chart/cluster palette extends teal to graduated tints plus rust as a 5th series, kept distinct from the chrome roles.",
-      "Three self-hosted faces, each with one job: Newsreader (display — titles, header bands), Public Sans (body prose, the course column), IBM Plex Mono (every number, tabular figure, and small-caps label).",
-      "Every live-computed number ticks in and holds a highlight on change (TickValue); native range inputs already remap dependent visuals continuously while dragging, not only on release.",
-      "A full-fill active state on the sidebar (background: var(--teal)), not a one-sided border accent — the craft floor's one-sided-bar ban is honored by construction, not by exception."
+      "Dark teal ground by default, a warm paper light version one switch away, and four more colour themes behind a hidden menu.",
+      "One action colour (coral) that fills whatever can be pressed, dragged or chosen; six data colours that identify themes and series and never change with the theme.",
+      "A single sans voice (Figtree) for the interface, a monospace face (IBM Plex Mono) only for chart text and tabular figures.",
+      "Large radii (26px cards, pill buttons) and 1px lines, with depth carried by tonal steps instead of shadows.",
+      "The map: contour territories, a dashed suggested route, rings for the level of a fiche, shown on the landing page, the gallery and in every fiche header."
     ],
     "rules": [
-      { "name": "The Four-Role Rule", "body": "The UI chrome uses exactly four colors — paper, ink-navy, teal, rust — and no fifth accent. A new surface introducing a fifth UI color is a drift from the system, not an extension of it.", "section": "colors" },
-      { "name": "The Reserved Signal Rule", "body": "Teal marks positive/converged/active states; rust marks attention/cours-léger/error states. Neither is ever a resting accent, a hover color, or decoration — their rarity is what makes the signal legible.", "section": "colors" },
-      { "name": "The One Numeral Face Rule", "body": "Every number, tabular figure, and small-caps structural label renders in IBM Plex Mono, never in the display or body face — carried over unchanged from the previous system.", "section": "typography" },
-      { "name": "The Flat Plate Rule", "body": "No box-shadow appears anywhere in the system. Depth is drawn with a one-step tonal lift and border weight only.", "section": "elevation" },
-      { "name": "The Square Corner Rule", "body": "No rounded corner appears anywhere in the build. A rounded corner on any new component would be the first one in the system and should not be introduced without a direction change.", "section": "shapes" }
+      {
+        "name": "The Coral Acts Rule",
+        "body": "Coral fills what can be acted on, and nothing else. A resting decoration in coral is a drift.",
+        "section": "colors"
+      },
+      {
+        "name": "The Data Colours Stay Put Rule",
+        "body": "Mint, sky, amber, pink and lime identify themes and series, and keep their meaning in every colour theme. A theme may repaint the room, never the data.",
+        "section": "colors"
+      },
+      {
+        "name": "The Opposite Card Rule",
+        "body": "The result card takes the opposite appearance of its page (a pale card on the dark ground, a dark one on the light), so that the sentence and figure that matter most stand apart from the instrument.",
+        "section": "colors"
+      },
+      {
+        "name": "The Deeper Data Rule",
+        "body": "On the light ground, data colours are deepened until they read as text. A pastel on paper is not accepted as a label.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plain Sentence Rule",
+        "body": "A result is told in a short French sentence computed from the figures, set in body type above or beside the figure. A bare number is not a result.",
+        "section": "typography"
+      },
+      {
+        "name": "The Measure Rule",
+        "body": "Paragraphs stop at `68ch`. A wide column holds a chart or a map, not a line of text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal Step Rule",
+        "body": "To lift a surface, change its step (ground → surface → raised) or its border. Adding a shadow to a panel is a drift; the theme menu is the single exception, and it earns it by overlapping content.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do keep the UI chrome to exactly four colors (paper, ink-navy, teal, rust) — the Four-Role Rule.",
-      "Do reserve teal for positive/converged/active states and rust for attention/cours-léger/error states; never as a resting or hover-only treatment.",
-      "Do render every number, tabular figure, and small-caps structural label in IBM Plex Mono — the One Numeral Face Rule.",
-      "Do wrap a live-computed value in TickValue, keyed on the value itself, so every change rolls in and holds a highlight rather than snapping silently.",
-      "Do mark the active nav-link state with a full background fill, not a one-sided border accent.",
-      "Do let a cluster/chart categorical palette extend teal to graduated tints plus rust as a 5th series, kept distinct from the 4 UI chrome roles, and pair it with marker shape (not color alone) when identity must survive close tints."
+      "**Do** keep coral for what acts, and write the dark ink on it in both appearances.",
+      "**Do** tell every result in a sentence computed from the figures, then show the figure.",
+      "**Do** give each setting a question as its label (\"Quelle taille de pas ?\"), not a parameter name.",
+      "**Do** let the result card take the opposite appearance of the page.",
+      "**Do** use the map's vocabulary consistently: a territory is a theme, a point is a fiche, a ring is a level, a dash is the suggested route.",
+      "**Do** keep the data colours and the theme colours as one set, and deepen them on the light ground.",
+      "**Do** write French, address the visitor as \"vous\", and draw nothing a computation did not produce."
     ],
     "donts": [
-      "Don't introduce a fifth UI chrome color. A new accent is drift, not extension.",
-      "Don't add a box-shadow or a rounded corner anywhere; the system is flat and sharp-cornered by construction (the one border-radius: 0 in the build exists only to flatten a native control, confirming rather than breaking the rule).",
-      "Don't place a kicker or eyebrow line above any heading — not observed in this build, and not to be introduced; the header band's session tag and status chip sit beside the title, never above it as a kicker.",
-      "Don't reintroduce any element of the previous hydrographic-chart world (cartouche, legend-box, compass-rose toggle, isobath/no-legend chart convention, graticule background, Cinzel/Spectral/Courier Prime, the Prussian-blue/vermillion palette) — it has been fully replaced and none of it exists in the current code.",
-      "Don't treat the donated market-data-ticker interaction (continuous remap, live readout, highlight hold) as a second world's costume riding alongside the factsheet. It is now the factsheet's own signature move, owned by one world."
+      "**Don't** add a shadow or a harder corner to a panel; use a tonal step and a 1px line.",
+      "**Don't** repaint the data colours when adding a colour theme.",
+      "**Don't** put a kicker or eyebrow above a heading, or number sections (01 / 02) that carry no order.",
+      "**Don't** use contour lines as ornament elsewhere than the hero's single faint backdrop; they mean a place or a surface.",
+      "**Don't** set body prose in the monospace face, or leave a result as a bare number.",
+      "**Don't** reintroduce the hydrographic chart (cartouche, compass rose, graticule) or the factsheet (square corners, header bands, a single teal): both worlds are gone.",
+      "**Don't** copy Argus's eye motif or colour system, nor its look beyond the shared shell: Atlas keeps its dark teal palette and its own mark."
     ]
   }
 }

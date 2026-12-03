@@ -1,195 +1,264 @@
 ---
 name: Atlas
-description: A living ML dictionary drawn as a fund factsheet for a model — a fiche is an instrument's key-figures sheet, not an article with a toy attached.
+description: A living ML dictionary drawn as a map on a warm lab bench — every fiche is a place to explore and something to manipulate.
 colors:
-  paper: "#f4f2ec"
-  paper-raised: "#ffffff"
-  ink: "#1c2430"
-  ink-soft: "#1c2430b0"
-  rule: "#1c243024"
-  rule-strong: "#1c243040"
-  teal: "#2f6f5e"
-  teal-wash: "#2f6f5e1a"
-  rust: "#b5482f"
-  rust-wash: "#b5482f1a"
+  ground: "#06161a"
+  surface: "#0d2328"
+  raised: "#163640"
+  line: "#234850"
+  ink: "#edf7f5"
+  muted: "#a3c0bd"
+  coral: "#ff8a6b"
+  on-coral: "#06161a"
+  mint: "#5fe0b0"
+  amber: "#ffc857"
+  sky: "#6cc4ff"
+  pink: "#f59ac9"
+  lime: "#c3e86b"
+  ground-light: "#f4ede2"
+  surface-light: "#ffffff"
+  raised-light: "#f2eadd"
+  line-light: "#e0d3bf"
+  ink-light: "#0d2328"
+  muted-light: "#4f6563"
+  result-light: "#f6ecdd"
+  coral-deep: "#b93d22"
+  mint-deep: "#0f7055"
+  amber-deep: "#855900"
+  sky-deep: "#1b65ab"
+  pink-deep: "#a82d73"
+  lime-deep: "#4a6e0a"
 typography:
   display:
-    fontFamily: "Newsreader, serif"
-    fontSize: "clamp(26px, 3vw, 36px)"
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "-0.01em"
+    fontFamily: "Figtree, 'Public Sans', sans-serif"
+    fontSize: "clamp(2rem, 4.6vw, 3.6rem)"
+    fontWeight: 800
+    lineHeight: 1.15
+    letterSpacing: "-0.02em"
   headline:
-    fontFamily: "'IBM Plex Mono', ui-monospace, monospace"
-    fontSize: "11px"
-    fontWeight: 600
-    lineHeight: 1.4
-    letterSpacing: "0.1em"
+    fontFamily: "Figtree, 'Public Sans', sans-serif"
+    fontSize: "1.7rem"
+    fontWeight: 700
+    lineHeight: 1.15
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Figtree, 'Public Sans', sans-serif"
+    fontSize: "1.02rem"
+    fontWeight: 700
+    lineHeight: 1.15
+    letterSpacing: "0em"
   body:
-    fontFamily: "'Public Sans', sans-serif"
+    fontFamily: "Figtree, 'Public Sans', sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.6
   label:
+    fontFamily: "Figtree, 'Public Sans', sans-serif"
+    fontSize: "0.85rem"
+    fontWeight: 600
+    lineHeight: 1.3
+  figure:
+    fontFamily: "Figtree, 'Public Sans', sans-serif"
+    fontSize: "2.9rem"
+    fontWeight: 800
+    lineHeight: 1.15
+    fontFeature: "'tnum'"
+  data:
     fontFamily: "'IBM Plex Mono', ui-monospace, monospace"
-    fontSize: "10px"
+    fontSize: "0.85rem"
     fontWeight: 400
-    letterSpacing: "0.08em"
+rounded:
+  row: "14px"
+  chart: "18px"
+  menu: "20px"
+  seg: "22px"
+  card: "26px"
+  pill: "99px"
 spacing:
-  xs: "6px"
-  sm: "8px"
-  md: "16px"
-  lg: "20px"
-  xl: "28px"
+  xs: "0.45rem"
+  sm: "0.8rem"
+  md: "1.2rem"
+  lg: "2.5rem"
+  page-bottom: "5rem"
 components:
-  header-band:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-    typography: "{typography.display}"
-    padding: "20px 26px"
-  stat-tile:
-    backgroundColor: "{colors.paper-raised}"
+  button:
+    backgroundColor: "{colors.raised}"
     textColor: "{colors.ink}"
-    padding: "14px 16px"
-  method-toggle:
-    backgroundColor: "{colors.paper-raised}"
-    textColor: "{colors.ink-soft}"
-    padding: "14px 16px"
-  scale-bar:
-    backgroundColor: "{colors.paper-raised}"
-    textColor: "{colors.ink-soft}"
     typography: "{typography.label}"
-    padding: "14px 18px 18px"
+    rounded: "{rounded.pill}"
+    padding: "0.65rem 1.15rem"
+  button-primary:
+    backgroundColor: "{colors.coral}"
+    textColor: "{colors.on-coral}"
+    rounded: "{rounded.pill}"
+    padding: "0.65rem 1.15rem"
+  panel:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "1.1rem"
+  result-card:
+    backgroundColor: "{colors.result-light}"
+    textColor: "{colors.ink-light}"
+    rounded: "{rounded.card}"
+    padding: "1.15rem 1.3rem 1.25rem"
   chart-plate:
-    backgroundColor: "{colors.paper-raised}"
-    textColor: "{colors.ink}"
-    padding: "16px"
-  alert:
-    backgroundColor: "{colors.rust-wash}"
-    textColor: "{colors.rust}"
-    typography: "{typography.label}"
-    padding: "10px 14px"
+    backgroundColor: "{colors.ground}"
+    rounded: "{rounded.chart}"
+  side-link:
+    textColor: "{colors.muted}"
+    rounded: "{rounded.row}"
+    padding: "0.45rem 0.6rem"
+  side-link-current:
+    backgroundColor: "{colors.coral}"
+    textColor: "{colors.on-coral}"
 ---
 
 # Design System: Atlas
 
 ## Overview
 
-**Creative North Star: "The Factsheet"**
+**Creative North Star: "The Surveyor's Bench"**
 
-Atlas renders each fiche as a fund factsheet for a model — a dense header band, a row of ticking key figures, a compact chart, a footnote-weight source line — because the product's own mechanism ("understand a model by manipulating it, not reading about it") reads as a live instrument's own reporting sheet, not a styled blog post or a generic "ML explainer" hero-plus-cards page. This replaces the build's previous world (a 19th-century Admiralty hydrographic chart: cartouche, compass rose, isobath chart). That system is gone from the code; nothing below describes it.
+Atlas is a map laid out on a warm bench. The name is literal: a model is a function that *maps* inputs to an output, and the mark is the contour lines of a map closing in on a summit, which is also a loss surface and its optimum. The site takes both halves seriously. The **map** is its identity: the fiches are points in territories drawn with contour lines, joined by a dashed route. The **bench** is its use: panels, sliders and result cards that invite a hand on them, in a dark teal room that turns light on request.
 
-The palette is deliberately four roles and no fifth: a warm paper ground, ink-navy carrying every structural element (nav rail, header bands, headings, body text), teal as the single positive/converged/active signal, and rust as the single attention/cours-léger/error signal. One disciplined borrowing survives from the exploration that didn't become the world: the market-data-ticker direction's signature move — continuous live remap plus an always-visible live readout, with a post-change highlight hold — was carried into the factsheet by explicit request and is now the system's own signature interaction (`TickValue`), not a second world's costume. The one-numeral-face convention carries over unchanged from the previous system: every number, tabular figure, and small-caps structural label renders in the monospace data face, never the display or body face.
+Surfaces are large, rounded and flat, with a single coral for whatever can be acted on, and results said in a plain sentence beside a big figure. The tone is warm and capable rather than technical: a consumer app's friendliness around a real computation. Nothing is pre-rendered, and the design never decorates a number it did not compute. The map is the one place the design is allowed to be expressive; everywhere else it recedes behind the chart being manipulated.
+
+The look replaced two earlier worlds, a 19th-century hydrographic chart and a "fund factsheet" with square corners and a single teal. None of their rules survive: corners are round, shadows are almost absent, and the data face is no longer the voice of the interface.
 
 **Key Characteristics:**
-- Flat chart-paper ground, no shadows, no border-radius anywhere (`border-radius: 0` is explicit in the one place a native thumb needed resetting).
-- Four UI chrome roles only (paper, ink-navy, teal, rust); a separate categorical chart/cluster palette extends teal to graduated tints plus rust as a 5th series, kept distinct from the chrome roles.
-- Three self-hosted faces, each with one job: Newsreader (display — titles, header bands), Public Sans (body prose, the course column), IBM Plex Mono (every number, tabular figure, and small-caps label).
-- Every live-computed number ticks in and holds a highlight on change (`TickValue`); native range inputs already remap dependent visuals continuously while dragging, not only on release.
-- A full-fill active state on the sidebar (`background: var(--teal)`), not a one-sided border accent — the craft floor's one-sided-bar ban is honored by construction, not by exception.
+- Dark teal ground by default, a warm paper light version one switch away, and four more colour themes behind a hidden menu.
+- One action colour (coral) that fills whatever can be pressed, dragged or chosen; six data colours that identify themes and series and never change with the theme.
+- A single sans voice (Figtree) for the interface, a monospace face (IBM Plex Mono) only for chart text and tabular figures.
+- Large radii (26px cards, pill buttons) and 1px lines, with depth carried by tonal steps instead of shadows.
+- The map: contour territories, a dashed suggested route, rings for the level of a fiche, shown on the landing page, the gallery and in every fiche header.
 
 ## Colors
 
-Paper and ink-navy carry the page; teal and rust are each rationed to exactly one signal role — nothing decorative, nothing resting.
+A deep teal room with one warm coral, and six data colours borrowed from the charts themselves.
 
 ### Primary
-- **Ink Navy** (`#1c2430`): all structure — nav rail background, header-band background, `h1`/`h2` color, body text, focus-adjacent chrome. The one neutral doing double duty as the system's only "ink."
+- **Coral** (`#ff8a6b`, dark) / **Deep Coral** (`#b93d22`, light): the action colour (`--act`) and the accent. It fills the current menu item, the primary button, a pressed toggle, the current part number, the slider thumb's ring and the selected moment's underline. The text on a coral fill is always the dark ground (`#06161a`), in both appearances.
 
-### Secondary
-- **Teal** (`#2f6f5e`): the single positive/converged/active signal — the nav rail's active-item full-fill, the "fiche complète" status chip, the tick-in highlight hold on a changed value, link color, and the chart's primary data-series family (graduated tints below).
-- **Rust** (`#b5482f`): the single attention/cours-léger/error signal — the "cours léger" status chip, the range-input thumb and its live-value readout, `[role="alert"]`, focus-visible outlines, and the chart's selected-alpha marker line.
+### Secondary (data colours)
+- **Mint** (`#5fe0b0` / `#0f7055`): links, the Fondations territory, positive and converged states.
+- **Sky** (`#6cc4ff` / `#1b65ab`): the Régression territory, training points and the training error.
+- **Amber** (`#ffc857` / `#855900`): the Non supervisé territory, test points and the test error, and the focus ring.
+- **Pink** (`#f59ac9` / `#a82d73`): the Réseaux territory.
+- **Lime** (`#c3e86b` / `#4a6e0a`): the Arbres territory.
+- Coral also names the Pénalisation territory. Beyond these six, the charts draw from a longer set of series colours defined as custom properties in `index.css` (orange, ice, lilac, violet, sand, leaf); they exist for charts only.
 
 ### Neutral
-- **Paper** (`#f4f2ec`): the page ground (`body` background).
-- **Paper Raised** (`#ffffff`): every plate/panel surface (header band aside) sits on this — the one tonal lift the system uses in place of a shadow.
-- **Ink Soft** (`#1c2430b0`): secondary text — section labels, captions, meta text in the header band.
-- **Rule** (`#1c243024`) / **Rule Strong** (`#1c243040`): the faint and the stronger single-rule borders used around every plate and under section labels.
+- **Lagoon Ground** (`#06161a`) / **Warm Paper** (`#f4ede2`): the page.
+- **Surface** (`#0d2328` / `#ffffff`): panels, the menu, the map's plate.
+- **Raised** (`#163640` / `#f2eadd`): buttons, segmented controls and the track of a slider.
+- **Line** (`#234850` / `#e0d3bf`): every 1px border and divider.
+- **Ink** (`#edf7f5` / `#0d2328`) and **Muted** (`#a3c0bd` / `#4f6563`): text and secondary text.
 
-### Chart / Cluster Categorical Palette (distinct from the 4 chrome roles)
-A separate set reused for data-series and cluster identity, not for UI chrome: `#1f4f43`, `#2f6f5e` (= Teal), `#4f9484`, `#7bb8aa`, and `#b5482f` (= Rust, as the 5th series/cluster color) — see `CLUSTER_COLORS` in `Unsupervised.tsx` and `CHART_LINES`/`CHART_MARK` in `RegularizationPathChart.tsx`. Cluster identity also carries in marker shape (`ShapeMark`: circle/square/triangle/diamond/cross), so two tints that read close are still distinguishable without color.
+### Colour themes
+Lagon (above) is the default. Abysse (indigo, action `#ffd166`), Sienne (brown, `#f2a65a`), Graphite (grey, `#c8f169`) and Prune (plum, `#f59ac9`) swap the neutrals and the action colour, each in both appearances. They are reached by a hidden menu under the logo. The data colours never change with a theme.
 
 ### Named Rules
-**The Four-Role Rule.** The UI chrome uses exactly four colors — paper, ink-navy, teal, rust — and no fifth accent. A new surface introducing a fifth UI color is a drift from the system, not an extension of it.
+**The Coral Acts Rule.** Coral fills what can be acted on, and nothing else. A resting decoration in coral is a drift.
 
-**The Reserved Signal Rule.** Teal marks positive/converged/active states; rust marks attention/cours-léger/error states. Neither is ever a resting accent, a hover color, or decoration — their rarity is what makes the signal legible.
+**The Data Colours Stay Put Rule.** Mint, sky, amber, pink and lime identify themes and series, and keep their meaning in every colour theme. A theme may repaint the room, never the data.
+
+**The Opposite Card Rule.** The result card takes the opposite appearance of its page (a pale card on the dark ground, a dark one on the light), so that the sentence and figure that matter most stand apart from the instrument.
+
+**The Deeper Data Rule.** On the light ground, data colours are deepened until they read as text. A pastel on paper is not accepted as a label.
 
 ## Typography
 
-**Display Font:** Newsreader (with serif fallback) — fiche titles and header bands. (Swapped in mid-build from Fraunces after a design-quality check flagged Fraunces as an overused AI-default display face; Newsreader is the current and only display face in the build.)
-**Body Font:** Public Sans (with sans-serif fallback) — the course-reading column.
-**Label/Mono Font:** IBM Plex Mono (with ui-monospace, monospace fallback) — the data register.
+**Interface Font:** Figtree (variable 300–900), then Public Sans, then the system sans. Self-hosted, with a Latin and a Latin-extended subset.
+**Data Font:** IBM Plex Mono (400–700), self-hosted.
 
-**Character:** A literary serif display paired with a calm sans body and a typewriter-mono data face; the three never substitute for one another.
+**Character:** Figtree is round, friendly and plain, set heavy for titles and light for reading. The monospace is kept to measurement: chart axes and labels, formula figures, the tables of a hand calculation, a slider's live value. It is not a costume for "technical".
 
 ### Hierarchy
-- **Display** (600, `clamp(26px, 3vw, 36px)`, line-height 1.2, letter-spacing -0.01em): the header band's `h1` — the fiche title.
-- **Headline** (600, 11px, letter-spacing 0.1em, uppercase, IBM Plex Mono): `h2` — section labels (not a display-face headline; the build renders every `h2` in the data face at small size).
-- **Body** (400, 16px, line-height 1.6): the course column's paragraphs, capped at 68ch (`--measure`).
-- **Label** (400, 10–13px, letter-spacing 0.06–0.1em, uppercase, IBM Plex Mono): status chips, stat-tile labels and values, scale-bar values, plate titles, data-panel labels, footnote text.
+- **Display** (800, `clamp(2rem, 4.6vw, 3.6rem)`, 1.15, −0.02em): the landing title and the gallery title. In a fiche header it shrinks to `clamp(1.8rem, 4.2cqw, 2.4rem)` so that the chart comes up the page.
+- **Headline** (`1.7rem`, 1.15, −0.02em): section titles of the course and of the home page.
+- **Title** (700, `1.02rem`): card and row names.
+- **Body** (400, 16px, 1.6, measure `68ch`): prose, lead paragraphs at 1.1rem in muted ink.
+- **Label** (600, `0.82–0.9rem`): buttons, chips, part names, slider questions.
+- **Figure** (800, `2.9rem`, tabular): the one number on a result card. Smaller figures are `1.2rem`.
+- **Data** (IBM Plex Mono, `tabular-nums`): chart text, `output` values, hand-calculation tables.
 
 ### Named Rules
-**The One Numeral Face Rule.** Every number, tabular figure, and small-caps structural label renders in IBM Plex Mono, never in the display or body face — carried over unchanged from the previous system.
+**The Plain Sentence Rule.** A result is told in a short French sentence computed from the figures, set in body type above or beside the figure. A bare number is not a result.
+
+**The Measure Rule.** Paragraphs stop at `68ch`. A wide column holds a chart or a map, not a line of text.
 
 ## Layout
 
-A single-column page shell (`#root`, max-width 1320px, centered) sits beside a sticky dark ink-navy sidebar rail (`.sidebar`, 240px); the rail and main canvas stack vertically under 820px width rather than side-by-side. Within a fiche, a vertical stack of plates holds a 26px gap (`.fiche-page`); a `.chart-header` two-column grid (`minmax(240px, 360px) 1fr`) pairs narrower controls with wider chart plates, collapsing to one column under 760px. The header band runs full-width at the top of the page in place of a hero. Internal spacing is modest: 14–18px for stat-tile and scale-bar padding, 16–20px for a plate's internal padding, 26–28px between major page sections.
+A two-column shell: a rounded, sticky menu 268px wide (dark in both appearances, detached from the edges by 14px), and a main column up to 1240px with `clamp(1rem, 3vw, 2.5rem)` of side padding and 5rem under the content. The main column is a **size container**: layouts follow the width left beside the menu, not the width of the window.
+
+A fiche is its header, three moments (Manipuler, Casser, Cours) as an underlined tab row, and the moment's panel. Manipuler holds a chart stage on the left and a column of cards on the right (a controls panel of one or two settings, then the result card). Under 900px of container the two columns stack; under 560px the lead and the territory mark are hidden so that the chart comes first, and the stage's chart is capped at `max(250px, 36vh)`.
+
+The home page alternates two demo heroes (2fr / 3fr, mirrored) and closes on the map. The gallery is a title, a search, two chip rows, the count, then the map.
+
+Breakpoints that matter: the menu becomes a drawer at 960px of viewport, the map gives way to a route list at 1100px, charts are drawn on a narrower viewBox at 600px, and container queries break at 900px and 560px. Spacing is a loose rem rhythm (0.45, 0.6, 0.8, 1.2, 2.5) rather than a strict scale; groups are tight and sections breathe.
 
 ## Elevation & Depth
 
-Flat by construction — no `box-shadow` appears anywhere in the build. Depth is carried by a single tonal step (paper `#f4f2ec` to paper-raised `#ffffff`) and by border weight (1px rule vs. dashed divider in the live-result list), never by a cast shadow.
+Flat by default. Depth is three tonal steps (ground, surface, raised) plus a 1px line, never a cast shadow. The only shadow in the product is the hidden theme menu floating over the page (`0 18px 44px #00000066`), and the inset ring in a slider's track. Anything a visitor can press moves instead: buttons scale to 0.97 when pressed, gallery rows lift their border colour.
 
 ### Named Rules
-**The Flat Plate Rule.** No `box-shadow` appears anywhere in the system. Depth is drawn with a one-step tonal lift and border weight only.
+**The Tonal Step Rule.** To lift a surface, change its step (ground → surface → raised) or its border. Adding a shadow to a panel is a drift; the theme menu is the single exception, and it earns it by overlapping content.
 
 ## Shapes
 
-Zero border-radius throughout. The only `border-radius` declaration in the stylesheet is an explicit `border-radius: 0` resetting a native range-input thumb to a sharp rectangle — confirming the rule rather than exempting anything from it. Every plate, chip, and tile is a sharp rectangle bordered in a single rule.
+Round and generous. Panels and result cards are 26px (`--round`); charts sit in 18px plates; the menu, the segmented controls and the theme menu are 14–22px; every button, chip and tag is a full pill. A slider is a 10px pill track with a 26px disc thumb ringed in coral.
 
-### Named Rules
-**The Square Corner Rule.** No rounded corner appears anywhere in the build. A rounded corner on any new component would be the first one in the system and should not be introduced without a direction change.
+The recurring silhouette is **the territory**: a closed, slightly irregular outline, repeated inward at 74 %, 50 % and 27 % as contour lines. The same four lines are the map's islands, the hero's faint backdrop and the miniature in a fiche header; the logo echoes them as nested discs. Territories are generated, not drawn: the same seed always gives the same coast.
 
 ## Components
 
-### Header Band (signature component)
-The factsheet masthead replacing a generic hero (`HeaderBand` in `FicheHeader.tsx`): a full-width ink-navy band holding the fiche `h1` in white, an optional italic thesis line, and a right-aligned meta cluster — a session tag plus a `.status-chip` reading "Fiche complète" (teal wash) or "Cours léger" (rust wash).
+### Buttons
+- **Shape:** full pill (99px), 0.65rem × 1.15rem, label type, a 1px line.
+- **Default:** raised ground, ink text. **Primary and pressed:** coral fill, dark ink. **Small:** 0.35rem × 0.7rem.
+- **Hover:** the border moves to muted. **Active:** scale 0.97. **Focus:** a 2px amber outline, offset 2px.
 
-### TickValue (signature component)
-The build's one signature interaction (`TickValue` in `FicheHeader.tsx`): wraps every live-computed number, keyed on its own value so a value change forces a React remount, which retriggers the `tick-in`/`tick-hold` CSS animation (index.css) — a 0.28s roll-in followed by a 1.1s teal-wash highlight hold that fades to transparent. Disabled under `prefers-reduced-motion: reduce`. A value that changes never snaps silently.
+### Chips and segmented controls
+- Filter **chips**: transparent pills with a line, filled coral when pressed. A **segmented control** (`.seg`) is a raised track of 22px radius holding pills; its pressed pill is coral, a selected tab is the tab colour.
 
-### Stat Tiles
-The factsheet's key-figures row (`.stat-tiles`/`.stat-tile`): a flex row of bordered paper-raised tiles, each with a small-caps label, a bold 24px IBM Plex Mono value (optionally tinted teal for a positive reading or rust for a negative one via `.val.pos`/`.val.neg`), and a caption line. Used on all 6 fiches.
+### Panels and cards
+- **Panel:** surface, 1px line, 26px, padding 1.1rem. Side cards are 1.15rem × 1.25rem. No shadow.
+- **Result card:** the opposite-appearance ground, a headline figure (2.9rem, in the `--figure` colour), a sentence, then up to six small figures in two or three columns. Figures keep the colour of their series (sky for training, amber for test).
+- **Verdict:** an 18px-radius note, bordered and washed in the accent, that says what just happened in a sentence.
 
-### Method Toggle
-A plain segmented control (`.method-toggle`/`.segmented`, `MethodToggle` in `LassoRidge.tsx`): two radio inputs whose labels form a visual tab pair, the active one filled teal. The input itself covers its whole label (`position: absolute; inset: 0; opacity: 0`) so a click anywhere in the segment hits a real form control, not a label-forwarding decoy.
+### Inputs and sliders
+- **Search:** pill, surface, 1px line, a coral caret.
+- **Slider:** each carries its question as a label, with the live value in the accent beside it; the track is 10px, the thumb a 26px disc with a 7px coral ring. Settings beyond the first two live behind a "Les autres réglages" disclosure.
 
-### Scale Bar
-A native `<input type="range">` with its own live readout to the right in rust, bold, IBM Plex Mono (`.scale-bar .scale-label .value`). The thumb is a flat rust square (`border-radius: 0` explicit), not a native roundel. Dragging remaps dependent tiles and the chart continuously, not only on release — confirmed in the finish review as native behavior needing no extra wiring.
+### Navigation
+- **Menu:** themes fold open with a rotating chevron; each fiche is a row of 14px radius, muted at rest, filled coral when current. At the foot, a dark/light switch. On a phone the same menu is a drawer behind a "Menu" button.
+- **Moments:** three tabs in a bottom-ruled row; the selected one gets a 3px coral underline.
+- **Parts:** pills with a numbered disc; the current part has an accent border and wash, its number turns coral.
 
-### Chart Plate
-The frame around every chart or diagram (`.chart-plate`): a single-rule paper-raised plate with an IBM Plex Mono, uppercase, 11px title bar across the top, bottom-ruled, and a padded body underneath.
-
-### Data Panel
-The dataset-source selector (`.data-panel`): a single-rule plate holding a radio `fieldset` plus a file input, both in IBM Plex Mono, with rust `accent-color` on the radios.
-
-### Footnote
-The factsheet's small-print source citation (`.footnote`): bordered-top, IBM Plex Mono, uppercase, set apart from body prose rather than folded into a paragraph. Used site-wide.
-
-### Navigation (sidebar rail)
-Dark ink-navy rail, sticky, 240px. Nav links are plain text at rest; the active link gets a full `background: var(--teal)` fill plus white bold text — not a one-sided border accent.
+### The map (signature component)
+- **Territories:** one per theme, a coast plus three contour lines in the theme's data colour, washed at 8 %. The theme name is written above in capitals, letterspaced.
+- **Points:** a disc in the theme's colour, with 0, 1 or 2 rings for a beginner, intermediate or advanced fiche. The name is written beside it with a plate-coloured halo so that it stays legible over the lines.
+- **Route:** a dashed line through all fiches in the catalogue's order, drawn once on arrival (2.6s, ease-out) and still when motion is reduced.
+- **Preview and key:** pointing at a point shows the fiche beside the map (thumbnail, sentence, level, "Ouvrir la fiche"); a key explains the dashes and the rings.
+- **Route list:** under 1100px the same fiches read downwards, one stretch per theme: a heading with a three-ring glyph, a dotted line and a point per stop.
+- **Territory mark:** in a fiche header, the territory in miniature, its fiches as points to go to, the current one haloed, with the fiches before and after on the route.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the UI chrome to exactly four colors (paper, ink-navy, teal, rust) — the Four-Role Rule.
-- **Do** reserve teal for positive/converged/active states and rust for attention/cours-léger/error states; never as a resting or hover-only treatment.
-- **Do** render every number, tabular figure, and small-caps structural label in IBM Plex Mono — the One Numeral Face Rule.
-- **Do** wrap a live-computed value in `TickValue`, keyed on the value itself, so every change rolls in and holds a highlight rather than snapping silently.
-- **Do** mark the active nav-link state with a full background fill, not a one-sided border accent.
-- **Do** let a cluster/chart categorical palette extend teal to graduated tints plus rust as a 5th series, kept distinct from the 4 UI chrome roles, and pair it with marker shape (not color alone) when identity must survive close tints.
+- **Do** keep coral for what acts, and write the dark ink on it in both appearances.
+- **Do** tell every result in a sentence computed from the figures, then show the figure.
+- **Do** give each setting a question as its label ("Quelle taille de pas ?"), not a parameter name.
+- **Do** let the result card take the opposite appearance of the page.
+- **Do** use the map's vocabulary consistently: a territory is a theme, a point is a fiche, a ring is a level, a dash is the suggested route.
+- **Do** keep the data colours and the theme colours as one set, and deepen them on the light ground.
+- **Do** write French, address the visitor as "vous", and draw nothing a computation did not produce.
 
 ### Don't:
-- **Don't** introduce a fifth UI chrome color. A new accent is drift, not extension.
-- **Don't** add a `box-shadow` or a rounded corner anywhere; the system is flat and sharp-cornered by construction (the one `border-radius: 0` in the build exists only to flatten a native control, confirming rather than breaking the rule).
-- **Don't** place a kicker or eyebrow line above any heading — not observed in this build, and not to be introduced; the header band's session tag and status chip sit beside the title, never above it as a kicker.
-- **Don't** reintroduce any element of the previous hydrographic-chart world (cartouche, legend-box, compass-rose toggle, isobath/no-legend chart convention, graticule background, Cinzel/Spectral/Courier Prime, the Prussian-blue/vermillion palette) — it has been fully replaced and none of it exists in the current code.
-- **Don't** treat the donated market-data-ticker interaction (continuous remap, live readout, highlight hold) as a second world's costume riding alongside the factsheet. It is now the factsheet's own signature move, owned by one world.
+- **Don't** add a shadow or a harder corner to a panel; use a tonal step and a 1px line.
+- **Don't** repaint the data colours when adding a colour theme.
+- **Don't** put a kicker or eyebrow above a heading, or number sections (01 / 02) that carry no order.
+- **Don't** use contour lines as ornament elsewhere than the hero's single faint backdrop; they mean a place or a surface.
+- **Don't** set body prose in the monospace face, or leave a result as a bare number.
+- **Don't** reintroduce the hydrographic chart (cartouche, compass rose, graticule) or the factsheet (square corners, header bands, a single teal): both worlds are gone.
+- **Don't** copy Argus's eye motif or colour system, nor its look beyond the shared shell: Atlas keeps its dark teal palette and its own mark.
