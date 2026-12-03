@@ -1,7 +1,7 @@
 import { useState, type JSX } from "react";
-import { AtlasMap, Preview } from "../components/gallery/AtlasMap";
+import { AtlasView } from "../components/gallery/AtlasView";
 import { RouteList } from "../components/gallery/RouteList";
-import { FICHES, LEVELS, plain, THEMES, type Fiche, type Level, type Theme } from "../lib/catalog";
+import { FICHES, LEVELS, plain, THEMES, type Level, type Theme } from "../lib/catalog";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useNarrow } from "../lib/useNarrow";
 
@@ -23,7 +23,6 @@ export default function Fiches(): JSX.Element {
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState<Theme | "Tous">("Tous");
   const [level, setLevel] = useState<Level | "Tous niveaux">("Tous niveaux");
-  const [previewed, setPreviewed] = useState<Fiche | null>(null);
   const narrow = useNarrow();
 
   const shown = FICHES.filter(
@@ -44,18 +43,7 @@ export default function Fiches(): JSX.Element {
       </div>
       <p className="count" aria-live="polite">{shown.length} fiche{shown.length > 1 ? "s" : ""} sur {FICHES.length}</p>
       {shown.length === 0 && <p className="muted">Aucune fiche ne correspond. Effacez la recherche ou choisissez « Tous ».</p>}
-      {narrow ? <RouteList shown={shown} /> : (
-        <div className="atlas">
-          <AtlasMap shown={shown} onPreview={setPreviewed} />
-          <div className="atlas-foot">
-            <Preview fiche={previewed && shown.some((f) => f.name === previewed.name) ? previewed : null} />
-            <dl className="key">
-              <div><dt><svg viewBox="0 0 44 8" aria-hidden="true"><path d="M2 4h40" /></svg></dt><dd>Parcours conseillé, d’une fiche à la suivante</dd></div>
-              <div><dt><svg viewBox="0 0 44 28" aria-hidden="true"><circle cx="22" cy="14" r="4" /><circle cx="22" cy="14" r="8" /><circle cx="22" cy="14" r="12" /></svg></dt><dd>Un anneau de plus à chaque niveau : aucun pour débutant, deux pour avancé</dd></div>
-            </dl>
-          </div>
-        </div>
-      )}
+      {narrow ? <RouteList shown={shown} /> : <AtlasView shown={shown} />}
     </section>
   );
 }
