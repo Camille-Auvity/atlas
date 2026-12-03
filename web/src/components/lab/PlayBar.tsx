@@ -3,7 +3,7 @@ import type { JSX } from "react";
 const SPEEDS = [0.5, 1, 2];
 
 export function PlayBar({ playing, onToggle, onBack, onForward, onReset, speed, onSpeed, label }: {
-  playing: boolean; onToggle: () => void; onBack: () => void; onForward: () => void; onReset: () => void;
+  playing: boolean; onToggle: () => void; onBack: () => void; onForward: () => void; onReset?: () => void;
   speed: number; onSpeed: (next: number) => void; label: string;
 }): JSX.Element {
   return (
@@ -20,7 +20,7 @@ export function PlayBar({ playing, onToggle, onBack, onForward, onReset, speed, 
       <button type="button" className="btn icon" onClick={onForward} aria-label="Étape suivante">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 3 6 5-6 5zm7 0h2v10h-2z" /></svg>
       </button>
-      <button type="button" className="btn" onClick={onReset}>Réinitialiser</button>
+      {onReset && <button type="button" className="btn" onClick={onReset}>Réinitialiser</button>}
       <div className="seg" role="group" aria-label="Vitesse">
         {SPEEDS.map((s) => (
           <button key={s} type="button" aria-pressed={speed === s} onClick={() => onSpeed(s)}>{String(s).replace(".", ",")}×</button>

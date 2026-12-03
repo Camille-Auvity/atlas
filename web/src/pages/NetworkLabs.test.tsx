@@ -13,59 +13,129 @@ const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { 
 const slide = (name: string, value: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(value) } });
 const verdict = (text: RegExp) => expect(screen.getByText(text, { selector: "p.verdict" })).toBeInTheDocument();
 
-describe("gradient descent", () => {
-  test("the step size decides between converging and exploding", () => {
+describe("gradient descent: three moments", () => {
+  const challenge = (name: string) => press(new RegExp(`^${name}`));
+  const part = (name: string) => press(name);
+
+  test("the fiche opens on the first part: one chart, no setting, ready to play", () => {
     open(<DescentLab />);
+    expect(screen.getByRole("tab", { name: "Manipuler" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("button", { name: "Voir la descente" })).toHaveAttribute("aria-current", "step");
+    expect(screen.getByText("pas 0 / 30")).toBeInTheDocument();
+    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("img")).toHaveLength(1);
+  });
+
+  test("the first part walks down one step at a time", async () => {
+    open(<DescentLab />);
+    await press("Étape suivante");
+    expect(screen.getByText("pas 1 / 30")).toBeInTheDocument();
+    expect(number("b après 1 pas")).toBeCloseTo(0.6, 2);
+  });
+
+  test("the parts lead from one to the next", async () => {
+    open(<DescentLab />);
+    await press(/^Partie suivante/);
+    expect(screen.getByRole("button", { name: "Choisir le pas" })).toHaveAttribute("aria-current", "step");
+    expect(screen.getAllByRole("slider")).toHaveLength(1);
+  });
+
+  test("the step size decides between converging and exploding", async () => {
+    open(<DescentLab />);
+    await part("Choisir le pas");
     expect(stat("Descente")).toBe("régulière");
     slide("Quelle taille de pas (η) ?", 0.9);
     expect(stat("Descente")).toBe("oscillante");
     slide("Quelle taille de pas (η) ?", 1.1);
     expect(stat("Descente")).toBe("explosive");
+    expect(screen.getByText("pas 30 / 30")).toBeInTheDocument();
   });
 
-  test("the descent is replayed step by step", async () => {
+  test("with two coefficients, a step above 1/λmax never gets closer", async () => {
     open(<DescentLab />);
-    expect(screen.getByText("pas 30 / 30")).toBeInTheDocument();
-    await press("Étape précédente");
-    expect(screen.getByText("pas 29 / 30")).toBeInTheDocument();
+    await part("Deux coefficients");
+    slide("Quelle taille de pas (η) ?", 0.6);
+    expect(stat("Pour être 1 000 fois plus près")).toBe("jamais");
+  });
+
+  test("one chart at a time: the path, or the distance", async () => {
+    open(<DescentLab />);
+    await part("Deux coefficients");
+    expect(screen.getAllByRole("img")).toHaveLength(1);
+    await press("La distance");
+    expect(screen.getAllByRole("img")).toHaveLength(1);
+    expect(screen.getByRole("img", { name: "Distance à la solution selon le pas" })).toBeInTheDocument();
+  });
+
+  test("a broken model has its own moment, away from the manipulation", async () => {
+    open(<DescentLab />);
+    expect(screen.queryByRole("button", { name: /^Un pas trop grand/ })).not.toBeInTheDocument();
+    await tab("Casser");
+    expect(screen.getByRole("button", { name: /^Un pas trop grand/ })).toHaveAttribute("aria-pressed", "true");
+    verdict(/au lieu de 3/);
+    expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+    slide("Quelle taille de pas (η) ?", 0.4);
+    expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Un pas trop grand.*réparé/ })).toBeInTheDocument();
+    await press("Recommencer ce défi");
+    expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
+  });
+
+  test("what is broken there does not follow back to the manipulation", async () => {
+    open(<DescentLab />);
+    await part("Choisir le pas");
+    slide("Quelle taille de pas (η) ?", 0.3);
+    await tab("Casser");
+    slide("Quelle taille de pas (η) ?", 1.15);
+    await tab("Manipuler");
+    expect(screen.getByRole("button", { name: "Choisir le pas" })).toHaveAttribute("aria-current", "step");
+    expect(screen.getByRole("slider", { name: "Quelle taille de pas (η) ?" })).toHaveValue("0.3");
   });
 
   test("a narrow valley needs far more steps than a round bowl", async () => {
     open(<DescentLab />);
-    await press("Une vallée étroite");
-    expect(screen.getByRole("tab", { name: "Deux coefficients" })).toHaveAttribute("aria-selected", "true");
+    await tab("Casser");
+    await challenge("Une vallée étroite");
     expect(number("Conditionnement κ")).toBeCloseTo(39, 0);
     verdict(/contre 20 pas sans corrélation/);
+    slide("Quelle corrélation entre x₁ et x₂ (ρ) ?", 0.5);
+    expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
   });
 
-  test("a step above 1/λmax never gets closer", async () => {
+  test("shuffled mini-batches end far closer than sorted ones", async () => {
     open(<DescentLab />);
-    await tab("Deux coefficients");
-    await press("Un pas trop grand");
-    expect(stat("Pour être 1 000 fois plus près")).toBe("jamais");
+    await tab("Casser");
+    await challenge("Ne pas mélanger les données");
+    const sorted = number("Plus grand écart, 5 dernières époques");
+    await press("mélangées");
+    expect(number("Plus grand écart, 5 dernières époques")).toBeLessThan(sorted / 3);
+    expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
   });
 
-  test("the course table gives its two step counts", () => {
+  test("the course sits in its own moment, with the worked tables", async () => {
     open(<DescentLab />);
+    await tab("Cours");
+    expect(screen.queryByRole("region", { name: "Résultat" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "L'idée en mots simples" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "À retenir" })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Les trois premiers pas" })).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Vitesse selon les valeurs propres" });
     expect(within(table).getByRole("row", { name: /peu corrélées/ })).toHaveTextContent("20 pas");
     expect(within(table).getByRole("row", { name: /corrélées à 0,9/ })).toHaveTextContent("77 pas");
   });
 
-  test("the mini-batch demonstrations start again from standardized data", async () => {
-    open(<DescentLab />);
-    await press("Oublier de standardiser");
-    await press("Garder un pas constant");
-    expect(number("Écart au minimum, par paquets")).toBeLessThan(5);
-    expect(screen.getByRole("button", { name: "standardisée" })).toHaveAttribute("aria-pressed", "true");
+  test("an address can open the course directly", () => {
+    render(<MemoryRouter initialEntries={["/descente-de-gradient?moment=cours"]}><DescentLab /></MemoryRouter>);
+    expect(screen.getByRole("tab", { name: "Cours" })).toHaveAttribute("aria-selected", "true");
   });
 
-  test("shuffled mini-batches end far closer than sorted ones", async () => {
+  test("the arrow keys move between the moments", async () => {
     open(<DescentLab />);
-    await press("Ne pas mélanger les données");
-    const sorted = number("Écart au minimum, par paquets");
-    await press("mélangées");
-    expect(number("Écart au minimum, par paquets")).toBeLessThan(sorted / 5);
+    screen.getByRole("tab", { name: "Manipuler" }).focus();
+    await userEvent.setup().keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Casser" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Casser" })).toHaveFocus();
   });
 });
 

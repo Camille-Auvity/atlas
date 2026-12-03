@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   alertReading, angleReading, batchReading, biasReading, componentsReading, cutReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading,
-  planeReading, returnReading, seedsReading, sharpeReading, spellReading, testReading, treeReading,
+  planeReading, returnReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading,
 } from "./readings";
 
 describe("train and test", () => {
@@ -108,6 +108,12 @@ describe("a random forest", () => {
 });
 
 describe("a descent", () => {
+  test("step by step, says which way the next step goes and how far", () => {
+    expect(walkReading(0, 0, 0.1)).toBe("Au départ, la pente vaut −6,00 : le premier pas avancera de 0,60 vers la droite.");
+    expect(walkReading(2, 5, 0.1)).toBe("La pente vaut 4,00 : le prochain pas avance de 0,40 vers la gauche.");
+    expect(walkReading(30, 2.996, 0.1)).toMatch(/Presque arrivé/);
+    expect(walkReading(0, 3, 0.1)).toMatch(/Presque arrivé/);
+  });
   test("on a parabola, says whether the step lands, approaches or runs away", () => {
     expect(parabolaReading(40, -1.2)).toMatch(/de plus en plus loin/);
     expect(parabolaReading(6, -1)).toMatch(/sans jamais se rapprocher/);

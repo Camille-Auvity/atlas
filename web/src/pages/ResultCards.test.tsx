@@ -22,6 +22,8 @@ type Fiche = {
   name: string;
   Page: ComponentType;
   headline: RegExp;
+  /** What leads to the part of the fiche that has the settings. */
+  first?: () => Promise<void>;
   /** Settings, asked in plain words. */
   sliders: string[];
   /** A change of setting, and what the sentence must say after it. */
@@ -89,8 +91,9 @@ const FICHES: Fiche[] = [
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,
+    first: () => press("Choisir le pas"),
     sliders: ["Quelle taille de pas (η) ?"],
-    act: () => press("Un pas trop grand"), says: /de plus en plus loin/,
+    act: () => set("Quelle taille de pas (η) ?", 1.1), says: /de plus en plus loin/,
   },
   {
     name: "neural network", Page: NeuralNet, headline: /^Perte validation$/,
@@ -112,10 +115,11 @@ const FICHES: Fiche[] = [
 afterEach(cleanup);
 
 describe("every fiche asks its settings in plain words and says its result", () => {
-  test.each(FICHES)("$name", async ({ Page, headline, sliders, act, says }) => {
+  test.each(FICHES)("$name", async ({ Page, headline, first, sliders, act, says }) => {
     render(<MemoryRouter><Page /></MemoryRouter>);
     expect(within(card()).getByText(headline, { selector: "dt" })).toBeInTheDocument();
     expect(sentence()).toMatch(/\.$/);
+    await first?.();
     for (const name of sliders) {
       const slider = screen.getByRole("slider", { name });
       // The question is also written on screen, above the slider.

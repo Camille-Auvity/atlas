@@ -36,18 +36,18 @@ function useDrag(place: (px: number, py: number) => void) {
 }
 
 /** L(b) = (b − 3)², the steps taken on it and the slope under the current one. */
-export function ParabolaPlot({ path, count, onStart }: { path: number[]; count: number; onStart: (b: number) => void }): JSX.Element {
+export function ParabolaPlot({ path, count, onStart }: { path: number[]; count: number; onStart?: (b: number) => void }): JSX.Element {
   const H = 430;
   const clip = useId();
   const x = (b: number) => L + ((b + 2) / 10) * (W - L - R);
   const y = (v: number) => T + ((26 - v) / 26) * (H - T - B);
-  const handlers = useDrag((px) => onStart(Math.round(Math.max(-2, Math.min(8, ((px - L) / (W - L - R)) * 10 - 2)) * 100) / 100));
+  const handlers = useDrag((px) => onStart?.(Math.round(Math.max(-2, Math.min(8, ((px - L) / (W - L - R)) * 10 - 2)) * 100) / 100));
   const shown = path.slice(0, count + 1);
   const here = shown[shown.length - 1];
   const slope = 2 * (here - TARGET);
   const reach = 1.4 / Math.hypot(1, slope / 5);
   return (
-    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="La perte selon b et les pas de la descente" {...handlers}>
+    <svg className={onStart ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="La perte selon b et les pas de la descente" {...(onStart ? handlers : {})}>
       <defs><clipPath id={clip}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
       {[0, 5, 10, 15, 20, 25].map((v) => (
         <g key={v}>
@@ -80,13 +80,13 @@ const B2 = { min: -1.9, max: 2.5 };
 export type Trail = { name: string; points: Beta[]; color: string; width?: number; dots?: boolean };
 
 /** The loss over (β₁, β₂) seen from above, with the paths walked on it. */
-export function BowlPlot({ design, axes, trails, onStart }: { design: Design; axes: Eigen; trails: Trail[]; onStart: (beta: Beta) => void }): JSX.Element {
+export function BowlPlot({ design, axes, trails, onStart }: { design: Design; axes: Eigen; trails: Trail[]; onStart?: (beta: Beta) => void }): JSX.Element {
   const H = 480;
   const clip = useId();
   const x = (b: number) => L + ((b - B1.min) / (B1.max - B1.min)) * (W - L - R);
   const y = (b: number) => T + ((B2.max - b) / (B2.max - B2.min)) * (H - T - B);
   const clamp = (v: number, range: { min: number; max: number }) => Math.round(Math.max(range.min, Math.min(range.max, v)) * 100) / 100;
-  const handlers = useDrag((px, py) => onStart([
+  const handlers = useDrag((px, py) => onStart?.([
     clamp(B1.min + ((px - L) / (W - L - R)) * (B1.max - B1.min), B1),
     clamp(B2.max - ((py - T) / (H - T - B)) * (B2.max - B2.min), B2),
   ]));
@@ -98,7 +98,7 @@ export function BowlPlot({ design, axes, trails, onStart }: { design: Design; ax
     return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={1.5} strokeDasharray="3 6" opacity={0.8} />;
   };
   return (
-    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="La perte selon les deux coefficients, vue de dessus" {...handlers}>
+    <svg className={onStart ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="La perte selon les deux coefficients, vue de dessus" {...(onStart ? handlers : {})}>
       <defs><clipPath id={clip}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
       {[-1, 0, 1, 2].map((b) => <text key={b} x={L - 8} y={y(b) + 4} fill={MUTED} fontSize={12} textAnchor="end">{b}</text>)}
       {[-3, -2, -1, 0, 1, 2, 3, 4].map((b) => <text key={b} x={x(b)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{b}</text>)}
@@ -131,14 +131,17 @@ export function BowlPlot({ design, axes, trails, onStart }: { design: Design; ax
 }
 
 /** Positive quantities against a step count, on a log scale. */
-export function LogLines({ series, count, xName, label, span }: {
+export function LogLines({ series, count, xName, label, span, goal }: {
   series: { name: string; color: string; values: number[]; dashed?: boolean }[]; count: number; xName: string; label: string;
   /** Value of the last abscissa, when the points are not one per unit. */
   span: number;
+  /** A level to stay under, drawn across the chart. */
+  goal?: number;
 }): JSX.Element {
-  const H = 230;
+  // Alone on the stage, the chart takes the height of the other views.
+  const H = 400;
   const left = 62;
-  const all = series.flatMap((s) => s.values).filter((v) => Number.isFinite(v) && v > 0);
+  const all = [...series.flatMap((s) => s.values), goal ?? 0].filter((v) => Number.isFinite(v) && v > 0);
   const low = Math.floor(Math.log10(Math.max(1e-6, Math.min(...all, 1))));
   const high = Math.max(low + 1, Math.ceil(Math.log10(Math.min(1e4, Math.max(...all, 1e-5)))));
   const length = Math.max(...series.map((s) => s.values.length)) - 1;
@@ -163,6 +166,12 @@ export function LogLines({ series, count, xName, label, span }: {
       {series.map((s) => (
         <polyline key={s.name} points={join(s.values.map((v, i) => [x(i), y(v)]))} fill="none" stroke={s.color} strokeWidth={2.5} strokeDasharray={s.dashed ? "6 6" : undefined} />
       ))}
+      {goal !== undefined && (
+        <g>
+          <line x1={left} x2={W - R} y1={y(goal)} y2={y(goal)} stroke={MINT} strokeWidth={2} />
+          <text x={W - R - 6} y={y(goal) - 8} textAnchor="end" fill={MINT} fontSize={12} stroke={BG} strokeWidth={5} paintOrder="stroke">objectif : sous {fr(goal, 2)}</text>
+        </g>
+      )}
     </svg>
   );
 }

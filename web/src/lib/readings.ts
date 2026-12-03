@@ -84,6 +84,15 @@ export function forestReading(size: number, test: number, alone: number): string
   return "La forêt ne fait pas mieux qu’un arbre seul en moyenne.";
 }
 
+export function walkReading(taken: number, b: number, eta: number): string {
+  if (Math.abs(b - TARGET) < 0.01) return "Presque arrivé : la pente est quasi nulle, les pas deviennent minuscules.";
+  const slope = 2 * (b - TARGET);
+  const ahead = `${fr(Math.abs(eta * slope), 2)} vers la ${slope < 0 ? "droite" : "gauche"}`;
+  return taken === 0
+    ? `Au départ, la pente vaut ${fr(slope, 2)} : le premier pas avancera de ${ahead}.`
+    : `La pente vaut ${fr(slope, 2)} : le prochain pas avance de ${ahead}.`;
+}
+
 export function parabolaReading(b: number, factor: number): string {
   if (Math.abs(factor) > 1 + 1e-9) return "Pas trop grand : chaque saut retombe de plus en plus loin du minimum.";
   if (Math.abs(factor) >= 1 - 1e-9) return "Le pas saute d’un côté à l’autre sans jamais se rapprocher.";
