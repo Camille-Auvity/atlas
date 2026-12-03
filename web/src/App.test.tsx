@@ -21,13 +21,16 @@ describe("App routing", () => {
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Forêt aléatoire"]);
   });
 
-  test("the top bar leads to the three penalty fiches", async () => {
+  test("the top bar opens a theme, then its sibling fiches", async () => {
     open("/");
     const nav = screen.getByRole("navigation", { name: /navigation principale/i });
     const user = userEvent.setup();
-    await user.click(within(nav).getByRole("link", { name: "LASSO" }));
+    await user.click(within(nav).getByRole("link", { name: "Pénalisation" }));
+    const siblings = await screen.findByRole("navigation", { name: /fiches du thème/i });
+    await user.click(within(siblings).getByRole("link", { name: /lasso/i }));
     expect(await screen.findByRole("heading", { level: 1, name: /lasso/i })).toBeInTheDocument();
-    await user.click(within(nav).getByRole("link", { name: "Elastic Net" }));
+    expect(within(nav).getByRole("link", { name: "Pénalisation" })).toHaveAttribute("aria-current");
+    await user.click(within(screen.getByRole("navigation", { name: /fiches du thème/i })).getByRole("link", { name: /elastic net/i }));
     expect(await screen.findByRole("heading", { level: 1, name: /elastic net/i })).toBeInTheDocument();
     expect(screen.getByRole("slider", { name: /part l1/i })).toBeInTheDocument();
   });

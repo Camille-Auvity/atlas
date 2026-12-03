@@ -4,7 +4,6 @@ const CONFIG: LabConfig = {
   kind: "elastic",
   name: "Elastic Net",
   title: "Elastic Net",
-  level: "Avancé",
   lead: "Elastic Net mélange les deux factures. La part L1 sélectionne, la part L2 stabilise.",
   geometryTitle: "Pourquoi des coins arrondis ?",
   geometryText: "Vue réduite à deux variables (x et x³). Faites glisser α : la zone autorisée passe du cercle au losange.",

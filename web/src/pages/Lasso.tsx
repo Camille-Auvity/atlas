@@ -4,7 +4,6 @@ const CONFIG: LabConfig = {
   kind: "lasso",
   name: "LASSO",
   title: "LASSO (L1)",
-  level: "Intermédiaire",
   lead: "LASSO fait payer la somme des valeurs absolues. Certains coefficients tombent exactement à zéro : le modèle choisit ses variables.",
   geometryTitle: "Pourquoi un losange ?",
   geometryText: "Vue réduite à deux variables (x et x³). La zone autorisée a des coins posés sur les axes. Montez λ jusqu'à ce que le contact tombe sur l'un d'eux.",

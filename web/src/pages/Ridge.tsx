@@ -4,7 +4,6 @@ const CONFIG: LabConfig = {
   kind: "ridge",
   name: "Ridge",
   title: "Régression Ridge (L2)",
-  level: "Intermédiaire",
   lead: "Ridge fait payer au modèle la taille de ses coefficients. Il accepte un peu de biais pour calmer une courbe qui s'agite.",
   geometryTitle: "Pourquoi un cercle ?",
   geometryText: "Vue réduite à deux variables (x et x³). Ridge s'arrête là où une ellipse d'erreur touche le cercle.",

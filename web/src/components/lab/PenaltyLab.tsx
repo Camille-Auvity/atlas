@@ -9,6 +9,7 @@ import { svgPoint } from "../../lib/svg";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { CurveChart, GeometryChart, PathChart } from "./charts";
 import { HandCalculation, LiveFormula, type Kind } from "./explain";
+import { LabHead } from "./LabHead";
 import { PlayBar } from "./PlayBar";
 import { CURVE_LEGEND, dataX, dataY, nearestPoint, pathPosition, SERIES, symlog } from "./view";
 
@@ -22,7 +23,6 @@ export type LabConfig = {
   kind: Kind;
   name: string;
   title: string;
-  level: string;
   lead: string;
   geometryTitle: string;
   geometryText: string;
@@ -38,7 +38,7 @@ const keptPowers = (w: number[]) => {
   return kept.length ? kept.map((k) => (k === 1 ? "x" : `x^${k}`)).join(", ") : "aucune";
 };
 
-export function PenaltyLab({ kind, name, title, level, lead, geometryTitle, geometryText, idea, exponents, start }: LabConfig): JSX.Element {
+export function PenaltyLab({ kind, name, title, lead, geometryTitle, geometryText, idea, exponents, start }: LabConfig): JSX.Element {
   useDocumentTitle(`Atlas — ${title}`);
 
   const [seed, setSeed] = useState(SEED);
@@ -219,12 +219,7 @@ export function PenaltyLab({ kind, name, title, level, lead, geometryTitle, geom
 
   return (
     <>
-      <div className="fiche-head">
-        <p className="crumbs"><Link to="/">Les fiches</Link> / Pénalisation</p>
-        <h1>{title}</h1>
-        <div className="tags"><span className="tag" style={{ borderColor: "var(--coral)", color: "var(--coral)" }}>Pénalisation</span><span className="tag level">{level}</span></div>
-        <p className="lead">{lead}</p>
-      </div>
+      <LabHead to={`/${kind === "elastic" ? "elastic-net" : kind}`} title={title} lead={lead} />
 
       <div className="lab">
         <section className="stage panel" aria-label="Graphique">

@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 
 const Home = lazy(() => import("./pages/Home"));
+const TrainTest = lazy(() => import("./pages/TrainTest"));
+const BiasVariance = lazy(() => import("./pages/BiasVariance"));
+const CrossValidation = lazy(() => import("./pages/CrossValidation"));
 const Ridge = lazy(() => import("./pages/Ridge"));
 const Lasso = lazy(() => import("./pages/Lasso"));
 const ElasticNet = lazy(() => import("./pages/ElasticNet"));
@@ -19,6 +22,9 @@ export function App() {
       <Suspense fallback={<p>Chargement…</p>}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/train-test" element={<TrainTest />} />
+          <Route path="/biais-variance" element={<BiasVariance />} />
+          <Route path="/validation-croisee" element={<CrossValidation />} />
           <Route path="/ridge" element={<Ridge />} />
           <Route path="/lasso" element={<Lasso />} />
           <Route path="/elastic-net" element={<ElasticNet />} />

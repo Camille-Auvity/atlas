@@ -31,3 +31,9 @@ export const nearestPoint = (points: Point[], px: number, py: number): number =>
 
 export const join = (points: [number, number][]) => points.map((p) => p.join(",")).join(" ");
 export const symlog = (v: number) => Math.sign(v) * Math.log10(1 + Math.abs(v));
+
+const XS = Array.from({ length: 241 }, (_, i) => -1.08 + (2.16 * i) / 240);
+
+/** A function drawn across the plot, held within reach of the visible area. */
+export const curve = (f: (x: number) => number): string =>
+  join(XS.map((x) => [cx(x), Math.max(-999, Math.min(999, cy(f(x))))]));

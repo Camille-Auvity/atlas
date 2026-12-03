@@ -29,11 +29,11 @@ export const THEMES = Object.keys(THEME_COLORS) as Theme[];
 export const LEVELS: Level[] = ["Débutant", "Intermédiaire", "Avancé"];
 
 export const FICHES: Fiche[] = [
-  { name: "Train / test", theme: "Fondations", level: "Débutant", thumb: "split", status: "classique", to: "/pipeline",
+  { name: "Train / test", theme: "Fondations", level: "Débutant", thumb: "split", status: "nouvelle", to: "/train-test",
     blurb: "Garder des données de côté pour mesurer la vraie performance." },
-  { name: "Biais et variance", theme: "Fondations", level: "Débutant", thumb: "ushape", status: "classique", to: "/pipeline",
+  { name: "Biais et variance", theme: "Fondations", level: "Débutant", thumb: "ushape", status: "nouvelle", to: "/biais-variance",
     blurb: "Voir l'erreur de test remonter quand le modèle se complique." },
-  { name: "Validation croisée", theme: "Fondations", level: "Intermédiaire", thumb: "folds", status: "bientot",
+  { name: "Validation croisée", theme: "Fondations", level: "Intermédiaire", thumb: "folds", status: "nouvelle", to: "/validation-croisee",
     blurb: "Faire tourner le bloc de validation pour une estimation stable." },
   { name: "Régression linéaire", theme: "Régression", level: "Débutant", thumb: "line", status: "classique", to: "/regression",
     blurb: "Tracer la droite qui minimise les erreurs au carré." },

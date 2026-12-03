@@ -1,44 +1,21 @@
-import { useMemo, type JSX, type PointerEvent, type MouseEvent } from "react";
+import { useMemo, type JSX } from "react";
 import {
   ballBoundary, design, fit, fitRidge, penaltyValue, POWERS, predict, truth,
   type Design, type Method, type Point,
 } from "../../lib/demos/penalized";
-import { AMBER, BG, CORAL, cx, cy, INNER_H, INNER_W, join, LINE, MINT, MUTED, SERIES, SKY, symlog, TEXT, tx, VIEW } from "./view";
-
-type SvgHandlers = {
-  onPointerDown: (e: PointerEvent<SVGSVGElement>) => void;
-  onPointerMove: (e: PointerEvent<SVGSVGElement>) => void;
-  onPointerUp: () => void;
-  onDoubleClick: (e: MouseEvent<SVGSVGElement>) => void;
-};
+import { AMBER, BG, CORAL, cx, cy, INNER_H, join, LINE, MINT, MUTED, SERIES, SKY, symlog, TEXT, tx, VIEW, curve } from "./view";
+import { Plot, type SvgHandlers } from "./Plot";
 
 export function CurveChart({ train, test, model, weights, label, handlers }: {
   train: Point[]; test: Point[]; model: Design; weights: number[]; label: string; handlers: SvgHandlers;
 }): JSX.Element {
-  const xs = Array.from({ length: 241 }, (_, i) => -1.08 + (2.16 * i) / 240);
   return (
-    <svg className="viz draggable" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={label}
-      {...handlers} onPointerCancel={handlers.onPointerUp}>
-      <defs>
-        <clipPath id="plot-area"><rect x={VIEW.l} y={VIEW.t} width={INNER_W} height={INNER_H} /></clipPath>
-      </defs>
-      {[-2, -1, 0, 1, 2].map((y) => (
-        <g key={y}>
-          <line x1={VIEW.l} y1={cy(y)} x2={VIEW.w - VIEW.r} y2={cy(y)} stroke={LINE} />
-          <text x={VIEW.l - 8} y={cy(y) + 4} fill={MUTED} fontSize={12} textAnchor="end">{y}</text>
-        </g>
-      ))}
-      {[-1, -0.5, 0, 0.5, 1].map((x) => (
-        <text key={x} x={cx(x)} y={VIEW.h - 12} fill={MUTED} fontSize={12} textAnchor="middle">{String(x).replace(".", ",")}</text>
-      ))}
-      <g clipPath="url(#plot-area)">
-        {test.map((p, i) => <circle key={i} cx={cx(p.x)} cy={cy(p.y)} r={2.6} fill={AMBER} opacity={0.55} />)}
-        <polyline points={join(xs.map((x) => [cx(x), cy(truth(x))]))} fill="none" stroke={MINT} strokeWidth={2} strokeDasharray="6 6" opacity={0.8} />
-        <polyline points={join(xs.map((x) => [cx(x), Math.max(-999, Math.min(999, cy(predict(model, weights, x))))]))}
-          fill="none" stroke={CORAL} strokeWidth={3.5} strokeLinejoin="round" />
-        {train.map((p, i) => <circle key={i} cx={cx(p.x)} cy={cy(p.y)} r={7} fill={SKY} stroke={BG} strokeWidth={2} cursor="grab" />)}
-      </g>
-    </svg>
+    <Plot label={label} handlers={handlers}>
+      {test.map((p, i) => <circle key={i} cx={cx(p.x)} cy={cy(p.y)} r={2.6} fill={AMBER} opacity={0.55} />)}
+      <polyline points={curve(truth)} fill="none" stroke={MINT} strokeWidth={2} strokeDasharray="6 6" opacity={0.8} />
+      <polyline points={curve((x) => predict(model, weights, x))} fill="none" stroke={CORAL} strokeWidth={3.5} strokeLinejoin="round" />
+      {train.map((p, i) => <circle key={i} cx={cx(p.x)} cy={cy(p.y)} r={7} fill={SKY} stroke={BG} strokeWidth={2} cursor="grab" />)}
+    </Plot>
   );
 }
 

@@ -1,18 +1,9 @@
-import type { CSSProperties, JSX, ReactNode } from "react";
+import type { JSX } from "react";
 import { softThreshold } from "../../lib/demos/penalized";
 import { fr } from "../../lib/format";
+import { Term } from "./Term";
 
 export type Kind = "ridge" | "lasso" | "elastic";
-
-function Term({ expr, name, value, color }: { expr: ReactNode; name: string; value: string; color: string }) {
-  return (
-    <span className="term" style={{ "--c": color } as CSSProperties}>
-      <span className="expr">{expr}</span>
-      <small>{name}</small>
-      <b>{value}</b>
-    </span>
-  );
-}
 
 const squaredResiduals = <>Σ (y<sub>i</sub> − ŷ<sub>i</sub>)<sup>2</sup></>;
 

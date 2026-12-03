@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { FICHES } from "../lib/catalog";
 
 /**
  * `BrowserRouter` (react-router 6) never restores or resets scroll position
@@ -13,15 +14,15 @@ function useScrollToTopOnNavigate(): void {
   }, [pathname]);
 }
 
-const LINKS = [
-  { to: "/", label: "Toutes les fiches" },
-  { to: "/ridge", label: "Ridge" },
-  { to: "/lasso", label: "LASSO" },
-  { to: "/elastic-net", label: "Elastic Net" },
-];
+/** One entry per rebuilt theme; it stays lit on every fiche of that theme. */
+const THEME_LINKS = (["Fondations", "Pénalisation"] as const).map((theme) => ({
+  theme,
+  routes: FICHES.flatMap((f) => (f.status === "nouvelle" && f.theme === theme ? [f.to] : [])),
+}));
 
 export function Layout({ children }: { children: ReactNode }) {
   useScrollToTopOnNavigate();
+  const { pathname } = useLocation();
 
   return (
     <>
@@ -31,8 +32,9 @@ export function Layout({ children }: { children: ReactNode }) {
           Atlas
         </Link>
         <nav aria-label="Navigation principale">
-          {LINKS.map((link) => (
-            <NavLink key={link.to} to={link.to} end>{link.label}</NavLink>
+          <NavLink to="/" end>Toutes les fiches</NavLink>
+          {THEME_LINKS.map(({ theme, routes }) => (
+            <Link key={theme} to={routes[0]} aria-current={routes.includes(pathname) ? "true" : undefined}>{theme}</Link>
           ))}
         </nav>
       </header>
