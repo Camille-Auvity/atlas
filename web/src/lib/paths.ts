@@ -1,0 +1,16 @@
+/**
+ * Every page of the app besides the home page. App.tsx must give each one a component, and the build writes
+ * one HTML file for each, so that GitHub Pages answers its direct link with a 200 instead of a 404.
+ */
+export const PAGE_PATHS = [
+  "/train-test", "/biais-variance", "/validation-croisee",
+  "/regression-lineaire", "/regression-logistique",
+  "/ridge", "/lasso", "/elastic-net",
+  "/arbre-de-decision", "/foret-aleatoire",
+  "/descente-de-gradient", "/reseau-de-neurones",
+  "/acp", "/k-means", "/detection-de-regimes",
+  // Earlier pages, still reachable by their address.
+  "/pipeline", "/regression", "/ridge-lasso", "/arbres", "/gradient-et-neurones", "/non-supervise",
+] as const;
+
+export type PagePath = (typeof PAGE_PATHS)[number];
