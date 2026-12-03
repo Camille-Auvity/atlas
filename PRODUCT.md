@@ -47,7 +47,7 @@ Distinct from Camille's other public project, Argus (a quant pricing/risk platfo
 ## Brand Commitments
 
 - Project name: **Atlas** — a collection of maps, chosen because an ML model is literally a function that "maps" inputs to an output; deliberately named in the same spirit as Argus ("the hundred eyes," watching markets continuously) but for a different purpose.
-- Mark: a ringed globe split by a decision boundary, drawn in flat discs, with "ATLAS" in spaced capitals (`web/src/components/Logo.tsx`, `web/public/favicon.svg`). Camille asked (December 2026) for a logo and a left menu in the same family as Argus.
+- Mark: the contour lines of a map closing in on a summit (also a loss surface and its optimum), drawn in flat discs, with "ATLAS" in spaced capitals (`web/src/components/Logo.tsx`, `web/public/favicon.svg`). Camille asked (December 2026) for a logo and a left menu in the same family as Argus.
 - Still its own product: Argus's eye motif and color system are not copied; Atlas keeps its dark teal palette. Camille likes the current theme and wants to explore other art directions later (see `A-FAIRE.md`).
 
 ## Evidence on Hand
