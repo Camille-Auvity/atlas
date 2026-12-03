@@ -19,7 +19,7 @@ const inThemeOf = (element: Element, option: PathChartOption) => {
 /** The appearance painted on the page, so that the canvas is redrawn when it changes. */
 function watchAppearance(changed: () => void) {
   const observer = new MutationObserver(changed);
-  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  observer.observe(document.documentElement, { attributeFilter: ["data-theme", "data-palette"] });
   return () => observer.disconnect();
 }
 

@@ -6,6 +6,9 @@
 - [x] Étendre aux 14 autres fiches ce que la fiche k-means a reçu : réglages posés en mots simples, carte de résultat avec une phrase tirée du calcul. Les phrases sont réunies dans `web/src/lib/readings.ts`.
 - [x] Police ronde Figtree des maquettes : ajoutée au site (Public Sans reste en secours).
 - [ ] **Quand l'ensemble convient : ajouter d'autres éléments et d'autres fiches.**
+- [x] Menu de thèmes caché, comme dans Argus (taper « atlas », ou trois clics sur le logo). Cinq thèmes de couleur, chacun en sombre et en clair.
+- [ ] S'éloigner du site d'inspiration et affirmer notre identité, à commencer par les cartes qui présentent les fiches.
+- [ ] Réorganiser l'intérieur des fiches : le cours à part, la manipulation en sous-parties, « Casse le modèle » à son propre moment.
 
 ## Pistes repérées en cours de route (à valider)
 
@@ -14,3 +17,34 @@
 - [ ] Rendre les tableaux lisibles sur téléphone sans défilement horizontal.
 - [ ] Décider du sort des six anciennes pages, accessibles seulement par leur adresse.
 - [ ] Mettre à jour `DESIGN.md`, qui décrit encore un ancien design.
+
+## Méthodes à ajouter plus tard
+
+Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlvisualization.com/visualizations), relevé le 3 décembre 2026. Atlas en couvre déjà 17 avec une fiche, 9 en partie, et il en manque 22.
+
+### Priorité : au programme du cours
+
+- [ ] Courbe ROC et AUC (cours, session 5)
+- [ ] Précision, rappel et F1
+- [ ] Autoencodeurs (cours, session 6 ; absents du site d'inspiration)
+
+### Absents d'Atlas
+
+- [ ] Boosting : AdaBoost, gradient boosting (et XGBoost)
+- [ ] Classification : k plus proches voisins, Bayes naïf, machine à vecteurs de support, astuce du noyau, softmax et plusieurs classes
+- [ ] Non supervisé : classification hiérarchique, DBSCAN, t-SNE, UMAP
+- [ ] Réseaux : perceptron, un neurone seul, propagation avant, convolution, réseaux convolutifs
+- [ ] Texte : plongements de mots, attention et transformers
+- [ ] Bases : qu'est-ce qu'un modèle, encodage des variables catégorielles
+
+### Abordés en partie, à développer
+
+- [ ] Optimiseurs : comparer SGD, momentum et Adam
+- [ ] Fonctions de perte
+- [ ] Bagging (aujourd'hui dans la forêt aléatoire)
+- [ ] Matrice de confusion (aujourd'hui dans la régression logistique)
+- [ ] Mise à l'échelle des variables
+- [ ] Frontières de décision, en comparant les modèles
+- [ ] Mélanges gaussiens et algorithme EM (amorcés dans la détection de régimes)
+- [ ] Fonctions d'activation
+- [ ] Rétropropagation, pas à pas

@@ -2,30 +2,47 @@ import { useLayoutEffect, useState } from "react";
 
 export type Appearance = "dark" | "light";
 
-/** index.html reads the same key before the app loads, so that a saved choice is painted at once. */
-const KEY = "atlas-theme";
+/** The colour themes of the hidden menu. src/index.css paints each one in both appearances. */
+export const PALETTES = [
+  { value: "lagon", name: "Lagon", swatch: ["#06161a", "#163640", "#ff8a6b"] },
+  { value: "abysse", name: "Abysse", swatch: ["#080d1f", "#1b274b", "#ffd166"] },
+  { value: "sienne", name: "Sienne", swatch: ["#17100b", "#35261b", "#f2a65a"] },
+  { value: "graphite", name: "Graphite", swatch: ["#0e0f11", "#26292e", "#c8f169"] },
+  { value: "prune", name: "Prune", swatch: ["#150b1b", "#331f45", "#f59ac9"] },
+] as const;
+export type Palette = (typeof PALETTES)[number]["value"];
 
-function saved(): Appearance {
-  try {
-    return localStorage.getItem(KEY) === "light" ? "light" : "dark";
-  } catch {
-    return "dark"; // storage refused: the site still works, it only forgets
-  }
-}
-
-/** Dark or light, as the visitor last chose it; dark until they choose. */
-export function useAppearance(): [Appearance, (next: Appearance) => void] {
-  const [appearance, setAppearance] = useState(saved);
-  useLayoutEffect(() => {
-    document.documentElement.dataset.theme = appearance;
-  }, [appearance]);
-  const choose = (next: Appearance) => {
-    setAppearance(next);
+/**
+ * One choice of the visitor, written on <html data-…> and kept for the next visit.
+ * index.html reads the same keys before the app loads, so that a saved choice is painted at once.
+ */
+function useRemembered<T extends string>(key: string, attribute: "theme" | "palette", values: readonly T[]): [T, (next: T) => void] {
+  const [value, setValue] = useState<T>(() => {
     try {
-      localStorage.setItem(KEY, next);
+      return values.find((v) => v === localStorage.getItem(key)) ?? values[0];
+    } catch {
+      return values[0]; // storage refused: the site still works, it only forgets
+    }
+  });
+  useLayoutEffect(() => {
+    document.documentElement.dataset[attribute] = value;
+  }, [attribute, value]);
+  const choose = (next: T) => {
+    setValue(next);
+    try {
+      localStorage.setItem(key, next);
     } catch {
       // storage refused: the choice lasts as long as the page
     }
   };
-  return [appearance, choose];
+  return [value, choose];
 }
+
+const APPEARANCES: readonly Appearance[] = ["dark", "light"];
+const PALETTE_VALUES: readonly Palette[] = PALETTES.map((p) => p.value);
+
+/** Dark or light, as the visitor last chose it; dark until they choose. */
+export const useAppearance = () => useRemembered("atlas-theme", "theme", APPEARANCES);
+
+/** The colour theme; the first of the list until the visitor finds the menu. */
+export const usePalette = () => useRemembered("atlas-palette", "palette", PALETTE_VALUES);

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { FICHES, THEME_COLORS, THEMES, type Theme } from "../lib/catalog";
-import { useAppearance, type Appearance } from "../lib/theme";
+import { useAppearance, usePalette, type Appearance } from "../lib/theme";
 import { Logo } from "./Logo";
+import { useHiddenMenu } from "../lib/useHiddenMenu";
+import { ThemeMenu } from "./ThemeMenu";
 
 /**
  * `BrowserRouter` (react-router 6) never restores or resets scroll position
@@ -37,15 +39,16 @@ function useUnfolded(pathname: string) {
   return { current, isOpen, toggle };
 }
 
-function Brand(): JSX.Element {
+/** The name leads home. The mark beside it keeps a secret: see lib/useHiddenMenu. */
+function Brand({ onMark }: { onMark: () => void }): JSX.Element {
   return (
-    <Link to="/" className="brand" aria-label="Atlas, accueil">
-      <Logo />
-      <span>
+    <div className="brand">
+      <span className="brand-mark" onClick={onMark}><Logo /></span>
+      <Link to="/" className="brand-name" aria-label="Atlas, accueil">
         <b>ATLAS</b>
         <small>Le machine learning à manipuler</small>
-      </span>
-    </Link>
+      </Link>
+    </div>
   );
 }
 
@@ -68,6 +71,8 @@ export function Layout({ children }: { children: ReactNode }) {
   useScrollToTopOnNavigate();
   const { pathname } = useLocation();
   const { current, isOpen, toggle } = useUnfolded(pathname);
+  const [palette, choosePalette] = usePalette();
+  const secret = useHiddenMenu();
 
   // On a narrow screen the menu is a drawer. It remembers the page it was opened on, so any navigation closes it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
@@ -96,14 +101,14 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="shell">
       <header className="mobilebar" inert={drawer}>
-        <Brand />
+        <Brand onMark={secret.knock} />
         <button ref={button} type="button" className="btn small" aria-expanded={drawer} aria-controls="menu"
           onClick={() => setOpenedOn(drawer ? null : pathname)}>Menu</button>
       </header>
       <nav ref={nav} id="menu" className={drawer ? "sidebar open" : "sidebar"} aria-label="Navigation principale"
         onClick={(e) => { if ((e.target as Element).closest("a")) setOpenedOn(null); }}>
         <div className="sidebar-head">
-          <Brand />
+          <Brand onMark={secret.knock} />
           <button type="button" className="btn small close" onClick={() => setOpenedOn(null)}>Fermer</button>
         </div>
         <NavLink to="/" end className="side-link">Accueil</NavLink>
@@ -125,6 +130,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </nav>
       {drawer && <div className="scrim" onClick={() => setOpenedOn(null)} />}
       <main className="main" inert={drawer}>{children}</main>
+      {secret.open && <ThemeMenu chosen={palette} choose={choosePalette} close={secret.close} />}
     </div>
   );
 }
