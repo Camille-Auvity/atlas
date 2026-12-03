@@ -11,6 +11,11 @@
         ],
         "createdAt": "2026-12-02T08:48:12.631Z",
         "reason": "False positive: line 443 is a CSS-triangle construction for the range-input thumb marker (0x0 box, transparent left/right borders, solid top border) — no border-radius anywhere on this rule or its selector's ancestors; not an accent border on a rounded card. Verified by reading the rule directly."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "figtree",
+        "createdAt": "2026-12-03T18:43:36.917Z"
       }
     ]
   }
