@@ -2,9 +2,9 @@ import { useId, useRef, type JSX, type PointerEvent } from "react";
 import { contour, parabola, TARGET, type Beta, type Design, type Eigen } from "../../lib/demos/descent";
 import { fr } from "../../lib/format";
 import { svgPoint } from "../../lib/svg";
+import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, TEXT } from "./view";
 
-const W = 760;
 const L = 46;
 const R = 16;
 const T = 16;
@@ -121,9 +121,10 @@ export function BowlPlot({ design, axes, trails, onStart }: { design: Design; ax
         {trails.length > 0 && <circle cx={x(trails[0].points[0][0])} cy={y(trails[0].points[0][1])} r={9} fill="none" stroke={TEXT} strokeWidth={2} />}
         <path d={`M${x(c1)} ${y(c2) - 11}l3 8h8l-6.5 5l2.5 8l-7 -5l-7 5l2.5 -8l-6.5 -5h8z`} fill={TEXT} />
       </g>
-      <g stroke={BG} strokeWidth={5} paintOrder="stroke" fontSize={12} textAnchor="end">
-        <text x={W - R - 6} y={T + 14} fill={AMBER}>pointillés ambre : direction la plus raide, λ = {fr(axes.big, 2)}</text>
-        <text x={W - R - 6} y={T + 30} fill={TEXT}>pointillés blancs : direction la plus plate, λ = {fr(axes.small, 2)}</text>
+      {/* On a phone the two notes go to the empty lower corner, away from the path. */}
+      <g stroke={BG} strokeWidth={5} paintOrder="stroke" fontSize={12} textAnchor={isNarrow() ? "start" : "end"}>
+        <text x={isNarrow() ? L + 6 : W - R - 6} y={isNarrow() ? H - B - 24 : T + 14} fill={AMBER}>{isNarrow() ? "ambre :" : "pointillés ambre : direction"} la plus raide, λ = {fr(axes.big, 2)}</text>
+        <text x={isNarrow() ? L + 6 : W - R - 6} y={isNarrow() ? H - B - 8 : T + 30} fill={TEXT}>{isNarrow() ? "blanc :" : "pointillés blancs : direction"} la plus plate, λ = {fr(axes.small, 2)}</text>
       </g>
     </svg>
   );

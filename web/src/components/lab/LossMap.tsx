@@ -2,9 +2,9 @@ import { useRef, type JSX, type PointerEvent } from "react";
 import { fitLine, lineLoss, lossEllipse, type Line } from "../../lib/demos/linear";
 import type { Point } from "../../lib/demos/penalized";
 import { svgPoint } from "../../lib/svg";
+import { chartWidth as W } from "./frame";
 import { BG, CORAL, join, LINE, MINT, MUTED, TEXT } from "./view";
 
-const W = 760;
 const H = 430;
 const L = 46;
 const R = 16;

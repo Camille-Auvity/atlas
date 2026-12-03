@@ -1,8 +1,8 @@
 import type { JSX, PointerEvent } from "react";
 import { svgPoint } from "../../lib/svg";
-import { AMBER, join, LINE, MUTED, TEXT } from "./view";
+import { chartWidth as W, isNarrow } from "./frame";
+import { AMBER, join, LINE, MUTED, noteStart, TEXT } from "./view";
 
-const W = 760;
 const H = 320;
 const L = 62;
 const R = 18;
@@ -29,8 +29,9 @@ export function Curves({ xs, lines, selected, xName, label, format, zero = true,
   const x = (v: number) => L + 8 + ((v - first) / (last - first || 1)) * (W - L - R - 16);
   const y = (v: number) => T + ((high - v) / (high - low)) * (H - T - B);
   const ticks = Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => Number((low + i * step).toFixed(6)));
-  // Long integer ranges are labelled in round numbers.
-  const labelled = xs.length <= 20 ? xs : xs.filter((v) => v === first || v % (Math.ceil(last / 100) * 10) === 0);
+  // Long integer ranges are labelled in round numbers; short ones skip labels that would touch.
+  const every = Math.ceil((22 * (xs.length - 1)) / (W - L - R - 16)) || 1;
+  const labelled = xs.length <= 20 ? xs.filter((_, i) => i % every === 0) : xs.filter((v) => v === first || v % (Math.ceil(last / 100) * (isNarrow() ? 20 : 10)) === 0);
 
   const pick = (event: PointerEvent<SVGSVGElement>) => {
     const [px] = svgPoint(event.currentTarget, event);
@@ -49,15 +50,12 @@ export function Curves({ xs, lines, selected, xName, label, format, zero = true,
       {!Number.isInteger(first) && [0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={x(v)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{String(v).replace(".", ",")}</text>)}
       <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{xName}</text>
       {selected !== undefined && <line x1={x(selected)} x2={x(selected)} y1={T} y2={H - B} stroke={TEXT} strokeWidth={2} strokeDasharray="4 5" />}
-      {marks.map((m, i) => {
-        const flip = x(m.x) > W / 2;
-        return (
-          <g key={m.text}>
-            <line x1={x(m.x)} x2={x(m.x)} y1={T + 6 + i * 16} y2={H - B} stroke={AMBER} strokeDasharray="2 4" />
-            <text x={x(m.x)} y={T + 10 + i * 16} fill={AMBER} fontSize={12} textAnchor={flip ? "end" : "start"} dx={flip ? -6 : 6}>{m.text}</text>
-          </g>
-        );
-      })}
+      {marks.map((m, i) => (
+        <g key={m.text}>
+          <line x1={x(m.x)} x2={x(m.x)} y1={T + 6 + i * 16} y2={H - B} stroke={AMBER} strokeDasharray="2 4" />
+          <text x={noteStart(m.text, x(m.x), L, W - R)} y={T + 10 + i * 16} fill={AMBER} fontSize={12}>{m.text}</text>
+        </g>
+      ))}
       {lines.map((l) => (
         <g key={l.name}>
           {l.whiskers?.map((w, i) => <line key={i} x1={x(xs[i])} x2={x(xs[i])} y1={y(l.values[i] + w)} y2={y(l.values[i] - w)} stroke={l.color} strokeWidth={2} opacity={0.6} />)}

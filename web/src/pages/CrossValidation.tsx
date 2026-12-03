@@ -191,7 +191,7 @@ export default function CrossValidation(): JSX.Element {
             <>
               <SemiLog degrees={DEGREES} selected={degree} label="Erreur de validation croisée selon le degré" onSelect={(d) => set({ degree: d })}
                 marks={choice.best === choice.simplest
-                  ? [{ degree: choice.best, text: "minimum, retenu aussi par la règle 1 e.t." }]
+                  ? [{ degree: choice.best, text: "minimum et règle 1 e.t." }]
                   : [{ degree: choice.best, text: "minimum" }, { degree: choice.simplest, text: "règle d'une erreur type" }]}
                 series={[
                   { name: "validation croisée", color: CORAL, values: byDegree.map((r) => r.mean), whiskers: byDegree.map((r) => r.se) },

@@ -1,8 +1,8 @@
 import type { JSX, PointerEvent } from "react";
 import { svgPoint } from "../../lib/svg";
-import { AMBER, join, LINE, MUTED, TEXT } from "./view";
+import { chartWidth as W } from "./frame";
+import { AMBER, join, LINE, MUTED, noteStart, TEXT } from "./view";
 
-const W = 760;
 const H = 430;
 const L = 62;
 const R = 18;
@@ -54,15 +54,12 @@ export function SemiLog({ degrees, series, selected, marks = [], label, onSelect
           {!s.dashed && degrees.map((d, i) => Number.isFinite(s.values[i]) && <circle key={d} cx={x(d)} cy={y(s.values[i])} r={d === selected ? 6 : 3.5} fill={s.color} />)}
         </g>
       ))}
-      {marks.map((m, i) => {
-        const left = m.degree > degrees.length / 2;
-        return (
-          <g key={m.text}>
-            <line x1={x(m.degree)} y1={T + 8 + i * 16} x2={x(m.degree)} y2={H - B} stroke={AMBER} strokeDasharray="2 4" />
-            <text x={x(m.degree)} y={T + 12 + i * 16} fill={AMBER} fontSize={12} textAnchor={left ? "end" : "start"} dx={left ? -6 : 6}>{m.text}</text>
-          </g>
-        );
-      })}
+      {marks.map((m, i) => (
+        <g key={m.text}>
+          <line x1={x(m.degree)} y1={T + 8 + i * 16} x2={x(m.degree)} y2={H - B} stroke={AMBER} strokeDasharray="2 4" />
+          <text x={noteStart(m.text, x(m.degree), L, W - R)} y={T + 12 + i * 16} fill={AMBER} fontSize={12}>{m.text}</text>
+        </g>
+      ))}
     </svg>
   );
 }

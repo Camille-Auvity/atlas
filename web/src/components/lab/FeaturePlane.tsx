@@ -1,6 +1,7 @@
 import { useId, type JSX, type ReactNode } from "react";
 import type { Row } from "../../lib/demos/cart";
-import { FB, FH, FL, FR, FT, FW, fx, fy } from "./featureView";
+import { FB, fh, FL, FR, FT, FW, fx, fy } from "./featureView";
+import { isNarrow } from "./frame";
 import type { SvgHandlers } from "./Plot";
 import { AMBER, BG, LINE, MUTED, SKY, TEXT } from "./view";
 
@@ -15,6 +16,9 @@ export function FeaturePlane({ label, rows, background, children, handlers, draw
   bare?: boolean;
 }): JSX.Element {
   const clip = useId();
+  const FH = fh();
+  // A phone frame magnifies the marks by itself; the small side-by-side maps of a wide screen need help.
+  const scale = isNarrow() ? 0.75 : bare ? 1.4 : 1;
   return (
     <svg className={handlers ? "viz draggable" : "viz"} viewBox={bare ? `${FL} ${FT} ${FW - FL - FR} ${FH - FT - FB}` : `0 0 ${FW} ${FH}`} role="img" aria-label={label}
       {...handlers} onPointerCancel={handlers?.onPointerUp}>
@@ -34,7 +38,7 @@ export function FeaturePlane({ label, rows, background, children, handlers, draw
           const x = fx(r.x[0]);
           const y = fy(r.x[1]);
           const times = drawn?.[i];
-          const size = (bare ? 1.4 : 1) * (times === undefined ? 6 : times === 0 ? 5 : 3 + 2 * Math.min(times, 4));
+          const size = scale * (times === undefined ? 6 : times === 0 ? 5 : 3 + 2 * Math.min(times, 4));
           const color = r.y === 1 ? AMBER : SKY;
           const paint = times === 0 ? { fill: "none", stroke: color, strokeWidth: 1.5, opacity: 0.75 } : { fill: color, stroke: BG, strokeWidth: 1.5 };
           return (

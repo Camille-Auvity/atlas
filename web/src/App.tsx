@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import { useChartWidth } from "./components/lab/frame";
 import { Layout } from "./components/Layout";
 
 const Home = lazy(() => import("./pages/Home"));
@@ -26,6 +27,7 @@ const GradientDescent = lazy(() => import("./pages/GradientDescent"));
 const Unsupervised = lazy(() => import("./pages/Unsupervised"));
 
 export function App() {
+  useChartWidth();
   return (
     <Layout>
       <Suspense fallback={<p>Chargement…</p>}>

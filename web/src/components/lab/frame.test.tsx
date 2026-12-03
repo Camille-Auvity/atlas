@@ -1,0 +1,56 @@
+import { act, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import App from "../../App";
+import { chartWidth } from "./frame";
+import { cx, dataX, VIEW } from "./view";
+
+/** A screen whose width can cross the phone breakpoint during a test. */
+function screenOf(narrow: boolean) {
+  const listeners = new Set<() => void>();
+  const list = {
+    matches: narrow,
+    addEventListener: (_: string, f: () => void) => listeners.add(f),
+    removeEventListener: (_: string, f: () => void) => listeners.delete(f),
+  };
+  vi.stubGlobal("matchMedia", () => list);
+  vi.stubGlobal("scrollTo", () => {}); // The app scrolls to the top on navigation; jsdom only complains about it.
+  return (next: boolean) => act(() => { list.matches = next; listeners.forEach((f) => f()); });
+}
+
+// The tree diagram is the exception: it keeps its wide frame and scrolls sideways.
+const widths = () => [...document.querySelectorAll("svg.viz")].filter((svg) => !svg.closest(".tree-scroll"))
+  .map((svg) => Number(svg.getAttribute("viewBox")!.split(" ")[2]));
+const open = async (route: string) => {
+  render(<MemoryRouter initialEntries={[route]}><App /></MemoryRouter>);
+  await screen.findByRole("heading", { level: 1 }, { timeout: 20000 });
+};
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("charts on a phone", () => {
+  test.each([
+    "/train-test", "/biais-variance", "/validation-croisee", "/regression-lineaire", "/regression-logistique",
+    "/arbre-de-decision", "/foret-aleatoire", "/ridge", "/lasso", "/elastic-net",
+    "/descente-de-gradient", "/reseau-de-neurones", "/acp", "/k-means", "/detection-de-regimes",
+  ])("%s is drawn on a narrow frame", async (route) => {
+    screenOf(true);
+    await open(route);
+    const drawn = widths();
+    expect(drawn.length).toBeGreaterThan(0);
+    // "At most": map crops keep only the inside of the frame.
+    expect(drawn.filter((w) => w > 360)).toEqual([]);
+  }, 30000);
+
+  test("turning the phone redraws the charts, and pointer positions follow", async () => {
+    const turn = screenOf(true);
+    await open("/acp");
+    expect(Math.max(...widths())).toBe(360);
+    expect(dataX(cx(0.5))).toBeCloseTo(0.5);
+    expect(cx(1.08)).toBe(360 - VIEW.r);
+    turn(false);
+    expect(Math.max(...widths())).toBe(760);
+    expect(chartWidth).toBe(760);
+    expect(cx(1.08)).toBe(760 - VIEW.r);
+  }, 30000);
+});

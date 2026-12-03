@@ -261,7 +261,7 @@ export default function DecisionTree(): JSX.Element {
               <Curves xs={DEPTHS} selected={Math.min(depth, 10)} xName="profondeur maximale" label="Erreur selon la profondeur" format={(v) => percent(v, 0)}
                 onSelect={(d) => set({ depth: d, alpha: 0 })}
                 marks={choice.best === choice.simplest
-                  ? [{ x: choice.best, text: "minimum, retenu aussi par la règle 1 e.t." }]
+                  ? [{ x: choice.best, text: "minimum et règle 1 e.t." }]
                   : [{ x: choice.best, text: "minimum" }, { x: choice.simplest, text: "règle d'une erreur type" }]}
                 lines={[
                   { name: "cv", color: CORAL, values: byDepth.map((r) => r.mean), whiskers: byDepth.map((r) => r.se), dots: true },

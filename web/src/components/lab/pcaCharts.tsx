@@ -2,9 +2,9 @@ import { useId, useRef, type JSX, type MouseEvent, type PointerEvent } from "rea
 import type { Point2 } from "../../lib/demos/pca";
 import { fr } from "../../lib/format";
 import { svgPoint } from "../../lib/svg";
+import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, LOADING_COLORS, MINT, MUTED, SKY, TEXT } from "./view";
 
-const W = 760;
 const L = 52;
 const R = 16;
 const T = 16;
@@ -32,7 +32,8 @@ export function CloudPlot({ points, mean, angle, first, reach, names, onTurn, on
   reach: number; names: [string, string];
   onTurn: (degrees: number) => void; onMove: (index: number, x: number, y: number) => void; onToggle: (index: number, x: number, y: number) => void;
 }): JSX.Element {
-  const H = 430;
+  // On a phone the height stays under the width, so that the horizontal reach is never the smaller one.
+  const H = isNarrow() ? 340 : 430;
   const clip = useId();
   const drag = useRef<number | "turn" | null>(null);
   const unit = (H - T - B) / (2 * reach);
@@ -159,7 +160,7 @@ export function ShareBars({ shares, kept, onPick }: { shares: number[]; kept: nu
         <g key={i} onClick={() => onPick(i + 1)}>
           <rect x={L + i * slot} y={T} width={slot} height={H - T - B} fill="transparent" />
           <rect x={L + i * slot + slot * 0.2} y={y(v)} width={slot * 0.6} height={Math.max(1.5, H - B - y(v))} rx={3} fill={i < kept ? CORAL : MUTED} opacity={i < kept ? 1 : 0.45} />
-          <text x={L + (i + 0.5) * slot} y={y(v) - 6} fill={TEXT} fontSize={12} textAnchor="middle">{v >= 0.0005 ? `${fr(v * 100, 1)} %` : ""}</text>
+          <text x={L + (i + 0.5) * slot} y={y(v) - 6} fill={TEXT} fontSize={12} textAnchor="middle">{v >= 0.0005 ? `${fr(v * 100, 1)}${isNarrow() ? "" : " %"}` : ""}</text>
           <text x={L + (i + 0.5) * slot} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{i + 1}</text>
         </g>
       ))}

@@ -2,19 +2,17 @@ import { useRef, type JSX, type MouseEvent, type PointerEvent } from "react";
 import type { Pt } from "../../lib/demos/kmeans";
 import { fr } from "../../lib/format";
 import { svgPoint } from "../../lib/svg";
+import { chartWidth as W, isNarrow } from "./frame";
 import { BG, GROUP_COLORS, join, LINE, MUTED, TEXT } from "./view";
 
-const W = 760;
-const H = 500;
 const P = 14;
+const tall = () => (isNarrow() ? W : 500);
 /** Same scale on both axes, so that borders halfway between centres look it. */
-const UNIT = H - 2 * P;
-const gx = (v: number) => W / 2 + (v - 0.5) * UNIT;
-const gy = (v: number) => H - P - v * UNIT;
+const side = () => tall() - 2 * P;
+const gx = (v: number) => W / 2 + (v - 0.5) * side();
+const gy = (v: number) => tall() - P - v * side();
 const COLS = 62;
 const ROWS = 40;
-const CELL_W = (W - 2 * P) / COLS;
-const CELL_H = (H - 2 * P) / ROWS;
 
 /** Points of the unit square, their groups, the centres and the regions each centre claims. */
 export function GroupPlot({ points, labels, centres, trails, claim, onCentre, onToggle }: {
@@ -24,6 +22,10 @@ export function GroupPlot({ points, labels, centres, trails, claim, onCentre, on
   onCentre: (index: number, x: number, y: number) => void; onToggle: (index: number, x: number, y: number) => void;
 }): JSX.Element {
   const drag = useRef<number | null>(null);
+  const H = tall();
+  const UNIT = side();
+  const CELL_W = (W - 2 * P) / COLS;
+  const CELL_H = (H - 2 * P) / ROWS;
   const read = (event: PointerEvent<SVGSVGElement> | MouseEvent<SVGSVGElement>) => {
     const [px, py] = svgPoint(event.currentTarget, event);
     const clamp = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 1000) / 1000;
@@ -73,7 +75,7 @@ export function IndustryMap({ coords, labels, names, picked, onPick }: {
   const span = (v: number[]) => [Math.min(...v), Math.max(...v)];
   const [x0, x1] = span(xs);
   const [y0, y1] = span(ys);
-  const x = (v: number) => 40 + ((v - x0) / (x1 - x0 || 1)) * (W - 150);
+  const x = (v: number) => 40 + ((v - x0) / (x1 - x0 || 1)) * (W - (isNarrow() ? 70 : 150));
   const y = (v: number) => 24 + ((y1 - v) / (y1 - y0 || 1)) * (height - 74);
   const at = coords.map((c) => [x(c[0]), y(c[1])]);
   // A name goes right of its dot, or left of it, where it covers neither another dot nor a name; the compared pair is always named.
@@ -118,6 +120,8 @@ export function IndustryMap({ coords, labels, names, picked, onPick }: {
 /** The points of the hand calculation on their line, with the two centres. */
 export function NumberLine({ values, labels, centres }: { values: number[]; labels: number[]; centres: number[] }): JSX.Element {
   const x = (v: number) => 30 + (v / 12) * (W - 60);
+  // When the two centres are too close for their names to sit side by side, the second goes under the line.
+  const crowded = Math.abs(x(centres[0]) - x(centres[1])) < 70;
   return (
     <svg className="viz" viewBox={`0 0 ${W} 96`} role="img" aria-label="Les cinq nombres et les deux centres">
       <line x1={x(0)} x2={x(12)} y1={52} y2={52} stroke={LINE} strokeWidth={2} />
@@ -126,7 +130,7 @@ export function NumberLine({ values, labels, centres }: { values: number[]; labe
       {centres.map((c, k) => (
         <g key={k}>
           <path d={`M${x(c)} 42l-8 -14h16z`} fill={GROUP_COLORS[k]} stroke={TEXT} strokeWidth={1.5} />
-          <text x={x(c)} y={18} fill={TEXT} fontSize={12} textAnchor="middle">µ{k + 1} = {fr(c, 2)}</text>
+          <text x={x(c)} y={crowded && k === 1 ? 70 : 18} fill={TEXT} fontSize={12} textAnchor="middle">µ{k + 1} = {fr(c, 2)}</text>
         </g>
       ))}
     </svg>

@@ -1,7 +1,8 @@
 import { SPREAD, type Obs } from "../../lib/demos/logit";
+import { chartWidth as W } from "./frame";
 
 // Scales and hit-testing of the logistic fiche's chart.
-export const W = 760;
+export { W };
 export const H = 430;
 export const L = 46;
 export const R = 16;

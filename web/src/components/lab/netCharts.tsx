@@ -2,9 +2,9 @@ import { useId, useRef, useState, type JSX, type MouseEvent, type PointerEvent }
 import { bends, predict, type Activation, type Net, type Sample } from "../../lib/demos/net";
 import { fr } from "../../lib/format";
 import { svgPoint } from "../../lib/svg";
+import { chartWidth as W } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, SURFACE, TEXT } from "./view";
 
-const W = 760;
 const H = 430;
 const L = 46;
 const R = 16;

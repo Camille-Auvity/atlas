@@ -1,6 +1,6 @@
 import { useId, type JSX, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { Point } from "../../lib/demos/penalized";
-import { cx, cy, INNER_H, INNER_W, LINE, MUTED, VIEW } from "./view";
+import { cx, cy, INNER_H, innerW, LINE, MUTED, VIEW } from "./view";
 
 export type SvgHandlers = {
   onPointerDown?: (e: PointerEvent<SVGSVGElement>) => void;
@@ -22,7 +22,7 @@ export function Plot({ label, handlers, xName, children }: {
     <svg className={handlers ? "viz draggable" : "viz"} viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={label}
       {...handlers} onPointerCancel={handlers?.onPointerUp}>
       <defs>
-        <clipPath id={clip}><rect x={VIEW.l} y={VIEW.t} width={INNER_W} height={INNER_H} /></clipPath>
+        <clipPath id={clip}><rect x={VIEW.l} y={VIEW.t} width={innerW()} height={INNER_H} /></clipPath>
       </defs>
       {[-2, -1, 0, 1, 2].map((y) => (
         <g key={y}>

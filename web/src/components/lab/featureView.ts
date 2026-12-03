@@ -1,18 +1,20 @@
 import type { Row } from "../../lib/demos/cart";
+import { chartWidth as FW, isNarrow } from "./frame";
 import { AMBER, SKY } from "./view";
 
 // Scales of the (x₁, x₂) unit square shared by the tree and forest fiches.
-export const FW = 760;
-export const FH = 480;
+export { FW };
+/** On a phone the frame is nearly as tall as wide, so that the unit square keeps its shape. */
+export const fh = () => (isNarrow() ? 360 : 480);
 export const FL = 46;
 export const FR = 16;
 export const FT = 16;
 export const FB = 40;
 export const fx = (a: number) => FL + a * (FW - FL - FR);
-export const fy = (b: number) => FT + (1 - b) * (FH - FT - FB);
+export const fy = (b: number) => FT + (1 - b) * (fh() - FT - FB);
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 export const unitX = (px: number) => clamp((px - FL) / (FW - FL - FR));
-export const unitY = (py: number) => clamp(1 - (py - FT) / (FH - FT - FB));
+export const unitY = (py: number) => clamp(1 - (py - FT) / (fh() - FT - FB));
 
 export const nearestRow = (rows: Row[], px: number, py: number): number =>
   rows.findIndex((r) => Math.hypot(fx(r.x[0]) - px, fy(r.x[1]) - py) < 14);

@@ -2,9 +2,9 @@ import { useId, useRef, type JSX, type PointerEvent } from "react";
 import { density, longRun, type Params } from "../../lib/demos/regimes";
 import { fr } from "../../lib/format";
 import { svgPoint } from "../../lib/svg";
+import { chartWidth as W } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, TEXT } from "./view";
 
-const W = 760;
 const L = 52;
 const R = 16;
 const T = 16;

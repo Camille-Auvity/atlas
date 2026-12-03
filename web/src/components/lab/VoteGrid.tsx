@@ -1,12 +1,14 @@
 import type { JSX } from "react";
+import { isNarrow } from "./frame";
 import { AMBER, SKY, TEXT } from "./view";
 
-const COLUMNS = 20;
-const CELL = 38;
 const ROW = 26;
 
 /** One square per tree for a single point; hollow when the tree never drew it. */
 export function VoteGrid({ votes, size, onSelect }: { votes: { p: number; unseen: boolean }[]; size: number; onSelect: (size: number) => void }): JSX.Element {
+  // Half as many squares per line on a phone, each large enough to be tapped.
+  const COLUMNS = isNarrow() ? 10 : 20;
+  const CELL = isNarrow() ? 36 : 38;
   return (
     <svg className="viz clickable" viewBox={`0 0 ${COLUMNS * CELL} ${Math.ceil(votes.length / COLUMNS) * ROW}`} role="img"
       aria-label={`Votes des ${votes.length} arbres pour le point choisi`}>
