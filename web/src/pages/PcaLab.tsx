@@ -2,6 +2,7 @@ import { useMemo, useState, type JSX } from "react";
 import { Link } from "react-router-dom";
 import { Curves } from "../components/lab/Curves";
 import { LabHead } from "../components/lab/LabHead";
+import { ResultCard } from "../components/lab/ResultCard";
 import { CloudPlot, LoadingsPlot, MonthPlot, ScorePlot, ShareBars } from "../components/lab/pcaCharts";
 import { PlayBar } from "../components/lab/PlayBar";
 import { Term } from "../components/lab/Term";
@@ -12,6 +13,7 @@ import {
   type Pca, type Point2,
 } from "../lib/demos/pca";
 import { fr } from "../lib/format";
+import { angleReading, componentsReading } from "../lib/readings";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 type Tab = "two" | "curve";
@@ -281,105 +283,114 @@ export default function PcaLab(): JSX.Element {
           )}
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            {tab === "two" ? (
+              <>
+                <label className="slider">
+                  <span className="slider-label"><span>Dans quelle direction regarder ?</span><output>{degrees(angle)}</output></span>
+                  <input type="range" min={0} max={180} step={3} value={angle} aria-label="Dans quelle direction regarder ?" onChange={(e) => turn(Number(e.target.value))} />
+                  <span className="ends"><span>2 ans seul</span><span>180°</span></span>
+                </label>
+                <div className="control-block">
+                  <span className="slider-label">Quelle unité pour le taux à 2 ans ?</span>
+                  <div className="seg" role="group" aria-label="Quelle unité pour le taux à 2 ans ?">
+                    <button type="button" aria-pressed={!mixed} onClick={() => { interrupt(); setMixed(false); }}>points de base</button>
+                    <button type="button" aria-pressed={mixed} onClick={() => { interrupt(); setMixed(true); }}>%</button>
+                  </div>
+                </div>
+                <div className="control-block">
+                  <span className="slider-label">Brutes ou standardisées ?</span>
+                  <div className="seg" role="group" aria-label="Brutes ou standardisées ?">
+                    <button type="button" aria-pressed={!standard} onClick={() => { interrupt(); setStandard(false); }}>brutes</button>
+                    <button type="button" aria-pressed={standard} onClick={() => { interrupt(); setStandard(true); }}>standardisées</button>
+                  </div>
+                </div>
+                <button type="button" className="btn small control-block" onClick={() => turn(plane.angle)}>Aller sur PC1</button>
+              </>
+            ) : (
+              <>
+                <label className="slider">
+                  <span className="slider-label"><span>Combien de composantes garder ?</span><output>{kept}</output></span>
+                  <input type="range" min={0} max={8} step={1} value={kept} aria-label="Combien de composantes garder ?" onChange={(e) => keep(Number(e.target.value))} />
+                  <span className="ends"><span>la moyenne seule</span><span>8</span></span>
+                </label>
+                <label className="slider control-block">
+                  <span className="slider-label"><span>Quel mois regarder ?</span><output>{at + 1} / {rows.length}</output></span>
+                  <input type="range" min={1} max={rows.length} step={1} value={at + 1} aria-label="Quel mois regarder ?" onChange={(e) => pickMonth(Number(e.target.value) - 1)} />
+                </label>
+                <div className="control-block">
+                  <span className="slider-label">Quelles données analyser ?</span>
+                  <div className="seg" role="group" aria-label="Quelles données analyser ?">
+                    <button type="button" aria-pressed={curve.data === "changes"} onClick={() => changeCurve({ data: "changes" })}>variations</button>
+                    <button type="button" aria-pressed={curve.data === "levels"} onClick={() => changeCurve({ data: "levels", era: "usual" })}>niveaux</button>
+                  </div>
+                </div>
+                {curve.data === "changes" && (
+                  <div className="control-block">
+                    <span className="slider-label">Quelle époque ?</span>
+                    <div className="seg" role="group" aria-label="Quelle époque ?">
+                      <button type="button" aria-pressed={curve.era === "usual"} onClick={() => changeCurve({ era: "usual" })}>habituelle</button>
+                      <button type="button" aria-pressed={curve.era === "new"} onClick={() => changeCurve({ era: "new" })}>nouvelle</button>
+                    </div>
+                  </div>
+                )}
+                {curve.data === "changes" && curve.era === "new" && (
+                  <div className="control-block">
+                    <span className="slider-label">Quels poids ?</span>
+                    <div className="seg" role="group" aria-label="Quels poids ?">
+                      <button type="button" aria-pressed={curve.weights === "old"} onClick={() => changeCurve({ weights: "old" })}>appris avant</button>
+                      <button type="button" aria-pressed={curve.weights === "own"} onClick={() => changeCurve({ weights: "own" })}>réestimés</button>
+                    </div>
+                  </div>
+                )}
+                {drawn && <button type="button" className="btn small control-block" onClick={() => pickMonth(at)}>Revenir au mois observé</button>}
+              </>
+            )}
+
+            <div className="row control-block">
+              <button type="button" className="btn small" onClick={() => {
+                interrupt();
+                if (tab === "two") {
+                  setCloudSeed(cloudSeed + 1);
+                  setRaw(rateCloud(cloudSeed + 1));
+                } else {
+                  setDrawn(null);
+                  setSeed(seed + 1);
+                }
+              }}>Nouveau tirage</button>
+            </div>
+          </div>
+
           {tab === "two" ? (
-            <>
-              <label className="slider">
-                <span className="slider-label"><span>Angle de la direction</span><output>{degrees(angle)}</output></span>
-                <input type="range" min={0} max={180} step={3} value={angle} aria-label="Angle de la direction" onChange={(e) => turn(Number(e.target.value))} />
-                <span className="ends"><span>2 ans seul</span><span>180°</span></span>
-              </label>
-              <div className="control-block">
-                <span className="slider-label">Taux à 2 ans exprimé en</span>
-                <div className="seg" role="group" aria-label="Unité du taux à 2 ans">
-                  <button type="button" aria-pressed={!mixed} onClick={() => { interrupt(); setMixed(false); }}>points de base</button>
-                  <button type="button" aria-pressed={mixed} onClick={() => { interrupt(); setMixed(true); }}>%</button>
-                </div>
-              </div>
-              <div className="control-block">
-                <span className="slider-label">Variables</span>
-                <div className="seg" role="group" aria-label="Préparation des variables">
-                  <button type="button" aria-pressed={!standard} onClick={() => { interrupt(); setStandard(false); }}>brutes</button>
-                  <button type="button" aria-pressed={standard} onClick={() => { interrupt(); setStandard(true); }}>standardisées</button>
-                </div>
-              </div>
-              <dl className="stats">
-                <div><dt>Variance le long de l'angle</dt><dd className="test">{fr(varianceAlong(plane, angle), plane.big > 20 ? 0 : 2)}</dd></div>
-                <div><dt>Part de la variance totale</dt><dd>{percent(varianceAlong(plane, angle) / (plane.a + plane.d))}</dd></div>
-                <div><dt>Angle de PC1</dt><dd>{degrees(plane.angle)}</dd></div>
-                <div><dt>Part de PC1</dt><dd className="train">{percent(plane.share)}</dd></div>
-              </dl>
-              <button type="button" className="btn small control-block" onClick={() => turn(plane.angle)}>Aller sur PC1</button>
-            </>
+            <ResultCard headline={["Part de la variance totale", percent(varianceAlong(plane, angle) / (plane.a + plane.d))]}
+              reading={angleReading(varianceAlong(plane, angle) / (plane.a + plane.d), plane.share, 1 - plane.share)}
+              figures={[
+                ["Variance le long de l'angle", fr(varianceAlong(plane, angle), plane.big > 20 ? 0 : 2), "test"],
+                ["Angle de PC1", degrees(plane.angle)],
+                ["Part de PC1", percent(plane.share), "train"],
+              ]} />
           ) : (
-            <>
-              <label className="slider">
-                <span className="slider-label"><span>Composantes gardées</span><output>{kept}</output></span>
-                <input type="range" min={0} max={8} step={1} value={kept} aria-label="Composantes gardées" onChange={(e) => keep(Number(e.target.value))} />
-                <span className="ends"><span>la moyenne seule</span><span>8</span></span>
-              </label>
-              <label className="slider control-block">
-                <span className="slider-label"><span>Mois affiché</span><output>{at + 1} / {rows.length}</output></span>
-                <input type="range" min={1} max={rows.length} step={1} value={at + 1} aria-label="Mois affiché" onChange={(e) => pickMonth(Number(e.target.value) - 1)} />
-              </label>
-              <div className="control-block">
-                <span className="slider-label">Données analysées</span>
-                <div className="seg" role="group" aria-label="Données analysées">
-                  <button type="button" aria-pressed={curve.data === "changes"} onClick={() => changeCurve({ data: "changes" })}>variations</button>
-                  <button type="button" aria-pressed={curve.data === "levels"} onClick={() => changeCurve({ data: "levels", era: "usual" })}>niveaux</button>
-                </div>
-              </div>
-              {curve.data === "changes" && (
-                <div className="control-block">
-                  <span className="slider-label">Époque</span>
-                  <div className="seg" role="group" aria-label="Époque">
-                    <button type="button" aria-pressed={curve.era === "usual"} onClick={() => changeCurve({ era: "usual" })}>habituelle</button>
-                    <button type="button" aria-pressed={curve.era === "new"} onClick={() => changeCurve({ era: "new" })}>nouvelle</button>
-                  </div>
-                </div>
-              )}
-              {curve.data === "changes" && curve.era === "new" && (
-                <div className="control-block">
-                  <span className="slider-label">Poids utilisés</span>
-                  <div className="seg" role="group" aria-label="Poids utilisés">
-                    <button type="button" aria-pressed={curve.weights === "old"} onClick={() => changeCurve({ weights: "old" })}>appris avant</button>
-                    <button type="button" aria-pressed={curve.weights === "own"} onClick={() => changeCurve({ weights: "own" })}>réestimés</button>
-                  </div>
-                </div>
-              )}
-              <dl className="stats">
-                <div><dt>Variance gardée</dt><dd className="train">{percent(shares.slice(0, kept).reduce((t, v) => t + v, 0))}</dd></div>
-                <div><dt>Écart-type typique (pb)</dt><dd>{fr(typical, 1)}</dd></div>
-                <div><dt>Erreur sur ce mois (pb)</dt><dd className="test">{fr(monthError(actual, rebuilt), 1)}</dd></div>
-                <div><dt>Erreur sur tous les mois (pb)</dt><dd>{fr(overall, 1)}</dd></div>
-                <div><dt>Score PC1 contre la date</dt><dd>{fr(dated, 2)}</dd></div>
-              </dl>
-              {drawn && <button type="button" className="btn small control-block" onClick={() => pickMonth(at)}>Revenir au mois observé</button>}
-            </>
+            <ResultCard headline={["Variance gardée", percent(shares.slice(0, kept).reduce((t, v) => t + v, 0))]}
+              reading={componentsReading(kept, overall, typical, curve.data === "changes" && curve.era === "new" && curve.weights === "old")}
+              figures={[
+                ["Erreur sur ce mois (pb)", fr(monthError(actual, rebuilt), 1), "test"],
+                ["Erreur sur tous les mois (pb)", fr(overall, 1)],
+                ["Écart-type typique (pb)", fr(typical, 1)],
+                ["Score PC1 contre la date", fr(dated, 2)],
+              ]} />
           )}
 
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("units")}>Mélanger les unités</button>
-            <button type="button" className="btn" onClick={() => breakWith("crisis")}>Ajouter un mois de crise</button>
-            <button type="button" className="btn" onClick={() => breakWith("single")}>Garder une seule composante</button>
-            <button type="button" className="btn" onClick={() => breakWith("levels")}>Analyser les niveaux</button>
-            <button type="button" className="btn" onClick={() => breakWith("era")}>Changer d'époque</button>
-          </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
-
-          <h3>Le hasard et les données</h3>
-          <div className="row">
-            <button type="button" className="btn small" onClick={() => {
-              interrupt();
-              if (tab === "two") {
-                setCloudSeed(cloudSeed + 1);
-                setRaw(rateCloud(cloudSeed + 1));
-              } else {
-                setDrawn(null);
-                setSeed(seed + 1);
-              }
-            }}>Nouveau tirage</button>
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("units")}>Mélanger les unités</button>
+              <button type="button" className="btn" onClick={() => breakWith("crisis")}>Ajouter un mois de crise</button>
+              <button type="button" className="btn" onClick={() => breakWith("single")}>Garder une seule composante</button>
+              <button type="button" className="btn" onClick={() => breakWith("levels")}>Analyser les niveaux</button>
+              <button type="button" className="btn" onClick={() => breakWith("era")}>Changer d'époque</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
         </aside>
       </div>

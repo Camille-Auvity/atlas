@@ -1,0 +1,166 @@
+// The sentence of each result card. Every claim is drawn from figures the page has computed.
+import { TARGET } from "./demos/descent";
+import { oneStandardError } from "./demos/foundations";
+import { fr } from "./format";
+
+const several = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+const percent = (v: number) => `${fr(v * 100, 1)} %`;
+const average = (values: number[]) => values.reduce((t, v) => t + v, 0) / values.length;
+
+export function testReading(gap: number, se: number, leak: boolean): string {
+  if (leak) return "Le « test » est fait des points d’entraînement : cette note ne dit rien du neuf.";
+  if (gap > 1.96 * se) return "Le test est nettement plus dur que l’entraînement : le modèle généralise moins bien qu’il ne le laisse croire.";
+  if (gap < -1.96 * se) return "Le test ressort nettement plus facile que l’entraînement : cela tient à ce découpage.";
+  return "L’écart avec l’entraînement reste dans l’incertitude : on ne peut pas conclure qu’il existe.";
+}
+
+export function biasReading(draws: number, bias2: number, variance: number, noise2: number): string {
+  if (draws < 2) return "Un seul tirage : la variance ne se mesure pas encore.";
+  if (noise2 > bias2 + variance) return "L’essentiel de l’erreur vient du bruit, qu’aucun modèle ne peut enlever.";
+  if (bias2 > variance) return "Le biais domine : le modèle rate la vraie relation de la même façon à chaque tirage.";
+  return "La variance domine : la courbe change beaucoup d’un échantillon à l’autre.";
+}
+
+export function foldsReading(degree: number, curve: Parameters<typeof oneStandardError>[0]): string {
+  const current = curve.find((c) => c.degree === degree)!;
+  if (!Number.isFinite(current.mean)) return "Aucun bloc n’a assez de points pour ce degré.";
+  const top = curve.find((c) => c.degree === oneStandardError(curve).best)!;
+  if (top.degree === degree) return "C’est le degré qui obtient le meilleur score.";
+  const margin = Number.isFinite(top.se) ? top.se : 0;
+  return current.mean <= top.mean + margin
+    ? `À moins d’une erreur type du meilleur score (degré ${top.degree}) : ce choix se défend aussi.`
+    : `Plus d’une erreur type au-dessus du meilleur score, obtenu au degré ${top.degree}.`;
+}
+
+export function lineReading(loss: number, floor: number): string {
+  if (loss <= floor * 1.005 + 1e-9) return "Votre droite atteint la perte minimale : aucune droite ne fait sensiblement mieux.";
+  if (floor < 1e-9) return "Il existe une droite qui passe exactement par les points : la vôtre en est encore loin.";
+  const ratio = loss / floor;
+  if (ratio < 1.1) return "Tout près : à moins de 10 % de la perte minimale.";
+  return `Il reste de la marge : votre perte vaut ${fr(ratio, 1)} fois la perte minimale.`;
+}
+
+export function alertReading({ caught, missed, accuracy, baseline }: { caught: number; missed: number; accuracy: number; baseline: number }): string {
+  const events = caught + missed;
+  if (events === 0) return "Aucune récession dans ces données : il n’y a rien à détecter.";
+  if (caught === 0) return `À ce seuil, aucune des ${events} récessions n’est détectée.`;
+  const found = `${several(caught, "récession détectée", "récessions détectées")} sur ${events}`;
+  if (accuracy < baseline - 1e-9) return `${found}, au prix de moins de bonnes réponses qu’en n’alertant jamais.`;
+  if (accuracy <= baseline + 1e-9) return `${found}, pour pas plus de bonnes réponses qu’en n’alertant jamais.`;
+  return `${found}, et plus de bonnes réponses qu’en n’alertant jamais.`;
+}
+
+export function penaltyReading(lambda: number, test: number, zeros: number, count: number, grid: { lambda: number; test: number }[]): string {
+  if (zeros === count) return "Tous les coefficients sont nuls : la courbe est devenue plate.";
+  const top = grid.reduce((a, b) => (b.test < a.test ? b : a));
+  if (test <= top.test * 1.1) return "Près du meilleur λ sur ces points de test. En pratique, on le choisit par validation croisée.";
+  return lambda < top.lambda
+    ? "Trop peu de pénalité : sur les points de test, un λ plus fort ferait mieux."
+    : "Trop de pénalité : la courbe est trop rigide, un λ plus faible ferait mieux sur le test.";
+}
+
+export function cutReading(gain: number, best: number): string {
+  if (gain <= 1e-9) return "Cette coupe ne sépare rien : les deux côtés se ressemblent.";
+  if (gain > best + 1e-9) return "Mieux que la meilleure coupe autorisée : un des côtés a moins d’observations que le minimum par feuille.";
+  if (gain >= best - 1e-9) return "C’est la meilleure coupe possible sur ces données.";
+  return `Cette coupe obtient ${Math.round((gain / best) * 100)} % du gain de la meilleure.`;
+}
+
+export function treeReading(training: number, testing: number, leaves: number): string {
+  if (leaves <= 1) return "Aucune question posée : l’arbre répond la même chose à tout le monde.";
+  const gap = testing - training;
+  const points = `${fr(Math.abs(gap) * 100, 1)} points d’erreur en plus sur du neuf`;
+  if (gap > 0.1) return `${points} : l’arbre a appris le bruit.`;
+  if (gap > 0.03) return `${points} que sur l’entraînement.`;
+  if (gap < -0.03) return "Moins d’erreurs sur du neuf que sur l’entraînement : un effet du hasard des données.";
+  return "Presque autant d’erreurs sur du neuf que sur l’entraînement.";
+}
+
+export function forestReading(size: number, test: number, alone: number): string {
+  if (size === 1) return "Un seul arbre : rien n’est encore moyenné.";
+  const gain = alone - test;
+  if (gain > 0.005) return `La forêt fait ${fr(gain * 100, 1)} points d’erreur de moins qu’un arbre seul en moyenne.`;
+  if (gain < -0.005) return "La forêt fait pour l’instant moins bien qu’un arbre seul en moyenne.";
+  return "La forêt ne fait pas mieux qu’un arbre seul en moyenne.";
+}
+
+export function parabolaReading(b: number, factor: number): string {
+  if (Math.abs(factor) > 1 + 1e-9) return "Pas trop grand : chaque saut retombe de plus en plus loin du minimum.";
+  if (Math.abs(factor) >= 1 - 1e-9) return "Le pas saute d’un côté à l’autre sans jamais se rapprocher.";
+  if (Math.abs(b - TARGET) < 0.01) return "Arrivé : b est à moins de 0,01 du minimum.";
+  return factor < 0 ? "En approche, en sautant de part et d’autre du minimum." : "En approche, toujours du même côté du minimum.";
+}
+
+export function planeReading(eta: number, ceiling: number, distance: number, start: number): string {
+  if (eta > ceiling) return "Le pas dépasse le plafond 1/λmax : la direction raide diverge.";
+  if (start < 1e-12) return "Vous partez de la solution.";
+  const left = distance / start;
+  if (left <= 0.001) return "Arrivé : mille fois plus près de la solution qu’au départ.";
+  return `Encore en route : il reste ${fr(left * 100, left < 0.1 ? 1 : 0)} % de la distance de départ.`;
+}
+
+export function batchReading(epochs: number, batch: number, gap: number, fullGap: number): string {
+  if (epochs === 0) return "Pas encore une époque entière : appuyez sur Lecture.";
+  if (batch >= 400) return "Avec les 400 observations à chaque pas, c’est la descente complète.";
+  if (!Number.isFinite(gap) || gap >= 1e6) return "La descente explose : le pas est trop grand.";
+  const after = `Après ${several(epochs, "époque", "époques")},`;
+  if (gap < fullGap * 0.9) return `${after} les paquets sont plus près du minimum que la descente sur les 400.`;
+  if (gap > fullGap * 1.1) return `${after} les paquets sont plus loin du minimum que la descente sur les 400.`;
+  return `${after} paquets ou 400 observations, on est à peu près à la même distance du minimum.`;
+}
+
+export function networkReading(epoch: number, train: number[], valid: number[]): string {
+  if (!Number.isFinite(valid[epoch])) return "L’entraînement a explosé : réduisez le pas.";
+  if (epoch === 0) return "Poids de départ : le réseau n’a encore rien appris.";
+  const best = valid.reduce((m, v, i) => (v < valid[m] ? i : m), 0);
+  if (valid[epoch] <= valid[best] * 1.1) return "Proche de la meilleure perte de validation de cet entraînement.";
+  if (epoch < best) return `Encore en apprentissage : la meilleure validation vient plus tard, à l’époque ${best}.`;
+  return `La validation était meilleure à l’époque ${best} : ${train[epoch] < train[best] ? "le réseau apprend maintenant le bruit." : "l’entraînement est instable."}`;
+}
+
+export function seedsReading(errors: number[], together: number): string {
+  const averaged = together < Math.min(...errors) - 1e-9 ? "fait mieux que le meilleur d’entre eux"
+    : together < average(errors) - 1e-9 ? "fait mieux qu’un réseau en moyenne" : "ne fait pas mieux qu’un réseau en moyenne";
+  return `Selon la graine, un réseau se trompe entre ${percent(Math.min(...errors))} et ${percent(Math.max(...errors))} ; la moyenne des dix ${averaged}.`;
+}
+
+export function angleReading(share: number, first: number, second: number): string {
+  if (share >= first - 0.001) return "Vous êtes sur PC1 : aucune direction ne porte davantage de variance.";
+  if (share <= second + 0.001) return "C’est la direction qui en porte le moins : celle de PC2.";
+  return `Cette direction porte ${fr((share / first) * 100, 0)} % de ce que porte PC1.`;
+}
+
+export function componentsReading(kept: number, error: number, typical: number, borrowed: boolean): string {
+  if (kept === 0) return "Aucune composante : chaque mois est reconstruit par la moyenne seule.";
+  const components = several(kept, "composante", "composantes");
+  const start = borrowed ? `Avec les poids appris avant et ${components}` : `Avec ${components}`;
+  return `${start}, il reste ${fr(error, 1)} pb d’erreur moyenne par mois, pour un écart-type typique de ${fr(typical, 1)} pb.`;
+}
+
+export function returnReading(turbulent: number): string {
+  if (turbulent > 0.55) return "Pris seul, ce rendement vient plus probablement du régime agité.";
+  if (turbulent < 0.45) return "Pris seul, ce rendement vient plus probablement du régime calme.";
+  return "Pris seul, ce rendement ne permet pas de trancher entre les deux régimes.";
+}
+
+export function spellReading(filtered: number, smoothed: number | null): string {
+  const named = filtered > 0.5 ? "l’agitation" : "le calme";
+  const disagrees = smoothed !== null && smoothed > 0.5 !== filtered > 0.5;
+  return `À la fin de ce mois, ${named} est le régime le plus probable${disagrees ? " ; avec la suite connue, c’est l’inverse" : ""}.`;
+}
+
+export function sharpeReading(live: number, always: number): string {
+  const how = live > always + 0.005 ? "fait mieux que" : live < always - 0.005 ? "fait moins bien que" : "fait jeu égal avec";
+  return `Suivie en temps réel, la stratégie ${how} « toujours investi » sur ce tirage.`;
+}
+
+export function industryReading(start: number | null, wcss: number, top: number, within: number, between: number): string {
+  if (start === null) {
+    return within > between
+      ? "Dans un même groupe, les industries bougent plus ensemble qu’entre groupes différents."
+      : "Les industries d’un même groupe ne bougent pas plus ensemble que les autres.";
+  }
+  const above = (wcss / top - 1) * 100;
+  if (above <= 1e-4) return `Le lancement ${start} arrive aussi bas que le meilleur de 100 départs.`;
+  return `Le lancement ${start} s’arrête ${above < 0.1 ? "à peine" : `${fr(above, 1)} %`} au-dessus du meilleur de 100 départs.`;
+}

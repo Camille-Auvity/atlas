@@ -1,0 +1,127 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ComponentType } from "react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, test } from "vitest";
+import BiasVariance from "./BiasVariance";
+import CrossValidation from "./CrossValidation";
+import DecisionTree from "./DecisionTree";
+import DescentLab from "./DescentLab";
+import ElasticNet from "./ElasticNet";
+import Lasso from "./Lasso";
+import LinearRegression from "./LinearRegression";
+import LogisticRegression from "./LogisticRegression";
+import NeuralNet from "./NeuralNet";
+import PcaLab from "./PcaLab";
+import RandomForest from "./RandomForest";
+import RegimeLab from "./RegimeLab";
+import Ridge from "./Ridge";
+import TrainTest from "./TrainTest";
+
+type Fiche = {
+  name: string;
+  Page: ComponentType;
+  headline: RegExp;
+  /** Settings, asked in plain words. */
+  sliders: string[];
+  /** A change of setting, and what the sentence must say after it. */
+  act: () => Promise<void> | void;
+  says: RegExp;
+};
+
+const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
+const set = (name: string, value: number) => {
+  fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(value) } });
+};
+const card = () => screen.getByRole("region", { name: "Résultat" });
+const sentence = () => card().querySelector("p")!.textContent!;
+
+const FICHES: Fiche[] = [
+  {
+    name: "train / test", Page: TrainTest, headline: /^Erreur test$/,
+    sliders: ["Quel degré pour la courbe ?", "Combien de points mis de côté ?"],
+    act: () => press("Tester sur l'entraînement"), says: /points d’entraînement/,
+  },
+  {
+    name: "bias and variance", Page: BiasVariance, headline: /^Erreur attendue en x₀$/,
+    sliders: ["Quel degré pour la courbe ?", "Combien de points par échantillon ?", "Quel niveau de bruit ?", "Où mesurer l’erreur (x₀) ?"],
+    act: () => press("Trop rigide"), says: /biais domine/,
+  },
+  {
+    name: "cross-validation", Page: CrossValidation, headline: /^Score sur 5 blocs$/,
+    sliders: ["En combien de blocs ?", "Quel degré pour la courbe ?"],
+    act: () => set("Quel degré pour la courbe ?", 1), says: /Plus d’une erreur type/,
+  },
+  {
+    name: "linear regression", Page: LinearRegression, headline: /^Perte de votre droite$/,
+    sliders: ["Quelle hauteur en zéro (α) ?", "Quelle pente (β) ?"],
+    act: () => press("Placer sur les moindres carrés"), says: /perte minimale : aucune droite/,
+  },
+  {
+    name: "logistic regression", Page: LogisticRegression, headline: /^Précision$/,
+    sliders: ["Combien d’alertes en général (β₀) ?", "Quelle raideur pour le S (β₁) ?", "À partir de quelle probabilité alerter ?"],
+    act: () => set("À partir de quelle probabilité alerter ?", 0.98), says: /aucune des \d+ récessions/,
+  },
+  {
+    name: "ridge", Page: Ridge, headline: /^Erreur test$/,
+    sliders: ["Quelle force de pénalité (λ) ?"],
+    act: () => press("Retirer la pénalité"), says: /Trop peu de pénalité/,
+  },
+  {
+    name: "lasso", Page: Lasso, headline: /^Erreur test$/,
+    sliders: ["Quelle force de pénalité (λ) ?"],
+    act: () => press("Pénaliser à fond"), says: /Tous les coefficients sont nuls/,
+  },
+  {
+    name: "elastic net", Page: ElasticNet, headline: /^Erreur test$/,
+    sliders: ["Quelle force de pénalité (λ) ?", "Quelle part pour L1 (α) ?"],
+    act: () => press("Pénaliser à fond"), says: /Tous les coefficients sont nuls|Trop de pénalité/,
+  },
+  {
+    name: "decision tree", Page: DecisionTree, headline: /^Erreur test$/,
+    sliders: ["Jusqu’à combien de questions d’affilée ?", "Combien d’observations par feuille, au moins ?", "Combien élaguer (α) ?"],
+    act: () => press("Pousser jusqu'au bout"), says: /appris le bruit/,
+  },
+  {
+    name: "random forest", Page: RandomForest, headline: /^Erreur sur du neuf$/,
+    sliders: ["Combien d’arbres (B) ?", "Combien d’observations par feuille, au moins ?"],
+    act: () => set("Combien d’arbres (B) ?", 100), says: /points d’erreur de moins/,
+  },
+  {
+    name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,
+    sliders: ["Quelle taille de pas (η) ?"],
+    act: () => press("Un pas trop grand"), says: /de plus en plus loin/,
+  },
+  {
+    name: "neural network", Page: NeuralNet, headline: /^Perte validation$/,
+    sliders: ["Combien de neurones par couche ?", "Quelle taille de pas (η, Adam) ?", "Quelle pénalité sur les poids (α) ?"],
+    act: () => press("Entraîner trop longtemps"), says: /apprend maintenant le bruit/,
+  },
+  {
+    name: "principal components", Page: PcaLab, headline: /^Part de la variance totale$/,
+    sliders: ["Dans quelle direction regarder ?"],
+    act: () => press("Aller sur PC1"), says: /sur PC1/,
+  },
+  {
+    name: "market regimes", Page: RegimeLab, headline: /^Agité, ce rendement seul$/,
+    sliders: ["Quel rendement ce mois-ci ?"],
+    act: () => set("Quel rendement ce mois-ci ?", 1), says: /régime calme/,
+  },
+];
+
+afterEach(cleanup);
+
+describe("every fiche asks its settings in plain words and says its result", () => {
+  test.each(FICHES)("$name", async ({ Page, headline, sliders, act, says }) => {
+    render(<MemoryRouter><Page /></MemoryRouter>);
+    expect(within(card()).getByText(headline, { selector: "dt" })).toBeInTheDocument();
+    expect(sentence()).toMatch(/\.$/);
+    for (const name of sliders) {
+      const slider = screen.getByRole("slider", { name });
+      // The question is also written on screen, above the slider.
+      expect(slider.closest("label")).toHaveTextContent(name);
+    }
+    await act();
+    expect(sentence()).toMatch(says);
+  });
+});

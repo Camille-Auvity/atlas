@@ -23,7 +23,7 @@ test("one descent step lowers the loss, and moving a slider restarts it", async 
   await press("Étape suivante");
   expect(screen.getByText("pas 1 / 40")).toBeInTheDocument();
   expect(value()).toBeLessThan(before);
-  fireEvent.change(screen.getByRole("slider", { name: "Pente" }), { target: { value: "2" } });
+  fireEvent.change(screen.getByRole("slider", { name: "Quelle pente (β) ?" }), { target: { value: "2" } });
   expect(screen.getByText("pas 0 / 40")).toBeInTheDocument();
 });
 

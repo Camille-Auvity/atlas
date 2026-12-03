@@ -1,5 +1,6 @@
 import { useMemo, useState, type JSX } from "react";
 import { Link } from "react-router-dom";
+import { ResultCard } from "../components/lab/ResultCard";
 import { BowlPlot, LogLines, ParabolaPlot } from "../components/lab/descentCharts";
 import { LabHead } from "../components/lab/LabHead";
 import { PlayBar } from "../components/lab/PlayBar";
@@ -10,6 +11,7 @@ import {
   descend, distance, eigen, gradient, makeDesign, parabola, parabolaPath, regime, stepsToShrink, stochastic, TARGET, worstFactor, type Beta,
 } from "../lib/demos/descent";
 import { fr } from "../lib/format";
+import { batchReading, parabolaReading, planeReading } from "../lib/readings";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 type Tab = "one" | "two" | "sgd";
@@ -206,88 +208,94 @@ export default function DescentLab(): JSX.Element {
             onReset={reset} speed={stepper.speed} onSpeed={stepper.setSpeed} label={label} />
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          <label className="slider">
-            <span className="slider-label"><span>Taille du pas η</span><output>{fr(eta)}</output></span>
-            <input type="range" min={0.005} max={1.2} step={0.001} value={eta} aria-label="Taille du pas" onChange={(e) => setEta(Number(e.target.value))} />
-            <span className="ends"><span>prudent</span><span>trop grand</span></span>
-          </label>
-          {tab !== "one" && (
-            <>
-              <label className="slider control-block">
-                <span className="slider-label"><span>Corrélation ρ entre x₁ et x₂</span><output>{fr(rho, 2)}</output></span>
-                <input type="range" min={-0.95} max={0.95} step={0.05} value={rho} aria-label="Corrélation entre les variables" onChange={(e) => change({ rho: Number(e.target.value) })} />
-                <span className="ends"><span>−0,95</span><span>0,95</span></span>
-              </label>
-              <div className="control-block">
-                <span className="slider-label">Échelle de x₂</span>
-                <div className="seg" role="group" aria-label="Échelle de la deuxième variable">
-                  {[1, 3, 5].map((s) => <button key={s} type="button" aria-pressed={scale === s} onClick={() => change({ scale: s })}>{s === 1 ? "standardisée" : `× ${s}`}</button>)}
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            <label className="slider">
+              <span className="slider-label"><span>Quelle taille de pas (η) ?</span><output>{fr(eta)}</output></span>
+              <input type="range" min={0.005} max={1.2} step={0.001} value={eta} aria-label="Quelle taille de pas (η) ?" onChange={(e) => setEta(Number(e.target.value))} />
+              <span className="ends"><span>prudent</span><span>trop grand</span></span>
+            </label>
+            {tab !== "one" && (
+              <>
+                <label className="slider control-block">
+                  <span className="slider-label"><span>Quelle corrélation entre x₁ et x₂ (ρ) ?</span><output>{fr(rho, 2)}</output></span>
+                  <input type="range" min={-0.95} max={0.95} step={0.05} value={rho} aria-label="Quelle corrélation entre x₁ et x₂ (ρ) ?" onChange={(e) => change({ rho: Number(e.target.value) })} />
+                  <span className="ends"><span>−0,95</span><span>0,95</span></span>
+                </label>
+                <div className="control-block">
+                  <span className="slider-label">Quelle échelle pour x₂ ?</span>
+                  <div className="seg" role="group" aria-label="Quelle échelle pour x₂ ?">
+                    {[1, 3, 5].map((s) => <button key={s} type="button" aria-pressed={scale === s} onClick={() => change({ scale: s })}>{s === 1 ? "standardisée" : `× ${s}`}</button>)}
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
-          {tab === "sgd" && (
-            <>
-              <div className="control-block">
-                <span className="slider-label">Observations par pas</span>
-                <div className="seg" role="group" aria-label="Taille du paquet">
-                  {[1, 32, 400].map((s) => <button key={s} type="button" aria-pressed={batch === s} onClick={() => change({ batch: s })}>{s === 400 ? "les 400" : s}</button>)}
+              </>
+            )}
+            {tab === "sgd" && (
+              <>
+                <div className="control-block">
+                  <span className="slider-label">Combien d’observations par pas ?</span>
+                  <div className="seg" role="group" aria-label="Combien d’observations par pas ?">
+                    {[1, 32, 400].map((s) => <button key={s} type="button" aria-pressed={batch === s} onClick={() => change({ batch: s })}>{s === 400 ? "les 400" : s}</button>)}
+                  </div>
                 </div>
-              </div>
-              <div className="control-block">
-                <span className="slider-label">Pas au fil des époques</span>
-                <div className="seg" role="group" aria-label="Évolution du pas">
-                  <button type="button" aria-pressed={!decay} onClick={() => change({ decay: false })}>constant</button>
-                  <button type="button" aria-pressed={decay} onClick={() => change({ decay: true })}>décroissant</button>
+                <div className="control-block">
+                  <span className="slider-label">Et le pas, au fil des époques ?</span>
+                  <div className="seg" role="group" aria-label="Et le pas, au fil des époques ?">
+                    <button type="button" aria-pressed={!decay} onClick={() => change({ decay: false })}>constant</button>
+                    <button type="button" aria-pressed={decay} onClick={() => change({ decay: true })}>décroissant</button>
+                  </div>
                 </div>
-              </div>
-              <div className="control-block">
-                <span className="slider-label">Ordre des observations</span>
-                <div className="seg" role="group" aria-label="Ordre des observations">
-                  <button type="button" aria-pressed={!sorted} onClick={() => change({ sorted: false })}>mélangées</button>
-                  <button type="button" aria-pressed={sorted} onClick={() => change({ sorted: true })}>triées selon y</button>
+                <div className="control-block">
+                  <span className="slider-label">Dans quel ordre les observations ?</span>
+                  <div className="seg" role="group" aria-label="Dans quel ordre les observations ?">
+                    <button type="button" aria-pressed={!sorted} onClick={() => change({ sorted: false })}>mélangées</button>
+                    <button type="button" aria-pressed={sorted} onClick={() => change({ sorted: true })}>triées selon y</button>
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
+              </>
+            )}
+          </div>
 
           {tab === "one" && (
-            <dl className="stats">
-              <div><dt>b après {frame} pas</dt><dd>{fr(b, 3)}</dd></div>
-              <div><dt>Perte (b − 3)²</dt><dd className="train">{fr(parabola(b))}</dd></div>
-              <div><dt>Facteur 1 − 2η</dt><dd>{fr(factor)}</dd></div>
-              <div><dt>Descente</dt><dd>{regime(factor)}</dd></div>
-            </dl>
+            <ResultCard headline={[`b après ${frame} pas`, fr(b, 3)]} reading={parabolaReading(b, factor)}
+              figures={[
+                ["Perte (b − 3)²", fr(parabola(b)), "train"],
+                ["Facteur 1 − 2η", fr(factor)],
+                ["Descente", regime(factor)],
+              ]} />
           )}
           {tab === "two" && (
-            <dl className="stats">
-              <div><dt>Distance à la solution</dt><dd className="train">{size(distance(beta, design.best))}</dd></div>
-              <div><dt>Pas maximal 1/λmax</dt><dd>{fr(1 / axes.big)}</dd></div>
-              <div><dt>Conditionnement κ</dt><dd>{fr(axes.big / axes.small, 1)}</dd></div>
-              <div><dt>Pour être 1 000 fois plus près</dt><dd className="test">{steps(stepsToShrink(settings.eta.two, axes))}</dd></div>
-            </dl>
+            <ResultCard wide headline={["Distance à la solution", size(distance(beta, design.best))]}
+              reading={planeReading(settings.eta.two, 1 / axes.big, distance(beta, design.best), distance(start2, design.best))}
+              figures={[
+                ["Pas maximal 1/λmax", fr(1 / axes.big)],
+                ["Conditionnement κ", fr(axes.big / axes.small, 1)],
+                ["Pour être 1 000 fois plus près", steps(stepsToShrink(settings.eta.two, axes)), "test"],
+              ]} />
           )}
           {tab === "sgd" && (
-            <dl className="stats">
-              <div><dt>Pas par époque</dt><dd>{noisy.perEpoch}</dd></div>
-              <div><dt>Pas effectués</dt><dd>{taken}</dd></div>
-              <div><dt>Écart au minimum, par paquets</dt><dd className="test">{size(noisy.gaps[wholeEpoch])}</dd></div>
-              <div><dt>Écart, sur les 400</dt><dd>{size(full.gaps[wholeEpoch])}</dd></div>
-              <div><dt>Pas maximal, sur les 400</dt><dd>{fr(1 / axes.big)}</dd></div>
-            </dl>
+            <ResultCard headline={["Écart au minimum, par paquets", size(noisy.gaps[wholeEpoch])]}
+              reading={batchReading(wholeEpoch, batch, noisy.gaps[wholeEpoch], full.gaps[wholeEpoch])}
+              figures={[
+                ["Écart, sur les 400", size(full.gaps[wholeEpoch])],
+                ["Pas par époque", noisy.perEpoch],
+                ["Pas effectués", taken],
+                ["Pas maximal, sur les 400", fr(1 / axes.big)],
+              ]} />
           )}
 
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("big")}>Un pas trop grand</button>
-            <button type="button" className="btn" onClick={() => breakWith("small")}>Un pas trop petit</button>
-            <button type="button" className="btn" onClick={() => breakWith("valley")}>Une vallée étroite</button>
-            <button type="button" className="btn" onClick={() => breakWith("scale")}>Oublier de standardiser</button>
-            <button type="button" className="btn" onClick={() => breakWith("constant")}>Garder un pas constant</button>
-            <button type="button" className="btn" onClick={() => breakWith("sorted")}>Ne pas mélanger les données</button>
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("big")}>Un pas trop grand</button>
+              <button type="button" className="btn" onClick={() => breakWith("small")}>Un pas trop petit</button>
+              <button type="button" className="btn" onClick={() => breakWith("valley")}>Une vallée étroite</button>
+              <button type="button" className="btn" onClick={() => breakWith("scale")}>Oublier de standardiser</button>
+              <button type="button" className="btn" onClick={() => breakWith("constant")}>Garder un pas constant</button>
+              <button type="button" className="btn" onClick={() => breakWith("sorted")}>Ne pas mélanger les données</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
         </aside>
       </div>
 

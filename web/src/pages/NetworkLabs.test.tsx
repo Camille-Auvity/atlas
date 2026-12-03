@@ -17,9 +17,9 @@ describe("gradient descent", () => {
   test("the step size decides between converging and exploding", () => {
     open(<DescentLab />);
     expect(stat("Descente")).toBe("régulière");
-    slide("Taille du pas", 0.9);
+    slide("Quelle taille de pas (η) ?", 0.9);
     expect(stat("Descente")).toBe("oscillante");
-    slide("Taille du pas", 1.1);
+    slide("Quelle taille de pas (η) ?", 1.1);
     expect(stat("Descente")).toBe("explosive");
   });
 

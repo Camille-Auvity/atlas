@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { LabHead } from "../components/lab/LabHead";
 import { PlayBar } from "../components/lab/PlayBar";
 import { Plot } from "../components/lab/Plot";
+import { ResultCard } from "../components/lab/ResultCard";
 import { SemiLog } from "../components/lab/SemiLog";
 import { Term } from "../components/lab/Term";
 import { useStepper } from "../components/lab/useStepper";
@@ -10,6 +11,7 @@ import { AMBER, BG, CORAL, cx, cy, dataX, MINT, MUTED, SKY, TEXT, curve } from "
 import { decomposeAt, errorByDegree, repeatedFits } from "../lib/demos/foundations";
 import { truth } from "../lib/demos/penalized";
 import { fr } from "../lib/format";
+import { biasReading } from "../lib/readings";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
@@ -172,42 +174,46 @@ export default function BiasVariance(): JSX.Element {
           </div>
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          <label className="slider">
-            <span className="slider-label"><span>Degré du polynôme</span><output>{degree}</output></span>
-            <input type="range" min={1} max={10} step={1} value={degree} aria-label="Degré du polynôme" onChange={(e) => set({ degree: Number(e.target.value) })} />
-            <span className="ends"><span>rigide</span><span>souple</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Points par échantillon</span><output>{n}</output></span>
-            <input type="range" min={12} max={60} step={1} value={n} aria-label="Points par échantillon" onChange={(e) => set({ n: Number(e.target.value) })} />
-            <span className="ends"><span>peu</span><span>beaucoup</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Bruit σ</span><output>{fr(noise, 2)}</output></span>
-            <input type="range" min={0.05} max={0.6} step={0.01} value={noise} aria-label="Écart type du bruit" onChange={(e) => set({ noise: Number(e.target.value) })} />
-            <span className="ends"><span>net</span><span>très bruité</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Point étudié x₀</span><output>{fr(x0, 2)}</output></span>
-            <input type="range" min={-0.95} max={0.95} step={0.01} value={x0} aria-label="Point étudié" onChange={(e) => set({ x0: Number(e.target.value) })} />
-          </label>
-
-          <dl className="stats">
-            <div><dt>Biais² en x₀</dt><dd className="train">{fr(parts.bias2, 4)}</dd></div>
-            <div><dt>Variance en x₀</dt><dd className="test">{fr(parts.variance, 4)}</dd></div>
-            <div><dt>Bruit σ²</dt><dd>{fr(parts.noise2, 4)}</dd></div>
-            <div><dt>Erreur attendue</dt><dd>{fr(parts.total, 4)}</dd></div>
-          </dl>
-
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith({ degree: 1 }, "Modèle trop rigide (degré 1).")}>Trop rigide</button>
-            <button type="button" className="btn" onClick={() => breakWith({ degree: 10 }, "Modèle trop souple (degré 10).")}>Trop souple</button>
-            <button type="button" className="btn" onClick={() => breakWith({ n: 12 }, "Échantillons de 12 points.")}>Très peu de données</button>
-            <button type="button" className="btn" onClick={() => breakWith({ n: 60 }, "Échantillons de 60 points.")}>Beaucoup de données</button>
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            <label className="slider">
+              <span className="slider-label"><span>Quel degré pour la courbe ?</span><output>{degree}</output></span>
+              <input type="range" min={1} max={10} step={1} value={degree} aria-label="Quel degré pour la courbe ?" onChange={(e) => set({ degree: Number(e.target.value) })} />
+              <span className="ends"><span>rigide</span><span>souple</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>Combien de points par échantillon ?</span><output>{n}</output></span>
+              <input type="range" min={12} max={60} step={1} value={n} aria-label="Combien de points par échantillon ?" onChange={(e) => set({ n: Number(e.target.value) })} />
+              <span className="ends"><span>peu</span><span>beaucoup</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>Quel niveau de bruit ?</span><output>{fr(noise, 2)}</output></span>
+              <input type="range" min={0.05} max={0.6} step={0.01} value={noise} aria-label="Quel niveau de bruit ?" onChange={(e) => set({ noise: Number(e.target.value) })} />
+              <span className="ends"><span>net</span><span>très bruité</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>Où mesurer l’erreur (x₀) ?</span><output>{fr(x0, 2)}</output></span>
+              <input type="range" min={-0.95} max={0.95} step={0.01} value={x0} aria-label="Où mesurer l’erreur (x₀) ?" onChange={(e) => set({ x0: Number(e.target.value) })} />
+            </label>
           </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
+
+          <ResultCard headline={["Erreur attendue en x₀", fr(parts.total, 4)]} reading={biasReading(shown.length, parts.bias2, parts.variance, parts.noise2)}
+            figures={[
+              ["Biais² en x₀", fr(parts.bias2, 4), "train"],
+              ["Variance en x₀", fr(parts.variance, 4), "test"],
+              ["Bruit σ²", fr(parts.noise2, 4)],
+            ]} />
+
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith({ degree: 1 }, "Modèle trop rigide (degré 1).")}>Trop rigide</button>
+              <button type="button" className="btn" onClick={() => breakWith({ degree: 10 }, "Modèle trop souple (degré 10).")}>Trop souple</button>
+              <button type="button" className="btn" onClick={() => breakWith({ n: 12 }, "Échantillons de 12 points.")}>Très peu de données</button>
+              <button type="button" className="btn" onClick={() => breakWith({ n: 60 }, "Échantillons de 60 points.")}>Beaucoup de données</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
+          </div>
         </aside>
       </div>
 

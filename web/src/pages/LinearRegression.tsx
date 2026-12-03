@@ -4,6 +4,7 @@ import { LabHead } from "../components/lab/LabHead";
 import { LossMap } from "../components/lab/LossMap";
 import { PlayBar } from "../components/lab/PlayBar";
 import { Plot } from "../components/lab/Plot";
+import { ResultCard } from "../components/lab/ResultCard";
 import { Term } from "../components/lab/Term";
 import { useStepper } from "../components/lab/useStepper";
 import { AMBER, BG, CORAL, curve, cx, cy, dataX, dataY, join, MINT, nearestPoint, SKY, TEXT } from "../components/lab/view";
@@ -12,6 +13,7 @@ import {
 } from "../lib/demos/linear";
 import type { Point } from "../lib/demos/penalized";
 import { fr } from "../lib/format";
+import { lineReading } from "../lib/readings";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
@@ -212,44 +214,47 @@ export default function LinearRegression(): JSX.Element {
           <p className="muted small-text">La lecture fait descendre la droite : à chaque pas, α et β bougent dans la direction qui réduit la perte le plus vite (descente de gradient).</p>
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          <label className="slider">
-            <span className="slider-label"><span>Ordonnée à l'origine α</span><output>{fr(line.a, 2)}</output></span>
-            <input type="range" min={-2} max={2} step={0.01} value={line.a} aria-label="Ordonnée à l'origine" onChange={(e) => { stepper.stop(); restart({ ...line, a: Number(e.target.value) }); }} />
-            <span className="ends"><span>−2</span><span>2</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Pente β</span><output>{fr(line.b, 2)}</output></span>
-            <input type="range" min={-3} max={3} step={0.01} value={line.b} aria-label="Pente" onChange={(e) => { stepper.stop(); restart({ ...line, b: Number(e.target.value) }); }} />
-            <span className="ends"><span>−3</span><span>3</span></span>
-          </label>
-          <div className="control-block row">
-            <button type="button" className="btn small" aria-pressed={answer} onClick={() => setAnswer((v) => !v)}>{answer ? "Cacher la réponse" : "Montrer la réponse"}</button>
-            <button type="button" className="btn small" onClick={() => { stepper.stop(); restart(best); }}>Placer sur les moindres carrés</button>
-            <button type="button" className="btn small" onClick={() => setSquares((v) => !v)}>{squares ? "Voir de simples traits" : "Voir les carrés"}</button>
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            <label className="slider">
+              <span className="slider-label"><span>Quelle hauteur en zéro (α) ?</span><output>{fr(line.a, 2)}</output></span>
+              <input type="range" min={-2} max={2} step={0.01} value={line.a} aria-label="Quelle hauteur en zéro (α) ?" onChange={(e) => { stepper.stop(); restart({ ...line, a: Number(e.target.value) }); }} />
+              <span className="ends"><span>−2</span><span>2</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>Quelle pente (β) ?</span><output>{fr(line.b, 2)}</output></span>
+              <input type="range" min={-3} max={3} step={0.01} value={line.b} aria-label="Quelle pente (β) ?" onChange={(e) => { stepper.stop(); restart({ ...line, b: Number(e.target.value) }); }} />
+              <span className="ends"><span>−3</span><span>3</span></span>
+            </label>
+            <div className="control-block row">
+              <button type="button" className="btn small" aria-pressed={answer} onClick={() => setAnswer((v) => !v)}>{answer ? "Cacher la réponse" : "Montrer la réponse"}</button>
+              <button type="button" className="btn small" onClick={() => { stepper.stop(); restart(best); }}>Placer sur les moindres carrés</button>
+              <button type="button" className="btn small" onClick={() => setSquares((v) => !v)}>{squares ? "Voir de simples traits" : "Voir les carrés"}</button>
+            </div>
+
+            <div className="row control-block">
+              <button type="button" className="btn small" onClick={() => { interrupt(); load(data.kind, data.seed + 1); setStart(line); stepper.go(1); }}>Nouveau tirage</button>
+            </div>
           </div>
 
-          <dl className="stats">
-            <div><dt>Perte de votre droite</dt><dd className="test">{fr(loss)}</dd></div>
-            <div><dt>Perte minimale</dt><dd className="train">{fr(floor)}</dd></div>
-            <div><dt>Pente estimée β̂</dt><dd>{fr(best.b)}</dd></div>
-            <div><dt>R²</dt><dd>{fr(best.r2)}</dd></div>
-            <div><dt>Erreur type classique</dt><dd>{fr(best.se)}</dd></div>
-            <div><dt>Erreur type de White</dt><dd>{fr(best.seWhite)}</dd></div>
-          </dl>
+          <ResultCard headline={["Perte de votre droite", fr(loss)]} reading={lineReading(loss, floor)}
+            figures={[
+              ["Perte minimale", fr(floor), "train"],
+              ["Pente estimée β̂", fr(best.b)],
+              ["R²", fr(best.r2)],
+              ["Erreur type classique", fr(best.se)],
+              ["Erreur type de White", fr(best.seWhite)],
+            ]} />
 
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("outlier")}>Ajouter un point aberrant</button>
-            <button type="button" className="btn" onClick={() => breakWith("bell")}>Une relation en cloche</button>
-            <button type="button" className="btn" onClick={() => breakWith("walk")}>Deux marches aléatoires</button>
-            <button type="button" className="btn" onClick={() => breakWith("funnel")}>Un bruit qui grandit avec x</button>
-          </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
-
-          <h3>Les données</h3>
-          <div className="row">
-            <button type="button" className="btn small" onClick={() => { interrupt(); load(data.kind, data.seed + 1); setStart(line); stepper.go(1); }}>Nouveau tirage</button>
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("outlier")}>Ajouter un point aberrant</button>
+              <button type="button" className="btn" onClick={() => breakWith("bell")}>Une relation en cloche</button>
+              <button type="button" className="btn" onClick={() => breakWith("walk")}>Deux marches aléatoires</button>
+              <button type="button" className="btn" onClick={() => breakWith("funnel")}>Un bruit qui grandit avec x</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
         </aside>
       </div>

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type JSX, type MouseEvent, type PointerEvent
 import { Link } from "react-router-dom";
 import { Curves } from "../components/lab/Curves";
 import { FeaturePlane } from "../components/lab/FeaturePlane";
+import { ResultCard } from "../components/lab/ResultCard";
 import { fx, fy, NAMES, nearestRow, tint, unitX, unitY } from "../components/lab/featureView";
 import { LabHead } from "../components/lab/LabHead";
 import { PlayBar } from "../components/lab/PlayBar";
@@ -15,6 +16,7 @@ import {
 } from "../lib/demos/cart";
 import { oneStandardError } from "../lib/demos/foundations";
 import { fr } from "../lib/format";
+import { cutReading, treeReading } from "../lib/readings";
 import { createRng } from "../lib/rng";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -290,58 +292,61 @@ export default function DecisionTree(): JSX.Element {
           )}
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          <label className="slider">
-            <span className="slider-label"><span>Profondeur maximale</span><output>{depth}</output></span>
-            <input type="range" min={1} max={15} step={1} value={depth} aria-label="Profondeur maximale" onChange={(e) => set({ depth: Number(e.target.value) })} />
-            <span className="ends"><span>1 question</span><span>jusqu'au bout</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Observations par feuille, au moins</span><output>{minLeaf}</output></span>
-            <input type="range" min={1} max={30} step={1} value={minLeaf} aria-label="Observations minimales par feuille" onChange={(e) => set({ minLeaf: Number(e.target.value) })} />
-            <span className="ends"><span>1</span><span>30</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Élagage α</span><output>{fr(alpha, 4)}</output></span>
-            <input type="range" min={0} max={0.04} step={0.0005} value={alpha} aria-label="Élagage alpha" onChange={(e) => set({ alpha: Number(e.target.value) })} />
-            <span className="ends"><span>aucun</span><span>sévère</span></span>
-          </label>
-          <div className="control-block">
-            <span className="slider-label">Un double-clic ajoute</span>
-            <div className="seg" role="group" aria-label="Issue du client ajouté">
-              <button type="button" aria-pressed={paint === 1} onClick={() => setPaint(1)}>un défaut</button>
-              <button type="button" aria-pressed={paint === 0} onClick={() => setPaint(0)}>un remboursé</button>
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            <label className="slider">
+              <span className="slider-label"><span>Jusqu’à combien de questions d’affilée ?</span><output>{depth}</output></span>
+              <input type="range" min={1} max={15} step={1} value={depth} aria-label="Jusqu’à combien de questions d’affilée ?" onChange={(e) => set({ depth: Number(e.target.value) })} />
+              <span className="ends"><span>1 question</span><span>jusqu'au bout</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>Combien d’observations par feuille, au moins ?</span><output>{minLeaf}</output></span>
+              <input type="range" min={1} max={30} step={1} value={minLeaf} aria-label="Combien d’observations par feuille, au moins ?" onChange={(e) => set({ minLeaf: Number(e.target.value) })} />
+              <span className="ends"><span>1</span><span>30</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>Combien élaguer (α) ?</span><output>{fr(alpha, 4)}</output></span>
+              <input type="range" min={0} max={0.04} step={0.0005} value={alpha} aria-label="Combien élaguer (α) ?" onChange={(e) => set({ alpha: Number(e.target.value) })} />
+              <span className="ends"><span>aucun</span><span>sévère</span></span>
+            </label>
+            <div className="control-block">
+              <span className="slider-label">Qu’ajoute un double-clic ?</span>
+              <div className="seg" role="group" aria-label="Qu’ajoute un double-clic ?">
+                <button type="button" aria-pressed={paint === 1} onClick={() => setPaint(1)}>un défaut</button>
+                <button type="button" aria-pressed={paint === 0} onClick={() => setPaint(0)}>un remboursé</button>
+              </div>
+            </div>
+
+            <div className="row control-block">
+              <button type="button" className="btn small" onClick={() => { interrupt(); load(data.world, data.seed + 1); }}>Nouveau tirage</button>
             </div>
           </div>
 
           {tab === "cut" ? (
-            <dl className="stats">
-              <div><dt>Gini avant la coupe</dt><dd>{fr(root)}</dd></div>
-              <div><dt>Gini après</dt><dd>{fr(here.score)}</dd></div>
-              <div><dt>Gain</dt><dd>{fr(root - here.score)}</dd></div>
-              <div><dt>Meilleur Gini possible</dt><dd>{fr(bests[winner]?.score ?? Number.NaN)}</dd></div>
-            </dl>
+            <ResultCard headline={["Gain", fr(root - here.score)]} reading={cutReading(root - here.score, root - (bests[winner]?.score ?? root))}
+              figures={[
+                ["Gini avant la coupe", fr(root)],
+                ["Gini après", fr(here.score)],
+                ["Meilleur Gini possible", fr(bests[winner]?.score ?? Number.NaN)],
+              ]} />
           ) : (
-            <dl className="stats">
-              <div><dt>Feuilles</dt><dd>{leafCount(shown)}</dd></div>
-              <div><dt>Profondeur</dt><dd>{depthOf(shown)}</dd></div>
-              <div><dt>Erreur entraînement</dt><dd className="train">{percent(training)}</dd></div>
-              <div><dt>Erreur test</dt><dd className="test">{percent(testing)}</dd></div>
-            </dl>
+            <ResultCard headline={["Erreur test", percent(testing)]} reading={treeReading(training, testing, leafCount(shown))}
+              figures={[
+                ["Erreur entraînement", percent(training), "train"],
+                ["Feuilles", leafCount(shown)],
+                ["Profondeur", depthOf(shown)],
+              ]} />
           )}
 
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("deep")}>Pousser jusqu'au bout</button>
-            <button type="button" className="btn" onClick={() => breakWith("prune")}>Élaguer par validation croisée</button>
-            <button type="button" className="btn" onClick={() => breakWith("sample")}>Changer d'échantillon</button>
-            <button type="button" className="btn" onClick={() => breakWith("diagonal")}>Une frontière en diagonale</button>
-          </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
-
-          <h3>Les données</h3>
-          <div className="row">
-            <button type="button" className="btn small" onClick={() => { interrupt(); load(data.world, data.seed + 1); }}>Nouveau tirage</button>
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("deep")}>Pousser jusqu'au bout</button>
+              <button type="button" className="btn" onClick={() => breakWith("prune")}>Élaguer par validation croisée</button>
+              <button type="button" className="btn" onClick={() => breakWith("sample")}>Changer d'échantillon</button>
+              <button type="button" className="btn" onClick={() => breakWith("diagonal")}>Une frontière en diagonale</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
         </aside>
       </div>

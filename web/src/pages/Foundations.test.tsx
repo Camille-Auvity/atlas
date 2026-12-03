@@ -39,7 +39,7 @@ test("the degree tab and the degree slider work together", async () => {
   await userEvent.setup().click(screen.getByRole("tab", { name: "L'erreur selon le degré" }));
   expect(screen.getByRole("img", { name: /en fonction du degré/i })).toBeInTheDocument();
   const before = stat("Biais² en x₀");
-  fireEvent.change(screen.getByRole("slider", { name: "Degré du polynôme" }), { target: { value: "1" } });
+  fireEvent.change(screen.getByRole("slider", { name: "Quel degré pour la courbe ?" }), { target: { value: "1" } });
   expect(stat("Biais² en x₀")).not.toBe(before);
 });
 

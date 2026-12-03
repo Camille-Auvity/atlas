@@ -2,6 +2,7 @@ import { useMemo, useState, type JSX } from "react";
 import { Link } from "react-router-dom";
 import { LabHead } from "../components/lab/LabHead";
 import { PlayBar } from "../components/lab/PlayBar";
+import { ResultCard } from "../components/lab/ResultCard";
 import { MixPlot, MonthsPlot, WealthPlot, type Wealth } from "../components/lab/regimeCharts";
 import { Term } from "../components/lab/Term";
 import { useStepper } from "../components/lab/useStepper";
@@ -11,6 +12,7 @@ import {
   type Params,
 } from "../lib/demos/regimes";
 import { fr } from "../lib/format";
+import { returnReading, sharpeReading, spellReading } from "../lib/readings";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 type Tab = "mix" | "months" | "backtest";
@@ -280,96 +282,99 @@ export default function RegimeLab(): JSX.Element {
           )}
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          {tab === "mix" && (
-            <label className="slider">
-              <span className="slider-label"><span>Rendement du mois</span><output>{fr(r, 1)} %</output></span>
-              <input type="range" min={-25} max={20} step={0.1} value={r} aria-label="Rendement du mois" onChange={(e) => { interrupt(); setR(Number(e.target.value)); }} />
-              <span className="ends"><span>krach</span><span>euphorie</span></span>
-            </label>
-          )}
-          {tab === "months" && (
-            <>
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            {tab === "mix" && (
               <label className="slider">
-                <span className="slider-label"><span>Début affiché</span><output>{when(from)}</output></span>
-                <input type="range" min={0} max={returns.length - size} step={1} value={from} aria-label="Début de la fenêtre" onChange={(e) => { interrupt(); setView((v) => ({ ...v, from: Number(e.target.value) })); }} />
+                <span className="slider-label"><span>Quel rendement ce mois-ci ?</span><output>{fr(r, 1)} %</output></span>
+                <input type="range" min={-25} max={20} step={0.1} value={r} aria-label="Quel rendement ce mois-ci ?" onChange={(e) => { interrupt(); setR(Number(e.target.value)); }} />
+                <span className="ends"><span>krach</span><span>euphorie</span></span>
               </label>
-              {([0, 1] as const).map((k) => (
-                <label key={k} className="slider control-block">
-                  <span className="slider-label"><span>{k === 0 ? "Rester calme" : "Rester agité"}</span><output>{fr(params.stay[k], 3)}</output></span>
-                  <input type="range" min={0.5} max={0.995} step={0.005} value={params.stay[k]} disabled={!memory} aria-label={k === 0 ? "Probabilité de rester calme" : "Probabilité de rester agité"}
-                    onChange={(e) => { interrupt(); const v = Number(e.target.value); setStay((s) => (k === 0 ? [v, s[1]] : [s[0], v])); }} />
+            )}
+            {tab === "months" && (
+              <>
+                <label className="slider">
+                  <span className="slider-label"><span>À partir de quand afficher ?</span><output>{when(from)}</output></span>
+                  <input type="range" min={0} max={returns.length - size} step={1} value={from} aria-label="À partir de quand afficher ?" onChange={(e) => { interrupt(); setView((v) => ({ ...v, from: Number(e.target.value) })); }} />
                 </label>
-              ))}
+                {([0, 1] as const).map((k) => (
+                  <label key={k} className="slider control-block">
+                    <span className="slider-label"><span>{k === 0 ? "Quelle chance de rester calme ?" : "Quelle chance de rester agité ?"}</span><output>{fr(params.stay[k], 3)}</output></span>
+                    <input type="range" min={0.5} max={0.995} step={0.005} value={params.stay[k]} disabled={!memory} aria-label={k === 0 ? "Quelle chance de rester calme ?" : "Quelle chance de rester agité ?"}
+                      onChange={(e) => { interrupt(); const v = Number(e.target.value); setStay((s) => (k === 0 ? [v, s[1]] : [s[0], v])); }} />
+                  </label>
+                ))}
+                <div className="control-block">
+                  <span className="slider-label">Montrer les probabilités lissées ?</span>
+                  <div className="seg" role="group" aria-label="Montrer les probabilités lissées ?">
+                    <button type="button" aria-pressed={hindsight} onClick={() => setHindsight(true)}>montrer</button>
+                    <button type="button" aria-pressed={!hindsight} onClick={() => setHindsight(false)}>cacher</button>
+                  </div>
+                </div>
+              </>
+            )}
+            <div className="control-block">
+              <span className="slider-label">Les régimes ont-ils une mémoire ?</span>
+              <div className="seg" role="group" aria-label="Les régimes ont-ils une mémoire ?">
+                <button type="button" aria-pressed={memory} onClick={() => { interrupt(); setMemory(true); }}>avec</button>
+                <button type="button" aria-pressed={!memory} onClick={() => { interrupt(); setMemory(false); }}>sans</button>
+              </div>
+            </div>
+            {view.kind !== "fat" && (
               <div className="control-block">
-                <span className="slider-label">Probabilités lissées</span>
-                <div className="seg" role="group" aria-label="Probabilités lissées">
-                  <button type="button" aria-pressed={hindsight} onClick={() => setHindsight(true)}>montrer</button>
-                  <button type="button" aria-pressed={!hindsight} onClick={() => setHindsight(false)}>cacher</button>
+                <span className="slider-label">Quels paramètres ?</span>
+                <div className="seg" role="group" aria-label="Quels paramètres ?">
+                  <button type="button" aria-pressed={source === "fit"} onClick={() => { interrupt(); setSource("fit"); setStay([null, null]); }}>estimés</button>
+                  <button type="button" aria-pressed={source === "course"} onClick={() => { interrupt(); setSource("course"); setStay([null, null]); }}>ceux du cours</button>
                 </div>
               </div>
-            </>
-          )}
-          <div className="control-block">
-            <span className="slider-label">Mémoire des régimes</span>
-            <div className="seg" role="group" aria-label="Mémoire des régimes">
-              <button type="button" aria-pressed={memory} onClick={() => { interrupt(); setMemory(true); }}>avec</button>
-              <button type="button" aria-pressed={!memory} onClick={() => { interrupt(); setMemory(false); }}>sans</button>
+            )}
+
+            <div className="row control-block">
+              <button type="button" className="btn small" onClick={() => { interrupt(); load(view.kind, view.seed + 1); }}>Nouveau tirage</button>
             </div>
           </div>
-          {view.kind !== "fat" && (
-            <div className="control-block">
-              <span className="slider-label">Paramètres</span>
-              <div className="seg" role="group" aria-label="Origine des paramètres">
-                <button type="button" aria-pressed={source === "fit"} onClick={() => { interrupt(); setSource("fit"); setStay([null, null]); }}>estimés</button>
-                <button type="button" aria-pressed={source === "course"} onClick={() => { interrupt(); setSource("course"); setStay([null, null]); }}>ceux du cours</button>
-              </div>
-            </div>
-          )}
 
           {tab === "mix" && (
-            <dl className="stats">
-              <div><dt>Calme : moyenne, écart-type</dt><dd className="train">{fr(params.mu[0], 2)} ; {fr(params.sigma[0], 1)}</dd></div>
-              <div><dt>Agité : moyenne, écart-type</dt><dd className="test">{fr(params.mu[1], 2)} ; {fr(params.sigma[1], 1)}</dd></div>
-              <div><dt>Durée moyenne du calme</dt><dd>{fr(duration(params.stay[0]), 1)} mois</dd></div>
-              <div><dt>Durée moyenne de l'agitation</dt><dd>{fr(duration(params.stay[1]), 1)} mois</dd></div>
-              <div><dt>Agité, ce rendement seul</dt><dd className="test">{percent(alone.filtered)}</dd></div>
-              <div><dt>Part de mois calmes à long terme</dt><dd>{percent(shares[0])}</dd></div>
-            </dl>
+            <ResultCard wide headline={["Agité, ce rendement seul", percent(alone.filtered)]} reading={returnReading(alone.filtered)}
+              figures={[
+                ["Calme : moyenne, écart-type", `${fr(params.mu[0], 2)} ; ${fr(params.sigma[0], 1)}`, "train"],
+                ["Agité : moyenne, écart-type", `${fr(params.mu[1], 2)} ; ${fr(params.sigma[1], 1)}`, "test"],
+                ["Part de mois calmes à long terme", percent(shares[0])],
+                ["Durée moyenne du calme", `${fr(duration(params.stay[0]), 1)} mois`],
+                ["Durée moyenne de l'agitation", `${fr(duration(params.stay[1]), 1)} mois`],
+              ]} />
           )}
           {tab === "months" && (
-            <dl className="stats">
-              <div><dt>Rendement du mois</dt><dd>{fr(returns[t], 1)} %</dd></div>
-              <div><dt>Agité, avant de le voir</dt><dd>{percent(now.predicted)}</dd></div>
-              <div><dt>Agité, filtrée</dt><dd className="test">{percent(filtered[t])}</dd></div>
-              <div><dt>Agité, lissée</dt><dd className="train">{percent(smoothed[t])}</dd></div>
-              <div><dt>Changements de régime (filtrées)</dt><dd>{switches(filtered)}</dd></div>
-              {base.states && <div><dt>Mois bien classés (filtrées)</dt><dd>{percent(accuracy(filtered, base.states))}</dd></div>}
-            </dl>
+            <ResultCard headline={["Agité, filtrée", percent(filtered[t])]} reading={spellReading(filtered[t], hindsight ? smoothed[t] : null)}
+              figures={[
+                ["Rendement du mois", `${fr(returns[t], 1)} %`],
+                ["Agité, avant de le voir", percent(now.predicted)],
+                ["Agité, lissée", percent(smoothed[t]), "train"],
+                ["Changements de régime (filtrées)", switches(filtered)],
+                !!base.states && ["Mois bien classés (filtrées)", percent(accuracy(filtered, base.states))],
+              ]} />
           )}
           {testing && results && (
-            <dl className="stats">
-              <div><dt>Sharpe, toujours investi</dt><dd>{fr(results.always.sharpe, 2)}</dd></div>
-              <div><dt>Sharpe, filtrées</dt><dd className="test">{fr(results.filtered.sharpe, 2)}</dd></div>
-              <div><dt>Sharpe, lissées</dt><dd className="train">{fr(results.smoothed.sharpe, 2)}</dd></div>
-              <div><dt>Sharpe, temps réel</dt><dd className="test">{fr(results.live.sharpe, 2)}</dd></div>
-            </dl>
+            <ResultCard headline={["Sharpe, temps réel", fr(results.live.sharpe, 2)]} reading={sharpeReading(results.live.sharpe, results.always.sharpe)}
+              figures={[
+                ["Sharpe, toujours investi", fr(results.always.sharpe, 2)],
+                ["Sharpe, filtrées", fr(results.filtered.sharpe, 2), "test"],
+                ["Sharpe, lissées", fr(results.smoothed.sharpe, 2), "train"],
+              ]} />
           )}
 
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("memory")}>Retirer la mémoire</button>
-            <button type="button" className="btn" onClick={() => breakWith("future")}>Regarder le futur</button>
-            <button type="button" className="btn" onClick={() => breakWith("live")}>Estimer en temps réel</button>
-            <button type="button" className="btn" onClick={() => breakWith("fat")}>Un seul régime à queues épaisses</button>
-            <button type="button" className="btn" onClick={() => breakWith("short")}>Très peu d'histoire</button>
-            <button type="button" className="btn" onClick={() => breakWith("crash")}>Un krach isolé</button>
-          </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
-
-          <h3>Le hasard et les données</h3>
-          <div className="row">
-            <button type="button" className="btn small" onClick={() => { interrupt(); load(view.kind, view.seed + 1); }}>Nouveau tirage</button>
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("memory")}>Retirer la mémoire</button>
+              <button type="button" className="btn" onClick={() => breakWith("future")}>Regarder le futur</button>
+              <button type="button" className="btn" onClick={() => breakWith("live")}>Estimer en temps réel</button>
+              <button type="button" className="btn" onClick={() => breakWith("fat")}>Un seul régime à queues épaisses</button>
+              <button type="button" className="btn" onClick={() => breakWith("short")}>Très peu d'histoire</button>
+              <button type="button" className="btn" onClick={() => breakWith("crash")}>Un krach isolé</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
         </aside>
       </div>

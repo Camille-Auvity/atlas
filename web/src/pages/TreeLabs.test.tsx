@@ -38,7 +38,7 @@ test("the best cut minimizes the impurity shown by hand", async () => {
 test("a hundred trees beat the average single tree", () => {
   open(<RandomForest />);
   expect(screen.getByText("arbre 1 / 100")).toBeInTheDocument();
-  fireEvent.change(screen.getByRole("slider", { name: "Nombre d'arbres" }), { target: { value: "100" } });
+  fireEvent.change(screen.getByRole("slider", { name: "Combien d’arbres (B) ?" }), { target: { value: "100" } });
   expect(number("Erreur sur du neuf")).toBeLessThan(number("Un arbre seul, en moyenne"));
 });
 

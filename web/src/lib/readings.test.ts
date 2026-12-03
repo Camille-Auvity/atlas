@@ -1,0 +1,196 @@
+import { describe, expect, test } from "vitest";
+import {
+  alertReading, angleReading, batchReading, biasReading, componentsReading, cutReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading,
+  planeReading, returnReading, seedsReading, sharpeReading, spellReading, testReading, treeReading,
+} from "./readings";
+
+describe("train and test", () => {
+  test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
+    expect(testReading(0.05, 0.05, false)).toMatch(/reste dans l’incertitude/);
+    expect(testReading(0.2, 0.05, false)).toMatch(/nettement plus dur/);
+    expect(testReading(-0.2, 0.05, false)).toMatch(/nettement plus facile/);
+  });
+  test("a test made of training points says so, whatever the gap", () => {
+    expect(testReading(0, 0.05, true)).toMatch(/points d’entraînement/);
+  });
+});
+
+describe("bias and variance", () => {
+  test("names the part that weighs most", () => {
+    expect(biasReading(60, 0.01, 0.01, 0.07)).toMatch(/vient du bruit/);
+    expect(biasReading(60, 0.2, 0.01, 0.07)).toMatch(/biais domine/);
+    expect(biasReading(60, 0.01, 0.2, 0.07)).toMatch(/variance domine/);
+  });
+  test("one sample cannot show any variance", () => {
+    expect(biasReading(1, 0.2, 0, 0.07)).toMatch(/Un seul tirage/);
+  });
+});
+
+describe("cross-validation", () => {
+  const curve = [
+    { degree: 1, mean: 0.5, se: 0.02, training: 0 },
+    { degree: 2, mean: 0.11, se: 0.02, training: 0 },
+    { degree: 3, mean: 0.1, se: 0.02, training: 0 },
+    { degree: 4, mean: Number.NaN, se: Number.NaN, training: 0 },
+  ];
+  test("places the chosen degree against the best score and its standard error", () => {
+    expect(foldsReading(3, curve)).toMatch(/obtient le meilleur score/);
+    expect(foldsReading(2, curve)).toMatch(/moins d’une erreur type.*degré 3/);
+    expect(foldsReading(1, curve)).toMatch(/Plus d’une erreur type.*degré 3/);
+  });
+  test("says when no fold could be scored", () => {
+    expect(foldsReading(4, curve)).toMatch(/assez de points/);
+  });
+});
+
+describe("a line placed by hand", () => {
+  test("says how far its loss is from the smallest possible", () => {
+    expect(lineReading(0.1, 0.1)).toMatch(/perte minimale : aucune droite/);
+    expect(lineReading(0.105, 0.1)).toMatch(/moins de 10 %/);
+    expect(lineReading(0.35, 0.1)).toMatch(/3,5 fois/);
+  });
+  test("does not divide by a loss of zero", () => {
+    expect(lineReading(0.2, 0)).toMatch(/passe exactement/);
+    expect(lineReading(0, 0)).toMatch(/aucune droite/);
+  });
+});
+
+describe("an alert threshold", () => {
+  const at = (caught: number, missed: number, accuracy: number) => alertReading({ caught, missed, accuracy, baseline: 0.9 });
+  test("sets the recessions caught against never sounding the alarm", () => {
+    expect(at(0, 8, 0.9)).toMatch(/aucune des 8 récessions/);
+    expect(at(5, 3, 0.85)).toMatch(/^5 récessions détectées sur 8.*moins de bonnes réponses/);
+    expect(at(1, 7, 0.9)).toMatch(/^1 récession détectée sur 8.*pas plus de bonnes réponses/);
+    expect(at(6, 2, 0.95)).toMatch(/^6 récessions détectées sur 8.*plus de bonnes réponses/);
+  });
+  test("says when there is nothing to catch", () => {
+    expect(at(0, 0, 0.9)).toMatch(/rien à détecter/);
+  });
+});
+
+describe("a penalty strength", () => {
+  const grid = [{ lambda: 0.001, test: 0.4 }, { lambda: 0.1, test: 0.1 }, { lambda: 10, test: 0.5 }];
+  test("is placed against the λ that does best on the test points", () => {
+    expect(penaltyReading(0.001, 0.4, 0, 9, grid)).toMatch(/Trop peu de pénalité/);
+    expect(penaltyReading(0.09, 0.105, 2, 9, grid)).toMatch(/Près du meilleur λ.*validation croisée/);
+    expect(penaltyReading(10, 0.5, 3, 9, grid)).toMatch(/Trop de pénalité/);
+  });
+  test("says when nothing is left of the curve", () => {
+    expect(penaltyReading(10, 0.5, 9, 9, grid)).toMatch(/Tous les coefficients sont nuls/);
+  });
+});
+
+describe("a cut placed by hand", () => {
+  test("is set against the best cut of the same data", () => {
+    expect(cutReading(0.2, 0.2)).toMatch(/meilleure coupe possible/);
+    expect(cutReading(0.05, 0.2)).toMatch(/25 % du gain de la meilleure/);
+    expect(cutReading(0, 0.2)).toMatch(/ne sépare rien/);
+    expect(cutReading(0.3, 0.2)).toMatch(/meilleure coupe autorisée/);
+  });
+});
+
+describe("a decision tree", () => {
+  test("compares its mistakes on new clients and on its own", () => {
+    expect(treeReading(0, 0.18, 40)).toMatch(/^18,0 points.*appris le bruit/);
+    expect(treeReading(0.1, 0.15, 8)).toMatch(/^5,0 points d’erreur en plus/);
+    expect(treeReading(0.12, 0.13, 4)).toMatch(/Presque autant/);
+    expect(treeReading(0.3, 0.3, 1)).toMatch(/Aucune question/);
+  });
+});
+
+describe("a random forest", () => {
+  test("is set against one tree on its own", () => {
+    expect(forestReading(1, 0.2, 0.2)).toMatch(/Un seul arbre/);
+    expect(forestReading(100, 0.12, 0.18)).toMatch(/6,0 points d’erreur de moins/);
+    expect(forestReading(3, 0.22, 0.18)).toMatch(/moins bien/);
+    expect(forestReading(100, 0.18, 0.181)).toMatch(/pas mieux/);
+  });
+});
+
+describe("a descent", () => {
+  test("on a parabola, says whether the step lands, approaches or runs away", () => {
+    expect(parabolaReading(40, -1.2)).toMatch(/de plus en plus loin/);
+    expect(parabolaReading(6, -1)).toMatch(/sans jamais se rapprocher/);
+    expect(parabolaReading(3.001, 0.8)).toMatch(/Arrivé/);
+    expect(parabolaReading(1, 0.8)).toMatch(/même côté/);
+    expect(parabolaReading(4, -0.5)).toMatch(/de part et d’autre/);
+  });
+  test("with two coefficients, names the ceiling before the distance left", () => {
+    expect(planeReading(0.6, 0.5, 9, 3)).toMatch(/dépasse le plafond/);
+    expect(planeReading(0.4, 0.5, 0.001, 3)).toMatch(/mille fois plus près/);
+    expect(planeReading(0.4, 0.5, 0.75, 3)).toMatch(/25 % de la distance de départ/);
+  });
+  test("by batches, is set against the descent on all the rows", () => {
+    expect(batchReading(0, 1, 0.5, 0.5)).toMatch(/Pas encore/);
+    expect(batchReading(2, 400, 0.5, 0.5)).toMatch(/descente complète/);
+    expect(batchReading(2, 1, Number.POSITIVE_INFINITY, 0.5)).toMatch(/explose/);
+    expect(batchReading(1, 1, 0.1, 0.5)).toMatch(/^Après 1 époque, les paquets sont plus près/);
+    expect(batchReading(3, 32, 0.9, 0.5)).toMatch(/^Après 3 époques, les paquets sont plus loin/);
+    expect(batchReading(3, 32, 0.5, 0.5)).toMatch(/à peu près à la même distance/);
+  });
+});
+
+describe("a network in training", () => {
+  const valid = [1, 0.5, 0.2, 0.3, 0.4];
+  const train = [1, 0.5, 0.2, 0.1, 0.05];
+  test("places the epoch shown against the best validation loss of the run", () => {
+    expect(networkReading(0, train, valid)).toMatch(/rien appris/);
+    expect(networkReading(1, train, valid)).toMatch(/vient plus tard, à l’époque 2/);
+    expect(networkReading(2, train, valid)).toMatch(/Proche de la meilleure/);
+    expect(networkReading(4, train, valid)).toMatch(/à l’époque 2.*apprend maintenant le bruit/);
+  });
+  test("does not blame the noise when the training loss rose too", () => {
+    expect(networkReading(4, [1, 0.5, 0.2, 0.3, 0.6], valid)).toMatch(/entraînement est instable/);
+  });
+  test("says when training blew up", () => {
+    expect(networkReading(4, train, [1, 0.5, 0.2, 0.3, Number.NaN])).toMatch(/explosé/);
+  });
+  test("over ten seeds, gives the spread and what averaging does", () => {
+    expect(seedsReading([0.1, 0.2], 0.12)).toMatch(/entre 10,0 % et 20,0 %.*fait mieux qu’un réseau en moyenne/);
+    expect(seedsReading([0.1, 0.1], 0.1)).toMatch(/ne fait pas mieux/);
+    expect(seedsReading([0.16, 0.22], 0.15)).toMatch(/fait mieux que le meilleur d’entre eux/);
+  });
+});
+
+describe("principal components", () => {
+  test("a direction is set against the first component", () => {
+    expect(angleReading(0.9, 0.9, 0.1)).toMatch(/sur PC1/);
+    expect(angleReading(0.1, 0.9, 0.1)).toMatch(/celle de PC2/);
+    expect(angleReading(0.45, 0.9, 0.1)).toMatch(/50 % de ce que porte PC1/);
+  });
+  test("a rebuilt curve says what is left over", () => {
+    expect(componentsReading(0, 12.4, 12.4, false)).toMatch(/moyenne seule/);
+    expect(componentsReading(1, 4.25, 12.4, false)).toMatch(/^Avec 1 composante, il reste 4,3 pb.*12,4 pb/);
+    expect(componentsReading(3, 2, 12.4, true)).toMatch(/^Avec les poids appris avant et 3 composantes/);
+  });
+});
+
+describe("market regimes", () => {
+  test("one return on its own leans to a regime, or cannot tell", () => {
+    expect(returnReading(0.9)).toMatch(/régime agité/);
+    expect(returnReading(0.1)).toMatch(/régime calme/);
+    expect(returnReading(0.5)).toMatch(/ne permet pas de trancher/);
+  });
+  test("a month is named by its filtered probability, and says when hindsight disagrees", () => {
+    expect(spellReading(0.8, 0.9)).toBe("À la fin de ce mois, l’agitation est le régime le plus probable.");
+    expect(spellReading(0.2, 0.7)).toMatch(/le calme est le régime le plus probable ; avec la suite connue, c’est l’inverse/);
+    expect(spellReading(0.2, null)).not.toMatch(/inverse/);
+  });
+  test("the strategy that could really be followed is set against staying invested", () => {
+    expect(sharpeReading(0.7, 0.5)).toMatch(/fait mieux que/);
+    expect(sharpeReading(0.3, 0.5)).toMatch(/fait moins bien que/);
+    expect(sharpeReading(0.5, 0.502)).toMatch(/jeu égal/);
+  });
+});
+
+describe("industries grouped by k-means", () => {
+  test("the best grouping is read through its correlations", () => {
+    expect(industryReading(null, 100, 100, 0.6, 0.4)).toMatch(/bougent plus ensemble qu’entre groupes/);
+    expect(industryReading(null, 100, 100, 0.4, 0.4)).toMatch(/ne bougent pas plus ensemble/);
+  });
+  test("a single start is set against the best of a hundred", () => {
+    expect(industryReading(3, 100, 100, 0.6, 0.4)).toBe("Le lancement 3 arrive aussi bas que le meilleur de 100 départs.");
+    expect(industryReading(3, 112.5, 100, 0.6, 0.4)).toBe("Le lancement 3 s’arrête 12,5 % au-dessus du meilleur de 100 départs.");
+    expect(industryReading(3, 100.01, 100, 0.6, 0.4)).toMatch(/à peine au-dessus/);
+  });
+});

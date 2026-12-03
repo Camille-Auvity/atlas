@@ -4,6 +4,7 @@ import { ErrorBars } from "../components/lab/ErrorBars";
 import { LabHead } from "../components/lab/LabHead";
 import { PlayBar } from "../components/lab/PlayBar";
 import { Diamond, Plot } from "../components/lab/Plot";
+import { ResultCard } from "../components/lab/ResultCard";
 import { SemiLog } from "../components/lab/SemiLog";
 import { Term } from "../components/lab/Term";
 import { useStepper } from "../components/lab/useStepper";
@@ -11,6 +12,7 @@ import { AMBER, BG, CORAL, cx, cy, dataX, dataY, MINT, MUTED, nearestPoint, SKY,
 import { assignFolds, crossValidate, fitPolynomial, makeSample, meanLoss, oneStandardError, type FoldMode } from "../lib/demos/foundations";
 import { truth, type Point } from "../lib/demos/penalized";
 import { fr } from "../lib/format";
+import { foldsReading } from "../lib/readings";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
@@ -218,47 +220,50 @@ export default function CrossValidation(): JSX.Element {
             values={result.folds.map((f, i) => (i < stepper.step ? f.error : null))} onSelect={(i) => goTo(i + 1)} />
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          <label className="slider">
-            <span className="slider-label"><span>Nombre de blocs K</span><output>{k}</output></span>
-            <input type="range" min={2} max={N} step={1} value={k} aria-label="Nombre de blocs" onChange={(e) => set({ k: Number(e.target.value) })} />
-            <span className="ends"><span>2</span><span>un par point</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Degré du polynôme</span><output>{degree}</output></span>
-            <input type="range" min={1} max={10} step={1} value={degree} aria-label="Degré du polynôme" onChange={(e) => set({ degree: Number(e.target.value) })} />
-            <span className="ends"><span>rigide</span><span>souple</span></span>
-          </label>
-          <div className="control-block">
-            <span className="slider-label">Forme des blocs</span>
-            <div className="seg" role="group" aria-label="Forme des blocs">
-              <button type="button" aria-pressed={mode === "shuffled"} onClick={() => set({ mode: "shuffled" })}>Mélangés</button>
-              <button type="button" aria-pressed={mode === "blocked"} onClick={() => set({ mode: "blocked" })}>Contigus</button>
-              <button type="button" aria-pressed={mode === "expanding"} onClick={() => set({ mode: "expanding" })}>Fenêtre croissante</button>
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            <label className="slider">
+              <span className="slider-label"><span>En combien de blocs ?</span><output>{k}</output></span>
+              <input type="range" min={2} max={N} step={1} value={k} aria-label="En combien de blocs ?" onChange={(e) => set({ k: Number(e.target.value) })} />
+              <span className="ends"><span>2</span><span>un par point</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>Quel degré pour la courbe ?</span><output>{degree}</output></span>
+              <input type="range" min={1} max={10} step={1} value={degree} aria-label="Quel degré pour la courbe ?" onChange={(e) => set({ degree: Number(e.target.value) })} />
+              <span className="ends"><span>rigide</span><span>souple</span></span>
+            </label>
+            <div className="control-block">
+              <span className="slider-label">Quels blocs ?</span>
+              <div className="seg" role="group" aria-label="Quels blocs ?">
+                <button type="button" aria-pressed={mode === "shuffled"} onClick={() => set({ mode: "shuffled" })}>Mélangés</button>
+                <button type="button" aria-pressed={mode === "blocked"} onClick={() => set({ mode: "blocked" })}>Contigus</button>
+                <button type="button" aria-pressed={mode === "expanding"} onClick={() => set({ mode: "expanding" })}>Fenêtre croissante</button>
+              </div>
+            </div>
+
+            <div className="row control-block">
+              <button type="button" className="btn small"
+                onClick={() => { interrupt(); setData({ seed: data.seed + 1, points: makeSample(data.seed + 1, N, NOISE) }); }}>Nouveau tirage</button>
+              {mode === "shuffled" && <button type="button" className="btn small" onClick={() => set({ mixing: mixing + 1 })}>Remélanger les blocs</button>}
             </div>
           </div>
 
-          <dl className="stats">
-            <div><dt>Erreur de ce bloc</dt><dd className="test">{current.error === null ? "–" : fr(current.error)}</dd></div>
-            <div><dt>Score sur {m} bloc{m > 1 ? "s" : ""}</dt><dd>{fr(result.mean)}</dd></div>
-            <div><dt>Erreur type</dt><dd>{fr(result.se)}</dd></div>
-            <div><dt>Erreur entraînement</dt><dd className="train">{fr(training)}</dd></div>
-          </dl>
+          <ResultCard headline={[`Score sur ${m} bloc${m > 1 ? "s" : ""}`, fr(result.mean)]} reading={foldsReading(degree, byDegree)}
+            figures={[
+              ["Erreur de ce bloc", current.error === null ? "–" : fr(current.error), "test"],
+              ["Erreur type", fr(result.se)],
+              ["Erreur entraînement", fr(training), "train"],
+            ]} />
 
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("training")}>Choisir avec l'erreur d'entraînement</button>
-            <button type="button" className="btn" onClick={() => breakWith("time")}>Respecter l'ordre du temps</button>
-            <button type="button" className="btn" onClick={() => breakWith("two")}>Seulement 2 blocs</button>
-            <button type="button" className="btn" onClick={() => breakWith("loo")}>Un bloc par point</button>
-          </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
-
-          <h3>Les données</h3>
-          <div className="row">
-            <button type="button" className="btn small"
-              onClick={() => { interrupt(); setData({ seed: data.seed + 1, points: makeSample(data.seed + 1, N, NOISE) }); }}>Nouveau tirage</button>
-            {mode === "shuffled" && <button type="button" className="btn small" onClick={() => set({ mixing: mixing + 1 })}>Remélanger les blocs</button>}
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("training")}>Choisir avec l'erreur d'entraînement</button>
+              <button type="button" className="btn" onClick={() => breakWith("time")}>Respecter l'ordre du temps</button>
+              <button type="button" className="btn" onClick={() => breakWith("two")}>Seulement 2 blocs</button>
+              <button type="button" className="btn" onClick={() => breakWith("loo")}>Un bloc par point</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
         </aside>
       </div>

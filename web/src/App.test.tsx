@@ -61,7 +61,7 @@ describe("side menu", () => {
 
     await user.click(within(menu()).getByRole("link", { name: /elastic net/i }));
     expect(await title(/elastic net/i)).toBeInTheDocument();
-    expect(screen.getByRole("slider", { name: /part l1/i })).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: /part pour l1/i })).toBeInTheDocument();
   });
 
   test("the theme of the open page is unfolded, and can be folded again", async () => {

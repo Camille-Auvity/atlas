@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type JSX, type MouseEvent, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { LabHead } from "../components/lab/LabHead";
+import { ResultCard } from "../components/lab/ResultCard";
 import { LogitChart, RatesChart } from "../components/lab/logitCharts";
 import { dataProbability, dataSpread, nearestObs } from "../components/lab/logitView";
 import { PlayBar } from "../components/lab/PlayBar";
@@ -12,6 +13,7 @@ import {
   type Logit, type Obs,
 } from "../lib/demos/logit";
 import { fr } from "../lib/format";
+import { alertReading } from "../lib/readings";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
@@ -216,48 +218,51 @@ export default function LogisticRegression(): JSX.Element {
           </div>
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          <label className="slider">
-            <span className="slider-label"><span>Constante β₀</span><output>{fr(model.b0, 2)}</output></span>
-            <input type="range" min={-6} max={6} step={0.05} value={clamp(model.b0, -6, 6)} aria-label="Constante" onChange={(e) => { stepper.stop(); choose({ ...model, b0: Number(e.target.value) }); }} />
-            <span className="ends"><span>peu d'alertes</span><span>beaucoup</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Pente β₁</span><output>{fr(model.b1, 2)}</output></span>
-            <input type="range" min={-6} max={6} step={0.05} value={clamp(model.b1, -6, 6)} aria-label="Pente" onChange={(e) => { stepper.stop(); choose({ ...model, b1: Number(e.target.value) }); }} />
-            <span className="ends"><span>S descendant</span><span>S montant</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Seuil d'alerte</span><output>{fr(threshold, 2)}</output></span>
-            <input type="range" min={0.02} max={0.98} step={0.01} value={threshold} aria-label="Seuil d'alerte" onChange={(e) => { setVerdict(null); setThreshold(Number(e.target.value)); }} />
-            <span className="ends"><span>alerter souvent</span><span>rarement</span></span>
-          </label>
-          <div className="control-block row">
-            <button type="button" className="btn small" onClick={() => { interrupt(); stepper.end(); }}>Aller à l'estimation</button>
-            <button type="button" className="btn small" aria-pressed={straight} onClick={() => setStraight((v) => !v)}>{straight ? "Cacher la droite" : "Comparer à une droite"}</button>
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            <label className="slider">
+              <span className="slider-label"><span>Combien d’alertes en général (β₀) ?</span><output>{fr(model.b0, 2)}</output></span>
+              <input type="range" min={-6} max={6} step={0.05} value={clamp(model.b0, -6, 6)} aria-label="Combien d’alertes en général (β₀) ?" onChange={(e) => { stepper.stop(); choose({ ...model, b0: Number(e.target.value) }); }} />
+              <span className="ends"><span>peu d'alertes</span><span>beaucoup</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>Quelle raideur pour le S (β₁) ?</span><output>{fr(model.b1, 2)}</output></span>
+              <input type="range" min={-6} max={6} step={0.05} value={clamp(model.b1, -6, 6)} aria-label="Quelle raideur pour le S (β₁) ?" onChange={(e) => { stepper.stop(); choose({ ...model, b1: Number(e.target.value) }); }} />
+              <span className="ends"><span>S descendant</span><span>S montant</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>À partir de quelle probabilité alerter ?</span><output>{fr(threshold, 2)}</output></span>
+              <input type="range" min={0.02} max={0.98} step={0.01} value={threshold} aria-label="À partir de quelle probabilité alerter ?" onChange={(e) => { setVerdict(null); setThreshold(Number(e.target.value)); }} />
+              <span className="ends"><span>alerter souvent</span><span>rarement</span></span>
+            </label>
+            <div className="control-block row">
+              <button type="button" className="btn small" onClick={() => { interrupt(); stepper.end(); }}>Aller à l'estimation</button>
+              <button type="button" className="btn small" aria-pressed={straight} onClick={() => setStraight((v) => !v)}>{straight ? "Cacher la droite" : "Comparer à une droite"}</button>
+            </div>
+
+            <div className="row control-block">
+              <button type="button" className="btn small" onClick={() => { interrupt(); load(data.kind, data.seed + 1); settle(); }}>Nouveau tirage</button>
+            </div>
           </div>
 
-          <dl className="stats">
-            <div><dt>Log-vraisemblance</dt><dd className="test">{likelihood(logLikelihood(obs, model))}</dd></div>
-            <div><dt>Maximum atteignable</dt><dd className="train">{data.kind === "separable" ? "0, jamais atteint" : likelihood(logLikelihood(obs, fitted))}</dd></div>
-            <div><dt>Précision</dt><dd>{percent(result.accuracy)}</dd></div>
-            <div><dt>Sans jamais alerter</dt><dd>{percent(result.baseline)}</dd></div>
-            <div><dt>Fausses alertes</dt><dd>{percent(result.falsePositiveRate)}</dd></div>
-            <div><dt>Récessions manquées</dt><dd>{percent(result.falseNegativeRate)}</dd></div>
-          </dl>
+          <ResultCard headline={["Précision", percent(result.accuracy)]} reading={alertReading(result)}
+            figures={[
+              ["Sans jamais alerter", percent(result.baseline)],
+              ["Fausses alertes", percent(result.falsePositiveRate)],
+              ["Récessions manquées", percent(result.falseNegativeRate)],
+              ["Log-vraisemblance", likelihood(logLikelihood(obs, model)), "test"],
+              ["Maximum atteignable", data.kind === "separable" ? "0, jamais atteint" : likelihood(logLikelihood(obs, fitted)), "train"],
+            ]} />
 
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("straight")}>Une droite à la place du S</button>
-            <button type="button" className="btn" onClick={() => breakWith("separable")}>Séparation parfaite</button>
-            <button type="button" className="btn" onClick={() => breakWith("rare")}>Un événement rare</button>
-            <button type="button" className="btn" onClick={() => breakWith("threshold")}>Baisser le seuil</button>
-          </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
-
-          <h3>Les données</h3>
-          <div className="row">
-            <button type="button" className="btn small" onClick={() => { interrupt(); load(data.kind, data.seed + 1); settle(); }}>Nouveau tirage</button>
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("straight")}>Une droite à la place du S</button>
+              <button type="button" className="btn" onClick={() => breakWith("separable")}>Séparation parfaite</button>
+              <button type="button" className="btn" onClick={() => breakWith("rare")}>Un événement rare</button>
+              <button type="button" className="btn" onClick={() => breakWith("threshold")}>Baisser le seuil</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
         </aside>
       </div>

@@ -4,6 +4,7 @@ import { Curves } from "../components/lab/Curves";
 import { GroupPlot, IndustryMap, NumberLine } from "../components/lab/kmeansCharts";
 import { LabHead } from "../components/lab/LabHead";
 import { PlayBar } from "../components/lab/PlayBar";
+import { ResultCard } from "../components/lab/ResultCard";
 import { Term } from "../components/lab/Term";
 import { useStepper } from "../components/lab/useStepper";
 import { AMBER, CORAL, GROUP_COLORS, SKY, TEXT } from "../components/lab/view";
@@ -12,6 +13,7 @@ import {
   type Cloud, type Pt, type Run,
 } from "../lib/demos/kmeans";
 import { fr } from "../lib/format";
+import { industryReading } from "../lib/readings";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 type Tab = "steps" | "industries";
@@ -300,35 +302,34 @@ export default function KMeansLab(): JSX.Element {
                   <span className="ends"><span>2</span><span>12</span></span>
                 </label>
                 <div className="control-block">
-                  <span className="slider-label">Groupes affichés</span>
-                  <div className="seg" role="group" aria-label="Groupes affichés">
+                  <span className="slider-label">Quels groupes afficher ?</span>
+                  <div className="seg" role="group" aria-label="Quels groupes afficher ?">
                     <button type="button" aria-pressed={single === null} onClick={() => { setVerdict(null); setSingle(null); }}>meilleur de 100</button>
                     <button type="button" aria-pressed={single !== null} onClick={() => { setVerdict(null); setSingle(single === null ? 1 : (single % SEEDS.length) + 1); }}>{single === null ? "un seul départ" : `lancement ${single}`}</button>
                   </div>
                 </div>
-                <dl className="stats">
-                  <div><dt>Critère affiché</dt><dd className="test">{whole(grouping.wcss)}</dd></div>
-                  <div><dt>Meilleur de 100 départs</dt><dd className="train">{whole(champion.wcss)}</dd></div>
-                  <div><dt>Corrélation dans un groupe</dt><dd>{fr(split.within, 2)}</dd></div>
-                  <div><dt>Corrélation entre groupes</dt><dd>{fr(split.between, 2)}</dd></div>
-                  <div><dt>Départs sur 100 au meilleur</dt><dd>{runs.filter((r) => r.wcss < champion.wcss + 1e-6).length}</dd></div>
-                </dl>
               </>
             ) : null}
           </div>
 
           {tab === "steps" && (
-            <section className="result" aria-label="Résultat">
-              <dl className="headline">
-                <div><dt>Critère WCSS</dt><dd>{frame.wcss === null ? "–" : fr(frame.wcss, 2)}</dd></div>
-              </dl>
-              <p aria-live="polite">{startReading(frame.wcss, stepper.step >= run.frames.length, top.wcss, RUNS)}</p>
-              <dl>
-                <div><dt>Meilleur de {RUNS} départs</dt><dd>{fr(top.wcss, 2)}</dd></div>
-                <div><dt>Tours jusqu'à l'arrêt</dt><dd>{run.rounds}</dd></div>
-                <div><dt>Bien classés (vrais groupes)</dt><dd>{frame.labels ? percent(agreement(frame.labels, s.cloud.truth)) : "–"}</dd></div>
-              </dl>
-            </section>
+            <ResultCard headline={["Critère WCSS", frame.wcss === null ? "–" : fr(frame.wcss, 2)]}
+              reading={startReading(frame.wcss, stepper.step >= run.frames.length, top.wcss, RUNS)}
+              figures={[
+                [`Meilleur de ${RUNS} départs`, fr(top.wcss, 2)],
+                ["Tours jusqu'à l'arrêt", run.rounds],
+                ["Bien classés (vrais groupes)", frame.labels ? percent(agreement(frame.labels, s.cloud.truth)) : "–"],
+              ]} />
+          )}
+
+          {tab === "industries" && grouping && champion && runs && split && (
+            <ResultCard wide headline={["Critère affiché", whole(grouping.wcss)]} reading={industryReading(single, grouping.wcss, champion.wcss, split.within, split.between)}
+              figures={[
+                ["Meilleur de 100 départs", whole(champion.wcss), "train"],
+                ["Départs sur 100 au meilleur", runs.filter((r) => r.wcss < champion.wcss + 1e-6).length],
+                ["Corrélation dans un groupe", fr(split.within, 2)],
+                ["Corrélation entre groupes", fr(split.between, 2)],
+              ]} />
           )}
 
           <div className="panel">

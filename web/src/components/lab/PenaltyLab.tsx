@@ -5,12 +5,14 @@ import {
   type Method, type Point,
 } from "../../lib/demos/penalized";
 import { fr } from "../../lib/format";
+import { penaltyReading } from "../../lib/readings";
 import { svgPoint } from "../../lib/svg";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { CurveChart, GeometryChart, PathChart } from "./charts";
 import { HandCalculation, LiveFormula, type Kind } from "./explain";
 import { LabHead } from "./LabHead";
 import { PlayBar } from "./PlayBar";
+import { ResultCard } from "./ResultCard";
 import { CURVE_LEGEND, dataX, dataY, nearestPoint, pathPosition, SERIES, symlog } from "./view";
 
 const SEED = 4;
@@ -77,6 +79,11 @@ export function PenaltyLab({ kind, name, title, lead, geometryTitle, geometryTex
   const now = evaluate(data.train, data.test, lambda);
 
   const path = useMemo(() => regularizationPath(design(data.train, POWERS), method, lambdas), [data.train, method, lambdas]);
+  const grid = useMemo(() => {
+    const model = design(data.train, POWERS);
+    return lambdas.map((l, i) => ({ lambda: l, test: meanSquaredError(model, path[i], data.test) }));
+  }, [data, lambdas, path]);
+  const zeros = now.weights.filter((v) => v === 0).length;
   const barScale = Math.max(0.3, ...path.flat().map((v) => Math.abs(symlog(v))), Math.abs(symlog(now.max)));
 
   // The animation ends by itself at the strongest penalty.
@@ -269,46 +276,51 @@ export function PenaltyLab({ kind, name, title, lead, geometryTitle, geometryTex
           </div>
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          <label className="slider">
-            <span className="slider-label"><span>Pénalité λ</span><output>{lambdaText}</output></span>
-            <input type="range" min={0} max={100} step={0.5} value={t} onChange={(e) => moveTo(Number(e.target.value))}
-              aria-label="Pénalité lambda" aria-valuetext={`lambda ${lambdaText}`} />
-            <span className="ends"><span>presque aucune</span><span>très forte</span></span>
-          </label>
-          {kind === "elastic" && (
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
             <label className="slider">
-              <span className="slider-label"><span>Part L1 (α)</span><output>{fr(alpha, 2)}</output></span>
-              <input type="range" min={0} max={1} step={0.05} value={alpha} aria-label="Part L1 alpha"
-                onChange={(e) => { interrupt(); setAlpha(Number(e.target.value)); }} />
-              <span className="ends"><span>Ridge</span><span>LASSO</span></span>
+              <span className="slider-label"><span>Quelle force de pénalité (λ) ?</span><output>{lambdaText}</output></span>
+              <input type="range" min={0} max={100} step={0.5} value={t} onChange={(e) => moveTo(Number(e.target.value))}
+                aria-label="Quelle force de pénalité (λ) ?" aria-valuetext={`lambda ${lambdaText}`} />
+              <span className="ends"><span>presque aucune</span><span>très forte</span></span>
             </label>
-          )}
+            {kind === "elastic" && (
+              <label className="slider">
+                <span className="slider-label"><span>Quelle part pour L1 (α) ?</span><output>{fr(alpha, 2)}</output></span>
+                <input type="range" min={0} max={1} step={0.05} value={alpha} aria-label="Quelle part pour L1 (α) ?"
+                  onChange={(e) => { interrupt(); setAlpha(Number(e.target.value)); }} />
+                <span className="ends"><span>Ridge</span><span>LASSO</span></span>
+              </label>
+            )}
 
-          <dl className="stats">
-            <div><dt>Erreur entraînement</dt><dd className="train">{fr(now.train)}</dd></div>
-            <div><dt>Erreur test</dt><dd className="test">{fr(now.test)}</dd></div>
-            <div><dt>Plus grand coefficient</dt><dd>{fr(now.max, 2)}</dd></div>
-            <div><dt>Coefficients nuls</dt><dd>{now.weights.filter((v) => v === 0).length} / {now.weights.length}</dd></div>
-          </dl>
-
-          <h3>{geometryTitle}</h3>
-          <p className="muted small-text">{geometryText}</p>
-          <GeometryChart train={data.train} lambda={lambda} method={method} name={name} />
-
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("none")}>Retirer la pénalité</button>
-            <button type="button" className="btn" onClick={() => breakWith("max")}>Pénaliser à fond</button>
-            <button type="button" className="btn" onClick={() => breakWith("outlier")}>Ajouter un point aberrant</button>
-            {kind !== "ridge" && <button type="button" className="btn" onClick={() => breakWith("selection")}>Mettre la sélection à l'épreuve</button>}
+            <div className="row control-block">
+              <button type="button" className="btn small" onClick={resample}>Nouveau tirage</button>
+              <button type="button" className="btn small" onClick={addPoint}>Ajouter un point</button>
+            </div>
           </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
 
-          <h3>Les données</h3>
-          <div className="row">
-            <button type="button" className="btn small" onClick={resample}>Nouveau tirage</button>
-            <button type="button" className="btn small" onClick={addPoint}>Ajouter un point</button>
+          <ResultCard headline={["Erreur test", fr(now.test)]} reading={penaltyReading(lambda, now.test, zeros, now.weights.length, grid)}
+            figures={[
+              ["Erreur entraînement", fr(now.train), "train"],
+              ["Plus grand coefficient", fr(now.max, 2)],
+              ["Coefficients nuls", `${zeros} / ${now.weights.length}`],
+            ]} />
+
+          <div className="panel">
+            <h3>{geometryTitle}</h3>
+            <p className="muted small-text">{geometryText}</p>
+            <GeometryChart train={data.train} lambda={lambda} method={method} name={name} />
+          </div>
+
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("none")}>Retirer la pénalité</button>
+              <button type="button" className="btn" onClick={() => breakWith("max")}>Pénaliser à fond</button>
+              <button type="button" className="btn" onClick={() => breakWith("outlier")}>Ajouter un point aberrant</button>
+              {kind !== "ridge" && <button type="button" className="btn" onClick={() => breakWith("selection")}>Mettre la sélection à l'épreuve</button>}
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
         </aside>
       </div>

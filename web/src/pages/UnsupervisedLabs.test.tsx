@@ -20,7 +20,7 @@ describe("principal components", () => {
     open(<PcaLab />);
     expect(stat("Part de PC1")).toBe("88,7 %");
     expect(stat("Variance le long de l'angle")).toBe("1343");
-    slide("Angle de la direction", 135);
+    slide("Dans quelle direction regarder ?", 135);
     expect(stat("Variance le long de l'angle")).toBe("171");
     expect(row("Composantes à la main", /Valeurs propres/)).toHaveTextContent("λ₁ = 1343");
   });
@@ -44,7 +44,7 @@ describe("principal components", () => {
     open(<PcaLab />);
     await press("Garder une seule composante");
     const one = number("Erreur sur tous les mois (pb)");
-    slide("Composantes gardées", 3);
+    slide("Combien de composantes garder ?", 3);
     expect(number("Erreur sur tous les mois (pb)")).toBeLessThan(one / 2);
     expect(number("Variance gardée")).toBeGreaterThan(97);
   });
@@ -124,6 +124,17 @@ describe("k-means", () => {
     expect(number("Corrélation dans un groupe")).toBeGreaterThan(number("Corrélation entre groupes"));
   });
 
+  test("the industries have their result card too, in a sentence that follows the groups shown", async () => {
+    open(<KMeansLab />);
+    await tab("Les industries");
+    const card = () => screen.getByRole("region", { name: "Résultat" });
+    expect(within(card()).getByText("Critère affiché", { selector: "dt" })).toBeInTheDocument();
+    expect(card().querySelector("p")!.textContent).toMatch(/bougent plus ensemble/);
+    expect(screen.getByRole("group", { name: "Quels groupes afficher ?" })).toBeInTheDocument();
+    await press("un seul départ");
+    expect(card().querySelector("p")!.textContent).toMatch(/^Le lancement 1 /);
+  });
+
   test("large criteria are written in full, not as powers of ten", async () => {
     open(<KMeansLab />);
     await press("Minimiser le critère pour choisir k");
@@ -142,7 +153,7 @@ describe("regime detection", () => {
   test("a crash looks turbulent, an ordinary month calm", () => {
     open(<RegimeLab />);
     expect(number("Agité, ce rendement seul")).toBeGreaterThan(50);
-    slide("Rendement du mois", 1);
+    slide("Quel rendement ce mois-ci ?", 1);
     expect(number("Agité, ce rendement seul")).toBeLessThan(30);
   });
 

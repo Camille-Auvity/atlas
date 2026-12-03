@@ -2,6 +2,7 @@ import { Fragment, useMemo, useRef, useState, type JSX, type MouseEvent, type Po
 import { Link } from "react-router-dom";
 import { Curves } from "../components/lab/Curves";
 import { FeaturePlane } from "../components/lab/FeaturePlane";
+import { ResultCard } from "../components/lab/ResultCard";
 import { CELLS, fx, fy, nearestRow, unitX, unitY } from "../components/lab/featureView";
 import { HeatCells } from "../components/lab/HeatCells";
 import { LabHead } from "../components/lab/LabHead";
@@ -15,6 +16,7 @@ import {
   type Row,
 } from "../lib/demos/cart";
 import { fr } from "../lib/format";
+import { forestReading } from "../lib/readings";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
@@ -246,54 +248,57 @@ export default function RandomForest(): JSX.Element {
           )}
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          <label className="slider">
-            <span className="slider-label"><span>Nombre d'arbres B</span><output>{size}</output></span>
-            <input type="range" min={1} max={B} step={1} value={size} aria-label="Nombre d'arbres" onChange={(e) => { interrupt(); stepper.go(Number(e.target.value)); }} />
-            <span className="ends"><span>1</span><span>{B}</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Observations par feuille, au moins</span><output>{minLeaf}</output></span>
-            <input type="range" min={1} max={30} step={1} value={minLeaf} aria-label="Observations minimales par feuille" onChange={(e) => { interrupt(); setMinLeaf(Number(e.target.value)); }} />
-            <span className="ends"><span>arbres profonds</span><span>courts</span></span>
-          </label>
-          <div className="control-block">
-            <span className="slider-label">Variables essayées à chaque coupe</span>
-            <div className="seg" role="group" aria-label="Variables essayées à chaque coupe">
-              <button type="button" aria-pressed={tries === 1} onClick={() => { interrupt(); setTries(1); }}>1, au sort (forêt)</button>
-              <button type="button" aria-pressed={tries === 2} onClick={() => { interrupt(); setTries(2); }}>les 2 (bagging)</button>
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            <label className="slider">
+              <span className="slider-label"><span>Combien d’arbres (B) ?</span><output>{size}</output></span>
+              <input type="range" min={1} max={B} step={1} value={size} aria-label="Combien d’arbres (B) ?" onChange={(e) => { interrupt(); stepper.go(Number(e.target.value)); }} />
+              <span className="ends"><span>1</span><span>{B}</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>Combien d’observations par feuille, au moins ?</span><output>{minLeaf}</output></span>
+              <input type="range" min={1} max={30} step={1} value={minLeaf} aria-label="Combien d’observations par feuille, au moins ?" onChange={(e) => { interrupt(); setMinLeaf(Number(e.target.value)); }} />
+              <span className="ends"><span>arbres profonds</span><span>courts</span></span>
+            </label>
+            <div className="control-block">
+              <span className="slider-label">Combien de variables à chaque coupe ?</span>
+              <div className="seg" role="group" aria-label="Combien de variables à chaque coupe ?">
+                <button type="button" aria-pressed={tries === 1} onClick={() => { interrupt(); setTries(1); }}>1, au sort (forêt)</button>
+                <button type="button" aria-pressed={tries === 2} onClick={() => { interrupt(); setTries(2); }}>les 2 (bagging)</button>
+              </div>
+            </div>
+            <div className="control-block">
+              <span className="slider-label">Qu’ajoute un double-clic ?</span>
+              <div className="seg" role="group" aria-label="Qu’ajoute un double-clic ?">
+                <button type="button" aria-pressed={paint === 1} onClick={() => setPaint(1)}>un défaut</button>
+                <button type="button" aria-pressed={paint === 0} onClick={() => setPaint(0)}>un remboursé</button>
+              </div>
+            </div>
+
+            <div className="row control-block">
+              <button type="button" className="btn small" onClick={() => { interrupt(); setData({ seed: data.seed + 1, rows: sampleRows("disk", data.seed + 1, N) }); }}>Nouveau tirage</button>
             </div>
           </div>
-          <div className="control-block">
-            <span className="slider-label">Un double-clic ajoute</span>
-            <div className="seg" role="group" aria-label="Issue du client ajouté">
-              <button type="button" aria-pressed={paint === 1} onClick={() => setPaint(1)}>un défaut</button>
-              <button type="button" aria-pressed={paint === 0} onClick={() => setPaint(0)}>un remboursé</button>
+
+          <ResultCard headline={["Erreur sur du neuf", percent(now.test)]} reading={forestReading(size, now.test, alone)}
+            figures={[
+              ["Hors du sac", percent(now.oob)],
+              ["Erreur entraînement", percent(now.training), "train"],
+              ["Un arbre seul, en moyenne", percent(alone)],
+              ["Corrélation entre arbres ρ", fr(correlation, 2)],
+              ["Variance restante, sur σ²", fr(floor, 2)],
+            ]} />
+
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("one")}>Revenir à un seul arbre</button>
+              <button type="button" className="btn" onClick={() => breakWith("many")}>Trop d'arbres ?</button>
+              <button type="button" className="btn" onClick={() => breakWith("train")}>Noter sur l'entraînement</button>
+              <button type="button" className="btn" onClick={() => breakWith("bagging")}>Retirer le tirage des variables</button>
+              <button type="button" className="btn" onClick={() => breakWith("importance")}>Croire l'importance par impureté</button>
             </div>
-          </div>
-
-          <dl className="stats">
-            <div><dt>Erreur sur du neuf</dt><dd className="test">{percent(now.test)}</dd></div>
-            <div><dt>Hors du sac</dt><dd>{percent(now.oob)}</dd></div>
-            <div><dt>Erreur entraînement</dt><dd className="train">{percent(now.training)}</dd></div>
-            <div><dt>Un arbre seul, en moyenne</dt><dd>{percent(alone)}</dd></div>
-            <div><dt>Corrélation entre arbres ρ</dt><dd>{fr(correlation, 2)}</dd></div>
-            <div><dt>Variance restante, sur σ²</dt><dd>{fr(floor, 2)}</dd></div>
-          </dl>
-
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("one")}>Revenir à un seul arbre</button>
-            <button type="button" className="btn" onClick={() => breakWith("many")}>Trop d'arbres ?</button>
-            <button type="button" className="btn" onClick={() => breakWith("train")}>Noter sur l'entraînement</button>
-            <button type="button" className="btn" onClick={() => breakWith("bagging")}>Retirer le tirage des variables</button>
-            <button type="button" className="btn" onClick={() => breakWith("importance")}>Croire l'importance par impureté</button>
-          </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
-
-          <h3>Les données</h3>
-          <div className="row">
-            <button type="button" className="btn small" onClick={() => { interrupt(); setData({ seed: data.seed + 1, rows: sampleRows("disk", data.seed + 1, N) }); }}>Nouveau tirage</button>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
         </aside>
       </div>

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type JSX, type MouseEvent, type PointerEvent
 import { Link } from "react-router-dom";
 import { Curves } from "../components/lab/Curves";
 import { FeaturePlane } from "../components/lab/FeaturePlane";
+import { ResultCard } from "../components/lab/ResultCard";
 import { CELLS, fx, fy, nearestRow, unitX, unitY } from "../components/lab/featureView";
 import { HeatCells } from "../components/lab/HeatCells";
 import { LabHead } from "../components/lab/LabHead";
@@ -16,6 +17,7 @@ import {
   type Activation, type Net, type Sample, type Task,
 } from "../lib/demos/net";
 import { fr } from "../lib/format";
+import { networkReading, seedsReading } from "../lib/readings";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
@@ -396,98 +398,101 @@ export default function NeuralNet(): JSX.Element {
           {tab === "seeds" && <button type="button" className="btn control-block" onClick={reset}>Réinitialiser</button>}
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          <label className="slider">
-            <span className="slider-label"><span>Neurones par couche</span><output>{s.hidden}</output></span>
-            <input type="range" min={1} max={32} step={1} value={s.hidden} aria-label="Neurones par couche" onChange={(e) => change({ hidden: Number(e.target.value) })} />
-            <span className="ends"><span>1</span><span>32</span></span>
-          </label>
-          <div className="control-block">
-            <span className="slider-label">Couches cachées</span>
-            <div className="seg" role="group" aria-label="Couches cachées">
-              {[1, 2].map((n) => <button key={n} type="button" aria-pressed={s.layers === n} onClick={() => change({ layers: n })}>{n}</button>)}
-            </div>
-          </div>
-          <label className="slider control-block">
-            <span className="slider-label"><span>Pas η (Adam)</span><output>{fr(s.eta)}</output></span>
-            <input type="range" min={-3} max={0} step={0.01} value={Math.log10(s.eta)} aria-label="Taille du pas" onChange={(e) => change({ eta: Math.round(10 ** Number(e.target.value) * 1000) / 1000 })} />
-            <span className="ends"><span>0,001</span><span>1</span></span>
-          </label>
-          <label className="slider control-block">
-            <span className="slider-label"><span>Pénalité des poids α</span><output>{fr(s.decay)}</output></span>
-            <input type="range" min={0} max={0.03} step={0.001} value={s.decay} aria-label="Pénalité des poids" onChange={(e) => change({ decay: Number(e.target.value) })} />
-            <span className="ends"><span>aucune</span><span>forte</span></span>
-          </label>
-          <div className="control-block">
-            <span className="slider-label">Activation</span>
-            <div className="seg" role="group" aria-label="Activation">
-              <button type="button" aria-pressed={s.activation === "relu"} onClick={() => change({ activation: "relu" })}>ReLU</button>
-              <button type="button" aria-pressed={s.activation === "none"} onClick={() => change({ activation: "none" })}>aucune</button>
-            </div>
-          </div>
-          <div className="control-block">
-            <span className="slider-label">Poids de départ</span>
-            <div className="seg" role="group" aria-label="Poids de départ">
-              <button type="button" aria-pressed={!s.equal} onClick={() => change({ equal: false })}>au hasard</button>
-              <button type="button" aria-pressed={s.equal} onClick={() => change({ equal: true })}>tous égaux</button>
-            </div>
-          </div>
-          <div className="control-block">
-            <span className="slider-label">Entrées</span>
-            <div className="seg" role="group" aria-label="Échelle des entrées">
-              <button type="button" aria-pressed={!s.raw} onClick={() => change({ raw: false })}>à leur échelle</button>
-              <button type="button" aria-pressed={s.raw} onClick={() => change({ raw: true })}>× 100</button>
-            </div>
-          </div>
-          {tab === "disk" && (
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            <label className="slider">
+              <span className="slider-label"><span>Combien de neurones par couche ?</span><output>{s.hidden}</output></span>
+              <input type="range" min={1} max={32} step={1} value={s.hidden} aria-label="Combien de neurones par couche ?" onChange={(e) => change({ hidden: Number(e.target.value) })} />
+              <span className="ends"><span>1</span><span>32</span></span>
+            </label>
             <div className="control-block">
-              <span className="slider-label">Un double-clic ajoute</span>
-              <div className="seg" role="group" aria-label="Issue du client ajouté">
-                <button type="button" aria-pressed={paint === 1} onClick={() => setPaint(1)}>un défaut</button>
-                <button type="button" aria-pressed={paint === 0} onClick={() => setPaint(0)}>un remboursé</button>
+              <span className="slider-label">Combien de couches cachées ?</span>
+              <div className="seg" role="group" aria-label="Combien de couches cachées ?">
+                {[1, 2].map((n) => <button key={n} type="button" aria-pressed={s.layers === n} onClick={() => change({ layers: n })}>{n}</button>)}
               </div>
             </div>
-          )}
+            <label className="slider control-block">
+              <span className="slider-label"><span>Quelle taille de pas (η, Adam) ?</span><output>{fr(s.eta)}</output></span>
+              <input type="range" min={-3} max={0} step={0.01} value={Math.log10(s.eta)} aria-label="Quelle taille de pas (η, Adam) ?" onChange={(e) => change({ eta: Math.round(10 ** Number(e.target.value) * 1000) / 1000 })} />
+              <span className="ends"><span>0,001</span><span>1</span></span>
+            </label>
+            <label className="slider control-block">
+              <span className="slider-label"><span>Quelle pénalité sur les poids (α) ?</span><output>{fr(s.decay)}</output></span>
+              <input type="range" min={0} max={0.03} step={0.001} value={s.decay} aria-label="Quelle pénalité sur les poids (α) ?" onChange={(e) => change({ decay: Number(e.target.value) })} />
+              <span className="ends"><span>aucune</span><span>forte</span></span>
+            </label>
+            <div className="control-block">
+              <span className="slider-label">Quelle activation ?</span>
+              <div className="seg" role="group" aria-label="Quelle activation ?">
+                <button type="button" aria-pressed={s.activation === "relu"} onClick={() => change({ activation: "relu" })}>ReLU</button>
+                <button type="button" aria-pressed={s.activation === "none"} onClick={() => change({ activation: "none" })}>aucune</button>
+              </div>
+            </div>
+            <div className="control-block">
+              <span className="slider-label">Quels poids de départ ?</span>
+              <div className="seg" role="group" aria-label="Quels poids de départ ?">
+                <button type="button" aria-pressed={!s.equal} onClick={() => change({ equal: false })}>au hasard</button>
+                <button type="button" aria-pressed={s.equal} onClick={() => change({ equal: true })}>tous égaux</button>
+              </div>
+            </div>
+            <div className="control-block">
+              <span className="slider-label">Quelle échelle pour les entrées ?</span>
+              <div className="seg" role="group" aria-label="Quelle échelle pour les entrées ?">
+                <button type="button" aria-pressed={!s.raw} onClick={() => change({ raw: false })}>à leur échelle</button>
+                <button type="button" aria-pressed={s.raw} onClick={() => change({ raw: true })}>× 100</button>
+              </div>
+            </div>
+            {tab === "disk" && (
+              <div className="control-block">
+                <span className="slider-label">Qu’ajoute un double-clic ?</span>
+                <div className="seg" role="group" aria-label="Qu’ajoute un double-clic ?">
+                  <button type="button" aria-pressed={paint === 1} onClick={() => setPaint(1)}>un défaut</button>
+                  <button type="button" aria-pressed={paint === 0} onClick={() => setPaint(0)}>un remboursé</button>
+                </div>
+              </div>
+            )}
+
+            <div className="row control-block">
+              {tab !== "seeds" && <button type="button" className="btn small" onClick={() => change({ seed: s.seed + 1 })}>Nouvelle graine</button>}
+              <button type="button" className="btn small" onClick={() => {
+                interrupt();
+                if (problem === "wave") setWave((w) => waveData({ n: w.n, noise: w.noise, seed: w.seed + 1 }));
+                else setRows(sampleRows("disk", ++draw.current, 150));
+                stepper.end();
+              }}>Nouveau tirage</button>
+            </div>
+          </div>
 
           {tab !== "seeds" && (
-            <dl className="stats">
-              <div><dt>Paramètres</dt><dd>{parameterCount(net)}</dd></div>
-              <div><dt>Graine</dt><dd>{s.seed}</dd></div>
-              <div><dt>Perte entraînement</dt><dd className="train">{fr(run.train[epoch])}</dd></div>
-              <div><dt>Perte validation</dt><dd className="test">{fr(run.valid[epoch])}</dd></div>
-              {fresh !== null && <div><dt>Erreur sur du neuf</dt><dd>{percent(fresh)}</dd></div>}
-              <div><dt>Neurones différents, couche 1</dt><dd>{distinctNeurons(net)} / {first.b.length}</dd></div>
-            </dl>
+            <ResultCard headline={["Perte validation", fr(run.valid[epoch])]} reading={networkReading(epoch, run.train, run.valid)}
+              figures={[
+                ["Perte entraînement", fr(run.train[epoch]), "train"],
+                fresh !== null && ["Erreur sur du neuf", percent(fresh)],
+                ["Neurones différents, couche 1", `${distinctNeurons(net)} / ${first.b.length}`],
+                ["Paramètres", parameterCount(net)],
+                ["Graine", s.seed],
+              ]} />
           )}
           {tab === "seeds" && ten && (
-            <dl className="stats">
-              <div><dt>Un réseau, de</dt><dd>{percent(Math.min(...ten.test))}</dd></div>
-              <div><dt>à</dt><dd>{percent(Math.max(...ten.test))}</dd></div>
-              <div><dt>En moyenne</dt><dd className="test">{percent(ten.test.reduce((t, v) => t + v, 0) / ten.test.length)}</dd></div>
-              <div><dt>Moyenne des dix réseaux</dt><dd className="train">{percent(ten.together)}</dd></div>
-            </dl>
+            <ResultCard headline={["Moyenne des dix réseaux", percent(ten.together)]} reading={seedsReading(ten.test, ten.together)}
+              figures={[
+                ["Un réseau, de", percent(Math.min(...ten.test))],
+                ["à", percent(Math.max(...ten.test))],
+                ["En moyenne", percent(ten.test.reduce((t, v) => t + v, 0) / ten.test.length), "test"],
+              ]} />
           )}
 
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("flat")}>Retirer l'activation</button>
-            <button type="button" className="btn" onClick={() => breakWith("equal")}>Partir de poids égaux</button>
-            <button type="button" className="btn" onClick={() => breakWith("raw")}>Oublier de standardiser</button>
-            <button type="button" className="btn" onClick={() => breakWith("long")}>Entraîner trop longtemps</button>
-            <button type="button" className="btn" onClick={() => breakWith("outside")}>Sortir des données</button>
-            <button type="button" className="btn" onClick={() => breakWith("best")}>Garder la meilleure graine</button>
-          </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
-
-          <h3>Le hasard et les données</h3>
-          <div className="row">
-            {tab !== "seeds" && <button type="button" className="btn small" onClick={() => change({ seed: s.seed + 1 })}>Nouvelle graine</button>}
-            <button type="button" className="btn small" onClick={() => {
-              interrupt();
-              if (problem === "wave") setWave((w) => waveData({ n: w.n, noise: w.noise, seed: w.seed + 1 }));
-              else setRows(sampleRows("disk", ++draw.current, 150));
-              stepper.end();
-            }}>Nouveau tirage</button>
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("flat")}>Retirer l'activation</button>
+              <button type="button" className="btn" onClick={() => breakWith("equal")}>Partir de poids égaux</button>
+              <button type="button" className="btn" onClick={() => breakWith("raw")}>Oublier de standardiser</button>
+              <button type="button" className="btn" onClick={() => breakWith("long")}>Entraîner trop longtemps</button>
+              <button type="button" className="btn" onClick={() => breakWith("outside")}>Sortir des données</button>
+              <button type="button" className="btn" onClick={() => breakWith("best")}>Garder la meilleure graine</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
         </aside>
       </div>

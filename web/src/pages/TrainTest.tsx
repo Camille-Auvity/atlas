@@ -4,12 +4,14 @@ import { ErrorBars } from "../components/lab/ErrorBars";
 import { LabHead } from "../components/lab/LabHead";
 import { PlayBar } from "../components/lab/PlayBar";
 import { Diamond, Plot } from "../components/lab/Plot";
+import { ResultCard } from "../components/lab/ResultCard";
 import { Term } from "../components/lab/Term";
 import { useStepper } from "../components/lab/useStepper";
 import { AMBER, BG, CORAL, cx, cy, dataX, dataY, MINT, nearestPoint, SKY, TEXT, curve } from "../components/lab/view";
 import { chronologicalSplit, fitPolynomial, losses, makeSample, meanLoss, randomSplit, standardError } from "../lib/demos/foundations";
 import { truth, type Point } from "../lib/demos/penalized";
 import { fr } from "../lib/format";
+import { testReading } from "../lib/readings";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
@@ -202,48 +204,51 @@ export default function TrainTest(): JSX.Element {
             label="Erreur de test de chaque découpage essayé" onSelect={(i) => goTo(i + 1)} />
         </section>
 
-        <aside className="controls panel" aria-label="Réglages">
-          <label className="slider">
-            <span className="slider-label"><span>Degré du polynôme</span><output>{degree}</output></span>
-            <input type="range" min={1} max={12} step={1} value={degree} aria-label="Degré du polynôme"
-              onChange={(e) => { interrupt(); setDegree(Number(e.target.value)); }} />
-            <span className="ends"><span>rigide</span><span>souple</span></span>
-          </label>
-          <label className="slider">
-            <span className="slider-label"><span>Points de test</span><output>{held} / {N}</output></span>
-            <input type="range" min={2} max={24} step={1} value={held} aria-label="Nombre de points de test"
-              onChange={(e) => choose(() => setHeld(Number(e.target.value)))} />
-            <span className="ends"><span>peu</span><span>beaucoup</span></span>
-          </label>
-          <div className="control-block">
-            <span className="slider-label">Découpage</span>
-            <div className="seg" role="group" aria-label="Type de découpage">
-              <button type="button" aria-pressed={mode === "random" && !manual} onClick={() => choose(() => setMode("random"))}>Aléatoire</button>
-              <button type="button" aria-pressed={mode === "chrono" && !manual} onClick={() => choose(() => setMode("chrono"))}>Chronologique</button>
+        <aside className="controls side-stack" aria-label="Réglages">
+          <div className="panel">
+            <label className="slider">
+              <span className="slider-label"><span>Quel degré pour la courbe ?</span><output>{degree}</output></span>
+              <input type="range" min={1} max={12} step={1} value={degree} aria-label="Quel degré pour la courbe ?"
+                onChange={(e) => { interrupt(); setDegree(Number(e.target.value)); }} />
+              <span className="ends"><span>rigide</span><span>souple</span></span>
+            </label>
+            <label className="slider">
+              <span className="slider-label"><span>Combien de points mis de côté ?</span><output>{held} / {N}</output></span>
+              <input type="range" min={2} max={24} step={1} value={held} aria-label="Combien de points mis de côté ?"
+                onChange={(e) => choose(() => setHeld(Number(e.target.value)))} />
+              <span className="ends"><span>peu</span><span>beaucoup</span></span>
+            </label>
+            <div className="control-block">
+              <span className="slider-label">Comment découper ?</span>
+              <div className="seg" role="group" aria-label="Comment découper ?">
+                <button type="button" aria-pressed={mode === "random" && !manual} onClick={() => choose(() => setMode("random"))}>Aléatoire</button>
+                <button type="button" aria-pressed={mode === "chrono" && !manual} onClick={() => choose(() => setMode("chrono"))}>Chronologique</button>
+              </div>
+              {manual && <p className="muted small-text">Découpage composé à la main.</p>}
             </div>
-            {manual && <p className="muted small-text">Découpage composé à la main.</p>}
+
+            <div className="row control-block">
+              <button type="button" className="btn small"
+                onClick={() => choose(() => setData({ seed: data.seed + 1, points: makeSample(data.seed + 1, N, NOISE) }))}>Nouveau tirage</button>
+            </div>
           </div>
 
-          <dl className="stats">
-            <div><dt>Erreur entraînement</dt><dd className="train">{fr(now.trainError)}</dd></div>
-            <div><dt>Erreur test</dt><dd className="test">{fr(now.testError)}</dd></div>
-            <div><dt>Écart de généralisation</dt><dd>{fr(now.gap)}</dd></div>
-            <div><dt>Incertitude (± 1,96 e.t.)</dt><dd>± {fr(1.96 * now.se)}</dd></div>
-          </dl>
+          <ResultCard headline={["Erreur test", fr(now.testError)]} reading={testReading(now.gap, now.se, mode === "leak")}
+            figures={[
+              ["Erreur entraînement", fr(now.trainError), "train"],
+              ["Écart de généralisation", fr(now.gap)],
+              ["Incertitude (± 1,96 e.t.)", `± ${fr(1.96 * now.se)}`],
+            ]} />
 
-          <h3>Casse le modèle</h3>
-          <div className="breaks">
-            <button type="button" className="btn" onClick={() => breakWith("leak")}>Tester sur l'entraînement</button>
-            <button type="button" className="btn" onClick={() => breakWith("tiny")}>Garder 2 points de test</button>
-            <button type="button" className="btn" onClick={() => breakWith("time")}>Découper dans le temps</button>
-            <button type="button" className="btn" onClick={() => breakWith("complex")}>Passer au degré 12</button>
-          </div>
-          {verdict && <p className="verdict" role="status">{verdict}</p>}
-
-          <h3>Les données</h3>
-          <div className="row">
-            <button type="button" className="btn small"
-              onClick={() => choose(() => setData({ seed: data.seed + 1, points: makeSample(data.seed + 1, N, NOISE) }))}>Nouveau tirage</button>
+          <div className="panel">
+            <h3>Casse le modèle</h3>
+            <div className="breaks">
+              <button type="button" className="btn primary" onClick={() => breakWith("leak")}>Tester sur l'entraînement</button>
+              <button type="button" className="btn" onClick={() => breakWith("tiny")}>Garder 2 points de test</button>
+              <button type="button" className="btn" onClick={() => breakWith("time")}>Découper dans le temps</button>
+              <button type="button" className="btn" onClick={() => breakWith("complex")}>Passer au degré 12</button>
+            </div>
+            {verdict && <p className="verdict" role="status">{verdict}</p>}
           </div>
         </aside>
       </div>
