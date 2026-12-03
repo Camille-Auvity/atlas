@@ -1,34 +1,9 @@
-import { useState, type CSSProperties, type JSX } from "react";
-import { Link } from "react-router-dom";
-import { Thumb } from "../components/Thumb";
-import { FICHES, LEVELS, plain, THEME_COLORS, THEMES, type Fiche, type Level, type Theme } from "../lib/catalog";
+import { useState, type JSX } from "react";
+import { AtlasMap, Preview } from "../components/gallery/AtlasMap";
+import { RouteList } from "../components/gallery/RouteList";
+import { FICHES, LEVELS, plain, THEMES, type Fiche, type Level, type Theme } from "../lib/catalog";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
-
-const ACTION: Record<Fiche["status"], string> = { nouvelle: "Ouvrir", classique: "Ancienne version", bientot: "Bientôt" };
-
-function Card({ fiche }: { fiche: Fiche }): JSX.Element {
-  const color = THEME_COLORS[fiche.theme];
-  const style = { "--c": color } as CSSProperties;
-  const content = (
-    <>
-      <Thumb kind={fiche.thumb} color={color} />
-      <div className="body">
-        <h3>{fiche.name}</h3>
-        <p>{fiche.blurb}</p>
-        <div className="tags">
-          <span className="tag">{fiche.theme}</span>
-          <span className="muted">{fiche.level}</span>
-          <span className={`action ${fiche.status}`}>{ACTION[fiche.status]}</span>
-        </div>
-      </div>
-    </>
-  );
-  return fiche.status === "bientot" ? (
-    <article className="card panel" style={style}>{content}</article>
-  ) : (
-    <Link className="card panel" style={style} to={fiche.to}>{content}</Link>
-  );
-}
+import { useNarrow } from "../lib/useNarrow";
 
 function Chips<T extends string>({ label, options, value, onChange }: {
   label: string; options: T[]; value: T; onChange: (next: T) => void;
@@ -42,12 +17,14 @@ function Chips<T extends string>({ label, options, value, onChange }: {
   );
 }
 
-/** Every fiche at once, with search and filters. */
+/** Every fiche at once, drawn as a map, with search and filters. */
 export default function Fiches(): JSX.Element {
   useDocumentTitle("Atlas — Toutes les fiches");
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState<Theme | "Tous">("Tous");
   const [level, setLevel] = useState<Level | "Tous niveaux">("Tous niveaux");
+  const [previewed, setPreviewed] = useState<Fiche | null>(null);
+  const narrow = useNarrow();
 
   const shown = FICHES.filter(
     (f) =>
@@ -66,10 +43,19 @@ export default function Fiches(): JSX.Element {
         <Chips label="Filtrer par niveau" options={["Tous niveaux", ...LEVELS]} value={level} onChange={setLevel} />
       </div>
       <p className="count" aria-live="polite">{shown.length} fiche{shown.length > 1 ? "s" : ""} sur {FICHES.length}</p>
-      <div className="cards">
-        {shown.map((f) => <Card key={f.name} fiche={f} />)}
-        {shown.length === 0 && <p className="muted">Aucune fiche ne correspond. Effacez la recherche ou choisissez « Tous ».</p>}
-      </div>
+      {shown.length === 0 && <p className="muted">Aucune fiche ne correspond. Effacez la recherche ou choisissez « Tous ».</p>}
+      {narrow ? <RouteList shown={shown} /> : (
+        <div className="atlas">
+          <AtlasMap shown={shown} onPreview={setPreviewed} />
+          <div className="atlas-foot">
+            <Preview fiche={previewed && shown.some((f) => f.name === previewed.name) ? previewed : null} />
+            <dl className="key">
+              <div><dt><svg viewBox="0 0 44 8" aria-hidden="true"><path d="M2 4h40" /></svg></dt><dd>Parcours conseillé, d’une fiche à la suivante</dd></div>
+              <div><dt><svg viewBox="0 0 44 28" aria-hidden="true"><circle cx="22" cy="14" r="4" /><circle cx="22" cy="14" r="8" /><circle cx="22" cy="14" r="12" /></svg></dt><dd>Un anneau de plus à chaque niveau : aucun pour débutant, deux pour avancé</dd></div>
+            </dl>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

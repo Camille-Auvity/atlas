@@ -1,0 +1,89 @@
+import { FICHES, type Theme } from "./catalog";
+import { createRng } from "./rng";
+
+// The gallery is drawn as a map: each theme is a territory with contour lines,
+// each fiche a point in its territory, and a dashed route links the fiches in
+// the order the dictionary suggests. All of it is geometry computed here.
+
+export type Pt = [number, number];
+export const MAP = { width: 1000, height: 560 };
+
+type Territory = { centre: Pt; rx: number; ry: number; seed: number };
+export const TERRITORIES: Record<Theme, Territory> = {
+  "Fondations": { centre: [160, 150], rx: 150, ry: 105, seed: 11 },
+  "Régression": { centre: [430, 110], rx: 110, ry: 80, seed: 23 },
+  "Pénalisation": { centre: [690, 160], rx: 140, ry: 100, seed: 37 },
+  "Arbres": { centre: [885, 330], rx: 95, ry: 100, seed: 41 },
+  "Réseaux": { centre: [620, 440], rx: 130, ry: 90, seed: 53 },
+  "Non supervisé": { centre: [250, 440], rx: 160, ry: 95, seed: 67 },
+};
+
+/** Where each fiche stands on the map, and on which side its name is written. */
+export type Side = "right" | "left" | "below" | "above";
+export const SPOTS: Record<string, { at: Pt; side: Side }> = {
+  "Train / test": { at: [90, 135], side: "below" },
+  "Biais et variance": { at: [160, 188], side: "below" },
+  "Validation croisée": { at: [240, 125], side: "above" },
+  "Régression linéaire": { at: [378, 105], side: "below" },
+  "Régression logistique": { at: [480, 128], side: "below" },
+  "Ridge (L2)": { at: [625, 130], side: "above" },
+  "LASSO (L1)": { at: [690, 195], side: "below" },
+  "Elastic Net": { at: [765, 135], side: "above" },
+  "Arbre de décision": { at: [850, 262], side: "left" },
+  "Forêt aléatoire": { at: [892, 348], side: "below" },
+  "Descente de gradient": { at: [690, 418], side: "above" },
+  "Réseau de neurones": { at: [575, 468], side: "below" },
+  "Analyse en composantes (PCA)": { at: [345, 418], side: "above" },
+  "k-means": { at: [250, 472], side: "below" },
+  "Détection de régimes": { at: [150, 425], side: "above" },
+};
+
+/** The elevation of a contour ring, as the share of the territory's outline. */
+export const RING_SCALES = [1, 0.74, 0.5, 0.27];
+
+const fixed = (v: number) => v.toFixed(1);
+
+/** A smooth curve through the points (Catmull-Rom turned into cubic Béziers), closed or open. */
+export function smooth(points: Pt[], closed: boolean): string {
+  const n = points.length;
+  const at = (i: number): Pt => (closed ? points[(i + n) % n] : points[Math.min(n - 1, Math.max(0, i))]);
+  let d = `M${fixed(points[0][0])} ${fixed(points[0][1])}`;
+  const segments = closed ? n : n - 1;
+  for (let i = 0; i < segments; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${fixed(c1[0])} ${fixed(c1[1])} ${fixed(c2[0])} ${fixed(c2[1])} ${fixed(p2[0])} ${fixed(p2[1])}`;
+  }
+  return closed ? `${d}Z` : d;
+}
+
+/** The outline of a territory, slightly irregular, the same every time. */
+export function outline(theme: Theme): Pt[] {
+  const { centre, rx, ry, seed } = TERRITORIES[theme];
+  const rng = createRng(seed);
+  const count = 10;
+  return Array.from({ length: count }, (_, k) => {
+    const angle = (2 * Math.PI * k) / count;
+    const wobble = 0.86 + 0.16 * rng();
+    return [centre[0] + Math.cos(angle) * rx * wobble, centre[1] + Math.sin(angle) * ry * wobble] as Pt;
+  });
+}
+
+/** The contour lines of a territory, from the outer one to the summit. */
+export function rings(theme: Theme): string[] {
+  const { centre } = TERRITORIES[theme];
+  const base = outline(theme);
+  return RING_SCALES.map((scale) =>
+    smooth(base.map(([x, y]) => [centre[0] + (x - centre[0]) * scale, centre[1] + (y - centre[1]) * scale] as Pt), true),
+  );
+}
+
+/** The dashed route through every fiche, in the order of the catalogue. */
+export function route(): string {
+  return smooth(FICHES.map((f) => SPOTS[f.name].at), false);
+}
+
+/** How many rings stand around a point: none for a beginner fiche, two for an advanced one. */
+export const altitude = (level: "Débutant" | "Intermédiaire" | "Avancé"): number =>
+  level === "Débutant" ? 0 : level === "Intermédiaire" ? 1 : 2;

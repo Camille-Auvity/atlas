@@ -7,7 +7,7 @@
 - [x] Police ronde Figtree des maquettes : ajoutée au site (Public Sans reste en secours).
 - [ ] **Quand l'ensemble convient : ajouter d'autres éléments et d'autres fiches.**
 - [x] Menu de thèmes caché, comme dans Argus (taper « atlas », ou trois clics sur le logo). Cinq thèmes de couleur, chacun en sombre et en clair.
-- [ ] S'éloigner du site d'inspiration et affirmer notre identité, à commencer par les cartes qui présentent les fiches.
+- [x] S'éloigner du site d'inspiration et affirmer notre identité, à commencer par les cartes qui présentent les fiches. Fait pour `/fiches` : une carte (territoires en courbes de niveau, parcours pointillé, anneaux = niveau). Reste le reste du site (accueil, fiches).
 - [x] Réorganiser l'intérieur des fiches : le cours à part, la manipulation en sous-parties, « Casse le modèle » à son propre moment. Fait pour les 15 fiches (trois moments : Manipuler, Casser, Cours).
 
 ## Pistes repérées en cours de route (à valider)

@@ -20,17 +20,19 @@ describe("App routing", () => {
     expect(await title(/toutes les fiches/i)).toBeInTheDocument();
   });
 
-  test("the gallery shows one card per fiche", async () => {
+  test("the gallery shows one point per fiche", async () => {
     open("/fiches");
     await title(/toutes les fiches/i);
-    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(FICHES.length);
+    const map = screen.getByRole("group", { name: /Carte des fiches/ });
+    expect(within(map).getAllByRole("link")).toHaveLength(FICHES.length);
   });
 
   test("the gallery search ignores accents", async () => {
     open("/fiches");
     const user = userEvent.setup();
     await user.type(await screen.findByRole("searchbox"), "foret");
-    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Forêt aléatoire"]);
+    expect(screen.getAllByRole("link", { name: /^Forêt aléatoire/ })).toHaveLength(1);
+    expect(screen.getByText("1 fiche sur 15")).toBeInTheDocument();
   });
 
   test("every card that can be opened points to an existing route", async () => {
