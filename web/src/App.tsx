@@ -10,6 +10,8 @@ const LinearRegression = lazy(() => import("./pages/LinearRegression"));
 const LogisticRegression = lazy(() => import("./pages/LogisticRegression"));
 const DecisionTree = lazy(() => import("./pages/DecisionTree"));
 const RandomForest = lazy(() => import("./pages/RandomForest"));
+const DescentLab = lazy(() => import("./pages/DescentLab"));
+const NeuralNet = lazy(() => import("./pages/NeuralNet"));
 const Ridge = lazy(() => import("./pages/Ridge"));
 const Lasso = lazy(() => import("./pages/Lasso"));
 const ElasticNet = lazy(() => import("./pages/ElasticNet"));
@@ -40,7 +42,9 @@ export function App() {
           <Route path="/regression" element={<Regression />} />
           <Route path="/ridge-lasso" element={<LassoRidge />} />
           <Route path="/arbres" element={<Trees />} />
-          <Route path="/descente-de-gradient" element={<GradientDescent />} />
+          <Route path="/descente-de-gradient" element={<DescentLab />} />
+          <Route path="/reseau-de-neurones" element={<NeuralNet />} />
+          <Route path="/gradient-et-neurones" element={<GradientDescent />} />
           <Route path="/non-supervise" element={<Unsupervised />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
