@@ -197,6 +197,8 @@ a.card:hover .draw { animation: draw 1.1s var(--ease); }
 .stats .test { color: var(--amber); }
 .breaks { display: flex; flex-direction: column; gap: 0.45rem; }
 .control-block { margin-top: 1.2rem; }
+.btn[aria-pressed="true"] { border-color: var(--text); }
+.playbar + .small-text { margin-top: 0.7rem; }
 .control-block .slider-label { margin-bottom: 0.5rem; }
 .controls .slider + .control-block { margin-top: 1.2rem; }
 
@@ -303,6 +305,11 @@ input[type="range"] { width: 100%; accent-color: var(--coral); cursor: pointer; 
   .chart-header { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Four theme links stay on one line on a narrow phone. */
+@media (max-width: 480px) {
+  .topbar nav { gap: 0; margin-inline: -0.4rem; }
+  .topbar nav a { padding-inline: 0.4rem; font-size: 0.78rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }

@@ -6,6 +6,8 @@ const Home = lazy(() => import("./pages/Home"));
 const TrainTest = lazy(() => import("./pages/TrainTest"));
 const BiasVariance = lazy(() => import("./pages/BiasVariance"));
 const CrossValidation = lazy(() => import("./pages/CrossValidation"));
+const LinearRegression = lazy(() => import("./pages/LinearRegression"));
+const LogisticRegression = lazy(() => import("./pages/LogisticRegression"));
 const Ridge = lazy(() => import("./pages/Ridge"));
 const Lasso = lazy(() => import("./pages/Lasso"));
 const ElasticNet = lazy(() => import("./pages/ElasticNet"));
@@ -25,6 +27,8 @@ export function App() {
           <Route path="/train-test" element={<TrainTest />} />
           <Route path="/biais-variance" element={<BiasVariance />} />
           <Route path="/validation-croisee" element={<CrossValidation />} />
+          <Route path="/regression-lineaire" element={<LinearRegression />} />
+          <Route path="/regression-logistique" element={<LogisticRegression />} />
           <Route path="/ridge" element={<Ridge />} />
           <Route path="/lasso" element={<Lasso />} />
           <Route path="/elastic-net" element={<ElasticNet />} />

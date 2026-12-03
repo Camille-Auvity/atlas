@@ -15,7 +15,7 @@ function useScrollToTopOnNavigate(): void {
 }
 
 /** One entry per rebuilt theme; it stays lit on every fiche of that theme. */
-const THEME_LINKS = (["Fondations", "Pénalisation"] as const).map((theme) => ({
+const THEME_LINKS = (["Fondations", "Régression", "Pénalisation"] as const).map((theme) => ({
   theme,
   routes: FICHES.flatMap((f) => (f.status === "nouvelle" && f.theme === theme ? [f.to] : [])),
 }));

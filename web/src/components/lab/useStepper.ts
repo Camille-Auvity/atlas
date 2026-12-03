@@ -25,6 +25,11 @@ export function useStepper(start: number, max: number, period: number) {
     speed,
     setSpeed,
     go,
+    /** Jumps to the last step, even if the number of steps is about to change. */
+    end: () => {
+      setPlaying(false);
+      setRaw(Number.MAX_SAFE_INTEGER);
+    },
     stop: () => setPlaying(false),
     toggle: () => {
       if (!running && step >= max) setRaw(1);
