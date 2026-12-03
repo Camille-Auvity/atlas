@@ -1,4 +1,4 @@
-import { FICHES, type Theme } from "./catalog";
+import { FICHES, type Fiche, type Theme } from "./catalog";
 import { createRng } from "./rng";
 
 // The gallery is drawn as a map: each theme is a territory with contour lines,
@@ -87,3 +87,16 @@ export function route(): string {
 /** How many rings stand around a point: none for a beginner fiche, two for an advanced one. */
 export const altitude = (level: "Débutant" | "Intermédiaire" | "Avancé"): number =>
   level === "Débutant" ? 0 : level === "Intermédiaire" ? 1 : 2;
+
+/** The window of the map that frames one territory. */
+export function frame(theme: Theme): string {
+  const { centre, rx, ry } = TERRITORIES[theme];
+  const pad = 12;
+  return `${centre[0] - rx - pad} ${centre[1] - ry - pad} ${2 * (rx + pad)} ${2 * (ry + pad)}`;
+}
+
+/** The fiches just before and just after one on the suggested route. */
+export function neighbours(name: string): { before: Fiche | null; after: Fiche | null } {
+  const i = FICHES.findIndex((f) => f.name === name);
+  return { before: FICHES[i - 1] ?? null, after: FICHES[i + 1] ?? null };
+}

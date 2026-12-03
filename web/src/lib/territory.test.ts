@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { FICHES } from "./catalog";
-import { altitude, MAP, outline, rings, route, smooth, SPOTS, TERRITORIES } from "./territory";
+import { altitude, frame, MAP, neighbours, outline, rings, route, smooth, SPOTS, TERRITORIES } from "./territory";
 
 describe("the map of the fiches", () => {
   test("every fiche has a spot, inside its own territory and no other", () => {
@@ -42,5 +42,23 @@ describe("the map of the fiches", () => {
 
   test("a harder fiche stands higher", () => {
     expect([altitude("Débutant"), altitude("Intermédiaire"), altitude("Avancé")]).toEqual([0, 1, 2]);
+  });
+
+  test("the frame of a territory holds all its fiches", () => {
+    for (const fiche of FICHES) {
+      const [x, y, w, h] = frame(fiche.theme).split(" ").map(Number);
+      const [px, py] = SPOTS[fiche.name].at;
+      expect(px, fiche.name).toBeGreaterThan(x);
+      expect(px, fiche.name).toBeLessThan(x + w);
+      expect(py, fiche.name).toBeGreaterThan(y);
+      expect(py, fiche.name).toBeLessThan(y + h);
+    }
+  });
+
+  test("the first fiche has nothing before it, the last nothing after, the others both", () => {
+    expect(neighbours(FICHES[0].name)).toEqual({ before: null, after: FICHES[1] });
+    expect(neighbours(FICHES[FICHES.length - 1].name).after).toBeNull();
+    expect(neighbours("Ridge (L2)").before?.name).toBe("Régression logistique");
+    expect(neighbours("Ridge (L2)").after?.name).toBe("LASSO (L1)");
   });
 });
