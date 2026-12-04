@@ -1,7 +1,7 @@
 export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Réseaux" | "Non supervisé";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "line" | "sigmoid" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "descent" | "net" | "pca" | "kmeans" | "regimes";
 
 /**
@@ -39,6 +39,8 @@ export const FICHES: Fiche[] = [
     blurb: "Tracer la droite qui minimise les erreurs au carré." },
   { name: "Régression logistique", theme: "Régression", level: "Débutant", thumb: "sigmoid", status: "nouvelle", to: "/regression-logistique",
     blurb: "Prédire une probabilité avec une courbe en S." },
+  { name: "Précision, rappel et F1", theme: "Régression", level: "Débutant", thumb: "precision", status: "nouvelle", to: "/precision-rappel",
+    blurb: "Compter les refus justifiés, les défauts manqués, et les résumer en un chiffre." },
   { name: "Courbe ROC et AUC", theme: "Régression", level: "Intermédiaire", thumb: "roc", status: "nouvelle", to: "/courbe-roc",
     blurb: "Juger un classement de clients, puis choisir le seuil d'après les coûts." },
   { name: "Ridge (L2)", theme: "Pénalisation", level: "Intermédiaire", thumb: "ridge", status: "nouvelle", to: "/ridge",

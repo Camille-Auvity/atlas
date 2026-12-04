@@ -22,10 +22,14 @@ export function clients(seed: number, n: number, separation: number, rate: numbe
 
 export type Scored = { p: number; y: 0 | 1 };
 
-/** The probability of default that a logistic regression fitted on the clients gives to each. */
-export function scored(obs: Obs[]): Scored[] {
+/** The logistic regression that turns a risk score into a probability of default, fitted on these clients. */
+export function fitModel(obs: Obs[]): Logit {
   const path = newtonPath(obs, { b0: 0, b1: 0 }, 40);
-  const model: Logit = path[path.length - 1];
+  return path[path.length - 1];
+}
+
+/** The probability of default each client gets, from a model fitted on them unless one is given. */
+export function scored(obs: Obs[], model: Logit = fitModel(obs)): Scored[] {
   return obs.map((o) => ({ p: probability(model, o.s), y: o.y }));
 }
 

@@ -8,7 +8,7 @@
 - [ ] **Quand l'ensemble convient : ajouter d'autres éléments et d'autres fiches.**
 - [x] Menu de thèmes caché, comme dans Argus (taper « atlas », ou trois clics sur le logo). Cinq thèmes de couleur, chacun en sombre et en clair.
 - [x] S'éloigner du site d'inspiration et affirmer notre identité, à commencer par les cartes qui présentent les fiches. Fait pour `/fiches` : une carte (territoires en courbes de niveau, parcours pointillé, anneaux = niveau). Reste le reste du site (accueil, fiches).
-- [x] Réorganiser l'intérieur des fiches : le cours à part, la manipulation en sous-parties, « Casse le modèle » à son propre moment. Fait pour les 16 fiches (trois moments : Manipuler, Casser, Cours).
+- [x] Réorganiser l'intérieur des fiches : le cours à part, la manipulation en sous-parties, « Casse le modèle » à son propre moment. Fait pour les 17 fiches (trois moments : Manipuler, Casser, Cours).
 
 ## Pistes repérées en cours de route (à valider)
 
@@ -20,12 +20,12 @@
 
 ## Méthodes à ajouter plus tard
 
-Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlvisualization.com/visualizations), relevé le 3 décembre 2026. Atlas en couvre déjà 18 avec une fiche, 9 en partie, et il en manque 21.
+Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlvisualization.com/visualizations), relevé le 3 décembre 2026. Atlas en couvre déjà 19 avec une fiche, 9 en partie, et il en manque 20.
 
 ### Priorité : au programme du cours
 
 - [x] Courbe ROC et AUC (cours, session 5) : fiche faite, 3 moments, 3 défis (seuil par défaut, AUC de 1,000, petit échantillon de test)
-- [ ] Précision, rappel et F1 (à faire en même temps : la fiche logistique appelle « Précision » ce que le cours appelle accuracy, à renommer « Exactitude » comme dans la fiche ROC)
+- [x] Précision, rappel et F1 : fiche faite, 3 moments, 3 défis (exactitude rassurante, rappel imposé, test rééquilibré). La fiche logistique et l'accueil disent désormais « Exactitude » ; les anciennes pages Arbres et Régression disent encore « Précision » pour l'exactitude.
 - [ ] Autoencodeurs (cours, session 6 ; absents du site d'inspiration)
 
 ### Absents d'Atlas
@@ -42,7 +42,7 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 - [ ] Optimiseurs : comparer SGD, momentum et Adam
 - [ ] Fonctions de perte
 - [ ] Bagging (aujourd'hui dans la forêt aléatoire)
-- [ ] Matrice de confusion (aujourd'hui dans la régression logistique et la fiche ROC)
+- [ ] Matrice de confusion (aujourd'hui dans la régression logistique, la fiche précision et rappel et la fiche ROC)
 - [ ] Mise à l'échelle des variables
 - [ ] Frontières de décision, en comparant les modèles
 - [ ] Mélanges gaussiens et algorithme EM (amorcés dans la détection de régimes)

@@ -11,6 +11,7 @@ import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import LogisticRegression from "./LogisticRegression";
+import PrecisionRecall from "./PrecisionRecall";
 import RocCurve from "./RocCurve";
 import NeuralNet from "./NeuralNet";
 import PcaLab from "./PcaLab";
@@ -61,12 +62,17 @@ const FICHES: Fiche[] = [
     act: () => press("Placer sur les moindres carrés"), says: /perte minimale : aucune droite/,
   },
   {
-    name: "logistic regression", Page: LogisticRegression, headline: /^Précision$/,
+    name: "logistic regression", Page: LogisticRegression, headline: /^Exactitude$/,
     sliders: ["Combien d’alertes en général (β₀) ?", "Quelle raideur pour le S (β₁) ?"],
     act: async () => {
       await press("Le seuil d’alerte");
       set("À partir de quelle probabilité alerter ?", 0.98);
     }, says: /aucune des \d+ récessions/,
+  },
+  {
+    name: "precision and recall", Page: PrecisionRecall, headline: /^F1$/,
+    sliders: ["À partir de quelle probabilité refuser le client ?"],
+    act: () => set("À partir de quelle probabilité refuser le client ?", 0.98), says: /Personne n’est refusé/,
   },
   {
     name: "ROC curve", Page: RocCurve, headline: /^AUC$/,

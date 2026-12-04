@@ -189,3 +189,19 @@ export function thresholdCostReading({ threshold, rule, cost, cheapest }: { thre
     ? "Bien au-dessus du coût minimal : le seuil est trop haut, trop de défauts sont manqués."
     : "Bien au-dessus du coût minimal : le seuil est trop bas, trop de bons clients sont refusés.";
 }
+
+/** Which of precision and recall holds the F1 down at this threshold. */
+export function f1Reading({ precision, recall, flagged }: { precision: number; recall: number; flagged: number }): string {
+  if (flagged === 0) return "Personne n’est refusé à ce seuil : le rappel est nul, et le F1 avec lui.";
+  if (recall - precision > 0.25) return "Beaucoup de défauts sont détectés, au prix de nombreux refus à tort : le F1 reste tiré vers la précision, la plus faible.";
+  if (precision - recall > 0.25) return "Les refus sont souvent justifiés, mais beaucoup de défauts passent : le F1 reste tiré vers le rappel, le plus faible.";
+  return "Précision et rappel sont du même ordre : le F1 est proche des deux.";
+}
+
+/** Precision as a count anyone can picture. */
+export function flaggedReading(precision: number, flagged: number): string {
+  if (flagged === 0) return "Aucun client n’est refusé à ce seuil : la précision n’est pas définie.";
+  const out = Math.round(precision * 100);
+  if (out === 0) return "Sur 100 clients refusés, moins d’un fait réellement défaut.";
+  return `Sur 100 clients refusés, environ ${out} ${out > 1 ? "font" : "fait"} réellement défaut.`;
+}

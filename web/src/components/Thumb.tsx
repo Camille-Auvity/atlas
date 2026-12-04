@@ -66,6 +66,7 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       Array.from({ length: 9 }, () => dot(x + (rng() - 0.5) * 30, y + (rng() - 0.5) * 22, fill)),
       stroke(`M${x - 4} ${y - 4}l8 8m0 -8l-8 8`, TEXT, 2),
     ]),
+    precision: () => [[0, 1].flatMap((row) => [0, 1].map((col) => box(40 + col * 42, 12 + row * 35, 38, 31, (row + col) % 2 === 0 ? color : MUTED, (row + col) % 2 === 0 ? 0.85 : 0.28)))],
     roc: () => [stroke("M20 74L142 14", LINE, 1.4), stroke("M20 74Q26 20 142 14"), dot(42, 38, TEXT, 4.5)],
     regimes: () => [box(62, 8, 40, 74, color, 0.2), stroke("M12 56l10-5 9 3 11-7 10 2 10-6 6 22 7-34 8 40 8-28 11 12 10-5 11-6 10 3 13-8", TEXT, 1.8)],
   };

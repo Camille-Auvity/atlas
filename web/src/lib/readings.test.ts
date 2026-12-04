@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-  alertReading, angleReading, batchReading, biasReading, componentsReading, cutReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
+  alertReading, angleReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
   planeReading, rankingReading, returnReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading,
 } from "./readings";
 
@@ -219,5 +219,22 @@ describe("a threshold and its cost", () => {
   test("a threshold far from the cheapest says on which side it errs", () => {
     expect(at(0.5, 1500)).toMatch(/manqués/);
     expect(at(0.05, 1500)).toMatch(/refusés/);
+  });
+});
+
+describe("precision, recall and their F1", () => {
+  const at = (precision: number, recall: number, flagged = 100) => f1Reading({ precision, recall, flagged });
+  test("says when nobody is flagged", () => {
+    expect(at(0, 0, 0)).toMatch(/Personne n’est refusé/);
+  });
+  test("names the weaker of the two, which holds the F1 down", () => {
+    expect(at(0.3, 0.9)).toMatch(/F1 reste tiré vers la précision/);
+    expect(at(0.9, 0.2)).toMatch(/F1 reste tiré vers le rappel/);
+    expect(at(0.5, 0.55)).toMatch(/du même ordre/);
+  });
+  test("reads precision as a count out of a hundred refusals", () => {
+    expect(flaggedReading(0.463, 120)).toMatch(/Sur 100 clients refusés, environ 46 font/);
+    expect(flaggedReading(0.002, 120)).toMatch(/moins d’un/);
+    expect(flaggedReading(0, 0)).toMatch(/n’est pas définie/);
   });
 });

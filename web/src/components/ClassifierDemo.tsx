@@ -81,7 +81,7 @@ export function ClassifierDemo(): JSX.Element {
           <button type="button" aria-pressed={cls === 0} onClick={() => setCls(0)}><i className="dot" />Classe A</button>
           <button type="button" aria-pressed={cls === 1} onClick={() => setCls(1)}><i className="tri" />Classe B</button>
         </div>
-        <span className="mono">Précision <b>{Math.round(100 * accuracy(weights, points))} %</b></span>
+        <span className="mono">Exactitude <b>{Math.round(100 * accuracy(weights, points))} %</b></span>
         <button type="button" className="btn small push" onClick={reset}>Réinitialiser</button>
       </div>
     </div>

@@ -141,7 +141,7 @@ export default function LogisticRegression(): JSX.Element {
       manipulate={(toBreak) => (
         <Workbench parts={PARTS} part={part} onPart={open} onBreak={toBreak} ask={ASK[part]}
           result={
-            <ResultCard headline={["Précision", percent(result.accuracy)]} reading={alertReading(result)}
+            <ResultCard headline={["Exactitude", percent(result.accuracy)]} reading={alertReading(result)}
               figures={[
                 ["Sans jamais alerter", percent(result.baseline)],
                 ["Fausses alertes", percent(result.falsePositiveRate)],
@@ -187,8 +187,8 @@ export default function LogisticRegression(): JSX.Element {
               <div className="legend">
                 <span><i style={{ background: SKY }} /><b>fausses alertes, en % des mois calmes</b></span>
                 <span><i style={{ background: AMBER }} /><b>récessions manquées, en % des récessions</b></span>
-                <span><i style={{ background: MINT }} /><b>précision</b></span>
-                <span><i style={{ background: MUTED }} /><b>précision sans jamais alerter (pointillés)</b></span>
+                <span><i style={{ background: MINT }} /><b>exactitude</b></span>
+                <span><i style={{ background: MUTED }} /><b>exactitude sans jamais alerter (pointillés)</b></span>
               </div>
               <h3>Les décisions au seuil {fr(threshold, 2)}</h3>
               <div className="panel hand">
@@ -227,7 +227,7 @@ export default function LogisticRegression(): JSX.Element {
             "On modélise la probabilité que la cible vaille 1 par une courbe en S, toujours entre 0 et 1.",
             "Pas de formule exacte : les coefficients maximisent la vraisemblance, par itérations de Newton.",
             "e^β₁ est le rapport des cotes : de combien la cote p / (1 − p) est multipliée par point d’écart de taux.",
-            "Avec un événement rare, la précision ne dit rien : comparez-la à « ne jamais alerter », puis choisissez le seuil selon le coût de chaque erreur.",
+            "Avec un événement rare, l’exactitude ne dit rien : comparez-la à « ne jamais alerter », puis choisissez le seuil selon le coût de chaque erreur.",
           ]}
           source={<>Source : Introduction to Machine Learning, séance 2. Mois simulés à partir des coefficients du cours (β₀ = −1,08, β₁ = −1,05), ce ne sont pas les données NBER. Calculs en JavaScript dans votre navigateur.{" "}
             <Link to="/regression">Voir aussi la première fiche de régression</Link></>}>

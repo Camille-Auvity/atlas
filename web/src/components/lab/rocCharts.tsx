@@ -3,6 +3,7 @@ import { countsAt, thin, totalCost, type RocPoint, type Scored } from "../../lib
 import { fr } from "../../lib/format";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth } from "./frame";
+import { niceCeiling, PLANE_H, PLANE_T, TICKS, unitPlane } from "./unitPlane";
 import { AMBER, CORAL, join, LINE, MINT, MUTED, TEXT } from "./view";
 
 const H = 430;
@@ -11,27 +12,18 @@ const R = 16;
 const T = 16;
 const B = 44;
 
-/** The ROC plane is square, so one unit is as long on each axis; it is centred when the chart is wider than tall. */
-function plane() {
-  const room = chartWidth - L - R;
-  const side = Math.min(H - T - B, room);
-  const left = L + (room - side) / 2;
-  return { side, x: (v: number) => left + v * side, y: (v: number) => T + (1 - v) * side };
-}
-
 type Mark = { fpr: number; tpr: number };
 
 /** The true-positive rate against the false-positive rate, for every threshold. */
 export function RocChart({ main, others = [], dot = null, best = null }: {
   main: RocPoint[]; others?: RocPoint[][]; dot?: Mark | null; best?: Mark | null;
 }): JSX.Element {
-  const { side, x, y } = plane();
+  const { side, x, y } = unitPlane();
   const line = (curve: RocPoint[]) => join(thin(curve).map((p) => [x(p.fpr), y(p.tpr)]));
-  const ticks = [0, 0.25, 0.5, 0.75, 1];
 
   return (
-    <svg className="viz" viewBox={`0 0 ${chartWidth} ${H}`} role="img" aria-label="Courbe ROC : défauts détectés selon les bons clients refusés">
-      {ticks.map((v) => (
+    <svg className="viz" viewBox={`0 0 ${chartWidth} ${PLANE_H}`} role="img" aria-label="Courbe ROC : défauts détectés selon les bons clients refusés">
+      {TICKS.map((v) => (
         <g key={v}>
           <line x1={x(0)} y1={y(v)} x2={x(1)} y2={y(v)} stroke={LINE} />
           <line x1={x(v)} y1={y(0)} x2={x(v)} y2={y(1)} stroke={LINE} />
@@ -40,7 +32,7 @@ export function RocChart({ main, others = [], dot = null, best = null }: {
         </g>
       ))}
       <text x={x(1)} y={y(0) + 36} fill={MUTED} fontSize={12} textAnchor="end">bons clients refusés (taux de faux positifs)</text>
-      <text x={x(0) + 8} y={T + 12} fill={MUTED} fontSize={12}>défauts détectés (rappel)</text>
+      <text x={x(0) + 8} y={PLANE_T + 12} fill={MUTED} fontSize={12}>défauts détectés (rappel)</text>
       <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} stroke={MUTED} strokeDasharray="6 6" />
       <text x={x(0.62)} y={y(0.55) + 4} fill={MUTED} fontSize={12} transform={`rotate(-45 ${x(0.62)} ${y(0.55) + 4})`} textAnchor="middle">au hasard</text>
       {others.map((curve, i) => <polyline key={i} points={line(curve)} fill="none" stroke={AMBER} strokeWidth={1.5} opacity={0.45} />)}
@@ -54,11 +46,6 @@ export function RocChart({ main, others = [], dot = null, best = null }: {
 }
 
 const CUTS = Array.from({ length: 97 }, (_, i) => 0.02 + i / 100);
-const niceCeiling = (v: number) => {
-  const unit = 10 ** Math.floor(Math.log10(v));
-  return Math.ceil(v / unit / 2) * unit * 2;
-};
-
 /** The total cost of every threshold, for one price of a missed defaulter; a click picks the threshold. */
 export function CostChart({ clients, missed, refused, threshold, rule, onSelect }: {
   clients: Scored[]; missed: number; refused: number; threshold: number; rule: number; onSelect: (threshold: number) => void;

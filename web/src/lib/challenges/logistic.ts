@@ -107,7 +107,7 @@ export const LOGIT_CHALLENGES: LogitChallenge[] = [
     goal: `Détectez au moins ${percent(CATCH, 0)} des récessions avec au plus ${percent(FALSE_ALARMS, 0)} de fausses alertes.`,
     story: () => {
       const at = confusion(rare, fitted(rare), 0.5);
-      return `${at.caught + at.missed} récessions sur ${rare.length} mois. Au seuil 0,5 le modèle en détecte ${at.caught} et affiche pourtant ${percent(at.accuracy)} de précision. Répondre « jamais de récession » obtient ${percent(at.baseline)}.`;
+      return `${at.caught + at.missed} récessions sur ${rare.length} mois. Au seuil 0,5 le modèle en détecte ${at.caught} et affiche pourtant ${percent(at.accuracy)} d’exactitude. Répondre « jamais de récession » obtient ${percent(at.baseline)}.`;
     },
     judge: (k) => {
       const at = confusion(rare, fitted(rare), k.threshold);
@@ -115,7 +115,7 @@ export const LOGIT_CHALLENGES: LogitChallenge[] = [
       const met = caught >= CATCH && at.falsePositiveRate <= FALSE_ALARMS;
       return {
         measure: ["Récessions détectées", percent(caught, 0)],
-        figures: [["Fausses alertes", percent(at.falsePositiveRate)], ["Précision", percent(at.accuracy)]],
+        figures: [["Fausses alertes", percent(at.falsePositiveRate)], ["Exactitude", percent(at.accuracy)]],
         repaired: met,
         status: repaired(met, "le seuil est assez bas pour voir les récessions, assez haut pour ne pas alerter sans cesse.",
           caught < CATCH ? `seulement ${percent(caught, 0)} des récessions sont détectées : le seuil est trop haut.` : `${percent(at.falsePositiveRate)} de fausses alertes : le seuil est trop bas.`),

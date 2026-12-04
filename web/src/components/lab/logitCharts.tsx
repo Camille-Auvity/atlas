@@ -71,7 +71,7 @@ export function RatesChart({ obs, model, threshold, onSelect }: {
   };
 
   return (
-    <svg className="viz clickable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Taux d'erreur et précision selon le seuil d'alerte" onPointerDown={pick}>
+    <svg className="viz clickable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Taux d'erreur et exactitude selon le seuil d'alerte" onPointerDown={pick}>
       {[0, 0.25, 0.5, 0.75, 1].map((v) => (
         <g key={v}>
           <line x1={L} y1={ry(v)} x2={W - R} y2={ry(v)} stroke={LINE} />

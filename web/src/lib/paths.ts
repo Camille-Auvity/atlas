@@ -5,7 +5,7 @@
 export const PAGE_PATHS = [
   "/fiches",
   "/train-test", "/biais-variance", "/validation-croisee",
-  "/regression-lineaire", "/regression-logistique", "/courbe-roc",
+  "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc",
   "/ridge", "/lasso", "/elastic-net",
   "/arbre-de-decision", "/foret-aleatoire",
   "/descente-de-gradient", "/reseau-de-neurones",

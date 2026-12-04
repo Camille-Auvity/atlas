@@ -60,6 +60,6 @@ describe("the map of the fiches", () => {
     expect(neighbours(FICHES[FICHES.length - 1].name).after).toBeNull();
     expect(neighbours("Ridge (L2)").before?.name).toBe("Courbe ROC et AUC");
     expect(neighbours("Ridge (L2)").after?.name).toBe("LASSO (L1)");
-    expect(neighbours("Courbe ROC et AUC").before?.name).toBe("Régression logistique");
+    expect(neighbours("Courbe ROC et AUC").before?.name).toBe("Précision, rappel et F1");
   });
 });
