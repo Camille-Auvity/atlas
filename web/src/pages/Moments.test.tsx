@@ -12,6 +12,7 @@ import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import KMeansLab from "./KMeansLab";
 import LogisticRegression from "./LogisticRegression";
+import Autoencoder from "./Autoencoder";
 import PrecisionRecall from "./PrecisionRecall";
 import RocCurve from "./RocCurve";
 import NeuralNet from "./NeuralNet";
@@ -29,6 +30,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["linear regression", LinearRegression],
   ["logistic regression", LogisticRegression],
   ["precision, recall and F1", PrecisionRecall],
+  ["autoencoder", Autoencoder],
   ["ROC curve and AUC", RocCurve],
   ["decision tree", DecisionTree],
   ["random forest", RandomForest],

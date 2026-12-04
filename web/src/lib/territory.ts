@@ -38,6 +38,7 @@ export const SPOTS: Record<string, { at: Pt; side: Side }> = {
   "Analyse en composantes (PCA)": { at: [345, 418], side: "above" },
   "k-means": { at: [250, 472], side: "below" },
   "Détection de régimes": { at: [150, 425], side: "above" },
+  "Autoencodeur": { at: [150, 486], side: "below" },
 };
 
 /** The elevation of a contour ring, as the share of the territory's outline. */

@@ -31,6 +31,7 @@ const PAGES: Record<PagePath, ComponentType> = {
   "/acp": lazy(() => import("./pages/PcaLab")),
   "/k-means": lazy(() => import("./pages/KMeansLab")),
   "/detection-de-regimes": lazy(() => import("./pages/RegimeLab")),
+  "/autoencodeur": lazy(() => import("./pages/Autoencoder")),
   "/non-supervise": lazy(() => import("./pages/Unsupervised")),
 };
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
-  alertReading, angleReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
-  planeReading, rankingReading, returnReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading,
+  alertReading, angleReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
+  planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading,
 } from "./readings";
 
 describe("train and test", () => {
@@ -236,5 +236,20 @@ describe("precision, recall and their F1", () => {
     expect(flaggedReading(0.463, 120)).toMatch(/Sur 100 clients refusés, environ 46 font/);
     expect(flaggedReading(0.002, 120)).toMatch(/moins d’un/);
     expect(flaggedReading(0, 0)).toMatch(/n’est pas définie/);
+  });
+});
+
+describe("an autoencoder against PCA", () => {
+  test("says which rebuilds better, or that they are level", () => {
+    expect(bottleneckReading(0.05, 0.2)).toMatch(/nettement mieux/);
+    expect(bottleneckReading(0.2, 0.2)).toMatch(/jeu égal/);
+    expect(bottleneckReading(0.039, 0.035)).toMatch(/jeu égal/);
+    expect(bottleneckReading(0.4, 0.2)).toMatch(/moins bien/);
+  });
+  test("tells a gain on the training months from a gain on new ones", () => {
+    const pca = { train: 2.6, test: 2.7 };
+    expect(rateReading(pca, [{ train: 2.5, test: 3.1 }, { train: 2.55, test: 3 }])).toMatch(/moins bon sur de nouveaux mois/);
+    expect(rateReading(pca, [{ train: 2, test: 2.2 }])).toMatch(/fait mieux sur de nouveaux mois/);
+    expect(rateReading(pca, [{ train: 2.5, test: 3.1 }, { train: 2.7, test: 2.6 }])).toMatch(/dépend du point de départ/);
   });
 });

@@ -9,7 +9,7 @@ export const PAGE_PATHS = [
   "/ridge", "/lasso", "/elastic-net",
   "/arbre-de-decision", "/foret-aleatoire",
   "/descente-de-gradient", "/reseau-de-neurones",
-  "/acp", "/k-means", "/detection-de-regimes",
+  "/acp", "/k-means", "/detection-de-regimes", "/autoencodeur",
   // Earlier pages, still reachable by their address.
   "/pipeline", "/regression", "/ridge-lasso", "/arbres", "/gradient-et-neurones", "/non-supervise",
 ] as const;

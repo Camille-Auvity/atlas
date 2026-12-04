@@ -2,7 +2,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
-  | "tree" | "forest" | "descent" | "net" | "pca" | "kmeans" | "regimes";
+  | "tree" | "forest" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -63,6 +63,8 @@ export const FICHES: Fiche[] = [
     blurb: "Alterner affectation aux centres et déplacement des centres." },
   { name: "Détection de régimes", theme: "Non supervisé", level: "Avancé", thumb: "regimes", status: "nouvelle", to: "/detection-de-regimes",
     blurb: "Repérer les périodes calmes et agitées d'un marché." },
+  { name: "Autoencodeur", theme: "Non supervisé", level: "Avancé", thumb: "autoencoder", status: "nouvelle", to: "/autoencodeur",
+    blurb: "Résumer chaque observation en quelques nombres, puis la reconstruire." },
 ];
 
 /** Lowercase, accent-free form used by the gallery search. */

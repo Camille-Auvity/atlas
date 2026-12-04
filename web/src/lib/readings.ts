@@ -205,3 +205,19 @@ export function flaggedReading(precision: number, flagged: number): string {
   if (out === 0) return "Sur 100 clients refusés, moins d’un fait réellement défaut.";
   return `Sur 100 clients refusés, environ ${out} ${out > 1 ? "font" : "fait"} réellement défaut.`;
 }
+
+/** The autoencoder's rebuilding error beside PCA's, on the same points. */
+export function bottleneckReading(network: number, reference: number): string {
+  if (network < reference * 0.9) return "L’autoencodeur reconstruit nettement mieux que la PCA : il suit la courbure des points.";
+  if (network <= reference * 1.2) return "Autoencodeur et PCA font jeu égal : ici, une droite fait aussi bien.";
+  return "L’autoencodeur reconstruit moins bien que la PCA : il n’a pas assez appris, ou pas la bonne chose.";
+}
+
+/** The yield-curve comparison: what the autoencoders gain on the training months, and what is left on new ones. */
+export function rateReading(reference: { train: number; test: number }, seeds: { train: number; test: number }[]): string {
+  if (seeds.every((s) => s.test < reference.test)) return "L’autoencodeur fait mieux sur de nouveaux mois : il capte quelque chose que la PCA manque.";
+  if (seeds.every((s) => s.train < reference.train && s.test > reference.test)) {
+    return "Meilleur sur l’entraînement, moins bon sur de nouveaux mois : la courbe bouge presque linéairement, la PCA suffit.";
+  }
+  return "Le classement dépend du point de départ du réseau : l’autoencodeur ne bat pas nettement la PCA.";
+}

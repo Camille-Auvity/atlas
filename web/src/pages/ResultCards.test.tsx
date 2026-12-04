@@ -11,6 +11,7 @@ import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import LogisticRegression from "./LogisticRegression";
+import Autoencoder from "./Autoencoder";
 import PrecisionRecall from "./PrecisionRecall";
 import RocCurve from "./RocCurve";
 import NeuralNet from "./NeuralNet";
@@ -73,6 +74,11 @@ const FICHES: Fiche[] = [
     name: "precision and recall", Page: PrecisionRecall, headline: /^F1$/,
     sliders: ["À partir de quelle probabilité refuser le client ?"],
     act: () => set("À partir de quelle probabilité refuser le client ?", 0.98), says: /Personne n’est refusé/,
+  },
+  {
+    name: "autoencoder", Page: Autoencoder, headline: /^Erreur sur de nouveaux points$/,
+    sliders: [],
+    act: () => press("non : tout est linéaire"), says: /jeu égal/,
   },
   {
     name: "ROC curve", Page: RocCurve, headline: /^AUC$/,

@@ -12,7 +12,7 @@
 
 ## Pistes repérées en cours de route (à valider)
 
-- [ ] Sujets du cours pas encore couverts : autoencodeurs (session 6, partie E).
+- [x] Sujets du cours pas encore couverts : autoencodeurs (session 6, partie E).
 - [ ] Essayer le site sur un vrai téléphone, surtout le déplacement des points au doigt.
 - [ ] Rendre les tableaux lisibles sur téléphone sans défilement horizontal.
 - [ ] Décider du sort des six anciennes pages, accessibles seulement par leur adresse.
@@ -26,7 +26,7 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 
 - [x] Courbe ROC et AUC (cours, session 5) : fiche faite, 3 moments, 3 défis (seuil par défaut, AUC de 1,000, petit échantillon de test)
 - [x] Précision, rappel et F1 : fiche faite, 3 moments, 3 défis (exactitude rassurante, rappel imposé, test rééquilibré). La fiche logistique et l'accueil disent désormais « Exactitude » ; les anciennes pages Arbres et Régression disent encore « Précision » pour l'exactitude.
-- [ ] Autoencodeurs (cours, session 6 ; absents du site d'inspiration)
+- [x] Autoencodeurs (cours, session 6 ; absents du site d'inspiration) : fiche faite, 3 moments, 3 défis (sans activation, trop peu de points, goulot trop large).
 
 ### Absents d'Atlas
 
