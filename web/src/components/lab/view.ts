@@ -53,3 +53,6 @@ const XS = Array.from({ length: 241 }, (_, i) => -1.08 + (2.16 * i) / 240);
 /** A function drawn across the plot, held within reach of the visible area. */
 export const curve = (f: (x: number) => number): string =>
   join(XS.map((x) => [cx(x), Math.max(-999, Math.min(999, cy(f(x))))]));
+
+/** One colour per class of a three-class problem, in the order of the classes. */
+export const CLASS_COLORS = [SKY, AMBER, CORAL];

@@ -16,7 +16,7 @@
 - [ ] Essayer le site sur un vrai téléphone, surtout le déplacement des points au doigt.
 - [ ] Rendre les tableaux lisibles sur téléphone sans défilement horizontal.
 - [ ] Décider du sort des six anciennes pages, accessibles seulement par leur adresse.
-- [ ] Mettre à jour `DESIGN.md`, qui décrit encore un ancien design.
+- [x] Mettre à jour `DESIGN.md`, qui décrivait un ancien design : réécrit pour la carte et le banc chaleureux.
 
 ## Méthodes à ajouter plus tard
 
@@ -34,7 +34,7 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 - [x] k plus proches voisins : fiche faite, 3 moments, 3 défis (un seul voisin, des unités qui écrasent, mélanger le temps). Rangée dans le territoire « Classification ».
 - [x] Bayes naïf : fiche faite, 3 moments, 3 défis (un mot jamais vu, douze fois le même indice, des classes rééquilibrées). Absent des diapositives du cours, la fiche le dit. Rangée dans le territoire « Classification ».
 - [x] Machine à vecteurs de support et astuce du noyau : fiche faite, 3 moments, 3 défis (un client mal étiqueté, une île par client, les défauts ignorés). Le cours ne fait que la citer (séance 1), la fiche le dit. Nouveau territoire « Classification » sur la carte, avec les k plus proches voisins et Bayes naïf.
-- [ ] Classification : softmax et plusieurs classes
+- [x] Classification : softmax et plusieurs classes : fiche faite, 3 moments, 3 défis (des certitudes de façade, la classe coincée au milieu, répondre à tout prix). Absent des diapositives du cours, la fiche le dit.
 - [ ] Non supervisé : classification hiérarchique, DBSCAN, t-SNE, UMAP
 - [ ] Réseaux : perceptron, un neurone seul, propagation avant, convolution, réseaux convolutifs
 - [ ] Texte : plongements de mots, attention et transformers

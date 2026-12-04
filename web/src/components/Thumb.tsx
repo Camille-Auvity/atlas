@@ -50,6 +50,12 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [[122, 68], [136, 50], [106, 80]].map(([x, y]) => dot(x, y, AMBER, 4.5)),
       dot(58, 44, SKY, 6), dot(104, 54, AMBER, 6), stroke("M58 36a8 8 0 1 0 .1 0M104 46a8 8 0 1 0 .1 0", color, 1.8),
     ],
+    softmax: () => [
+      [[30, 62, SKY], [78, 30, AMBER], [126, 50, color]].flatMap(([x, h, fill]) => [
+        box(x as number - 14, 80 - (h as number), 28, h as number, fill as string),
+      ]),
+      stroke("M10 80H150", MUTED, 1.5),
+    ],
     line: () => [scatter(14, (x) => 75 - x * 0.38), stroke("M14 70L146 20")],
     sigmoid: () => [
       stroke("M14 72C70 72 74 66 80 45S92 18 146 18"),

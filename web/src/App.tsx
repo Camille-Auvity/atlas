@@ -15,6 +15,7 @@ const PAGES: Record<PagePath, ComponentType> = {
   "/k-plus-proches-voisins": lazy(() => import("./pages/NearestNeighbours")),
   "/bayes-naif": lazy(() => import("./pages/NaiveBayes")),
   "/svm": lazy(() => import("./pages/SupportVectors")),
+  "/softmax": lazy(() => import("./pages/Multiclass")),
   "/regression-lineaire": lazy(() => import("./pages/LinearRegression")),
   "/regression-logistique": lazy(() => import("./pages/LogisticRegression")),
   "/precision-rappel": lazy(() => import("./pages/PrecisionRecall")),

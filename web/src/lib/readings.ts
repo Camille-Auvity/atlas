@@ -315,3 +315,29 @@ export function kernelReading({ kind, train, test }: { kind: "linear" | "poly" |
   if (test - train > 0.08) return "La frontière suit chaque client d’entraînement : excellente chez eux, bien moins ailleurs.";
   return "Le noyau courbe la frontière autour de la zone des défauts, sans qu’on écrive une seule colonne de plus.";
 }
+
+/** What was done to three scores, and what softmax makes of them. */
+export function scoresReading({ done, top }: { done: "none" | "shift" | "double"; top: number }): string {
+  if (done === "shift") return "Le même nombre ajouté à chaque score ne change rien : seuls les écarts comptent.";
+  if (done === "double") return "Doubler les scores double les écarts : le modèle devient plus tranché, sans changer de favori.";
+  if (top > 0.9) return "Un écart de quelques points suffit : une classe écrase les autres.";
+  return top < 0.45
+    ? "Les trois scores se tiennent : le modèle hésite."
+    : "La classe au plus grand score l’emporte, sans effacer les autres.";
+}
+
+/** Where the training stands, and how sure it is of one client. */
+export function learnReading({ steps, top }: { steps: number; top: number }): string {
+  if (steps === 0) return "Avant tout apprentissage, chaque classe reçoit un tiers.";
+  return top < 0.55
+    ? "Ce client est entre plusieurs classes : aucune ne se détache."
+    : "Le modèle penche nettement vers une classe pour ce client.";
+}
+
+/** What three separate yes-or-no answers add up to. */
+export function restReading({ sum }: { sum: number }): string {
+  if (sum < 0.9) return "Les trois réponses laissent un trou : aucun des modèles ne réclame vraiment ce client.";
+  return sum > 1.1
+    ? "Les trois réponses dépassent 100 % : les modèles se disputent ce client."
+    : "Ici les trois réponses tiennent à peu près ensemble, mais rien ne le garantit.";
+}

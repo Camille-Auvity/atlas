@@ -7,6 +7,7 @@ import { retouchReading } from "./readings";
 import { chooseReading, dimensionReading, neighbourReading } from "./readings";
 import { bellsReading, repeatReading, wordsReading } from "./readings";
 import { kernelReading, marginReading, softReading } from "./readings";
+import { learnReading, restReading, scoresReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -334,5 +335,25 @@ describe("support vector machine readings", () => {
     expect(kernelReading({ kind: "rbf", train: 0, test: 0.27 })).toMatch(/chaque client/);
     expect(kernelReading({ kind: "rbf", train: 0.365, test: 0.367 })).toMatch(/trop large/);
     expect(kernelReading({ kind: "rbf", train: 0.145, test: 0.156 })).toMatch(/courbe la frontière/);
+  });
+});
+
+describe("softmax readings", () => {
+  test("says what was done to the three scores", () => {
+    expect(scoresReading({ done: "shift", top: 0.6 })).toMatch(/seuls les écarts comptent/);
+    expect(scoresReading({ done: "double", top: 0.9 })).toMatch(/plus tranché/);
+    expect(scoresReading({ done: "none", top: 0.95 })).toMatch(/écrase les autres/);
+    expect(scoresReading({ done: "none", top: 0.4 })).toMatch(/hésite/);
+    expect(scoresReading({ done: "none", top: 0.67 })).toMatch(/sans effacer/);
+  });
+  test("says where the training and the client stand", () => {
+    expect(learnReading({ steps: 0, top: 1 / 3 })).toMatch(/un tiers/);
+    expect(learnReading({ steps: 50, top: 0.45 })).toMatch(/entre plusieurs classes/);
+    expect(learnReading({ steps: 50, top: 0.9 })).toMatch(/penche nettement/);
+  });
+  test("says what the three separate answers add up to", () => {
+    expect(restReading({ sum: 0.6 })).toMatch(/laissent un trou/);
+    expect(restReading({ sum: 1.7 })).toMatch(/dépassent 100 %/);
+    expect(restReading({ sum: 1.02 })).toMatch(/à peu près ensemble/);
   });
 });

@@ -14,6 +14,7 @@ import LinearRegression from "./LinearRegression";
 import LogisticRegression from "./LogisticRegression";
 import NaiveBayes from "./NaiveBayes";
 import NearestNeighbours from "./NearestNeighbours";
+import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
 import Autoencoder from "./Autoencoder";
 import PrecisionRecall from "./PrecisionRecall";
@@ -133,6 +134,11 @@ const FICHES: Fiche[] = [
     name: "support vectors", Page: SupportVectors, headline: /^Largeur de la marge$/,
     sliders: ["Première caractéristique de votre client (x₁)", "Seconde caractéristique (x₂)"],
     act: () => press("La souplesse (C)"), says: /Marge large|Marge étroite/,
+  },
+  {
+    name: "softmax", Page: Multiclass, headline: /^Probabilité de la classe en tête$/,
+    sliders: ["Score « remboursé » (z₁)", "Score « défaut » (z₃)"],
+    act: () => press("+ 10 à chacun"), says: /seuls les écarts comptent/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

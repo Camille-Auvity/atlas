@@ -1,7 +1,7 @@
 export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "boosting" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
@@ -62,6 +62,8 @@ export const FICHES: Fiche[] = [
     blurb: "Peser chaque indice à part, puis les multiplier avec la règle de Bayes." },
   { name: "Vecteurs de support (SVM)", theme: "Classification", level: "Intermédiaire", thumb: "svm", status: "nouvelle", to: "/svm",
     blurb: "Séparer deux classes par la marge la plus large, puis la courber avec un noyau." },
+  { name: "Softmax", theme: "Classification", level: "Intermédiaire", thumb: "softmax", status: "nouvelle", to: "/softmax",
+    blurb: "Partager 100 % entre trois classes ou plus, un score pour chacune." },
   { name: "Descente de gradient", theme: "Réseaux", level: "Intermédiaire", thumb: "descent", status: "nouvelle", to: "/descente-de-gradient",
     blurb: "Descendre la surface de perte pas à pas." },
   { name: "Réseau de neurones", theme: "Réseaux", level: "Avancé", thumb: "net", status: "nouvelle", to: "/reseau-de-neurones",

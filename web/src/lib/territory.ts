@@ -38,6 +38,7 @@ export const SPOTS: Record<string, { at: Pt; side: Side }> = {
   "k plus proches voisins": { at: [575, 278], side: "above" },
   "Bayes naïf": { at: [445, 262], side: "above" },
   "Vecteurs de support (SVM)": { at: [466, 322], side: "below" },
+  "Softmax": { at: [542, 316], side: "right" },
   "Descente de gradient": { at: [690, 418], side: "above" },
   "Réseau de neurones": { at: [575, 468], side: "below" },
   "Analyse en composantes (PCA)": { at: [345, 418], side: "above" },
