@@ -17,6 +17,7 @@ const PAGES: Record<PagePath, ComponentType> = {
   "/svm": lazy(() => import("./pages/SupportVectors")),
   "/softmax": lazy(() => import("./pages/Multiclass")),
   "/classification-hierarchique": lazy(() => import("./pages/Hierarchy")),
+  "/dbscan": lazy(() => import("./pages/Dbscan")),
   "/regression-lineaire": lazy(() => import("./pages/LinearRegression")),
   "/regression-logistique": lazy(() => import("./pages/LogisticRegression")),
   "/precision-rappel": lazy(() => import("./pages/PrecisionRecall")),

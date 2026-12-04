@@ -37,7 +37,7 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 - [x] Classification : softmax et plusieurs classes : fiche faite, 3 moments, 3 défis (des certitudes de façade, la classe coincée au milieu, répondre à tout prix). Absent des diapositives du cours, la fiche le dit.
 - [ ] Non supervisé :
   - [x] Classification hiérarchique : fiche faite, 3 moments, 3 défis (le pont qui relie tout, des secteurs sur trois mois, les points isolés). Absente des diapositives du cours, la fiche le dit.
-  - [ ] DBSCAN
+  - [x] DBSCAN : fiche faite, 3 moments, 3 défis (un rayon trop court, le bruit qui fait pont, des anomalies qui passent). Absent des diapositives du cours, la fiche le dit.
   - [ ] t-SNE
   - [ ] UMAP
 - [ ] Réseaux : perceptron, un neurone seul, propagation avant, convolution, réseaux convolutifs

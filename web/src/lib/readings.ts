@@ -368,3 +368,28 @@ export function stockReading({ groups, stocks, sectors }: { groups: number; stoc
     ? "Coupe basse : des secteurs restent en morceaux."
     : "Coupe haute : des secteurs différents se retrouvent ensemble.";
 }
+
+/** Why a point is of its kind, from the number of points in its circle. */
+export function kindReading({ kind, near, min }: { kind: "core" | "border" | "noise"; near: number; min: number }): string {
+  const count = near > 1 ? `${near} points dans son cercle, lui compris` : "Il est seul dans son cercle";
+  if (kind === "core") return `${count} : au moins ${min}, il est au cœur d’un groupe.`;
+  return kind === "border"
+    ? `${count} : trop peu pour être au cœur, mais un point au cœur est à sa portée, il est au bord.`
+    : `${count} : trop peu pour être au cœur, et aucun point au cœur à sa portée, c’est du bruit.`;
+}
+
+/** Where the spreading of the groups stands. */
+export function spreadReading({ done, total, groups }: { done: number; total: number; groups: number }): string {
+  if (done === 0) return "Rien n’est encore rattaché : on cherche un premier point au cœur.";
+  if (done < total) return "Le groupe s’étend de proche en proche, d’un point au cœur à ses voisins.";
+  return `La propagation est finie : ${groups} groupe${groups > 1 ? "s" : ""}, le reste est du bruit.`;
+}
+
+/** What one radius makes of a shape; `uneven` when its groups differ in density. */
+export function radiusReading({ found, groups, truth, uneven }: { found: number; groups: number; truth: number; uneven: boolean }): string {
+  if (found >= 0.95) return "Ce rayon retrouve la forme des groupes.";
+  if (uneven) return "Aucun rayon ne convient à la fois aux groupes serrés et au groupe lâche.";
+  return groups < truth
+    ? "Rayon trop long : les groupes se soudent."
+    : "Rayon trop court : les groupes se brisent ou passent pour du bruit.";
+}

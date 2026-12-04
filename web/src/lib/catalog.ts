@@ -1,7 +1,7 @@
 export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "boosting" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
@@ -72,6 +72,8 @@ export const FICHES: Fiche[] = [
     blurb: "Projeter sur les directions de plus grande variance." },
   { name: "k-means", theme: "Non supervisé", level: "Débutant", thumb: "kmeans", status: "nouvelle", to: "/k-means",
     blurb: "Alterner affectation aux centres et déplacement des centres." },
+  { name: "DBSCAN", theme: "Non supervisé", level: "Intermédiaire", thumb: "dbscan", status: "nouvelle", to: "/dbscan",
+    blurb: "Suivre les zones denses et laisser les points isolés de côté." },
   { name: "Classification hiérarchique", theme: "Non supervisé", level: "Intermédiaire", thumb: "hierarchy", status: "nouvelle", to: "/classification-hierarchique",
     blurb: "Réunir les observations deux à deux et couper l’arbre où l’on veut." },
   { name: "Détection de régimes", theme: "Non supervisé", level: "Avancé", thumb: "regimes", status: "nouvelle", to: "/detection-de-regimes",

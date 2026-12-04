@@ -3,6 +3,7 @@ import {
   alertReading, adaReading, angleReading, boostReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading } from "./readings";
 import { linkReading, mergeReading, stockReading } from "./readings";
+import { kindReading, radiusReading, spreadReading } from "./readings";
 import { retouchReading } from "./readings";
 import { chooseReading, dimensionReading, neighbourReading } from "./readings";
 import { bellsReading, repeatReading, wordsReading } from "./readings";
@@ -376,5 +377,24 @@ describe("hierarchical clustering readings", () => {
     expect(stockReading({ groups: 4, stocks: 12, sectors: true })).toMatch(/quatre secteurs/);
     expect(stockReading({ groups: 7, stocks: 12, sectors: false })).toMatch(/en morceaux/);
     expect(stockReading({ groups: 2, stocks: 12, sectors: false })).toMatch(/se retrouvent ensemble/);
+  });
+});
+
+describe("DBSCAN readings", () => {
+  test("says why a point is of its kind", () => {
+    expect(kindReading({ kind: "core", near: 12, min: 8 })).toMatch(/au cœur/);
+    expect(kindReading({ kind: "border", near: 4, min: 8 })).toMatch(/au bord/);
+    expect(kindReading({ kind: "noise", near: 1, min: 8 })).toMatch(/c’est du bruit/);
+  });
+  test("says where the spreading stands", () => {
+    expect(spreadReading({ done: 0, total: 68, groups: 0 })).toMatch(/premier point au cœur/);
+    expect(spreadReading({ done: 20, total: 68, groups: 1 })).toMatch(/de proche en proche/);
+    expect(spreadReading({ done: 68, total: 68, groups: 2 })).toMatch(/finie : 2 groupes/);
+  });
+  test("says what a radius makes of a shape", () => {
+    expect(radiusReading({ found: 1, groups: 2, truth: 2, uneven: false })).toMatch(/retrouve/);
+    expect(radiusReading({ found: 0.3, groups: 11, truth: 2, uneven: false })).toMatch(/trop court/);
+    expect(radiusReading({ found: 0.5, groups: 1, truth: 2, uneven: false })).toMatch(/trop long/);
+    expect(radiusReading({ found: 0.6, groups: 2, truth: 3, uneven: true })).toMatch(/Aucun rayon/);
   });
 });

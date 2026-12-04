@@ -12,6 +12,7 @@ import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import NaiveBayes from "./NaiveBayes";
+import Dbscan from "./Dbscan";
 import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
@@ -46,6 +47,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["support vectors", SupportVectors],
   ["softmax", Multiclass],
   ["hierarchical clustering", Hierarchy],
+  ["DBSCAN", Dbscan],
   ["neural network", NeuralNet],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],
