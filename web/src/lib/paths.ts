@@ -8,7 +8,7 @@ export const PAGE_PATHS = [
   "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc",
   "/ridge", "/lasso", "/elastic-net",
   "/arbre-de-decision", "/foret-aleatoire", "/boosting",
-  "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax",
+  "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax", "/classification-hierarchique",
   "/descente-de-gradient", "/reseau-de-neurones",
   "/acp", "/k-means", "/detection-de-regimes", "/autoencodeur",
   // Earlier pages, still reachable by their address.

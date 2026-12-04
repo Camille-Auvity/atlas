@@ -50,6 +50,12 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [[122, 68], [136, 50], [106, 80]].map(([x, y]) => dot(x, y, AMBER, 4.5)),
       dot(58, 44, SKY, 6), dot(104, 54, AMBER, 6), stroke("M58 36a8 8 0 1 0 .1 0M104 46a8 8 0 1 0 .1 0", color, 1.8),
     ],
+    hierarchy: () => [
+      stroke("M24 72V52H52V72M68 72V58H96V72M38 52V30H82V58", color, 2.5),
+      stroke("M112 72V46H140V72", MUTED, 2.5),
+      stroke("M60 30V14H126V46", MUTED, 2.5),
+      ...[24, 52, 68, 96, 112, 140].map((x, i) => dot(x, 76, i < 4 ? color : SKY, 4)),
+    ],
     softmax: () => [
       [[30, 62, SKY], [78, 30, AMBER], [126, 50, color]].flatMap(([x, h, fill]) => [
         box(x as number - 14, 80 - (h as number), 28, h as number, fill as string),

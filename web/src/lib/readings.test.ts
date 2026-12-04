@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import {
   alertReading, adaReading, angleReading, boostReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
-  planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading,
-} from "./readings";
+  planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading } from "./readings";
+import { linkReading, mergeReading, stockReading } from "./readings";
 import { retouchReading } from "./readings";
 import { chooseReading, dimensionReading, neighbourReading } from "./readings";
 import { bellsReading, repeatReading, wordsReading } from "./readings";
@@ -355,5 +355,26 @@ describe("softmax readings", () => {
     expect(restReading({ sum: 0.6 })).toMatch(/laissent un trou/);
     expect(restReading({ sum: 1.7 })).toMatch(/dépassent 100 %/);
     expect(restReading({ sum: 1.02 })).toMatch(/à peu près ensemble/);
+  });
+});
+
+describe("hierarchical clustering readings", () => {
+  test("says where the merging stands", () => {
+    expect(mergeReading({ done: 0, groups: 14, last: 0, next: 0.05 })).toMatch(/son propre groupe/);
+    expect(mergeReading({ done: 13, groups: 1, last: 0.6, next: null })).toMatch(/arbre est complet/);
+    expect(mergeReading({ done: 11, groups: 3, last: 0.15, next: 0.45 })).toMatch(/bien plus cher/);
+    expect(mergeReading({ done: 4, groups: 10, last: 0.07, next: 0.08 })).toMatch(/les plus proches/);
+  });
+  test("says what a linkage makes of a shape", () => {
+    expect(linkReading({ linkage: "single", found: 1 })).toMatch(/retrouve/);
+    expect(linkReading({ linkage: "single", found: 0.5 })).toMatch(/de proche en proche/);
+    expect(linkReading({ linkage: "ward", found: 0.65 })).toMatch(/compacts/);
+  });
+  test("says what a cut makes of the stocks", () => {
+    expect(stockReading({ groups: 12, stocks: 12, sectors: false })).toMatch(/Aucun titre/);
+    expect(stockReading({ groups: 1, stocks: 12, sectors: false })).toMatch(/Un seul groupe/);
+    expect(stockReading({ groups: 4, stocks: 12, sectors: true })).toMatch(/quatre secteurs/);
+    expect(stockReading({ groups: 7, stocks: 12, sectors: false })).toMatch(/en morceaux/);
+    expect(stockReading({ groups: 2, stocks: 12, sectors: false })).toMatch(/se retrouvent ensemble/);
   });
 });

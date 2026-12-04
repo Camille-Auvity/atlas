@@ -43,6 +43,7 @@ export const SPOTS: Record<string, { at: Pt; side: Side }> = {
   "Réseau de neurones": { at: [575, 468], side: "below" },
   "Analyse en composantes (PCA)": { at: [345, 418], side: "above" },
   "k-means": { at: [250, 472], side: "below" },
+  "Classification hiérarchique": { at: [272, 381], side: "left" },
   "Détection de régimes": { at: [150, 425], side: "above" },
   "Autoencodeur": { at: [150, 486], side: "below" },
 };

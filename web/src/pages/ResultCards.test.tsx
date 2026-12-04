@@ -14,6 +14,7 @@ import LinearRegression from "./LinearRegression";
 import LogisticRegression from "./LogisticRegression";
 import NaiveBayes from "./NaiveBayes";
 import NearestNeighbours from "./NearestNeighbours";
+import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
 import Autoencoder from "./Autoencoder";
@@ -139,6 +140,11 @@ const FICHES: Fiche[] = [
     name: "softmax", Page: Multiclass, headline: /^Probabilité de la classe en tête$/,
     sliders: ["Score « remboursé » (z₁)", "Score « défaut » (z₃)"],
     act: () => press("+ 10 à chacun"), says: /seuls les écarts comptent/,
+  },
+  {
+    name: "hierarchical clustering", Page: Hierarchy, headline: /^Groupes restants$/,
+    sliders: [],
+    act: () => press("Réinitialiser"), says: /son propre groupe/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

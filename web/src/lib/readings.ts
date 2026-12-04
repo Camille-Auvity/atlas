@@ -341,3 +341,30 @@ export function restReading({ sum }: { sum: number }): string {
     ? "Les trois réponses dépassent 100 % : les modèles se disputent ce client."
     : "Ici les trois réponses tiennent à peu près ensemble, mais rien ne le garantit.";
 }
+
+/** Where the merging of the closest groups stands; `next` is null once everything is merged. */
+export function mergeReading({ done, groups, last, next }: { done: number; groups: number; last: number; next: number | null }): string {
+  if (done === 0) return "Au départ, chaque point forme son propre groupe.";
+  if (next === null) return "Tout est réuni : l’arbre est complet.";
+  return next > 2 * last
+    ? "La prochaine fusion coûte bien plus cher : s’arrêter ici donne des groupes nets."
+    : `${groups} groupes ; à chaque pas, les deux groupes les plus proches se réunissent.`;
+}
+
+/** What a linkage makes of a shape of cloud. */
+export function linkReading({ linkage, found }: { linkage: "single" | "complete" | "average" | "ward"; found: number }): string {
+  if (found >= 0.95) return "Ce lien retrouve la forme des groupes.";
+  return linkage === "single"
+    ? "Le lien simple s’accroche de proche en proche : quelques points suffisent à tout relier."
+    : "Ce lien préfère des groupes compacts : il coupe ceux-ci au mauvais endroit.";
+}
+
+/** What cutting the tree of the stocks gives, beside the four sectors it never saw. */
+export function stockReading({ groups, stocks, sectors }: { groups: number; stocks: number; sectors: boolean }): string {
+  if (groups === stocks) return "Aucun titre n’est encore réuni à un autre.";
+  if (groups === 1) return "Un seul groupe : à cette hauteur, l’arbre ne sépare plus rien.";
+  if (sectors) return "Les groupes sont exactement les quatre secteurs, que l’arbre n’a jamais vus.";
+  return groups > 4
+    ? "Coupe basse : des secteurs restent en morceaux."
+    : "Coupe haute : des secteurs différents se retrouvent ensemble.";
+}
