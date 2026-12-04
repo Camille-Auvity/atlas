@@ -1,7 +1,7 @@
-export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Réseaux" | "Non supervisé";
+export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "knn" | "bayes" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "boosting" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
@@ -21,6 +21,7 @@ export const THEME_COLORS: Record<Theme, string> = {
   "Régression": "var(--sky)",
   "Pénalisation": "var(--coral)",
   "Arbres": "var(--lime)",
+  "Classification": "var(--violet)",
   "Réseaux": "var(--pink)",
   "Non supervisé": "var(--amber)",
 };
@@ -35,10 +36,6 @@ export const FICHES: Fiche[] = [
     blurb: "Voir l'erreur de test remonter quand le modèle se complique." },
   { name: "Validation croisée", theme: "Fondations", level: "Intermédiaire", thumb: "folds", status: "nouvelle", to: "/validation-croisee",
     blurb: "Faire tourner le bloc de validation pour une estimation stable." },
-  { name: "k plus proches voisins", theme: "Fondations", level: "Débutant", thumb: "knn", status: "nouvelle", to: "/k-plus-proches-voisins",
-    blurb: "Juger un cas nouveau d'après les cas passés qui lui ressemblent." },
-  { name: "Bayes naïf", theme: "Fondations", level: "Débutant", thumb: "bayes", status: "nouvelle", to: "/bayes-naif",
-    blurb: "Peser chaque indice à part, puis les multiplier avec la règle de Bayes." },
   { name: "Régression linéaire", theme: "Régression", level: "Débutant", thumb: "line", status: "nouvelle", to: "/regression-lineaire",
     blurb: "Tracer la droite qui minimise les erreurs au carré." },
   { name: "Régression logistique", theme: "Régression", level: "Débutant", thumb: "sigmoid", status: "nouvelle", to: "/regression-logistique",
@@ -59,6 +56,12 @@ export const FICHES: Fiche[] = [
     blurb: "Faire voter des arbres entraînés sur des tirages différents." },
   { name: "Boosting", theme: "Arbres", level: "Avancé", thumb: "boosting", status: "nouvelle", to: "/boosting",
     blurb: "Ajouter de petits arbres qui corrigent les précédents : AdaBoost, XGBoost." },
+  { name: "k plus proches voisins", theme: "Classification", level: "Débutant", thumb: "knn", status: "nouvelle", to: "/k-plus-proches-voisins",
+    blurb: "Juger un cas nouveau d'après les cas passés qui lui ressemblent." },
+  { name: "Bayes naïf", theme: "Classification", level: "Débutant", thumb: "bayes", status: "nouvelle", to: "/bayes-naif",
+    blurb: "Peser chaque indice à part, puis les multiplier avec la règle de Bayes." },
+  { name: "Vecteurs de support (SVM)", theme: "Classification", level: "Intermédiaire", thumb: "svm", status: "nouvelle", to: "/svm",
+    blurb: "Séparer deux classes par la marge la plus large, puis la courber avec un noyau." },
   { name: "Descente de gradient", theme: "Réseaux", level: "Intermédiaire", thumb: "descent", status: "nouvelle", to: "/descente-de-gradient",
     blurb: "Descendre la surface de perte pas à pas." },
   { name: "Réseau de neurones", theme: "Réseaux", level: "Avancé", thumb: "net", status: "nouvelle", to: "/reseau-de-neurones",

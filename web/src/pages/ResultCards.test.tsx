@@ -14,6 +14,7 @@ import LinearRegression from "./LinearRegression";
 import LogisticRegression from "./LogisticRegression";
 import NaiveBayes from "./NaiveBayes";
 import NearestNeighbours from "./NearestNeighbours";
+import SupportVectors from "./SupportVectors";
 import Autoencoder from "./Autoencoder";
 import PrecisionRecall from "./PrecisionRecall";
 import RocCurve from "./RocCurve";
@@ -127,6 +128,11 @@ const FICHES: Fiche[] = [
     name: "naive Bayes", Page: NaiveBayes, headline: /^Probabilité de mauvaise nouvelle$/,
     sliders: ["Combien de comptages ajouter à chaque mot (α) ?"],
     act: () => press("Deux mesures"), says: /explication la plus probable|presque aussi bien/,
+  },
+  {
+    name: "support vectors", Page: SupportVectors, headline: /^Largeur de la marge$/,
+    sliders: ["Première caractéristique de votre client (x₁)", "Seconde caractéristique (x₂)"],
+    act: () => press("La souplesse (C)"), says: /Marge large|Marge étroite/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

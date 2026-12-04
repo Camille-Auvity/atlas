@@ -44,6 +44,12 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       stroke("M82 14V80", MUTED, 1.5),
       dot(82, 55, AMBER, 5),
     ],
+    svm: () => [
+      stroke("M46 84L122 8", MUTED, 1.2), stroke("M26 76L102 0", LINE, 1.2), stroke("M66 92L142 16", LINE, 1.2),
+      [[24, 22], [44, 16], [26, 46]].map(([x, y]) => dot(x, y, SKY, 4.5)),
+      [[122, 68], [136, 50], [106, 80]].map(([x, y]) => dot(x, y, AMBER, 4.5)),
+      dot(58, 44, SKY, 6), dot(104, 54, AMBER, 6), stroke("M58 36a8 8 0 1 0 .1 0M104 46a8 8 0 1 0 .1 0", color, 1.8),
+    ],
     line: () => [scatter(14, (x) => 75 - x * 0.38), stroke("M14 70L146 20")],
     sigmoid: () => [
       stroke("M14 72C70 72 74 66 80 45S92 18 146 18"),

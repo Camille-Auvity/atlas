@@ -12,6 +12,7 @@ import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import NaiveBayes from "./NaiveBayes";
+import SupportVectors from "./SupportVectors";
 import NearestNeighbours from "./NearestNeighbours";
 import KMeansLab from "./KMeansLab";
 import LogisticRegression from "./LogisticRegression";
@@ -40,6 +41,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["boosting", Boosting],
   ["nearest neighbours", NearestNeighbours],
   ["naive Bayes", NaiveBayes],
+  ["support vectors", SupportVectors],
   ["neural network", NeuralNet],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],

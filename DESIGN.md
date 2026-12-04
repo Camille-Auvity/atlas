@@ -15,6 +15,7 @@ colors:
   sky: "#6cc4ff"
   pink: "#f59ac9"
   lime: "#c3e86b"
+  violet: "#b4a7ff"
   ground-light: "#f4ede2"
   surface-light: "#ffffff"
   raised-light: "#f2eadd"
@@ -28,6 +29,7 @@ colors:
   sky-deep: "#1b65ab"
   pink-deep: "#a82d73"
   lime-deep: "#4a6e0a"
+  violet-deep: "#5246bf"
 typography:
   display:
     fontFamily: "Figtree, 'Public Sans', sans-serif"
@@ -128,14 +130,14 @@ The look replaced two earlier worlds, a 19th-century hydrographic chart and a "f
 
 **Key Characteristics:**
 - Dark teal ground by default, a warm paper light version one switch away, and four more colour themes behind a hidden menu.
-- One action colour (coral) that fills whatever can be pressed, dragged or chosen; six data colours that identify themes and series and never change with the theme.
+- One action colour (coral) that fills whatever can be pressed, dragged or chosen; seven data colours that identify themes and series and never change with the theme.
 - A single sans voice (Figtree) for the interface, a monospace face (IBM Plex Mono) only for chart text and tabular figures.
 - Large radii (26px cards, pill buttons) and 1px lines, with depth carried by tonal steps instead of shadows.
 - The map: contour territories, a dashed suggested route, rings for the level of a fiche, shown on the landing page, the gallery and in every fiche header.
 
 ## Colors
 
-A deep teal room with one warm coral, and six data colours borrowed from the charts themselves.
+A deep teal room with one warm coral, and seven data colours borrowed from the charts themselves.
 
 ### Primary
 - **Coral** (`#ff8a6b`, dark) / **Deep Coral** (`#b93d22`, light): the action colour (`--act`) and the accent. It fills the current menu item, the primary button, a pressed toggle, the current part number, the slider thumb's ring and the selected moment's underline. The text on a coral fill is always the dark ground (`#06161a`), in both appearances.
@@ -146,7 +148,8 @@ A deep teal room with one warm coral, and six data colours borrowed from the cha
 - **Amber** (`#ffc857` / `#855900`): the Non supervisé territory, test points and the test error, and the focus ring.
 - **Pink** (`#f59ac9` / `#a82d73`): the Réseaux territory.
 - **Lime** (`#c3e86b` / `#4a6e0a`): the Arbres territory.
-- Coral also names the Pénalisation territory. Beyond these six, the charts draw from a longer set of series colours defined as custom properties in `index.css` (orange, ice, lilac, violet, sand, leaf); they exist for charts only.
+- **Violet** (`#b4a7ff` / `#5246bf`): the Classification territory.
+- Coral also names the Pénalisation territory. Beyond these seven, the charts draw from a longer set of series colours defined as custom properties in `index.css` (orange, ice, lilac, sand, leaf); they exist for charts only.
 
 ### Neutral
 - **Lagoon Ground** (`#06161a`) / **Warm Paper** (`#f4ede2`): the page.
@@ -161,7 +164,7 @@ Lagon (above) is the default. Abysse (indigo, action `#ffd166`), Sienne (brown, 
 ### Named Rules
 **The Coral Acts Rule.** Coral fills what can be acted on, and nothing else. A resting decoration in coral is a drift.
 
-**The Data Colours Stay Put Rule.** Mint, sky, amber, pink and lime identify themes and series, and keep their meaning in every colour theme. A theme may repaint the room, never the data.
+**The Data Colours Stay Put Rule.** Mint, sky, amber, pink, lime and violet identify themes and series, and keep their meaning in every colour theme. A theme may repaint the room, never the data.
 
 **The Opposite Card Rule.** The result card takes the opposite appearance of its page (a pale card on the dark ground, a dark one on the light), so that the sentence and figure that matter most stand apart from the instrument.
 

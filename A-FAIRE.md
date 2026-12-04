@@ -31,9 +31,10 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 ### Absents d'Atlas
 
 - [x] Boosting : AdaBoost, gradient boosting (et XGBoost) : fiche faite, 3 moments, 3 défis (trop d'arbres, coupes pour rien, étiquettes fausses). Absent des diapositives du cours, la fiche le dit.
-- [x] k plus proches voisins : fiche faite, 3 moments, 3 défis (un seul voisin, des unités qui écrasent, mélanger le temps). Rangée dans « Fondations » faute d'un territoire « Classification ».
-- [x] Bayes naïf : fiche faite, 3 moments, 3 défis (un mot jamais vu, douze fois le même indice, des classes rééquilibrées). Absent des diapositives du cours, la fiche le dit. Rangée dans « Fondations » ; un territoire « Classification » deviendrait utile avec la machine à vecteurs de support.
-- [ ] Classification : machine à vecteurs de support, astuce du noyau, softmax et plusieurs classes
+- [x] k plus proches voisins : fiche faite, 3 moments, 3 défis (un seul voisin, des unités qui écrasent, mélanger le temps). Rangée dans le territoire « Classification ».
+- [x] Bayes naïf : fiche faite, 3 moments, 3 défis (un mot jamais vu, douze fois le même indice, des classes rééquilibrées). Absent des diapositives du cours, la fiche le dit. Rangée dans le territoire « Classification ».
+- [x] Machine à vecteurs de support et astuce du noyau : fiche faite, 3 moments, 3 défis (un client mal étiqueté, une île par client, les défauts ignorés). Le cours ne fait que la citer (séance 1), la fiche le dit. Nouveau territoire « Classification » sur la carte, avec les k plus proches voisins et Bayes naïf.
+- [ ] Classification : softmax et plusieurs classes
 - [ ] Non supervisé : classification hiérarchique, DBSCAN, t-SNE, UMAP
 - [ ] Réseaux : perceptron, un neurone seul, propagation avant, convolution, réseaux convolutifs
 - [ ] Texte : plongements de mots, attention et transformers

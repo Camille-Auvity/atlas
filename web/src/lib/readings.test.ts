@@ -6,6 +6,7 @@ import {
 import { retouchReading } from "./readings";
 import { chooseReading, dimensionReading, neighbourReading } from "./readings";
 import { bellsReading, repeatReading, wordsReading } from "./readings";
+import { kernelReading, marginReading, softReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -314,5 +315,24 @@ describe("naive Bayes readings", () => {
     expect(repeatReading({ columns: 1, gap: 0.014 })).toMatch(/tiennent parole/);
     expect(repeatReading({ columns: 2, gap: 0.08 })).toMatch(/trop sûr/);
     expect(repeatReading({ columns: 12, gap: 0.2 })).toMatch(/quasi-certitudes/);
+  });
+});
+
+describe("support vector machine readings", () => {
+  test("says what the reader's client did to the boundary", () => {
+    expect(marginReading({ own: false, wrong: false })).toMatch(/ne bouge pas/);
+    expect(marginReading({ own: true, wrong: false })).toMatch(/vecteur de support/);
+    expect(marginReading({ own: true, wrong: true })).toMatch(/chez l’autre classe/);
+  });
+  test("says how many clients the strip leans on", () => {
+    expect(softReading({ supports: 110, n: 120 })).toMatch(/Marge large/);
+    expect(softReading({ supports: 21, n: 120 })).toMatch(/Marge étroite/);
+  });
+  test("says what each kernel does with the disk", () => {
+    expect(kernelReading({ kind: "linear", train: 0.365, test: 0.367 })).toMatch(/Aucune droite/);
+    expect(kernelReading({ kind: "poly", train: 0.155, test: 0.157 })).toMatch(/courbe la frontière/);
+    expect(kernelReading({ kind: "rbf", train: 0, test: 0.27 })).toMatch(/chaque client/);
+    expect(kernelReading({ kind: "rbf", train: 0.365, test: 0.367 })).toMatch(/trop large/);
+    expect(kernelReading({ kind: "rbf", train: 0.145, test: 0.156 })).toMatch(/courbe la frontière/);
   });
 });

@@ -20,6 +20,13 @@ describe("the map of the fiches", () => {
     }
   });
 
+  test("the three classifiers share a territory of their own, walked in a row between the trees and the networks", () => {
+    const route_ = FICHES.map((f) => f.name);
+    const at = route_.indexOf("k plus proches voisins");
+    expect(route_.slice(at - 1, at + 4)).toEqual(["Boosting", "k plus proches voisins", "Bayes naïf", "Vecteurs de support (SVM)", "Descente de gradient"]);
+    expect(FICHES.filter((f) => f.theme === "Classification").map((f) => f.name)).toEqual(route_.slice(at, at + 3));
+  });
+
   test("two fiches never share a spot", () => {
     const spots = FICHES.map((f) => SPOTS[f.name].at.join(","));
     expect(new Set(spots).size).toBe(FICHES.length);

@@ -17,7 +17,7 @@ describe("the landing page", () => {
   test("it closes on the map of the fiches, with its sentence", () => {
     open();
     const section = screen.getByRole("heading", { name: "Ce que contient Atlas" }).closest("section")!;
-    expect(within(section).getByText(/21 méthodes en 6 territoires/)).toBeInTheDocument();
+    expect(within(section).getByText(/22 méthodes en 7 territoires/)).toBeInTheDocument();
     const map = within(section).getByRole("group", { name: /Carte des fiches/ });
     expect(within(map).getAllByRole("link")).toHaveLength(FICHES.length);
   });
@@ -27,7 +27,7 @@ describe("the landing page", () => {
     open();
     const section = screen.getByRole("heading", { name: "Ce que contient Atlas" }).closest("section")!;
     expect(within(section).queryByRole("group", { name: /Carte des fiches/ })).not.toBeInTheDocument();
-    expect(within(section).getAllByRole("listitem")).toHaveLength(6);
+    expect(within(section).getAllByRole("listitem")).toHaveLength(7);
     expect(within(section).getByRole("link", { name: "Forêt aléatoire" })).toHaveAttribute("href", "/foret-aleatoire");
   });
 

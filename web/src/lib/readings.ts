@@ -292,3 +292,26 @@ export function repeatReading({ columns, gap }: { columns: number; gap: number }
     ? "Le même indice compté plusieurs fois : le modèle devient trop sûr de lui."
     : "Il annonce des quasi-certitudes que les faits ne confirment pas.";
 }
+
+/** What one more client did to the widest empty strip. */
+export function marginReading({ own, wrong }: { own: boolean; wrong: boolean }): string {
+  if (wrong) return "Votre client est tombé chez l’autre classe : plus aucune bande vide ne sépare les deux groupes sans erreur.";
+  return own
+    ? "Votre client touche la bande : il devient un vecteur de support, et la droite se déplace pour lui."
+    : "Votre client est loin de la bande : la droite ne bouge pas. On pourrait le retirer sans rien changer.";
+}
+
+/** How many clients the strip leans on. */
+export function softReading({ supports, n }: { supports: number; n: number }): string {
+  return supports > n / 2
+    ? "Marge large : la frontière s’appuie sur la plupart des clients, aucun ne pèse beaucoup."
+    : "Marge étroite : une minorité de clients, près de la frontière, la décide à elle seule.";
+}
+
+/** What a kernel makes of a disk of defaulters. */
+export function kernelReading({ kind, train, test }: { kind: "linear" | "poly" | "rbf"; train: number; test: number }): string {
+  if (kind === "linear") return "Aucune droite ne peut entourer une zone : la machine renonce à la trouver.";
+  if (train > 0.3 && test > 0.3) return "Noyau trop large : tous les clients se ressemblent, la frontière ne sait plus se courber.";
+  if (test - train > 0.08) return "La frontière suit chaque client d’entraînement : excellente chez eux, bien moins ailleurs.";
+  return "Le noyau courbe la frontière autour de la zone des défauts, sans qu’on écrive une seule colonne de plus.";
+}

@@ -123,6 +123,21 @@
           "#e7f7bc",
           "#f6fce3"
         ]
+      },
+      "violet": {
+        "role": "secondary",
+        "displayName": "Violet",
+        "canonical": "#b4a7ff",
+        "tonalRamp": [
+          "#120c3a",
+          "#251b73",
+          "#5246bf",
+          "#7c6fe0",
+          "#b4a7ff",
+          "#cdc5ff",
+          "#e2ddff",
+          "#f4f2ff"
+        ]
       }
     },
     "typographyMeta": {
@@ -266,7 +281,7 @@
       },
       {
         "name": "The Data Colours Stay Put Rule",
-        "body": "Mint, sky, amber, pink and lime identify themes and series, and keep their meaning in every colour theme. A theme may repaint the room, never the data.",
+        "body": "Mint, sky, amber, pink, lime and violet identify themes and series, and keep their meaning in every colour theme. A theme may repaint the room, never the data.",
         "section": "colors"
       },
       {

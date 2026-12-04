@@ -44,7 +44,7 @@ const PAIRS: [string, string][] = [
   ["--text", "--bg"], ["--text", "--surface"], ["--text", "--raised"], ["--text", "--tab"],
   ["--muted", "--bg"], ["--muted", "--surface"], ["--muted", "--raised"],
   ["--on-act", "--act"], ["--accent", "--surface"], ["--figure", "--result"], ["--muted", "--result"],
-  ...["--coral", "--mint", "--amber", "--sky"].flatMap((c): [string, string][] => [[c, "--surface"], [c, "--result"]]),
+  ...["--coral", "--mint", "--amber", "--sky", "--violet"].flatMap((c): [string, string][] => [[c, "--surface"], [c, "--result"]]),
 ];
 
 describe("every theme stays readable", () => {

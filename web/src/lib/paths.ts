@@ -4,10 +4,11 @@
  */
 export const PAGE_PATHS = [
   "/fiches",
-  "/train-test", "/biais-variance", "/validation-croisee", "/k-plus-proches-voisins", "/bayes-naif",
+  "/train-test", "/biais-variance", "/validation-croisee",
   "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc",
   "/ridge", "/lasso", "/elastic-net",
   "/arbre-de-decision", "/foret-aleatoire", "/boosting",
+  "/k-plus-proches-voisins", "/bayes-naif", "/svm",
   "/descente-de-gradient", "/reseau-de-neurones",
   "/acp", "/k-means", "/detection-de-regimes", "/autoencodeur",
   // Earlier pages, still reachable by their address.
