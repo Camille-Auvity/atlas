@@ -25,6 +25,7 @@ export const SPOTS: Record<string, { at: Pt; side: Side }> = {
   "Biais et variance": { at: [160, 188], side: "below" },
   "Validation croisée": { at: [240, 125], side: "above" },
   "k plus proches voisins": { at: [250, 208], side: "below" },
+  "Bayes naïf": { at: [280, 162], side: "below" },
   "Régression linéaire": { at: [370, 95], side: "above" },
   "Régression logistique": { at: [385, 152], side: "below" },
   "Précision, rappel et F1": { at: [490, 120], side: "below" },

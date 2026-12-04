@@ -32,7 +32,7 @@ describe("App routing", () => {
     const user = userEvent.setup();
     await user.type(await screen.findByRole("searchbox"), "foret");
     expect(screen.getAllByRole("link", { name: /^Forêt aléatoire/ })).toHaveLength(1);
-    expect(screen.getByText("1 fiche sur 20")).toBeInTheDocument();
+    expect(screen.getByText("1 fiche sur 21")).toBeInTheDocument();
   });
 
   test("every card that can be opened points to an existing route", async () => {

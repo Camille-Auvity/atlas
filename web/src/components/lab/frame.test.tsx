@@ -30,7 +30,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("charts on a phone", () => {
   test.each([
-    "/train-test", "/biais-variance", "/validation-croisee", "/k-plus-proches-voisins", "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc", "/autoencodeur",
+    "/train-test", "/biais-variance", "/validation-croisee", "/k-plus-proches-voisins", "/bayes-naif", "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc", "/autoencodeur",
     "/arbre-de-decision", "/foret-aleatoire", "/boosting", "/ridge", "/lasso", "/elastic-net",
     "/descente-de-gradient", "/reseau-de-neurones", "/acp", "/k-means", "/detection-de-regimes",
   ])("%s is drawn on a narrow frame", async (route) => {
@@ -47,6 +47,13 @@ describe("charts on a phone", () => {
     await open("/k-plus-proches-voisins");
     const [, , width, height] = screen.getByRole("img", { name: /les voisins du nouveau client/ }).getAttribute("viewBox")!.split(" ").map(Number);
     expect(height).toBeLessThan(width);
+  }, 30000);
+
+  test("the two ends of the evidence chart are named briefly enough not to collide on a phone", async () => {
+    screenOf(true);
+    await open("/bayes-naif");
+    expect(screen.getByText("← bonne")).toBeInTheDocument();
+    expect(screen.getByText("mauvaise →")).toBeInTheDocument();
   }, 30000);
 
   test("turning the phone redraws the charts, and pointer positions follow", async () => {

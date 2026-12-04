@@ -12,6 +12,7 @@ import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import LogisticRegression from "./LogisticRegression";
+import NaiveBayes from "./NaiveBayes";
 import NearestNeighbours from "./NearestNeighbours";
 import Autoencoder from "./Autoencoder";
 import PrecisionRecall from "./PrecisionRecall";
@@ -121,6 +122,11 @@ const FICHES: Fiche[] = [
     name: "nearest neighbours", Page: NearestNeighbours, headline: /^Probabilité de défaut estimée$/,
     sliders: ["Combien de voisins consulter (k) ?"],
     act: () => press("Choisir k"), says: /Proche de ce que fait/,
+  },
+  {
+    name: "naive Bayes", Page: NaiveBayes, headline: /^Probabilité de mauvaise nouvelle$/,
+    sliders: ["Combien de comptages ajouter à chaque mot (α) ?"],
+    act: () => press("Deux mesures"), says: /explication la plus probable|presque aussi bien/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

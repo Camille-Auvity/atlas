@@ -5,6 +5,7 @@ import {
 } from "./readings";
 import { retouchReading } from "./readings";
 import { chooseReading, dimensionReading, neighbourReading } from "./readings";
+import { bellsReading, repeatReading, wordsReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -293,5 +294,25 @@ describe("nearest-neighbour readings", () => {
     expect(dimensionReading({ extra: 0, near: 0.07 })).toMatch(/vraiment proches/);
     expect(dimensionReading({ extra: 3, near: 0.3 })).toMatch(/s’éloignent/);
     expect(dimensionReading({ extra: 50, near: 0.78 })).toMatch(/presque aussi loin/);
+  });
+});
+
+describe("naive Bayes readings", () => {
+  test("says what the words of a headline lean towards", () => {
+    expect(wordsReading({ words: 0, p: 0.4 })).toMatch(/que l’a priori/);
+    expect(wordsReading({ words: 2, p: 0.9 })).toMatch(/vers la mauvaise nouvelle/);
+    expect(wordsReading({ words: 2, p: 0.1 })).toMatch(/vers la bonne nouvelle/);
+    expect(wordsReading({ words: 4, p: 0 })).toMatch(/comptage nul/);
+    expect(wordsReading({ words: 4, p: NaN })).toMatch(/exclues/);
+  });
+  test("says which class explains a client better", () => {
+    expect(bellsReading({ p: 0.8 })).toMatch(/le défaut/);
+    expect(bellsReading({ p: 0.1 })).toMatch(/le remboursement/);
+    expect(bellsReading({ p: 0.52 })).toMatch(/presque aussi bien/);
+  });
+  test("follows how sure repeated clues make the model", () => {
+    expect(repeatReading({ columns: 1, gap: 0.014 })).toMatch(/tiennent parole/);
+    expect(repeatReading({ columns: 2, gap: 0.08 })).toMatch(/trop sûr/);
+    expect(repeatReading({ columns: 12, gap: 0.2 })).toMatch(/quasi-certitudes/);
   });
 });

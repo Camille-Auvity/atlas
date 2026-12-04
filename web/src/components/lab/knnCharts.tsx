@@ -16,10 +16,11 @@ const decimal = (v: number) => String(v).replace(".", ",");
 const within = (v: number) => Math.max(0, Math.min(1, v));
 
 /** The borrowers on their two characteristics, what the vote answers everywhere, and the neighbours of a new client. */
-export function NeighbourChart({ rows, cells, client = null, neighbours = [], onSelect }: {
+export function NeighbourChart({ rows, cells, client = null, neighbours = [], onSelect, label = "Les clients, la réponse du vote partout, et les voisins du nouveau client" }: {
   rows: Row[]; cells: boolean[];
   client?: number[] | null; neighbours?: Neighbour[];
   onSelect?: (client: [number, number]) => void;
+  label?: string;
 }): JSX.Element {
   const { side, x, y } = unitPlane();
   const across = Math.round(Math.sqrt(cells.length));
@@ -34,7 +35,7 @@ export function NeighbourChart({ rows, cells, client = null, neighbours = [], on
 
   return (
     <svg className={onSelect ? "viz clickable" : "viz"} viewBox={`0 0 ${W} ${PLANE_T + side + PLANE_B}`} role="img"
-      aria-label="Les clients, la réponse du vote partout, et les voisins du nouveau client" onPointerDown={pick}>
+      aria-label={label} onPointerDown={pick}>
       {/* Edge to edge and without smoothing: overlapping translucent cells would draw a grid. */}
       {cells.map((defaults, c) => (
         <rect key={c} x={x(((c % across) + 0.5) / across) - cell / 2} y={y((Math.floor(c / across) + 0.5) / across) - cell / 2}

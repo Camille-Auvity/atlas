@@ -11,6 +11,7 @@ import DescentLab from "./DescentLab";
 import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
+import NaiveBayes from "./NaiveBayes";
 import NearestNeighbours from "./NearestNeighbours";
 import KMeansLab from "./KMeansLab";
 import LogisticRegression from "./LogisticRegression";
@@ -38,6 +39,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["random forest", RandomForest],
   ["boosting", Boosting],
   ["nearest neighbours", NearestNeighbours],
+  ["naive Bayes", NaiveBayes],
   ["neural network", NeuralNet],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],

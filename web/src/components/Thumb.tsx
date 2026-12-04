@@ -38,6 +38,12 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [[98, 30], [118, 48], [132, 22], [112, 72], [140, 64]].map(([x, y]) => dot(x, y, AMBER, 4.5)),
       dot(80, 46, color, 8),
     ],
+    bayes: () => [
+      stroke("M14 76C36 76 40 20 60 20S84 76 112 76", SKY),
+      stroke("M48 76C76 76 80 32 100 32S124 76 146 76"),
+      stroke("M82 14V80", MUTED, 1.5),
+      dot(82, 55, AMBER, 5),
+    ],
     line: () => [scatter(14, (x) => 75 - x * 0.38), stroke("M14 70L146 20")],
     sigmoid: () => [
       stroke("M14 72C70 72 74 66 80 45S92 18 146 18"),

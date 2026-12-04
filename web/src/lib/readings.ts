@@ -268,3 +268,27 @@ export function dimensionReading({ extra, near }: { extra: number; near: number 
     ? "Les voisins s’éloignent : « proche » veut dire de moins en moins."
     : "Le plus proche voisin est presque aussi loin qu’un client quelconque : le vote ne dit plus grand-chose.";
 }
+
+/** What the words of a headline add up to. */
+export function wordsReading({ words, p }: { words: number; p: number }): string {
+  if (Number.isNaN(p)) return "Deux comptages nuls opposés : les deux classes sont exclues, le modèle ne peut plus rien dire.";
+  if (p === 0 || p === 1) return "Un comptage nul : la réponse devient certaine, quoi que disent les autres mots.";
+  if (words === 0) return "Aucun mot lu : il ne reste que l’a priori, la part de mauvaises nouvelles à l’entraînement.";
+  return p > 0.5 ? "Les mots font pencher vers la mauvaise nouvelle." : "Les mots font pencher vers la bonne nouvelle.";
+}
+
+/** Which class explains a client's two measurements better. */
+export function bellsReading({ p }: { p: number }): string {
+  if (p > 0.4 && p < 0.6) return "Les deux classes expliquent presque aussi bien ce client : il est près de la frontière.";
+  return p > 0.5
+    ? "Une fois les deux mesures pesées, le défaut est l’explication la plus probable."
+    : "Une fois les deux mesures pesées, le remboursement est l’explication la plus probable.";
+}
+
+/** How sure of itself repeating one clue makes the model. */
+export function repeatReading({ columns, gap }: { columns: number; gap: number }): string {
+  if (columns === 1) return "Un seul ratio : les probabilités annoncées tiennent parole.";
+  return gap < 0.1
+    ? "Le même indice compté plusieurs fois : le modèle devient trop sûr de lui."
+    : "Il annonce des quasi-certitudes que les faits ne confirment pas.";
+}

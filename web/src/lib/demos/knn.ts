@@ -1,3 +1,4 @@
+import { cellMap } from "../cells";
 import { createRng, gaussian } from "../rng";
 import type { Row } from "./cart";
 
@@ -128,8 +129,6 @@ export function r2(actual: number[], predicted: number[]): number {
   return 1 - missed / total;
 }
 
-/** What the vote answers at the centre of each cell of the unit square cut in side × side, row by row from the bottom. */
-export function voteMap(train: Row[], k: number, side: number, view: (x: number[]) => number[] = (x) => x): boolean[] {
-  return Array.from({ length: side * side }, (_, c) =>
-    shareAmong(train, view([((c % side) + 0.5) / side, (Math.floor(c / side) + 0.5) / side]), k) > 0.5);
-}
+/** What the vote answers over the unit square; each cell's point is first written as the training rows are. */
+export const voteMap = (train: Row[], k: number, side: number, view: (x: number[]) => number[] = (x) => x): boolean[] =>
+  cellMap(side, (point) => shareAmong(train, view(point), k) > 0.5);
