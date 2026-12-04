@@ -11,6 +11,7 @@ import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import LogisticRegression from "./LogisticRegression";
+import RocCurve from "./RocCurve";
 import NeuralNet from "./NeuralNet";
 import PcaLab from "./PcaLab";
 import RandomForest from "./RandomForest";
@@ -66,6 +67,11 @@ const FICHES: Fiche[] = [
       await press("Le seuil d’alerte");
       set("À partir de quelle probabilité alerter ?", 0.98);
     }, says: /aucune des \d+ récessions/,
+  },
+  {
+    name: "ROC curve", Page: RocCurve, headline: /^AUC$/,
+    sliders: ["À quel point les défauts se distinguent-ils des bons clients ?", "À partir de quelle probabilité refuser le client ?"],
+    act: () => set("À quel point les défauts se distinguent-ils des bons clients ?", 0), says: /tirage au sort/,
   },
   {
     name: "ridge", Page: Ridge, headline: /^Erreur test$/,

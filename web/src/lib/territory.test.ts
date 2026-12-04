@@ -58,7 +58,8 @@ describe("the map of the fiches", () => {
   test("the first fiche has nothing before it, the last nothing after, the others both", () => {
     expect(neighbours(FICHES[0].name)).toEqual({ before: null, after: FICHES[1] });
     expect(neighbours(FICHES[FICHES.length - 1].name).after).toBeNull();
-    expect(neighbours("Ridge (L2)").before?.name).toBe("Régression logistique");
+    expect(neighbours("Ridge (L2)").before?.name).toBe("Courbe ROC et AUC");
     expect(neighbours("Ridge (L2)").after?.name).toBe("LASSO (L1)");
+    expect(neighbours("Courbe ROC et AUC").before?.name).toBe("Régression logistique");
   });
 });

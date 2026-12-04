@@ -26,6 +26,7 @@ export const SPOTS: Record<string, { at: Pt; side: Side }> = {
   "Validation croisée": { at: [240, 125], side: "above" },
   "Régression linéaire": { at: [378, 105], side: "below" },
   "Régression logistique": { at: [480, 128], side: "below" },
+  "Courbe ROC et AUC": { at: [500, 68], side: "above" },
   "Ridge (L2)": { at: [625, 130], side: "above" },
   "LASSO (L1)": { at: [690, 195], side: "below" },
   "Elastic Net": { at: [765, 135], side: "above" },

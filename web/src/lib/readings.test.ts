@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
-  alertReading, angleReading, batchReading, biasReading, componentsReading, cutReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading,
-  planeReading, returnReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading,
+  alertReading, angleReading, batchReading, biasReading, componentsReading, cutReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
+  planeReading, rankingReading, returnReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading,
 } from "./readings";
 
 describe("train and test", () => {
@@ -195,5 +195,29 @@ describe("industries grouped by k-means", () => {
     expect(industryReading(3, 100, 100, 0.6, 0.4)).toBe("Le lancement 3 arrive aussi bas que le meilleur de 100 départs.");
     expect(industryReading(3, 112.5, 100, 0.6, 0.4)).toBe("Le lancement 3 s’arrête 12,5 % au-dessus du meilleur de 100 départs.");
     expect(industryReading(3, 100.01, 100, 0.6, 0.4)).toMatch(/à peine au-dessus/);
+  });
+});
+
+describe("a ranking and its AUC", () => {
+  test("below one half the ranking is upside down, near one half it is a coin toss", () => {
+    expect(rankingReading(0.4)).toMatch(/à l’envers/);
+    expect(rankingReading(0.52)).toMatch(/tirage au sort/);
+  });
+  test("otherwise it names the share of pairs ranked the right way, and doubts a near-perfect one", () => {
+    expect(rankingReading(0.76)).toMatch(/76,0 % des paires/);
+    expect(rankingReading(0.76)).not.toMatch(/soupçon/);
+    expect(rankingReading(0.99)).toMatch(/soupçon/);
+  });
+});
+
+describe("a threshold and its cost", () => {
+  const at = (threshold: number, cost: number) => thresholdCostReading({ threshold, rule: 1 / 6, cost, cheapest: 1000 });
+  test("the cheapest threshold is named, one close to it is too", () => {
+    expect(at(0.17, 1000)).toMatch(/moins coûteux/);
+    expect(at(0.17, 1040)).toMatch(/moins de 5 %/);
+  });
+  test("a threshold far from the cheapest says on which side it errs", () => {
+    expect(at(0.5, 1500)).toMatch(/manqués/);
+    expect(at(0.05, 1500)).toMatch(/refusés/);
   });
 });

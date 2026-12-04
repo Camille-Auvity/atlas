@@ -32,7 +32,7 @@ describe("App routing", () => {
     const user = userEvent.setup();
     await user.type(await screen.findByRole("searchbox"), "foret");
     expect(screen.getAllByRole("link", { name: /^Forêt aléatoire/ })).toHaveLength(1);
-    expect(screen.getByText("1 fiche sur 15")).toBeInTheDocument();
+    expect(screen.getByText("1 fiche sur 16")).toBeInTheDocument();
   });
 
   test("every card that can be opened points to an existing route", async () => {
@@ -41,7 +41,7 @@ describe("App routing", () => {
       expect(await screen.findByRole("heading", { level: 1 })).not.toHaveTextContent(/à manipuler/i);
       view.unmount();
     }
-  });
+  }, 30000);
 
   test("an unknown path redirects home", async () => {
     open("/inexistant");

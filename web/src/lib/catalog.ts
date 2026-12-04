@@ -1,7 +1,7 @@
 export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Réseaux" | "Non supervisé";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "line" | "sigmoid" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "line" | "sigmoid" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "descent" | "net" | "pca" | "kmeans" | "regimes";
 
 /**
@@ -39,6 +39,8 @@ export const FICHES: Fiche[] = [
     blurb: "Tracer la droite qui minimise les erreurs au carré." },
   { name: "Régression logistique", theme: "Régression", level: "Débutant", thumb: "sigmoid", status: "nouvelle", to: "/regression-logistique",
     blurb: "Prédire une probabilité avec une courbe en S." },
+  { name: "Courbe ROC et AUC", theme: "Régression", level: "Intermédiaire", thumb: "roc", status: "nouvelle", to: "/courbe-roc",
+    blurb: "Juger un classement de clients, puis choisir le seuil d'après les coûts." },
   { name: "Ridge (L2)", theme: "Pénalisation", level: "Intermédiaire", thumb: "ridge", status: "nouvelle", to: "/ridge",
     blurb: "Resserrer les coefficients pour calmer la variance." },
   { name: "LASSO (L1)", theme: "Pénalisation", level: "Intermédiaire", thumb: "lasso", status: "nouvelle", to: "/lasso",

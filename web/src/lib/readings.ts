@@ -172,3 +172,20 @@ export function industryReading(start: number | null, wcss: number, top: number,
   if (above <= 1e-4) return `Le lancement ${start} arrive aussi bas que le meilleur de 100 départs.`;
   return `Le lancement ${start} s’arrête ${above < 0.1 ? "à peine" : `${fr(above, 1)} %`} au-dessus du meilleur de 100 départs.`;
 }
+
+/** The AUC read as the course does: the share of defaulter / good-client pairs that the scores rank the right way. */
+export function rankingReading(area: number): string {
+  if (area < 0.5 - 1e-9) return "Sous 0,5 : le classement est à l’envers, pire que le hasard.";
+  if (area < 0.55) return "Près de 0,5 : ce classement ne vaut guère mieux qu’un tirage au sort.";
+  const pairs = `Un défaut reçoit un score plus élevé qu’un bon client dans ${percent(area)} des paires.`;
+  return area >= 0.97 ? `${pairs} Un chiffre aussi proche de 1 doit éveiller le soupçon.` : pairs;
+}
+
+/** Where a chosen threshold stands against the cheapest one, and the one the costs imply. */
+export function thresholdCostReading({ threshold, rule, cost, cheapest }: { threshold: number; rule: number; cost: number; cheapest: number }): string {
+  if (cost <= cheapest * 1.0005) return "C’est le seuil le moins coûteux sur ces clients.";
+  if (cost <= cheapest * 1.05) return "À moins de 5 % du coût minimal : ce seuil se défend.";
+  return threshold > rule
+    ? "Bien au-dessus du coût minimal : le seuil est trop haut, trop de défauts sont manqués."
+    : "Bien au-dessus du coût minimal : le seuil est trop bas, trop de bons clients sont refusés.";
+}

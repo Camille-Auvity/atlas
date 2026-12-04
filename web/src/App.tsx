@@ -14,6 +14,7 @@ const PAGES: Record<PagePath, ComponentType> = {
   "/validation-croisee": lazy(() => import("./pages/CrossValidation")),
   "/regression-lineaire": lazy(() => import("./pages/LinearRegression")),
   "/regression-logistique": lazy(() => import("./pages/LogisticRegression")),
+  "/courbe-roc": lazy(() => import("./pages/RocCurve")),
   "/arbre-de-decision": lazy(() => import("./pages/DecisionTree")),
   "/foret-aleatoire": lazy(() => import("./pages/RandomForest")),
   "/ridge": lazy(() => import("./pages/Ridge")),
