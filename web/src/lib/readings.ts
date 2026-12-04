@@ -245,3 +245,26 @@ export function retouchReading({ lambda, gamma, error, untouched }: { lambda: nu
   if (error > untouched * 1.15) return "Trop sévère : des coupes utiles sont refusées elles aussi.";
   return "Peu d’effet : le modèle apprend encore à peu près la même chose.";
 }
+
+/** The vote of the k nearest borrowers around one new client. */
+export function neighbourReading({ share, k }: { share: number; k: number }): string {
+  if (k === 1) return "Un seul voisin décide : une exception suffit à renverser la réponse.";
+  if (share === 0.5) return "Autant de voisins de chaque côté : avec un k pair, le vote peut finir à égalité.";
+  return share > 0.5
+    ? "La majorité des voisins ont fait défaut : le modèle classe ce client « défaut »."
+    : "La majorité des voisins ont remboursé : le modèle classe ce client « sans défaut ».";
+}
+
+/** A number of neighbours against the one cross-validation picks. */
+export function chooseReading({ k, best, error, reference }: { k: number; best: number; error: number; reference: number }): string {
+  if (error <= reference * 1.12) return "Proche de ce que fait le k choisi par validation : ni trop nerveux, ni trop lissé.";
+  return k < best ? "k trop petit : le modèle recopie le bruit de quelques voisins." : "k trop grand : le vote se rapproche de la classe majoritaire.";
+}
+
+/** What columns of pure chance do to the idea of a neighbour. */
+export function dimensionReading({ extra, near }: { extra: number; near: number }): string {
+  if (extra === 0) return "Deux colonnes, toutes deux utiles : les voisins sont vraiment proches.";
+  return near < 0.5
+    ? "Les voisins s’éloignent : « proche » veut dire de moins en moins."
+    : "Le plus proche voisin est presque aussi loin qu’un client quelconque : le vote ne dit plus grand-chose.";
+}

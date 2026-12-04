@@ -19,7 +19,7 @@ describe("the place of a fiche on the map, in its header", () => {
 
   test("the fiches before and after on the route are one click away, even across themes", () => {
     open(<LinearRegression />);
-    expect(screen.getByRole("link", { name: /Avant : Validation croisée/ })).toHaveAttribute("href", "/validation-croisee");
+    expect(screen.getByRole("link", { name: /Avant : k plus proches voisins/ })).toHaveAttribute("href", "/k-plus-proches-voisins");
     expect(screen.getByRole("link", { name: /Après : Régression logistique/ })).toHaveAttribute("href", "/regression-logistique");
   });
 

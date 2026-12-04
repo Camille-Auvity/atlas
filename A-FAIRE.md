@@ -31,7 +31,8 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 ### Absents d'Atlas
 
 - [x] Boosting : AdaBoost, gradient boosting (et XGBoost) : fiche faite, 3 moments, 3 défis (trop d'arbres, coupes pour rien, étiquettes fausses). Absent des diapositives du cours, la fiche le dit.
-- [ ] Classification : k plus proches voisins, Bayes naïf, machine à vecteurs de support, astuce du noyau, softmax et plusieurs classes
+- [x] k plus proches voisins : fiche faite, 3 moments, 3 défis (un seul voisin, des unités qui écrasent, mélanger le temps). Rangée dans « Fondations » faute d'un territoire « Classification ».
+- [ ] Classification : Bayes naïf, machine à vecteurs de support, astuce du noyau, softmax et plusieurs classes
 - [ ] Non supervisé : classification hiérarchique, DBSCAN, t-SNE, UMAP
 - [ ] Réseaux : perceptron, un neurone seul, propagation avant, convolution, réseaux convolutifs
 - [ ] Texte : plongements de mots, attention et transformers

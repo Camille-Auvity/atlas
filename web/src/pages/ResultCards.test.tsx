@@ -12,6 +12,7 @@ import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import LogisticRegression from "./LogisticRegression";
+import NearestNeighbours from "./NearestNeighbours";
 import Autoencoder from "./Autoencoder";
 import PrecisionRecall from "./PrecisionRecall";
 import RocCurve from "./RocCurve";
@@ -115,6 +116,11 @@ const FICHES: Fiche[] = [
     name: "boosting", Page: Boosting, headline: /^Erreur sur de nouveaux points$/,
     sliders: ["Quelle part de chaque arbre garder (η) ?"],
     act: () => press("La retouche de XGBoost"), says: /Aucune retouche/,
+  },
+  {
+    name: "nearest neighbours", Page: NearestNeighbours, headline: /^Probabilité de défaut estimée$/,
+    sliders: ["Combien de voisins consulter (k) ?"],
+    act: () => press("Choisir k"), says: /Proche de ce que fait/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

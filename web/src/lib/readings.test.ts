@@ -4,6 +4,7 @@ import {
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading,
 } from "./readings";
 import { retouchReading } from "./readings";
+import { chooseReading, dimensionReading, neighbourReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -273,5 +274,24 @@ describe("boosting readings", () => {
     expect(retouchReading({ lambda: 1, gamma: 0.1, error: 0.11, untouched: 0.16 })).toMatch(/La retouche paie/);
     expect(retouchReading({ lambda: 0, gamma: 2, error: 0.23, untouched: 0.16 })).toMatch(/Trop sévère/);
     expect(retouchReading({ lambda: 1, gamma: 0, error: 0.15, untouched: 0.16 })).toMatch(/Peu d’effet/);
+  });
+});
+
+describe("nearest-neighbour readings", () => {
+  test("says how the neighbours vote", () => {
+    expect(neighbourReading({ share: 0.8, k: 5 })).toMatch(/classe ce client « défaut »/);
+    expect(neighbourReading({ share: 0.2, k: 5 })).toMatch(/classe ce client « sans défaut »/);
+    expect(neighbourReading({ share: 0.5, k: 4 })).toMatch(/à égalité/);
+    expect(neighbourReading({ share: 1, k: 1 })).toMatch(/Un seul voisin/);
+  });
+  test("places a k against the one cross-validation picks", () => {
+    expect(chooseReading({ k: 15, best: 15, error: 0.17, reference: 0.17 })).toMatch(/Proche/);
+    expect(chooseReading({ k: 1, best: 15, error: 0.25, reference: 0.17 })).toMatch(/trop petit/);
+    expect(chooseReading({ k: 99, best: 15, error: 0.28, reference: 0.17 })).toMatch(/trop grand/);
+  });
+  test("follows the neighbours as they drift away", () => {
+    expect(dimensionReading({ extra: 0, near: 0.07 })).toMatch(/vraiment proches/);
+    expect(dimensionReading({ extra: 3, near: 0.3 })).toMatch(/s’éloignent/);
+    expect(dimensionReading({ extra: 50, near: 0.78 })).toMatch(/presque aussi loin/);
   });
 });
