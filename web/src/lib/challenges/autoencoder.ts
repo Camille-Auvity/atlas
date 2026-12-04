@@ -1,7 +1,7 @@
 import { repaired, type Challenge } from "../challenge";
 import { rebuildGap, rebuildOne, shapeCloud, trainAutoencoder, type Autoencoder } from "../demos/autoencoder";
 import { pca, rebuildError } from "../demos/pca";
-import { fr } from "../format";
+import { fr, tiny } from "../format";
 
 // The broken autoencoders of the fiche, all on points that nearly follow a parabola.
 
@@ -50,9 +50,6 @@ export function miss(net: Autoencoder, point: number[]): number {
   return Math.hypot(point[0] - back[0], point[1] - back[1]);
 }
 
-/** A training error can be tiny: said in words, rather than in the powers of ten of the shared format. */
-const error3 = (v: number) => (v < 0.001 ? "moins de 0,001" : fr(v, 3));
-
 const alarms = (net: Autoencoder, points: number[][]) => points.filter((p) => miss(net, p) > ALARM).length;
 
 export const AUTO_CHALLENGES: AutoChallenge[] = [
@@ -81,7 +78,7 @@ export const AUTO_CHALLENGES: AutoChallenge[] = [
     goal: `L’erreur sur de nouveaux points ne doit pas dépasser ${fr(HONEST, 1)} fois celle d’entraînement.`,
     story: () => {
       const run = autoRun("memorize", BASE);
-      return `Avec ${BASE.points} points d’entraînement, l’erreur tombe à ${error3(rebuildGap(run.net, run.train))} sur ces points, mais vaut ${fr(rebuildGap(run.net, run.test), 3)} sur de nouveaux : le réseau les a appris par cœur.`;
+      return `Avec ${BASE.points} points d’entraînement, l’erreur tombe à ${tiny(rebuildGap(run.net, run.train))} sur ces points, mais vaut ${fr(rebuildGap(run.net, run.test), 3)} sur de nouveaux : le réseau les a appris par cœur.`;
     },
     judge: (k) => {
       const run = autoRun("memorize", k);
@@ -91,7 +88,7 @@ export const AUTO_CHALLENGES: AutoChallenge[] = [
       const met = ratio <= HONEST;
       return {
         measure: ["Nouveaux points / entraînement", `× ${fr(ratio, 1)}`],
-        figures: [["Sur l’entraînement", error3(train)], ["Sur de nouveaux points", fr(test, 3)], ["Points", String(k.points)]],
+        figures: [["Sur l’entraînement", tiny(train)], ["Sur de nouveaux points", fr(test, 3)], ["Points", String(k.points)]],
         repaired: met,
         status: repaired(met, "avec assez de points, l’erreur d’entraînement ne ment plus.", "l’erreur d’entraînement promet bien mieux que ce que le réseau fait ensuite : ajoutez des points."),
       };

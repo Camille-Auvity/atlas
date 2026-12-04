@@ -221,3 +221,27 @@ export function rateReading(reference: { train: number; test: number }, seeds: {
   }
   return "Le classement dépend du point de départ du réseau : l’autoencodeur ne bat pas nettement la PCA.";
 }
+
+/** Gradient boosting after `count` trees, against the best that recipe reaches on new points. */
+export function boostReading({ count, best, error, lowest }: { count: number; best: number; error: number; lowest: number }): string {
+  if (count === 0) return "Sans aucun arbre, le modèle répond la moyenne partout.";
+  if (error <= lowest * 1.15) return "Proche du meilleur que cette recette atteint sur de nouveaux points.";
+  if (count < best) return "Trop peu d’arbres : il reste de la structure dans les restes.";
+  return "Trop d’arbres : le modèle apprend maintenant le bruit.";
+}
+
+/** AdaBoost after `count` stumps. */
+export function adaReading({ count, train }: { count: number; train: number }): string {
+  if (count === 0) return "Aucune souche encore : tous les points pèsent autant.";
+  if (count === 1) return "Une seule souche coupe d’un trait : bien trop simple pour un disque.";
+  if (train === 0) return "Plus aucune erreur d’entraînement : seul le score sur de nouveaux points dit si le vote est bon.";
+  return "Chaque souche s’occupe surtout des points que les précédentes rataient.";
+}
+
+/** What XGBoost's lambda and gamma bring, against the same trees without them. */
+export function retouchReading({ lambda, gamma, error, untouched }: { lambda: number; gamma: number; error: number; untouched: number }): string {
+  if (lambda === 0 && gamma === 0) return "Aucune retouche : ces arbres profonds apprennent aussi le bruit.";
+  if (error < untouched * 0.85) return "La retouche paie : le modèle apprend moins de bruit.";
+  if (error > untouched * 1.15) return "Trop sévère : des coupes utiles sont refusées elles aussi.";
+  return "Peu d’effet : le modèle apprend encore à peu près la même chose.";
+}

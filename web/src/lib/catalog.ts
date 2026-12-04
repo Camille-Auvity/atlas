@@ -2,7 +2,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
-  | "tree" | "forest" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
+  | "tree" | "forest" | "boosting" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -53,6 +53,8 @@ export const FICHES: Fiche[] = [
     blurb: "Découper les données par une suite de questions." },
   { name: "Forêt aléatoire", theme: "Arbres", level: "Intermédiaire", thumb: "forest", status: "nouvelle", to: "/foret-aleatoire",
     blurb: "Faire voter des arbres entraînés sur des tirages différents." },
+  { name: "Boosting", theme: "Arbres", level: "Avancé", thumb: "boosting", status: "nouvelle", to: "/boosting",
+    blurb: "Ajouter de petits arbres qui corrigent les précédents : AdaBoost, XGBoost." },
   { name: "Descente de gradient", theme: "Réseaux", level: "Intermédiaire", thumb: "descent", status: "nouvelle", to: "/descente-de-gradient",
     blurb: "Descendre la surface de perte pas à pas." },
   { name: "Réseau de neurones", theme: "Réseaux", level: "Avancé", thumb: "net", status: "nouvelle", to: "/reseau-de-neurones",

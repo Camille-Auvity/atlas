@@ -33,6 +33,7 @@ export const SPOTS: Record<string, { at: Pt; side: Side }> = {
   "Elastic Net": { at: [765, 135], side: "above" },
   "Arbre de décision": { at: [850, 262], side: "left" },
   "Forêt aléatoire": { at: [892, 348], side: "below" },
+  "Boosting": { at: [868, 402], side: "below" },
   "Descente de gradient": { at: [690, 418], side: "above" },
   "Réseau de neurones": { at: [575, 468], side: "below" },
   "Analyse en composantes (PCA)": { at: [345, 418], side: "above" },

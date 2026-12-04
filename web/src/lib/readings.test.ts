@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 import {
-  alertReading, angleReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
+  alertReading, adaReading, angleReading, boostReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading,
 } from "./readings";
+import { retouchReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -251,5 +252,26 @@ describe("an autoencoder against PCA", () => {
     expect(rateReading(pca, [{ train: 2.5, test: 3.1 }, { train: 2.55, test: 3 }])).toMatch(/moins bon sur de nouveaux mois/);
     expect(rateReading(pca, [{ train: 2, test: 2.2 }])).toMatch(/fait mieux sur de nouveaux mois/);
     expect(rateReading(pca, [{ train: 2.5, test: 3.1 }, { train: 2.7, test: 2.6 }])).toMatch(/dépend du point de départ/);
+  });
+});
+
+describe("boosting readings", () => {
+  test("says where the number of trees stands against the best of the recipe", () => {
+    expect(boostReading({ count: 0, best: 30, error: 0.33, lowest: 0.11 })).toMatch(/la moyenne partout/);
+    expect(boostReading({ count: 3, best: 30, error: 0.2, lowest: 0.11 })).toMatch(/Trop peu/);
+    expect(boostReading({ count: 30, best: 30, error: 0.11, lowest: 0.11 })).toMatch(/Proche du meilleur/);
+    expect(boostReading({ count: 100, best: 30, error: 0.16, lowest: 0.11 })).toMatch(/apprend maintenant le bruit/);
+  });
+  test("follows AdaBoost from equal weights to a vote", () => {
+    expect(adaReading({ count: 0, train: 0.3 })).toMatch(/pèsent autant/);
+    expect(adaReading({ count: 1, train: 0.3 })).toMatch(/Une seule souche/);
+    expect(adaReading({ count: 10, train: 0.05 })).toMatch(/que les précédentes rataient/);
+    expect(adaReading({ count: 80, train: 0 })).toMatch(/Plus aucune erreur d’entraînement/);
+  });
+  test("weighs what lambda and gamma bring against the untouched trees", () => {
+    expect(retouchReading({ lambda: 0, gamma: 0, error: 0.16, untouched: 0.16 })).toMatch(/Aucune retouche/);
+    expect(retouchReading({ lambda: 1, gamma: 0.1, error: 0.11, untouched: 0.16 })).toMatch(/La retouche paie/);
+    expect(retouchReading({ lambda: 0, gamma: 2, error: 0.23, untouched: 0.16 })).toMatch(/Trop sévère/);
+    expect(retouchReading({ lambda: 1, gamma: 0, error: 0.15, untouched: 0.16 })).toMatch(/Peu d’effet/);
   });
 });

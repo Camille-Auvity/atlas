@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, test } from "vitest";
 import BiasVariance from "./BiasVariance";
 import CrossValidation from "./CrossValidation";
+import Boosting from "./Boosting";
 import DecisionTree from "./DecisionTree";
 import DescentLab from "./DescentLab";
 import ElasticNet from "./ElasticNet";
@@ -34,6 +35,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["ROC curve and AUC", RocCurve],
   ["decision tree", DecisionTree],
   ["random forest", RandomForest],
+  ["boosting", Boosting],
   ["neural network", NeuralNet],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],

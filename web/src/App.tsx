@@ -18,6 +18,7 @@ const PAGES: Record<PagePath, ComponentType> = {
   "/courbe-roc": lazy(() => import("./pages/RocCurve")),
   "/arbre-de-decision": lazy(() => import("./pages/DecisionTree")),
   "/foret-aleatoire": lazy(() => import("./pages/RandomForest")),
+  "/boosting": lazy(() => import("./pages/Boosting")),
   "/ridge": lazy(() => import("./pages/Ridge")),
   "/lasso": lazy(() => import("./pages/Lasso")),
   "/elastic-net": lazy(() => import("./pages/ElasticNet")),

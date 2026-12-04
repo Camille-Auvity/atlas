@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, test } from "vitest";
 import BiasVariance from "./BiasVariance";
 import CrossValidation from "./CrossValidation";
+import Boosting from "./Boosting";
 import DecisionTree from "./DecisionTree";
 import DescentLab from "./DescentLab";
 import ElasticNet from "./ElasticNet";
@@ -109,6 +110,11 @@ const FICHES: Fiche[] = [
     name: "random forest", Page: RandomForest, headline: /^Erreur sur du neuf$/,
     sliders: ["Combien d’arbres (B) ?", "Combien d’observations par feuille, au moins ?"],
     act: () => set("Combien d’arbres (B) ?", 100), says: /points d’erreur de moins/,
+  },
+  {
+    name: "boosting", Page: Boosting, headline: /^Erreur sur de nouveaux points$/,
+    sliders: ["Quelle part de chaque arbre garder (η) ?"],
+    act: () => press("La retouche de XGBoost"), says: /Aucune retouche/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,
