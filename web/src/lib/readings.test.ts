@@ -22,6 +22,7 @@ import { activationSlopeReading, depthReading, layersReading } from "./readings"
 import { COURSE_NET } from "./demos/net";
 import { walk } from "./demos/backprop";
 import { backwardReading, costReading, weightReading } from "./readings";
+import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -746,5 +747,31 @@ describe("backpropagation", () => {
   test("what the two ways of getting every slope cost", () => {
     expect(costReading({ ratio: 105.07 })).toBe("Pour obtenir toutes les pentes, un poids à la fois demande 105 fois plus de multiplications que la rétropropagation.");
     expect(costReading({ ratio: 620123 })).toMatch(/demande 620\s123 fois plus/);
+  });
+});
+
+describe("bagging", () => {
+  test("the spread of the draws beside the formula", () => {
+    expect(resampleReading({ spread: 0.041, formula: 0.0414, draws: 1000 })).toBe("Les tirages retrouvent l’écart-type de la formule, sans l’utiliser.");
+    expect(resampleReading({ spread: 0.057, formula: 0.0414, draws: 10 })).toBe("Avec 10 tirages, l’écart-type mesuré reste incertain : ici 138 % de celui de la formule.");
+    // So few draws may land on the formula by luck: the sentence does not praise them for it.
+    expect(resampleReading({ spread: 0.0413, formula: 0.0414, draws: 10 })).toMatch(/^Avec 10 tirages, l’écart-type mesuré reste incertain/);
+    expect(resampleReading({ spread: 0.03, formula: 0.0414, draws: 1000 })).toBe("L’écart-type des tirages vaut 72 % de celui de la formule.");
+  });
+
+  test("the average beside the model fitted once", () => {
+    expect(averageReading({ count: 1, average: 0.25, single: 0.19 })).toBe("Un seul modèle, appris sur un tirage : il n’y a encore rien à moyenner.");
+    expect(averageReading({ count: 50, average: 0.133, single: 0.19 })).toMatch(/^La moyenne se trompe moins que/);
+    expect(averageReading({ count: 2, average: 0.25, single: 0.19 })).toMatch(/^La moyenne se trompe encore plus que/);
+    expect(averageReading({ count: 50, average: 0.193, single: 0.194 })).toMatch(/^La moyenne fait à peu près comme/);
+  });
+
+  test("what averaging does to variance and bias", () => {
+    expect(biasVarianceReading({ one: { bias2: 0.0008, variance: 0.0923 }, bag: { bias2: 0.0019, variance: 0.0453 } }))
+      .toBe("La moyenne divise la variance par 2,0 et en retire 0,047. Le biais² reste petit : 0,002.");
+    expect(biasVarianceReading({ one: { bias2: 0.047, variance: 0.0273 }, bag: { bias2: 0.045, variance: 0.0144 } }))
+      .toBe("La moyenne divise la variance par 1,9 et en retire 0,013. Le biais², lui, reste grand : 0,045.");
+    expect(biasVarianceReading({ one: { bias2: 0.112, variance: 0.0077 }, bag: { bias2: 0.113, variance: 0.008 } }))
+      .toBe("La moyenne change peu la variance : ce modèle variait déjà peu d’un échantillon à l’autre.");
   });
 });

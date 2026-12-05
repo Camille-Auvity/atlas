@@ -62,7 +62,7 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 
 - [x] Optimiseurs : fiche faite, 3 moments, 3 défis (trop de momentum, Adam à pas comptés, le momentum dans le bruit). La descente par mini-lots est au programme (séance 5), qui ne cite Adam qu’en une phrase ; le momentum, les formules d’Adam, les comparaisons et les défis vont plus loin. Rangée dans le territoire « Réseaux », après la descente de gradient.
 - [x] Fonctions de perte : fiche faite, 3 moments, 3 défis (un seul point emporte la droite, trop bien classés, faux et presque immobile). La perte et le risque empirique sont au programme (séance 1) ; la perte absolue, Huber, la marge, la charnière et les défis vont plus loin. Rangée dans le territoire « Fondations ».
-- [ ] Bagging (aujourd'hui dans la forêt aléatoire)
+- [x] Bagging : fiche faite, 3 moments, 3 défis (cent fois le même arbre, la droite moyennée cent fois, des mois tirés un par un). Le bootstrap, le bagging et ses deux mises en garde sont au programme (séance 4) ; la date du bagging, la mesure du biais et de la variance sur 200 échantillons, le tirage sans remise, la longueur des blocs et les défis vont plus loin. Rangée dans le territoire « Arbres », avant la forêt aléatoire.
 - [ ] Matrice de confusion (aujourd'hui dans la régression logistique, la fiche précision et rappel et la fiche ROC)
 - [ ] Mise à l'échelle des variables
 - [ ] Frontières de décision, en comparant les modèles

@@ -1,7 +1,7 @@
 // The sentence of each result card. Every claim is drawn from figures the page has computed.
 import { TARGET } from "./demos/descent";
 import { oneStandardError } from "./demos/foundations";
-import { fr } from "./format";
+import { fr, tiny } from "./format";
 import { FNS, GOAL, NAMES, type Fn } from "./demos/activations";
 import { timesText } from "./times";
 import type { Walk } from "./demos/backprop";
@@ -788,3 +788,35 @@ export function weightReading({ slope, measured }: { slope: number; measured: nu
 export function costReading({ ratio }: { ratio: number }): string {
   return `Pour obtenir toutes les pentes, un poids à la fois demande ${Math.round(ratio).toLocaleString("fr-FR")} fois plus de multiplications que la rétropropagation.`;
 }
+
+// ---- Bagging ----
+
+/** The spread of the bootstrap draws beside the spread a formula gives. */
+export function resampleReading({ spread, formula, draws }: { spread: number; formula: number; draws: number }): string {
+  const share = spread / formula;
+  const percent = `${Math.round(share * 100)} %`;
+  if (draws < 50) return `Avec ${draws} tirages, l’écart-type mesuré reste incertain : ici ${percent} de celui de la formule.`;
+  if (Math.abs(share - 1) <= 0.1) return "Les tirages retrouvent l’écart-type de la formule, sans l’utiliser.";
+  return `L’écart-type des tirages vaut ${percent} de celui de la formule.`;
+}
+
+/** The average of the models beside the same model fitted once on the whole sample. */
+export function averageReading({ count, average, single }: { count: number; average: number; single: number }): string {
+  if (count === 1) return "Un seul modèle, appris sur un tirage : il n’y a encore rien à moyenner.";
+  if (average < 0.9 * single) return "La moyenne se trompe moins que le même modèle appris une fois sur tout l’échantillon.";
+  if (average > 1.1 * single) return "La moyenne se trompe encore plus que le modèle appris une fois sur tout l’échantillon.";
+  return "La moyenne fait à peu près comme le modèle appris une fois sur tout l’échantillon.";
+}
+
+type BiasVariance = { bias2: number; variance: number };
+/** Under this squared bias, a model of the bagging fiche follows the curve. */
+const SMALL_BIAS = 0.01;
+
+/** Over many samples: what averaging takes off the variance, and what it leaves of the bias. */
+export function biasVarianceReading({ one, bag }: { one: BiasVariance; bag: BiasVariance }): string {
+  const ratio = one.variance / bag.variance;
+  if (ratio < 1.25) return "La moyenne change peu la variance : ce modèle variait déjà peu d’un échantillon à l’autre.";
+  const bias = bag.bias2 > SMALL_BIAS ? `Le biais², lui, reste grand : ${fr(bag.bias2, 3)}.` : `Le biais² reste petit : ${tiny(bag.bias2)}.`;
+  return `La moyenne divise la variance par ${fr(ratio, 1)} et en retire ${fr(one.variance - bag.variance, 3)}. ${bias}`;
+}
+

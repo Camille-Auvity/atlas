@@ -28,6 +28,7 @@ const PAGES: Record<string, ComponentType> = {
   "/precision-rappel": lazy(() => import("./pages/PrecisionRecall")),
   "/courbe-roc": lazy(() => import("./pages/RocCurve")),
   "/arbre-de-decision": lazy(() => import("./pages/DecisionTree")),
+  "/bagging": lazy(() => import("./pages/Bagging")),
   "/foret-aleatoire": lazy(() => import("./pages/RandomForest")),
   "/boosting": lazy(() => import("./pages/Boosting")),
   "/ridge": lazy(() => import("./pages/Ridge")),

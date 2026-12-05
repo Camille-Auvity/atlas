@@ -7,6 +7,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, test } from "vitest";
 import Activations from "./Activations";
 import Backprop from "./Backprop";
+import Bagging from "./Bagging";
 import BiasVariance from "./BiasVariance";
 import CrossValidation from "./CrossValidation";
 import Boosting from "./Boosting";
@@ -87,6 +88,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["optimisers", Optimizers],
   ["activation functions", Activations],
   ["backpropagation", Backprop],
+  ["bagging", Bagging],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],
   ["regime detection", RegimeLab],

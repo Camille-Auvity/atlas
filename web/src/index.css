@@ -440,6 +440,12 @@ a.stop:hover { border-color: var(--c); }
 .stack i { flex-basis: 0; transition: flex-grow 0.35s var(--ease); }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
 .duo figure { margin: 0; min-width: 0; }
+figure.plain { margin: 0 0 0.8rem; }
+figure.plain figcaption { font-size: 0.83rem; color: var(--muted); margin-bottom: 0.4rem; }
+.draws { list-style: none; margin: 0.4rem 0 0.6rem; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.3rem; }
+.draws li { text-align: center; padding: 0.25rem 0; border: 1.5px solid var(--line); border-radius: 6px; font: 600 0.85rem var(--data); }
+.draws li.bad { border: 3px solid var(--amber); padding: calc(0.25rem - 1.5px) 0; }
+.draws li.out { color: var(--muted); opacity: 0.55; border-style: dashed; }
 .duo figcaption { font-size: 0.83rem; color: var(--muted); margin-bottom: 0.4rem; }
 .duo + .duo { margin-top: 0.8rem; }
 .kernels { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.8rem; }

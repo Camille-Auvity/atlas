@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import Activations from "./Activations";
 import Backprop from "./Backprop";
+import Bagging from "./Bagging";
 import { gunzipSync } from "node:zlib";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -242,6 +243,11 @@ const FICHES: Fiche[] = [
     name: "activation functions", Page: Activations, headline: /^La pente en ce point$/,
     sliders: ["Quelle somme reçoit le neurone ?"],
     act: () => set("Quelle somme reçoit le neurone ?", 6), says: /Presque plate/,
+  },
+  {
+    name: "bagging", Page: Bagging, headline: /^Écart-type des tirages$/,
+    sliders: ["Combien de clients dans l’échantillon ?", "Combien de tirages ?", "Quel tirage regarder ?"],
+    act: () => set("Combien de tirages ?", 0), says: /Avec 10 tirages/,
   },
   {
     name: "backpropagation", Page: Backprop, headline: /^La réponse du réseau, ŷ$/,

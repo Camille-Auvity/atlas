@@ -317,7 +317,7 @@ export default function RandomForest(): JSX.Element {
             "L’importance par impureté est trompeuse ; celle par permutation, sur du neuf, ignore les colonnes de hasard.",
           ]}
           source={<>Source : Introduction to Machine Learning, séance 4. Clients simulés, arbres entraînés en JavaScript dans votre navigateur.{" "}
-            <Link to="/arbre-de-decision">Revenir à l'arbre seul</Link></>}>
+            <Link to="/arbre-de-decision">Revenir à l'arbre seul</Link> · <Link to="/bagging">Le bagging seul</Link></>}>
           <section>
             <h2>L'idée en mots simples</h2>
             <p>Chaque arbre est entraîné sur un tirage avec remise des mêmes données : certains points y figurent plusieurs fois, environ 37 % n'y sont pas. La forêt répond par la moyenne des arbres.</p>

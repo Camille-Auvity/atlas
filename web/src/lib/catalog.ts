@@ -2,7 +2,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
-  | "tree" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
+  | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -69,6 +69,8 @@ export const FICHES: Fiche[] = [
     blurb: "Mélanger les pénalités L1 et L2." },
   { name: "Arbre de décision", theme: "Arbres", level: "Débutant", thumb: "tree", status: "nouvelle", to: "/arbre-de-decision",
     blurb: "Découper les données par une suite de questions." },
+  { name: "Bagging", theme: "Arbres", level: "Intermédiaire", thumb: "bagging", status: "nouvelle", to: "/bagging",
+    blurb: "Tirer de nouveaux échantillons avec remise, apprendre sur chacun, faire la moyenne." },
   { name: "Forêt aléatoire", theme: "Arbres", level: "Intermédiaire", thumb: "forest", status: "nouvelle", to: "/foret-aleatoire",
     blurb: "Faire voter des arbres entraînés sur des tirages différents." },
   { name: "Boosting", theme: "Arbres", level: "Avancé", thumb: "boosting", status: "nouvelle", to: "/boosting",

@@ -107,6 +107,11 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       stroke("M80 18L45 46M80 18L115 46M45 46L28 72M45 46L62 72", MUTED, 1.5),
       dot(80, 18, color, 8), dot(45, 46, color, 7), dot(115, 46, SKY, 7), dot(62, 72, SKY, 7), dot(28, 72, AMBER, 7),
     ],
+    bagging: () => [
+      [26, 46, 66].map((y, i) => stroke(`M16 ${y}h14V${y - 12 + i * 4}h18v8h16`, SKY, 1.6)),
+      stroke("M72 45H88", LINE, 1.6),
+      stroke("M98 62q12 -4 18 -18t30 -22", color, 3),
+    ],
     forest: () => [35, 80, 125].flatMap((x) => [
       stroke(`M${x} 28L${x - 15} 62M${x} 28L${x + 15} 62`, MUTED, 1.5),
       dot(x, 28, color, 7), dot(x - 15, 62, SKY, 5), dot(x + 15, 62, AMBER, 5),
