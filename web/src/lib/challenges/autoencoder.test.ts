@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { Challenge } from "../challenge";
+import { rebuildGap } from "../demos/autoencoder";
+import { tiny } from "../format";
 import { ANOMALIES, AUTO_CHALLENGES, autoRun } from "./autoencoder";
 
 const judged = <K>(list: readonly Challenge<K>[], id: string, change: Partial<K> = {}) => {
@@ -32,7 +34,10 @@ describe("autoencoder challenges", () => {
     const memorize = AUTO_CHALLENGES.find((c) => c.id === "memorize")!;
     const verdict = memorize.judge(memorize.broken);
     expect([memorize.story(), ...verdict.figures.map((f) => String(f[1]))].join(" ")).not.toMatch(/\de-\d/);
-    expect(memorize.story()).toMatch(/moins de 0,001/);
+    // How small that error gets depends on the last digit of the engine's arithmetic: the story says what was measured.
+    const { net, train } = autoRun("memorize", memorize.broken);
+    expect(memorize.story()).toContain(`l’erreur tombe à ${tiny(rebuildGap(net, train))} sur ces points`);
+    expect(tiny(0.00005)).toBe("moins de 0,001");
   });
   test("each challenge draws the points and the network it judges, trained once", () => {
     const [straight, memorize] = AUTO_CHALLENGES;

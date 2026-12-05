@@ -15,17 +15,19 @@ const shape = (cx: number, cy: number, rx: number, ry: number, seed: number): Sh
 
 /**
  * Seen from afar: where each territory stands, chosen by hand because these places are the
- * landmarks, and the size it reaches when it is full. No two of them touch, even then.
+ * landmarks, and the size it reaches when it is full. No two of them touch, even then. In the
+ * order of the themes they wind down the map in three rows (right, then left, then right),
+ * so that the route from one to the next never passes over a third.
  */
 export const WORLD: Record<Theme, Shape> = {
-  "Fondations": shape(160, 150, 140, 100, 11),
-  "Régression": shape(430, 115, 115, 80, 23),
-  "Pénalisation": shape(705, 150, 135, 95, 37),
-  "Arbres": shape(890, 325, 95, 95, 41),
-  "Classification": shape(500, 285, 125, 70, 71),
-  "Réseaux": shape(625, 465, 135, 85, 53),
-  "Non supervisé": shape(245, 440, 160, 95, 67),
-  "Texte": shape(875, 505, 110, 48, 83),
+  "Fondations": shape(165, 135, 135, 90, 11),
+  "Régression": shape(490, 115, 125, 80, 23),
+  "Pénalisation": shape(815, 135, 135, 90, 37),
+  "Arbres": shape(670, 310, 100, 72, 41),
+  "Classification": shape(335, 305, 125, 70, 71),
+  "Réseaux": shape(165, 468, 140, 80, 53),
+  "Non supervisé": shape(500, 470, 160, 82, 67),
+  "Texte": shape(835, 468, 135, 80, 83),
 };
 
 /** The most fiches one territory can show up close; past it, the theme has to be split. */

@@ -19,6 +19,7 @@
 - [ ] Rendre les tableaux lisibles sur téléphone sans défilement horizontal.
 - [ ] Décider du sort des six anciennes pages, accessibles seulement par leur adresse.
 - [x] Mettre à jour `DESIGN.md`, qui décrivait un ancien design : réécrit pour la carte et le banc chaleureux.
+- [ ] Obtenir les mêmes chiffres sur toutes les machines : quelques petits entraînements dépendent du dernier chiffre de `Math.exp`, `log`, `cos` et `tanh`, qui varie d’un moteur à l’autre (« Deux fois plus de phrases », fiche attention : 4 phrases sur 100 en test local, 49 dans le navigateur de l’application).
 
 ## Méthodes à ajouter plus tard
 

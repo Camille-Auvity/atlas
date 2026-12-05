@@ -76,6 +76,23 @@ describe("the territories seen from afar", () => {
     }
   });
 
+  test("the route goes from each territory to the next without passing over another, or crossing itself", () => {
+    const legs = THEMES.slice(1).map((to, i) => ({ from: THEMES[i], to, a: WORLD[THEMES[i]].centre, b: WORLD[to].centre }));
+    const turn = (a: number[], b: number[], c: number[]) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+    legs.forEach((leg, i) => {
+      for (let k = 0; k <= 100; k++) {
+        const [x, y] = [0, 1].map((d) => leg.a[d] + ((leg.b[d] - leg.a[d]) * k) / 100);
+        for (const other of THEMES) {
+          if (other !== leg.from && other !== leg.to) expect(norm(x, y, WORLD[other]), `${leg.from} → ${leg.to} passe sur ${other}`).toBeGreaterThanOrEqual(1);
+        }
+      }
+      for (const far of legs.slice(i + 2)) {
+        const crossed = turn(leg.a, leg.b, far.a) !== turn(leg.a, leg.b, far.b) && turn(far.a, far.b, leg.a) !== turn(far.a, far.b, leg.b);
+        expect(crossed, `${leg.from} → ${leg.to} croise ${far.from} → ${far.to}`).toBe(false);
+      }
+    });
+  });
+
   test("from afar, up to 24 fiches, no ring covers another or the count written beneath them", () => {
     const inside = (outline: [number, number][], x: number, y: number) =>
       outline.reduce((odd, [ax, ay], i) => {
