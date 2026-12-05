@@ -33,6 +33,13 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
     ushape: () => [stroke("M15 20C40 65 65 72 85 70S125 55 145 18"), stroke("M15 24C45 62 90 74 145 80", SKY)],
     folds: () => [0, 1, 2, 3].flatMap((k) => [0, 1, 2, 3].map((i) => box(28 + i * 27, 14 + k * 17, 24, 12, i === k ? color : LINE))),
     loss: () => [stroke("M44 12C62 92 98 92 116 12"), stroke("M18 22L80 76L142 22", SKY), stroke("M14 76H146", LINE, 1.4), dot(80, 76, TEXT, 5)],
+    activation: () => [
+      stroke("M14 76H146", LINE, 1.4),
+      stroke("M80 12V84", LINE, 1.4),
+      stroke("M14 70C56 70 66 62 80 48S104 26 146 26", SKY),
+      stroke("M14 76H80L128 14"),
+      dot(80, 76, TEXT, 4.5),
+    ],
     optim: () => [
       stroke("M18 48C18 18 142 18 142 48S18 78 18 48Z", LINE, 1.4),
       stroke("M46 48C46 32 114 32 114 48S46 64 46 48Z", LINE, 1.4),

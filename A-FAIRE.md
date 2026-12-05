@@ -19,7 +19,7 @@
 - [ ] Rendre les tableaux lisibles sur téléphone sans défilement horizontal.
 - [ ] Décider du sort des six anciennes pages, accessibles seulement par leur adresse.
 - [x] Mettre à jour `DESIGN.md`, qui décrivait un ancien design : réécrit pour la carte et le banc chaleureux.
-- [ ] Retirer les deux copies en double suivies par git, `web/src/lib/demos/tsne 2.ts` et `tsne.test 2.ts`, entrées par erreur avec la fiche propagation avant (à confirmer).
+- [x] Retirer les deux copies en double suivies par git, `web/src/lib/demos/tsne 2.ts` et `tsne.test 2.ts` : anciennes versions des fichiers t-SNE, entrées par erreur avec la fiche propagation avant, supprimées.
 - [ ] En thème clair, vérifier les légendes qui nomment un repère « blanc » alors qu’il suit la couleur du texte (régression logistique, t-SNE, UMAP, neurone seul) ; celle de la vallée de la descente de gradient est corrigée.
 - [ ] Obtenir les mêmes chiffres sur toutes les machines : quelques petits entraînements dépendent du dernier chiffre de `Math.exp`, `log`, `cos` et `tanh`, qui varie d’un moteur à l’autre (« Deux fois plus de phrases », fiche attention : 4 phrases sur 100 en test local, 49 dans le navigateur de l’application).
 - [ ] Lecteurs d’écran : les curseurs qui parcourent une liste de valeurs annoncent un numéro au lieu de la valeur affichée (par exemple ρ ou la taille du pas sur la fiche Optimiseurs).
@@ -67,5 +67,5 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 - [ ] Mise à l'échelle des variables
 - [ ] Frontières de décision, en comparant les modèles
 - [ ] Mélanges gaussiens et algorithme EM (amorcés dans la détection de régimes)
-- [ ] Fonctions d'activation
+- [x] Fonctions d'activation : fiche faite, 3 moments, 3 défis (la sigmoïde en profondeur, la couche qui meurt, des poids trop timides). La sigmoïde, la ReLU et sa dérivée sont au programme (séance 5) ; la tanh, la ReLU à fuite, les pentes qui s’éteignent, la taille des poids de départ et les défis vont plus loin. Rangée dans le territoire « Réseaux », après le réseau de neurones.
 - [ ] Rétropropagation, pas à pas

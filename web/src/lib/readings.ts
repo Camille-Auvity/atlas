@@ -2,6 +2,8 @@
 import { TARGET } from "./demos/descent";
 import { oneStandardError } from "./demos/foundations";
 import { fr } from "./format";
+import { FNS, GOAL, NAMES, type Fn } from "./demos/activations";
+import { timesText } from "./times";
 
 const several = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const percent = (v: number) => `${fr(v * 100, 1)} %`;
@@ -720,3 +722,33 @@ export function noiseReading(gaps: { sgd: number; momentum: number; adam: number
   const than = first[0] === "Adam" ? "qu’Adam" : `que ${first[0]}`;
   return `Chacun à son meilleur pas, ${last[0]} reste nettement derrière : au pire, ${fr(factor, 1)} fois plus loin ${than}.`;
 }
+
+/** What a neuron lets back of the error, from the slope of its function at the sum `z`. */
+export function activationSlopeReading({ fn, z, slope }: { fn: Fn; z: number; slope: number }): string {
+  if (fn === "relu" && z <= 0) return "Éteinte : le neurone répond 0, et aucune correction ne remonte par lui pour cette observation.";
+  if (fn === "leaky" && z <= 0) return "Côté fuite : 1 % de l’erreur remonte encore, de quoi ranimer le neurone.";
+  if (slope >= 0.999) return "La pente vaut 1 : l’erreur remonte par ce neurone sans être réduite.";
+  if (slope < 0.05) return `Presque plate : l’erreur qui remonte par ce neurone est divisée par ${Math.round(1 / slope).toLocaleString("fr-FR")}.`;
+  return `L’erreur qui remonte par ce neurone est multipliée par ${fr(slope)} : ${slope <= 0.5 ? "plus de la moitié" : "une partie"} se perd.`;
+}
+
+/** The typical loss slope of the first hidden layer against that of the last, at the start of training. */
+export function layersReading({ first, last }: { first: number; last: number }): string {
+  if (!(first <= 0.5)) return "Les pentes sont très grandes : au même pas, la descente bouge les poids bien plus fort, au risque de tout dérégler.";
+  if (last > 100 * first) return `Le signal s’éteint en remontant : la première couche reçoit une pente ${timesText(first, last)} que la dernière couche cachée.`;
+  if (last > 3 * first) return `La première couche reçoit une pente ${timesText(first, last)} que la dernière : elle apprend ${last > 10 * first ? "bien " : ""}plus lentement.`;
+  if (Math.max(first, last) < 2e-4) return "Toutes les couches reçoivent des pentes minuscules : aucune n’apprendra vite.";
+  if (first > 3 * last) return `La première couche reçoit une pente ${timesText(first, last)} que la dernière : le signal grossit en remontant.`;
+  return "Les pentes de la première et de la dernière couche sont comparables : moins d’un facteur 3 les sépare.";
+}
+
+/** Which functions have not learned a deep network, at the depth and step on screen. */
+export function depthReading({ behind }: { behind: Fn[] }): string {
+  const goal = `${Math.round(100 * GOAL)} % de points bien classés`;
+  if (behind.length === 0) return "À cette profondeur et à ce pas, les quatre fonctions apprennent.";
+  if (behind.length === FNS.length) return `À cette profondeur et à ce pas, aucune des quatre n’atteint ${goal} en fin d’entraînement.`;
+  const named = behind.map((fn) => `la ${NAMES[fn]}`);
+  const listed = named.length === 1 ? named[0] : `${named.slice(0, -1).join(", ")} et ${named[named.length - 1]}`;
+  return `En fin d’entraînement, ${listed} ${named.length === 1 ? "reste" : "restent"} sous ${goal}.`;
+}
+

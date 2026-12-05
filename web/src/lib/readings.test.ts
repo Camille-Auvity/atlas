@@ -18,6 +18,7 @@ import { bellsReading, repeatReading, wordsReading } from "./readings";
 import { kernelReading, marginReading, softReading } from "./readings";
 import { learnReading, restReading, scoresReading } from "./readings";
 import { leadLossReading, lineLossReading, probaLossReading } from "./readings";
+import { activationSlopeReading, depthReading, layersReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -671,5 +672,37 @@ describe("optimisers", () => {
     expect(noiseReading({ sgd: 0.0149, momentum: 0.0027, adam: 0.0023 })).toBe(
       "Chacun à son meilleur pas, la descente simple reste nettement derrière : au pire, 6,5 fois plus loin qu’Adam.");
     expect(noiseReading({ sgd: 0.002, momentum: 0.02, adam: 0.003 })).toMatch(/le momentum reste nettement derrière : au pire, 10,0 fois plus loin que la descente simple/);
+  });
+});
+
+describe("activation functions", () => {
+  test("what a neuron lets back, from its slope where it stands", () => {
+    expect(activationSlopeReading({ fn: "sigmoid", z: 2, slope: 0.105 })).toBe("L’erreur qui remonte par ce neurone est multipliée par 0,105 : plus de la moitié se perd.");
+    expect(activationSlopeReading({ fn: "sigmoid", z: 0, slope: 0.25 })).toMatch(/plus de la moitié se perd/);
+    expect(activationSlopeReading({ fn: "tanh", z: 0.5, slope: 0.786 })).toMatch(/une partie se perd/);
+    expect(activationSlopeReading({ fn: "tanh", z: 6, slope: 1 / 40689 })).toMatch(/divisée par 40\s689\./);
+    expect(activationSlopeReading({ fn: "sigmoid", z: 6, slope: 0.002466 })).toBe("Presque plate : l’erreur qui remonte par ce neurone est divisée par 406.");
+    expect(activationSlopeReading({ fn: "relu", z: -1, slope: 0 })).toMatch(/^Éteinte/);
+    expect(activationSlopeReading({ fn: "leaky", z: -1, slope: 0.01 })).toMatch(/1 % de l’erreur remonte encore/);
+    expect(activationSlopeReading({ fn: "leaky", z: 0, slope: 0.01 })).not.toMatch(/Sous zéro/);
+    expect(activationSlopeReading({ fn: "relu", z: 1, slope: 1 })).toMatch(/sans être réduite/);
+  });
+
+  test("how the slope holds from the last hidden layer to the first", () => {
+    expect(layersReading({ first: 1.4e-6, last: 4.9e-4 })).toMatch(/^Le signal s’éteint en remontant/);
+    expect(layersReading({ first: 3.4e-4, last: 5.6e-3 })).toBe("La première couche reçoit une pente 16 fois plus petite que la dernière : elle apprend bien plus lentement.");
+    expect(layersReading({ first: 1e-3, last: 8e-3 })).toBe("La première couche reçoit une pente 8,0 fois plus petite que la dernière : elle apprend plus lentement.");
+    expect(layersReading({ first: 9.8e-3, last: 1.6e-2 })).toBe("Les pentes de la première et de la dernière couche sont comparables : moins d’un facteur 3 les sépare.");
+    expect(layersReading({ first: 3.9e-5, last: 3.6e-5 })).toMatch(/pentes minuscules/);
+    expect(layersReading({ first: 1.9, last: 2.7 })).toMatch(/pentes sont très grandes/);
+    expect(layersReading({ first: NaN, last: NaN })).toMatch(/pentes sont très grandes/);
+    expect(layersReading({ first: 6.8e-2, last: 1e-2 })).toBe("La première couche reçoit une pente 6,8 fois plus grande que la dernière : le signal grossit en remontant.");
+  });
+
+  test("which functions stay behind in a deep network", () => {
+    expect(depthReading({ behind: [] })).toBe("À cette profondeur et à ce pas, les quatre fonctions apprennent.");
+    expect(depthReading({ behind: ["sigmoid"] })).toBe("En fin d’entraînement, la sigmoïde reste sous 80 % de points bien classés.");
+    expect(depthReading({ behind: ["sigmoid", "relu", "leaky"] })).toBe("En fin d’entraînement, la sigmoïde, la ReLU et la ReLU à fuite restent sous 80 % de points bien classés.");
+    expect(depthReading({ behind: ["sigmoid", "tanh", "relu", "leaky"] })).toBe("À cette profondeur et à ce pas, aucune des quatre n’atteint 80 % de points bien classés en fin d’entraînement.");
   });
 });

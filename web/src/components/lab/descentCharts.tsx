@@ -135,7 +135,7 @@ export function BowlPlot({ design, axes, trails, onStart, top = B2.max }: {
 }
 
 /** Positive quantities against a step count, on a log scale. */
-export function LogLines({ series, count, xName, label, span, goal }: {
+export function LogLines({ series, count, xName, label, span, goal, ticks: named, floor = 1e-6 }: {
   series: { name: string; color: string; values: number[]; dashed?: boolean }[]; xName: string; label: string;
   /** The step marked by an upright, if one is being followed. */
   count?: number;
@@ -143,12 +143,16 @@ export function LogLines({ series, count, xName, label, span, goal }: {
   span: number;
   /** A level to stay under, drawn across the chart. */
   goal?: number;
+  /** Names under chosen points, in place of the four quarters of the span. */
+  ticks?: [index: number, name: string][];
+  /** The smallest value the scale goes down to. */
+  floor?: number;
 }): JSX.Element {
   // Alone on the stage, the chart takes the height of the other views.
   const H = 400;
   const left = 62;
   const all = [...series.flatMap((s) => s.values), goal ?? 0].filter((v) => Number.isFinite(v) && v > 0);
-  const low = Math.floor(Math.log10(Math.max(1e-6, Math.min(...all, 1))));
+  const low = Math.floor(Math.log10(Math.max(floor, Math.min(...all, 1))));
   const high = Math.max(low + 1, Math.ceil(Math.log10(Math.min(1e4, Math.max(...all, 1e-5)))));
   const length = Math.max(...series.map((s) => s.values.length)) - 1;
   const x = (i: number) => left + (i / length) * (W - left - R);
@@ -166,7 +170,9 @@ export function LogLines({ series, count, xName, label, span, goal }: {
           <text x={left - 8} y={y(10 ** e) + 4} fill={MUTED} fontSize={12} textAnchor="end">10<tspan dy={-5} fontSize={9}>{e}</tspan></text>
         </g>
       ))}
-      {[0, 0.25, 0.5, 0.75, 1].map((t) => <text key={t} x={x(t * length)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{fr(t * span, Number.isInteger(t * span) ? 0 : 1)}</text>)}
+      {(named ?? [0, 0.25, 0.5, 0.75, 1].map((t): [number, string] => [t * length, fr(t * span, Number.isInteger(t * span) ? 0 : 1)])).map(([i, name]) => (
+        <text key={i} x={x(i)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{name}</text>
+      ))}
       <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{xName}</text>
       {count !== undefined && <line x1={x(count)} x2={x(count)} y1={T} y2={H - B} stroke={TEXT} strokeWidth={1.5} strokeDasharray="4 5" />}
       {series.map((s) => (

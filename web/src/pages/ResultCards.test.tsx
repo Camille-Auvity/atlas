@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import Activations from "./Activations";
 import { gunzipSync } from "node:zlib";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -235,6 +236,11 @@ const FICHES: Fiche[] = [
     name: "optimisers", Page: Optimizers, headline: /^Pas pour arriver, avec momentum$/,
     sliders: ["Les variables sont-elles corrélées ?", "Quelle part de vitesse garder ?"],
     act: () => set("Quelle part de vitesse garder ?", 0.99), says: /Trop de momentum/,
+  },
+  {
+    name: "activation functions", Page: Activations, headline: /^La pente en ce point$/,
+    sliders: ["Quelle somme reçoit le neurone ?"],
+    act: () => set("Quelle somme reçoit le neurone ?", 6), says: /Presque plate/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

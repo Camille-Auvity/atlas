@@ -2,7 +2,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
-  | "tree" | "forest" | "boosting" | "descent" | "optim" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
+  | "tree" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -93,6 +93,8 @@ export const FICHES: Fiche[] = [
     blurb: "De l’observation à la réponse, une couche après l’autre." },
   { name: "Réseau de neurones", theme: "Réseaux", level: "Avancé", thumb: "net", status: "nouvelle", to: "/reseau-de-neurones",
     blurb: "Empiler des neurones pour tracer des frontières courbes." },
+  { name: "Fonctions d’activation", theme: "Réseaux", level: "Intermédiaire", thumb: "activation", status: "nouvelle", to: "/fonctions-activation",
+    blurb: "Sigmoïde, tanh, ReLU : leur forme, leur pente, et ce qu’elles changent en profondeur." },
   { name: "Convolution", theme: "Réseaux", level: "Intermédiaire", thumb: "conv", status: "nouvelle", to: "/convolution",
     blurb: "Un petit filtre promené sur une image pour y repérer un motif." },
   { name: "Réseaux convolutifs", theme: "Réseaux", level: "Avancé", thumb: "cnn", status: "nouvelle", to: "/reseaux-convolutifs",
