@@ -6,6 +6,8 @@ import { linkReading, mergeReading, stockReading } from "./readings";
 import { kindReading, radiusReading, spreadReading } from "./readings";
 import { bellReading, mapReading, unfoldReading } from "./readings";
 import { retouchReading } from "./readings";
+import { duelReading, graphReading, layoutReading } from "./readings";
+import { correctionReading, corridorReading, mingleReading } from "./readings";
 import { chooseReading, dimensionReading, neighbourReading } from "./readings";
 import { bellsReading, repeatReading, wordsReading } from "./readings";
 import { kernelReading, marginReading, softReading } from "./readings";
@@ -418,5 +420,43 @@ describe("t-SNE readings", () => {
     expect(mapReading({ shape: "ball", order: null })).toMatch(/boule/);
     expect(mapReading({ shape: "chain", order: 0.99 })).toMatch(/le donnait déjà/);
     expect(mapReading({ shape: "chain", order: 0.4 })).toMatch(/perdu/);
+  });
+});
+
+describe("UMAP readings", () => {
+  test("says whether the graph holds together", () => {
+    expect(graphReading({ pieces: 4 })).toMatch(/4 morceaux/);
+    expect(graphReading({ pieces: 1 })).toMatch(/d’un seul tenant/);
+  });
+  test("says where the layout of a map stands", () => {
+    expect(layoutReading({ epoch: 0, last: 300 })).toMatch(/graphe lui-même/);
+    expect(layoutReading({ epoch: 100, last: 300 })).toMatch(/repoussés/);
+    expect(layoutReading({ epoch: 270, last: 300 })).toMatch(/Le pas devient très petit/);
+    expect(layoutReading({ epoch: 300, last: 300 })).toMatch(/fini de bouger/);
+  });
+  test("says what the map of a shape is worth beside that of t-SNE", () => {
+    const kept = { umap: 0.7, tsne: 0.8 };
+    expect(duelReading({ shape: "ten", kept, order: 0.1 })).toMatch(/t-SNE garde ici plus de voisins/);
+    expect(duelReading({ shape: "ten", kept: { umap: 0.8, tsne: 0.8 }, order: 0.1 })).toMatch(/à peu près autant/);
+    expect(duelReading({ shape: "ball", kept, order: null })).toMatch(/boule/);
+    expect(duelReading({ shape: "chain", kept, order: 0.96 })).toMatch(/dans leur ordre/);
+    expect(duelReading({ shape: "chain", kept, order: 0.75 })).toMatch(/en partie/);
+    expect(duelReading({ shape: "chain", kept, order: 0.04 })).toMatch(/perdu l’ordre/);
+  });
+});
+
+describe("perceptron readings", () => {
+  test("says where the corrections stand", () => {
+    expect(correctionReading({ step: 0, total: 12, left: 40 })).toMatch(/aucune droite/);
+    expect(correctionReading({ step: 3, total: 12, left: 9 })).toMatch(/tourne en sa faveur.*9 erreurs/);
+    expect(correctionReading({ step: 6, total: 12, left: 1 })).toMatch(/1 erreur\./);
+    expect(correctionReading({ step: 12, total: 12, left: 0 })).toMatch(/s’arrête/);
+  });
+  test("sets the corrections made beside the ceiling", () => {
+    expect(corridorReading({ corrections: 8, ceiling: 84 })).toMatch(/8 corrections.*84/);
+  });
+  test("says whether the line of the moment is worth the best one met", () => {
+    expect(mingleReading({ errors: 16, best: 8 })).toMatch(/ne vaut pas/);
+    expect(mingleReading({ errors: 9, best: 8 })).toMatch(/proche/);
   });
 });

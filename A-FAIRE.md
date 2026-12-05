@@ -40,7 +40,12 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
   - [x] DBSCAN : fiche faite, 3 moments, 3 défis (un rayon trop court, le bruit qui fait pont, des anomalies qui passent). Absent des diapositives du cours, la fiche le dit.
   - [x] t-SNE : fiche faite, 3 moments, 3 défis (des morceaux qui n’existent pas, arrêtée trop tôt, l’ordre perdu). Absent des diapositives du cours, la fiche le dit.
   - [x] UMAP : fiche faite, 3 moments, 3 défis (un graphe en miettes, des paquets tassés, des groupes mal rangés). Absent des diapositives du cours, la fiche le dit.
-- [ ] Réseaux : perceptron, un neurone seul, propagation avant, convolution, réseaux convolutifs
+- [ ] Réseaux :
+  - [x] Perceptron : fiche faite, 3 moments, 3 défis (le dernier mot, le ou exclusif, au ras des points). Absent des diapositives du cours, la fiche le dit.
+  - [ ] Un neurone seul
+  - [ ] Propagation avant
+  - [ ] Convolution
+  - [ ] Réseaux convolutifs
 - [ ] Texte : plongements de mots, attention et transformers
 - [ ] Bases : qu'est-ce qu'un modèle, encodage des variables catégorielles
 

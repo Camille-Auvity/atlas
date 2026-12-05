@@ -1,7 +1,7 @@
 export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "boosting" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
@@ -66,12 +66,16 @@ export const FICHES: Fiche[] = [
     blurb: "Partager 100 % entre trois classes ou plus, un score pour chacune." },
   { name: "Descente de gradient", theme: "Réseaux", level: "Intermédiaire", thumb: "descent", status: "nouvelle", to: "/descente-de-gradient",
     blurb: "Descendre la surface de perte pas à pas." },
+  { name: "Perceptron", theme: "Réseaux", level: "Débutant", thumb: "perceptron", status: "nouvelle", to: "/perceptron",
+    blurb: "Une droite corrigée à chaque erreur, l’ancêtre des neurones." },
   { name: "Réseau de neurones", theme: "Réseaux", level: "Avancé", thumb: "net", status: "nouvelle", to: "/reseau-de-neurones",
     blurb: "Empiler des neurones pour tracer des frontières courbes." },
   { name: "Analyse en composantes (PCA)", theme: "Non supervisé", level: "Intermédiaire", thumb: "pca", status: "nouvelle", to: "/acp",
     blurb: "Projeter sur les directions de plus grande variance." },
   { name: "t-SNE", theme: "Non supervisé", level: "Avancé", thumb: "tsne", status: "nouvelle", to: "/t-sne",
     blurb: "Dessiner à plat des données à dix variables en gardant les voisins ensemble." },
+  { name: "UMAP", theme: "Non supervisé", level: "Avancé", thumb: "umap", status: "nouvelle", to: "/umap",
+    blurb: "Relier les observations à leurs voisines, puis dessiner ce graphe à plat." },
   { name: "k-means", theme: "Non supervisé", level: "Débutant", thumb: "kmeans", status: "nouvelle", to: "/k-means",
     blurb: "Alterner affectation aux centres et déplacement des centres." },
   { name: "DBSCAN", theme: "Non supervisé", level: "Intermédiaire", thumb: "dbscan", status: "nouvelle", to: "/dbscan",

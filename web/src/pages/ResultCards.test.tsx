@@ -16,6 +16,8 @@ import NaiveBayes from "./NaiveBayes";
 import NearestNeighbours from "./NearestNeighbours";
 import Dbscan from "./Dbscan";
 import Tsne from "./Tsne";
+import Umap from "./Umap";
+import Perceptron from "./Perceptron";
 import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
@@ -157,6 +159,16 @@ const FICHES: Fiche[] = [
     name: "t-SNE", Page: Tsne, headline: /^Largeur de sa cloche/,
     sliders: ["Quel point regarder ?", "Combien de voisins un point doit-il écouter (perplexité) ?"],
     act: () => set("Quel point regarder ?", 55), says: /Zone vide/,
+  },
+  {
+    name: "UMAP", Page: Umap, headline: /^Morceaux du graphe/,
+    sliders: ["Quel point regarder ?", "Combien de voisins compter pour chaque point ?"],
+    act: () => set("Combien de voisins compter pour chaque point ?", 3), says: /morceaux : rien/,
+  },
+  {
+    name: "perceptron", Page: Perceptron, headline: /^Observations mal classées/,
+    sliders: ["Quel ordre de visite ?"],
+    act: () => set("Quel ordre de visite ?", 7), says: /Il reste 24 erreurs/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

@@ -14,6 +14,7 @@ import LinearRegression from "./LinearRegression";
 import NaiveBayes from "./NaiveBayes";
 import Dbscan from "./Dbscan";
 import Tsne from "./Tsne";
+import Umap from "./Umap";
 import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
@@ -24,6 +25,7 @@ import Autoencoder from "./Autoencoder";
 import PrecisionRecall from "./PrecisionRecall";
 import RocCurve from "./RocCurve";
 import NeuralNet from "./NeuralNet";
+import Perceptron from "./Perceptron";
 import PcaLab from "./PcaLab";
 import RandomForest from "./RandomForest";
 import RegimeLab from "./RegimeLab";
@@ -50,7 +52,9 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["hierarchical clustering", Hierarchy],
   ["DBSCAN", Dbscan],
   ["t-SNE", Tsne],
+  ["UMAP", Umap],
   ["neural network", NeuralNet],
+  ["perceptron", Perceptron],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],
   ["regime detection", RegimeLab],

@@ -417,3 +417,50 @@ export function mapReading({ shape, order }: { shape: "ten" | "ball" | "chain"; 
     ? "t-SNE a gardé l’ordre de la chaîne, mais la PCA le donnait déjà."
     : "Ces groupes sont alignés : la PCA le montre, t-SNE a perdu leur ordre.";
 }
+
+/** Whether the graph of the neighbours holds together. */
+export function graphReading({ pieces }: { pieces: number }): string {
+  return pieces > 1
+    ? `Le graphe tombe en ${pieces} morceaux : rien ne dira à la carte où les placer les uns par rapport aux autres.`
+    : "Le graphe tient d’un seul tenant : chaque point est relié, de proche en proche, à tous les autres.";
+}
+
+/** Where the layout of a map stands. */
+export function layoutReading({ epoch, last }: { epoch: number; last: number }): string {
+  if (epoch === 0) return "Au départ, les positions sont déjà tirées du graphe lui-même, pas du hasard.";
+  if (epoch < 0.8 * last) return "Les liens tirent leurs deux extrémités ; des points pris au hasard sont repoussés.";
+  return epoch < last ? "Le pas devient très petit : les voisins finissent de se ranger." : "La carte a fini de bouger : le pas est tombé à zéro.";
+}
+
+/** What the UMAP map of a shape is worth beside that of t-SNE; `order` is how well UMAP kept the distances between the groups. */
+export function duelReading({ shape, kept, order }: { shape: "ten" | "ball" | "chain"; kept: { umap: number; tsne: number }; order: number | null }): string {
+  if (shape === "ball") return "La boule sort de sa sphère sur les deux cartes : toutes deux ne regardent que les voisins.";
+  if (shape === "chain") {
+    if (order !== null && order >= 0.85) return "Avec ce voisinage, UMAP range les cinq groupes à peu près dans leur ordre.";
+    return order !== null && order >= 0.5
+      ? "UMAP ne retrouve qu’en partie l’ordre de la chaîne."
+      : "UMAP a perdu l’ordre de la chaîne. Essayez de lui faire voir plus loin.";
+  }
+  return kept.tsne - kept.umap > 0.02
+    ? "Sur ces dix groupes, t-SNE garde ici plus de voisins qu’UMAP : aucune carte ne gagne à tous les coups."
+    : "Sur ces dix groupes, les deux cartes gardent à peu près autant de voisins.";
+}
+
+/** Where the corrections of a perceptron stand: `step` of `total` made, `left` observations still wrong. */
+export function correctionReading({ step, total, left }: { step: number; total: number; left: number }): string {
+  if (step === 0) return "Au départ, tous les poids sont nuls : il n’y a encore aucune droite, et chaque observation compte comme une erreur.";
+  if (step === total) return "Plus aucune erreur : le perceptron s’arrête là, sur la première droite qui sépare.";
+  return `Le point fautif vient d’être ajouté aux poids : la droite tourne en sa faveur. Il reste ${left} ${left > 1 ? "erreurs" : "erreur"}.`;
+}
+
+/** The corrections a corridor asked for, beside the most Novikoff allows. */
+export function corridorReading({ corrections, ceiling }: { corrections: number; ceiling: number }): string {
+  return `${corrections} corrections, sous le plafond de ${ceiling}. Plus le couloir est étroit, plus ce plafond monte.`;
+}
+
+/** What the line of the moment is worth on mingled classes, beside the best one met. */
+export function mingleReading({ errors, best }: { errors: number; best: number }): string {
+  return errors > best + 2
+    ? "La dernière correction a fait grimper les erreurs : la droite du moment ne vaut pas la meilleure déjà rencontrée."
+    : "La droite du moment est proche de la meilleure déjà rencontrée, sans garantie qu’elle le reste.";
+}

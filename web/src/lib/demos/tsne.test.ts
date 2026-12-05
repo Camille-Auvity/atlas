@@ -1,7 +1,7 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   affinities, ballInShell, chainedGroups, divergence, joint, neighboursKept, orderKept, pcaMap, squaredDistances,
-  spaceGroups, tsne, unevenPlane,
+  spaceGroups, tsne, unevenPlane, type Start,
 } from "./tsne";
 
 const total = (v: number[]) => v.reduce((a, b) => a + b, 0);
@@ -82,6 +82,30 @@ describe("laying the points out", () => {
       return near.filter((n) => cloud.truth[n.j] === cloud.truth[i]).length / 5;
     });
     expect(total(alike) / alike.length).toBeGreaterThan(0.95);
+  });
+});
+
+describe("the same map on every machine", () => {
+  const rows = spaceGroups(1, 4, 10, 25).points;
+  const run = (data: number[][], start: Start = "random") => tsne(data, { perplexity: 10, iterations: 200, start }).points;
+
+  test("the last bit of the data, which differs from one machine to another, does not change the map", () => {
+    const nudged = rows.map((p) => p.map((v) => v * (1 + Number.EPSILON)));
+    expect(nudged).not.toEqual(rows);
+    for (const start of ["random", "pca"] as const) expect(run(nudged, start)).toEqual(run(rows, start));
+  });
+
+  test("nor does the last bit of the exponentials, logarithms and cosines computed on the way", () => {
+    const expected = run(rows);
+    try {
+      for (const name of ["exp", "log", "cos"] as const) {
+        const here = Math[name];
+        vi.spyOn(Math, name).mockImplementation((x) => here(x) * (1 + Number.EPSILON));
+      }
+      expect(run(rows)).toEqual(expected);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });
 

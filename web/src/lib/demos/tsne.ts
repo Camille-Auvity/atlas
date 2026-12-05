@@ -11,6 +11,11 @@ const square = (p: number[], q: number[]) => p.reduce((t, v, i) => t + (v - q[i]
 
 export const squaredDistances = (rows: number[][]): number[][] => rows.map((p) => rows.map((q) => square(p, q)));
 
+// Exponentials, logarithms and cosines may differ in their last bit from one machine to another, in
+// the data as in the weights, and the descent blows such a difference up into another map. What goes
+// into it is therefore rounded to a shorter number, so that the map tested is the map every reader sees.
+const settled = Math.fround;
+
 export type Affinities = {
   /** The weight the i-th point gives each other one; they add up to one. */
   p: number[];
@@ -31,7 +36,7 @@ export function affinities(d2: number[][], i: number, perplexity: number): Affin
     let sum = 0;
     let moment = 0;
     for (let j = 0; j < row.length; j++) {
-      const w = j === i ? 0 : Math.exp(-beta * (row[j] - closest));
+      const w = j === i ? 0 : settled(Math.exp(-beta * (row[j] - closest)));
       p[j] = w;
       sum += w;
       moment += w * (row[j] - closest);
@@ -128,10 +133,10 @@ export function tsne(rows: number[][], { perplexity, iterations, seed = 1, start
   if (start === "pca") {
     const flat = pcaMap(rows);
     const spread = Math.sqrt(flat.reduce((t, p) => t + p[0] * p[0], 0) / n) || 1;
-    flat.forEach((p, i) => { Y[2 * i] = (1e-4 * p[0]) / spread; Y[2 * i + 1] = (1e-4 * p[1]) / spread; });
+    flat.forEach((p, i) => { Y[2 * i] = 1e-4 * settled(p[0] / spread); Y[2 * i + 1] = 1e-4 * settled(p[1] / spread); });
   } else {
     const rng = createRng(seed);
-    for (let k = 0; k < Y.length; k++) Y[k] = 1e-4 * gaussian(rng);
+    for (let k = 0; k < Y.length; k++) Y[k] = 1e-4 * settled(gaussian(rng));
   }
   const step = rate ?? Math.max(n / EXAGGERATION, 50);
   const speed = new Float64Array(2 * n);

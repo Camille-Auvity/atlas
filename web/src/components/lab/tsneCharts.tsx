@@ -46,12 +46,21 @@ export function AffinityPlane({ points, weights, at, sigma, onSelect, label }: {
 
 type Drawing = { map: number[][]; colour: (i: number) => string; groups?: number[] };
 
+const BADGE = 10;
+const BESIDE = 15;
+/** A group reaching less than this far from its centre is smaller than its number. */
+const SMALL = 20;
+
 /** A map has neither axes nor units: it is fitted into its frame. With `groups`, each group is numbered at its centre. */
 function Points({ map, colour, groups, left, top, side }: Drawing & { left: number; top: number; side: number }): JSX.Element {
   const placed = fitted(map).map(([a, b]) => [left + (0.05 + 0.9 * a) * side, top + (0.95 - 0.9 * b) * side]);
   const names = groups ? Array.from({ length: Math.max(...groups) + 1 }, (_, g) => {
     const own = placed.filter((_, i) => groups[i] === g);
-    return [0, 1].map((k) => own.reduce((t, p) => t + p[k], 0) / own.length);
+    const [a, b] = [0, 1].map((k) => own.reduce((t, p) => t + p[k], 0) / own.length);
+    if (Math.max(...own.map((p) => Math.hypot(p[0] - a, p[1] - b))) >= SMALL) return [a, b];
+    // A number would hide a group this small: it goes just above, or below at the top of the frame.
+    const above = Math.min(...own.map((p) => p[1])) - BESIDE;
+    return [a, above >= top + BADGE ? above : Math.max(...own.map((p) => p[1])) + BESIDE];
   }) : [];
   return (
     <g>
@@ -59,7 +68,7 @@ function Points({ map, colour, groups, left, top, side }: Drawing & { left: numb
       {placed.map(([a, b], i) => <circle key={i} cx={a} cy={b} r={3.6} fill={colour(i)} stroke={BG} strokeWidth={0.8} />)}
       {names.map(([a, b], g) => (
         <g key={g}>
-          <circle cx={a} cy={b} r={10} fill={BG} stroke={TEXT} strokeWidth={1.2} />
+          <circle cx={a} cy={b} r={BADGE} fill={BG} stroke={TEXT} strokeWidth={1.2} />
           <text x={a} y={b + 4} fill={TEXT} fontSize={12} textAnchor="middle">{g + 1}</text>
         </g>
       ))}

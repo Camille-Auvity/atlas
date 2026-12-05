@@ -8,8 +8,8 @@ export const PAGE_PATHS = [
   "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc",
   "/ridge", "/lasso", "/elastic-net",
   "/arbre-de-decision", "/foret-aleatoire", "/boosting",
-  "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax", "/classification-hierarchique", "/dbscan", "/t-sne",
-  "/descente-de-gradient", "/reseau-de-neurones",
+  "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax", "/classification-hierarchique", "/dbscan", "/t-sne", "/umap",
+  "/descente-de-gradient", "/perceptron", "/reseau-de-neurones",
   "/acp", "/k-means", "/detection-de-regimes", "/autoencodeur",
   // Earlier pages, still reachable by their address.
   "/pipeline", "/regression", "/ridge-lasso", "/arbres", "/gradient-et-neurones", "/non-supervise",
