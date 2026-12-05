@@ -46,7 +46,7 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
   - [x] Perceptron : fiche faite, 3 moments, 3 défis (le dernier mot, le ou exclusif, au ras des points). Absent des diapositives du cours, la fiche le dit.
   - [x] Un neurone seul : fiche faite, 3 moments, 3 défis (sûr de lui à l’envers, le neurone éteint, coincé à l’origine). Au programme du cours (séance 5), les défis vont plus loin.
   - [x] Propagation avant : fiche faite, 3 moments, 3 défis (des couches pour rien, l’échelle oubliée, la sortie écrasée). Au programme du cours (séance 5), les défis vont plus loin.
-  - [ ] Convolution
+  - [x] Convolution : fiche faite, 3 moments, 3 défis (la clarté trompeuse, passer à côté, la forme tournée). Le cours ne fait que la citer (séance 5), la fiche le dit.
   - [ ] Réseaux convolutifs
 - [ ] Texte : plongements de mots, attention et transformers
 - [ ] Bases : qu'est-ce qu'un modèle, encodage des variables catégorielles

@@ -413,6 +413,9 @@ a.stop:hover { border-color: var(--c); }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
 .duo figure { margin: 0; min-width: 0; }
 .duo figcaption { font-size: 0.83rem; color: var(--muted); margin-bottom: 0.4rem; }
+.duo + .duo { margin-top: 0.8rem; }
+.kernels { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.8rem; }
+.kernels .viz { width: 4.2rem; }
 @media (max-width: 600px) { .duo { grid-template-columns: 1fr; } }
 
 .tree-scroll { overflow-x: auto; }

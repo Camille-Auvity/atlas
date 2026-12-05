@@ -3,7 +3,7 @@ import {
   alertReading, adaReading, angleReading, boostReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading } from "./readings";
 import { computeReading, slopeReading, trainingReading } from "./readings";
-import { hiddenReading, passReading, piecesReading } from "./readings";
+import { hiddenReading, passReading, appliedReading, piecesReading, sizeReading, slideReading } from "./readings";
 import { linkReading, mergeReading, stockReading } from "./readings";
 import { kindReading, radiusReading, spreadReading } from "./readings";
 import { bellReading, mapReading, unfoldReading } from "./readings";
@@ -504,4 +504,28 @@ describe("forward pass readings", () => {
     expect(piecesReading({ activation: "none", count: 1, layers: 3 })).toMatch(/3 couches cachées.*une seule/);
     expect(piecesReading({ activation: "none", count: 1, layers: 1 })).toMatch(/1 couche cachée/);
   });
+});
+
+test("a case of the map says which side of the window is the brighter one", () => {
+  expect(slideReading({ filter: "vertical", value: 3 })).toMatch(/plus claire à droite/);
+  expect(slideReading({ filter: "vertical", value: -3 })).toMatch(/plus claire à gauche/);
+  expect(slideReading({ filter: "horizontal", value: 2 })).toMatch(/plus claire en bas/);
+  expect(slideReading({ filter: "horizontal", value: -2 })).toMatch(/plus claire en haut/);
+  expect(slideReading({ filter: "vertical", value: 0 })).toMatch(/rien à signaler/);
+});
+
+test("each filter is told by what it keeps of the drawing", () => {
+  expect(appliedReading("vertical")).toMatch(/bords verticaux/);
+  expect(appliedReading("horizontal")).toMatch(/bords horizontaux/);
+  expect(appliedReading("blur")).toMatch(/moyenne/);
+  expect(appliedReading("sharpen")).toMatch(/accentués/);
+});
+
+test("the size of the map is explained by the margin, the stride and what is never read", () => {
+  expect(sizeReading({ side: 28, stride: 1, unread: 0 })).toMatch(/garde la taille/);
+  expect(sizeReading({ side: 26, stride: 1, unread: 0 })).toMatch(/perd 2 cases/);
+  expect(sizeReading({ side: 32, stride: 1, unread: 0 })).toMatch(/plus grande que l’image/);
+  expect(sizeReading({ side: 14, stride: 2, unread: 0 })).toMatch(/avance de 2 cases/);
+  expect(sizeReading({ side: 7, stride: 4, unread: 1 })).toMatch(/dernière colonne n’est jamais lue/);
+  expect(sizeReading({ side: 7, stride: 4, unread: 3 })).toMatch(/3 dernières colonnes ne sont jamais lues/);
 });

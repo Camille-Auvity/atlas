@@ -523,3 +523,29 @@ export function piecesReading({ activation, count, layers }: { activation: "relu
   if (activation === "none") return `Sans fonction, ${layers} ${layers > 1 ? "couches cachées ne font" : "couche cachée ne fait"} qu’une seule formule droite sur tout le plan.`;
   return `Le plan est découpé en ${count} morceaux : dans chacun, les mêmes neurones sont allumés et la réponse est une formule droite.`;
 }
+
+/** What a case of the map says of the window under an edge filter. */
+export function slideReading({ filter, value }: { filter: string; value: number }): string {
+  if (value === 0) return "Les deux côtés de la fenêtre se compensent : pour ce filtre, rien à signaler ici.";
+  const [more, less] = filter === "horizontal" ? ["en bas", "en haut"] : ["à droite", "à gauche"];
+  return `La fenêtre est plus claire ${value > 0 ? more : less} : la case est ${value > 0 ? "positive" : "négative"}.`;
+}
+
+/** What each of four filters keeps of a drawing. */
+export function appliedReading(filter: "vertical" | "horizontal" | "blur" | "sharpen"): string {
+  return {
+    vertical: "Seuls les bords verticaux ressortent : en bleu quand l’image s’éclaircit vers la droite, en corail quand elle s’assombrit.",
+    horizontal: "Seuls les bords horizontaux ressortent : en bleu quand l’image s’éclaircit vers le bas, en corail quand elle s’assombrit.",
+    blur: "Chaque case devient la moyenne de ses voisines : les contours s’estompent.",
+    sharpen: "Chaque case est comparée à ses voisines : les contours sont accentués.",
+  }[filter];
+}
+
+/** Why the map of an image of 28 cases has the side it has. */
+export function sizeReading({ side, stride, unread }: { side: number; stride: number; unread: number }): string {
+  if (unread > 0) return `Le filtre s’arrête avant le bord : ${unread > 1 ? `les ${unread} dernières colonnes ne sont jamais lues` : "la dernière colonne n’est jamais lue"}.`;
+  if (stride > 1) return `Le filtre avance de ${stride} cases à la fois : la carte a environ ${stride} fois moins de cases de côté.`;
+  if (side === 28) return "La carte garde la taille de l’image : la marge compense ce que le filtre ne peut pas centrer.";
+  if (side < 28) return `Sans assez de marge, la carte perd ${28 - side} cases de côté.`;
+  return "La marge dépasse ce qu’il faut : la carte est plus grande que l’image, avec des bords faits surtout de zéros.";
+}

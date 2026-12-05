@@ -20,6 +20,7 @@ import Umap from "./Umap";
 import Perceptron from "./Perceptron";
 import Neuron from "./Neuron";
 import Forward from "./Forward";
+import Convolution from "./Convolution";
 import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
@@ -181,6 +182,12 @@ const FICHES: Fiche[] = [
     name: "forward pass", Page: Forward, headline: /^Sortie ŷ/,
     sliders: ["Que vaut la première entrée ?", "Que vaut la seconde entrée ?"],
     act: () => set("Que vaut la première entrée ?", 3), says: /Les deux neurones sont allumés/,
+  },
+  {
+    name: "convolution", Page: Convolution, headline: /^Valeur de la case$/,
+    first: () => press("Taille, pas et marge"),
+    sliders: ["Quelle taille de filtre ?", "De combien avance-t-il à chaque pas ?", "Quelle marge autour de l’image ?"],
+    act: () => set("Quelle marge autour de l’image ?", 1), says: /garde la taille/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,
