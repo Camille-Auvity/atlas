@@ -1,5 +1,6 @@
-import { useId, type JSX } from "react";
+import { useId, type JSX, type PointerEvent } from "react";
 import { activate, lossOf, total, type Activation, type Loss, type Neuron, type Sample } from "../../lib/demos/neuron";
+import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { niceCeiling } from "./unitPlane";
 import { AMBER, CORAL, LINE, MINT, MUTED, SKY, TEXT } from "./view";
@@ -15,15 +16,30 @@ const decimal = (v: number) => String(Math.round(v * 100) / 100).replace(".", ",
 type Range = [number, number];
 
 /** The frame shared by the curves: grid, ticks and the two names of the axes. */
-export function Frame({ xs, ys, xTicks, yTicks, across, label, children }: {
+export function Frame({ xs, ys, xTicks, yTicks, across, label, onPick, children }: {
   xs: Range; ys: Range; xTicks: number[]; yTicks: number[]; across: string; label: string;
+  /** Called with the place along x that is pressed, then dragged to. */
+  onPick?: (v: number) => void;
   children: (x: (v: number) => number, y: (v: number) => number) => JSX.Element;
 }): JSX.Element {
   const clip = useId();
   const x = (v: number) => L + ((v - xs[0]) / (xs[1] - xs[0])) * (W - L - R);
   const y = (v: number) => H - B - ((v - ys[0]) / (ys[1] - ys[0])) * (H - B - T);
+  const pick = (event: PointerEvent<SVGSVGElement>) => {
+    const [px] = svgPoint(event.currentTarget, event);
+    onPick!(xs[0] + ((px - L) / (W - L - R)) * (xs[1] - xs[0]));
+  };
+  const handlers = onPick && {
+    onPointerDown: (event: PointerEvent<SVGSVGElement>) => {
+      event.currentTarget.setPointerCapture(event.pointerId);
+      pick(event);
+    },
+    onPointerMove: (event: PointerEvent<SVGSVGElement>) => {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) pick(event);
+    },
+  };
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+    <svg className={onPick ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} {...handlers}>
       <clipPath id={clip}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath>
       {yTicks.map((v) => (
         <g key={v}>

@@ -34,6 +34,7 @@ import Convolution from "./Convolution";
 import ConvNet from "./ConvNet";
 import Attention from "./Attention";
 import Digits from "./Digits";
+import Losses from "./Losses";
 import Embeddings from "./Embeddings";
 import { course, parseDigits } from "../lib/demos/digits";
 import { offerDigits } from "../lib/digitsStore";
@@ -79,6 +80,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["word embeddings", Embeddings],
   ["attention", Attention],
   ["handwritten digits", Digits],
+  ["loss functions", Losses],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],
   ["regime detection", RegimeLab],

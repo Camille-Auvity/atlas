@@ -40,7 +40,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("charts on a phone", () => {
   test.each([
-    "/train-test", "/biais-variance", "/validation-croisee", "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax", "/classification-hierarchique", "/dbscan", "/t-sne", "/umap", "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc", "/autoencodeur",
+    "/train-test", "/biais-variance", "/validation-croisee", "/fonctions-de-perte", "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax", "/classification-hierarchique", "/dbscan", "/t-sne", "/umap", "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc", "/autoencodeur",
     "/arbre-de-decision", "/foret-aleatoire", "/boosting", "/ridge", "/lasso", "/elastic-net",
     "/descente-de-gradient", "/perceptron", "/neurone", "/propagation-avant", "/convolution", "/reseaux-convolutifs", "/plongements-de-mots", "/attention", "/chiffre-dessine", "/reseau-de-neurones", "/acp", "/k-means", "/detection-de-regimes",
   ])("%s is drawn on a narrow frame", async (route) => {

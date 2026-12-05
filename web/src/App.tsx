@@ -12,6 +12,7 @@ const PAGES: Record<string, ComponentType> = {
   "/train-test": lazy(() => import("./pages/TrainTest")),
   "/biais-variance": lazy(() => import("./pages/BiasVariance")),
   "/validation-croisee": lazy(() => import("./pages/CrossValidation")),
+  "/fonctions-de-perte": lazy(() => import("./pages/Losses")),
   "/k-plus-proches-voisins": lazy(() => import("./pages/NearestNeighbours")),
   "/bayes-naif": lazy(() => import("./pages/NaiveBayes")),
   "/svm": lazy(() => import("./pages/SupportVectors")),

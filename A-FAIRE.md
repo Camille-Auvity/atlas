@@ -57,7 +57,7 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 ### Abordés en partie, à développer
 
 - [ ] Optimiseurs : comparer SGD, momentum et Adam
-- [ ] Fonctions de perte
+- [x] Fonctions de perte : fiche faite, 3 moments, 3 défis (un seul point emporte la droite, trop bien classés, faux et presque immobile). La perte et le risque empirique sont au programme (séance 1) ; la perte absolue, Huber, la marge, la charnière et les défis vont plus loin. Rangée dans le territoire « Fondations ».
 - [ ] Bagging (aujourd'hui dans la forêt aléatoire)
 - [ ] Matrice de confusion (aujourd'hui dans la régression logistique, la fiche précision et rappel et la fiche ROC)
 - [ ] Mise à l'échelle des variables

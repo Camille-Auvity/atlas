@@ -1,7 +1,7 @@
 export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé" | "Texte";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "boosting" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
@@ -51,6 +51,8 @@ export const FICHES: Fiche[] = [
     blurb: "Voir l'erreur de test remonter quand le modèle se complique." },
   { name: "Validation croisée", theme: "Fondations", level: "Intermédiaire", thumb: "folds", status: "nouvelle", to: "/validation-croisee",
     blurb: "Faire tourner le bloc de validation pour une estimation stable." },
+  { name: "Fonctions de perte", theme: "Fondations", level: "Intermédiaire", thumb: "loss", status: "nouvelle", to: "/fonctions-de-perte",
+    blurb: "Ce que coûte une erreur, et comment ce prix change le modèle." },
   { name: "Régression linéaire", theme: "Régression", level: "Débutant", thumb: "line", status: "nouvelle", to: "/regression-lineaire",
     blurb: "Tracer la droite qui minimise les erreurs au carré." },
   { name: "Régression logistique", theme: "Régression", level: "Débutant", thumb: "sigmoid", status: "nouvelle", to: "/regression-logistique",

@@ -650,3 +650,30 @@ export function schoolReading({ seen, accuracy }: { seen: number; accuracy: numb
   if (accuracy < 0.9) return "Le réseau commence à distinguer les chiffres, mais il se trompe encore souvent.";
   return "Le réseau nomme désormais la plupart des chiffres qu’il n’a jamais vus ; chaque nouvelle image lui apprend un peu moins.";
 }
+
+/** How far the slope of each line stands from that of the other points. */
+export function lineLossReading({ squared, absolute, huber, miss }: { squared: number; absolute: number; huber: number; miss: number }): string {
+  if (squared < 0.05) {
+    if (Math.abs(miss) < 0.25) return "Le point reste dans l’alignement des autres : les trois droites disent presque la même chose.";
+    return "Le point s’écarte des autres sans presque faire pivoter la droite au carré : plus il est près d’un bord, plus il a de prise sur la pente.";
+  }
+  if (huber > 0.9 * squared) return `La pente au carré est à ${fr(squared, 2)} de celle des autres points. Ici, Huber ne protège pas plus que le carré.`;
+  return `La pente au carré est à ${fr(squared, 2)} de celle des autres points, l’absolue à ${fr(absolute, 2)} et celle de Huber à ${fr(huber, 2)}.`;
+}
+
+export function leadLossReading(margin: number): string {
+  if (margin < 0) return "Du mauvais côté : le 0/1 compte une erreur sans dire de combien avancer, les trois autres le disent.";
+  if (margin === 0) return "Sur la frontière, compté comme une erreur : les trois autres pertes demandent d’avancer.";
+  if (margin < 1) return "Bien classé, mais de peu : le 0/1 ne compte plus rien, les trois autres demandent encore de l’avance.";
+  if (margin === 1) return "Marge de 1 : la charnière et la perte au carré sont satisfaites, la logistique en demande encore.";
+  return "Bien classé avec de l’avance : la charnière ne demande plus rien, la logistique de moins en moins, la perte au carré tire le point en arrière.";
+}
+
+/** The two slopes, taken without their sign, where the model gives the probability p to the right answer. */
+export function probaLossReading({ p, cross, squared }: { p: number; cross: number; squared: number }): string {
+  if (p > 0.9) return "Juste et sûr : les deux pentes sont faibles, il reste peu à corriger.";
+  const ratio = cross / squared;
+  const times = fr(ratio, ratio >= 10 ? 0 : 1);
+  if (p < 0.1) return `Sûr de lui et dans l’erreur : l’entropie croisée corrige ${times} fois plus fort que l’erreur au carré.`;
+  return `Les deux pertes corrigent, l’entropie croisée ${times} fois plus fort.`;
+}

@@ -16,6 +16,7 @@ import { chooseReading, dimensionReading, neighbourReading } from "./readings";
 import { bellsReading, repeatReading, wordsReading } from "./readings";
 import { kernelReading, marginReading, softReading } from "./readings";
 import { learnReading, restReading, scoresReading } from "./readings";
+import { leadLossReading, lineLossReading, probaLossReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -602,4 +603,36 @@ test("the learning is told from guessing to naming", () => {
   expect(schoolReading({ seen: 0, accuracy: 0.1 })).toMatch(/au hasard/);
   expect(schoolReading({ seen: 500, accuracy: 0.67 })).toMatch(/se trompe encore souvent/);
   expect(schoolReading({ seen: 15000, accuracy: 0.95 })).toMatch(/la plupart des chiffres/);
+});
+
+describe("loss functions", () => {
+  test("the three lines are compared by how far each has turned", () => {
+    expect(lineLossReading({ squared: 0.01, absolute: 0.03, huber: 0.01, miss: 0.03 })).toMatch(/presque la même chose/);
+    expect(lineLossReading({ squared: 0.37, absolute: 0.03, huber: 0.08, miss: -1.37 })).toBe(
+      "La pente au carré est à 0,37 de celle des autres points, l’absolue à 0,03 et celle de Huber à 0,08.");
+    expect(lineLossReading({ squared: 0.37, absolute: 0.03, huber: 0.37, miss: -1.37 })).toMatch(/Huber ne protège pas plus que le carré/);
+  });
+
+  test("a point far off in the middle turns nothing, but it is not among the others", () => {
+    const said = lineLossReading({ squared: 0.01, absolute: 0.03, huber: 0.01, miss: 2.04 });
+    expect(said).toMatch(/sans presque faire pivoter/);
+    expect(said).not.toMatch(/alignement/);
+  });
+
+  test("a margin is read by its side and its lead", () => {
+    expect(leadLossReading(-0.5)).toMatch(/mauvais côté/);
+    expect(leadLossReading(0)).toMatch(/frontière/);
+    expect(leadLossReading(0.5)).toMatch(/de peu/);
+    expect(leadLossReading(1)).toMatch(/Marge de 1/);
+    expect(leadLossReading(2)).toMatch(/tire le point en arrière/);
+  });
+
+  test("the two slopes are compared where the model stands", () => {
+    expect(probaLossReading({ p: 0.018, cross: 0.982, squared: 0.035 })).toBe(
+      "Sûr de lui et dans l’erreur : l’entropie croisée corrige 28 fois plus fort que l’erreur au carré.");
+    expect(probaLossReading({ p: 0.5, cross: 0.5, squared: 0.25 })).toBe("Les deux pertes corrigent, l’entropie croisée 2,0 fois plus fort.");
+    expect(probaLossReading({ p: 0.18, cross: 0.82, squared: 0.242 })).not.toMatch(/Sûr de lui/);
+    expect(probaLossReading({ p: 0.98, cross: 0.02, squared: 0.0008 })).toMatch(/Juste et sûr/);
+    expect(probaLossReading({ p: 0.82, cross: 0.18, squared: 0.053 })).not.toMatch(/Juste et sûr/);
+  });
 });

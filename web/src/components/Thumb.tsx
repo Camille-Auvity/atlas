@@ -32,6 +32,7 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
     split: () => Array.from({ length: 10 }, (_, i) => box(15 + i * 13, 35, 11, 20, i < 7 ? SKY : color)),
     ushape: () => [stroke("M15 20C40 65 65 72 85 70S125 55 145 18"), stroke("M15 24C45 62 90 74 145 80", SKY)],
     folds: () => [0, 1, 2, 3].flatMap((k) => [0, 1, 2, 3].map((i) => box(28 + i * 27, 14 + k * 17, 24, 12, i === k ? color : LINE))),
+    loss: () => [stroke("M44 12C62 92 98 92 116 12"), stroke("M18 22L80 76L142 22", SKY), stroke("M14 76H146", LINE, 1.4), dot(80, 76, TEXT, 5)],
     knn: () => [
       stroke("M80 46L58 32M80 46L98 30M80 46L66 68", MUTED, 1.5),
       [[24, 22], [40, 40], [58, 32], [34, 62], [66, 68]].map(([x, y]) => dot(x, y, SKY, 4.5)),

@@ -567,6 +567,7 @@ a.stop:hover { border-color: var(--c); }
 .hand td { font-family: var(--data); }
 .hand tr > :last-child { padding-right: 0; }
 .hand .whole { white-space: nowrap; }
+.hand table.words td { font-family: inherit; }
 .source { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1rem; font-size: 0.83rem; color: var(--muted); max-width: none; }
 
 input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; accent-color: var(--act); cursor: pointer; margin: 0.4rem 0 0; }
