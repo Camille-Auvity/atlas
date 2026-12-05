@@ -4,6 +4,8 @@ import {
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading } from "./readings";
 import { computeReading, slopeReading, trainingReading } from "./readings";
 import { hiddenReading, passReading, analogyReading, appliedReading, chainReading, filtersReading, nearWordReading, passesReading, piecesReading, viewReading, sizeReading, slideReading } from "./readings";
+import { followReading, replyReading, senseReading } from "./readings";
+import { digitReading, leadReading, schoolReading } from "./readings";
 import { linkReading, mergeReading, stockReading } from "./readings";
 import { kindReading, radiusReading, spreadReading } from "./readings";
 import { bellReading, mapReading, unfoldReading } from "./readings";
@@ -561,4 +563,43 @@ test("the passes are told by how many words have found their family", () => {
 test("an analogy is told as a step from one word to another", () => {
   expect(analogyReading({ a: "roi", b: "homme", c: "femme", found: "reine", answer: "reine" })).toBe("Le pas qui va de « homme » à « roi » mène aussi de « femme » à « reine ».");
   expect(analogyReading({ a: "roi", b: "homme", c: "femme", found: "fille", answer: "reine" })).toMatch(/au lieu de « reine »/);
+});
+
+test("the sense of a word is told by what its question found", () => {
+  expect(senseReading({ sense: "juriste", top: null })).toMatch(/à parts égales/);
+  expect(senseReading({ sense: "indécis", top: "tribunal" })).toMatch(/indécis/);
+  expect(senseReading({ sense: "fruit", top: "salade" })).toMatch(/« salade » pèse le plus et tire « avocat » vers le sens « fruit »/);
+});
+
+test("an answer is told with where it was looked for", () => {
+  expect(replyReading({ epoch: 0, answer: "fille", expected: "roi", looked: "suit" })).toMatch(/au hasard/);
+  expect(replyReading({ epoch: 1, answer: "fille", expected: "roi", looked: "suit" })).toMatch(/il fallait « roi »/);
+  expect(replyReading({ epoch: 20, answer: "roi", expected: "roi", looked: "roi" })).toMatch(/regarde surtout « roi »/);
+});
+
+test("the next word is told as near certain or still open", () => {
+  expect(followReading({ word: "reine", p: 0.99 })).toMatch(/presque sûr/);
+  expect(followReading({ word: "roi", p: 0.31 })).toMatch(/encore ouverte.*31 %/);
+});
+
+test("a digit is told with how sure the network is, and checked when the truth is known", () => {
+  const read = { answer: 7, p: 0.98, second: 1, truth: null, learning: false };
+  expect(digitReading(read)).toBe("Le réseau lit un 7 et n’hésite presque pas.");
+  expect(digitReading({ ...read, p: 0.7 })).toBe("Le réseau penche pour un 7, sans écarter le 1.");
+  expect(digitReading({ ...read, p: 0.45 })).toBe("Le réseau hésite : le 7 et le 1 se disputent la réponse.");
+  expect(digitReading({ ...read, truth: 7 })).toBe("C’est bien un 7 : le réseau lui donne 98 %.");
+  expect(digitReading({ ...read, truth: 9 })).toBe("Le réseau lit un 7, mais c’est un 9 : il se trompe.");
+  expect(digitReading({ ...read, learning: true })).toMatch(/apprend encore/);
+});
+
+test("the lead of a digit on the next is told as a ratio of probabilities", () => {
+  expect(leadReading({ answer: 7, second: 1, lead: Math.log(4) })).toBe("Le 7 devance le 1 de 1,39 point de score : le softmax le rend 4 fois plus probable.");
+  expect(leadReading({ answer: 7, second: 1, lead: 12 })).toMatch(/12,00 points de score.*plus de 1 000 fois/);
+  expect(leadReading({ answer: 7, second: 1, lead: 0.05 })).toMatch(/presque à égalité/);
+});
+
+test("the learning is told from guessing to naming", () => {
+  expect(schoolReading({ seen: 0, accuracy: 0.1 })).toMatch(/au hasard/);
+  expect(schoolReading({ seen: 500, accuracy: 0.67 })).toMatch(/se trompe encore souvent/);
+  expect(schoolReading({ seen: 15000, accuracy: 0.95 })).toMatch(/la plupart des chiffres/);
 });

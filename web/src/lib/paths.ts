@@ -9,7 +9,7 @@ export const PAGE_PATHS = [
   "/ridge", "/lasso", "/elastic-net",
   "/arbre-de-decision", "/foret-aleatoire", "/boosting",
   "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax", "/classification-hierarchique", "/dbscan", "/t-sne", "/umap",
-  "/descente-de-gradient", "/perceptron", "/neurone", "/propagation-avant", "/convolution", "/reseaux-convolutifs", "/plongements-de-mots", "/reseau-de-neurones",
+  "/descente-de-gradient", "/perceptron", "/neurone", "/propagation-avant", "/convolution", "/reseaux-convolutifs", "/plongements-de-mots", "/attention", "/chiffre-dessine", "/reseau-de-neurones",
   "/acp", "/k-means", "/detection-de-regimes", "/autoencodeur",
   // Earlier pages, still reachable by their address.
   "/pipeline", "/regression", "/ridge-lasso", "/arbres", "/gradient-et-neurones", "/non-supervise",

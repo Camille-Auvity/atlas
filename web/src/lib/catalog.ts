@@ -1,7 +1,7 @@
 export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé" | "Texte";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "conv" | "cnn" | "words" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "boosting" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
@@ -79,6 +79,8 @@ export const FICHES: Fiche[] = [
     blurb: "Un petit filtre promené sur une image pour y repérer un motif." },
   { name: "Réseaux convolutifs", theme: "Réseaux", level: "Avancé", thumb: "cnn", status: "nouvelle", to: "/reseaux-convolutifs",
     blurb: "Des filtres appris et empilés pour reconnaître une forme où qu’elle soit." },
+  { name: "Reconnaître un chiffre", theme: "Réseaux", level: "Intermédiaire", thumb: "digit", status: "nouvelle", to: "/chiffre-dessine",
+    blurb: "Dessiner un chiffre et regarder un réseau le lire, couche après couche." },
   { name: "Analyse en composantes (PCA)", theme: "Non supervisé", level: "Intermédiaire", thumb: "pca", status: "nouvelle", to: "/acp",
     blurb: "Projeter sur les directions de plus grande variance." },
   { name: "t-SNE", theme: "Non supervisé", level: "Avancé", thumb: "tsne", status: "nouvelle", to: "/t-sne",
@@ -97,6 +99,8 @@ export const FICHES: Fiche[] = [
     blurb: "Résumer chaque observation en quelques nombres, puis la reconstruire." },
   { name: "Plongements de mots", theme: "Texte", level: "Intermédiaire", thumb: "words", status: "nouvelle", to: "/plongements-de-mots",
     blurb: "Changer les mots en nombres qui rapprochent ceux qu’on emploie pareil." },
+  { name: "Attention et transformers", theme: "Texte", level: "Avancé", thumb: "attention", status: "nouvelle", to: "/attention",
+    blurb: "Chaque mot regarde les autres et choisit ceux qui comptent." },
 ];
 
 /** Lowercase, accent-free form used by the gallery search. */

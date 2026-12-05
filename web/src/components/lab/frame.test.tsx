@@ -1,9 +1,19 @@
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import App from "../../App";
+import { course, parseDigits } from "../../lib/demos/digits";
+import { offerDigits } from "../../lib/digitsStore";
 import { chartWidth } from "./frame";
 import { cx, dataX, VIEW } from "./view";
+
+// The digits are handed over already learnt, from a handful of them: only the width of the charts matters here.
+const digits = parseDigits(gunzipSync(readFileSync("public/data/mnist.bin")));
+const taught = course({ train: digits.train.slice(0, 200), test: digits.test.slice(0, 100) });
+taught.finish();
+offerDigits(taught);
 
 /** A screen whose width can cross the phone breakpoint during a test. */
 function screenOf(narrow: boolean) {
@@ -32,7 +42,7 @@ describe("charts on a phone", () => {
   test.each([
     "/train-test", "/biais-variance", "/validation-croisee", "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax", "/classification-hierarchique", "/dbscan", "/t-sne", "/umap", "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc", "/autoencodeur",
     "/arbre-de-decision", "/foret-aleatoire", "/boosting", "/ridge", "/lasso", "/elastic-net",
-    "/descente-de-gradient", "/perceptron", "/neurone", "/propagation-avant", "/convolution", "/reseaux-convolutifs", "/plongements-de-mots", "/reseau-de-neurones", "/acp", "/k-means", "/detection-de-regimes",
+    "/descente-de-gradient", "/perceptron", "/neurone", "/propagation-avant", "/convolution", "/reseaux-convolutifs", "/plongements-de-mots", "/attention", "/chiffre-dessine", "/reseau-de-neurones", "/acp", "/k-means", "/detection-de-regimes",
   ])("%s is drawn on a narrow frame", async (route) => {
     screenOf(true);
     await open(route);

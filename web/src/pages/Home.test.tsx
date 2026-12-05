@@ -17,7 +17,7 @@ describe("the landing page", () => {
   test("it closes on the map of the fiches, with its sentence", () => {
     open();
     const section = screen.getByRole("heading", { name: "Ce que contient Atlas" }).closest("section")!;
-    expect(within(section).getByText(/33 méthodes en 8 territoires/)).toBeInTheDocument();
+    expect(within(section).getByText(/35 méthodes en 8 territoires/)).toBeInTheDocument();
     const map = within(section).getByRole("group", { name: /Carte des fiches/ });
     expect(within(map).getAllByRole("link")).toHaveLength(FICHES.length);
   });

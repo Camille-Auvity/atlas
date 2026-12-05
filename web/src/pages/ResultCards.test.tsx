@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentType } from "react";
@@ -22,7 +24,11 @@ import Neuron from "./Neuron";
 import Forward from "./Forward";
 import Convolution from "./Convolution";
 import ConvNet from "./ConvNet";
+import Attention from "./Attention";
+import Digits from "./Digits";
 import Embeddings from "./Embeddings";
+import { course, parseDigits } from "../lib/demos/digits";
+import { offerDigits } from "../lib/digitsStore";
 import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
@@ -35,6 +41,12 @@ import RandomForest from "./RandomForest";
 import RegimeLab from "./RegimeLab";
 import Ridge from "./Ridge";
 import TrainTest from "./TrainTest";
+
+// The digits are handed over already learnt, from a handful of them: these pages are not about how well.
+const digits = parseDigits(gunzipSync(readFileSync("public/data/mnist.bin")));
+const taught = course({ train: digits.train.slice(0, 200), test: digits.test.slice(0, 100) });
+taught.finish();
+offerDigits(taught);
 
 type Fiche = {
   name: string;
@@ -201,6 +213,16 @@ const FICHES: Fiche[] = [
     name: "word embeddings", Page: Embeddings, headline: /^Mot le plus proche$/,
     sliders: ["Combien de mots de chaque côté ?"],
     act: () => press("chat"), says: /« chat » et « chien »/,
+  },
+  {
+    name: "attention", Page: Attention, headline: /^Sens retenu$/,
+    sliders: ["Avec quelle insistance chercher des indices ?"],
+    act: () => press("ajoute l’avocat à la salade"), says: /« salade » pèse le plus/,
+  },
+  {
+    name: "handwritten digits", Page: Digits, headline: /^Chiffre reconnu$/,
+    sliders: [],
+    act: () => press("Une image jamais vue"), says: /C’est bien un|il se trompe/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

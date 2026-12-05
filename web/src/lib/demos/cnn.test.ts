@@ -1,11 +1,12 @@
 import { describe, expect, test } from "vitest";
 import {
-  accuracy, fieldOfView, gradient, highOrLow, init, look, nearOrFar, parameterCount, place, pooled, SHAPES3, shapes, train, type Shape,
+  accuracy, fieldOfView, gradient, highOrLow, init, look, nearOrFar, parameterCount, place, pooled, SHAPES3, shapes, train, trainer, type Shape,
 } from "./cnn";
 
 const SMALL: Shape = { side: 10, blocks: [{ filters: 4, size: 3, pool: false }], gather: "whole", classes: 3 };
 const DENSE: Shape = { side: 10, blocks: [{ filters: 16, size: 10, pool: false }], gather: "whole", classes: 3 };
 const STACKED: Shape = { side: 12, blocks: [{ filters: 3, size: 3, pool: true }, { filters: 2, size: 3, pool: false }], gather: "halves", classes: 2 };
+const CELLS: Shape = { side: 12, blocks: [{ filters: 3, size: 3, pool: true }, { filters: 2, size: 3, pool: false }], gather: "cells", classes: 3 };
 
 describe("the shapes to recognise", () => {
   test("a shape of three by three is put where asked on a dark image", () => {
@@ -78,6 +79,42 @@ describe("the network", () => {
       };
       expect(grad[i]).toBeCloseTo((moved(h) - moved(-h)) / (2 * h), 4);
     }
+  });
+
+  test("reading every cell of the last maps keeps where things are", () => {
+    // 3 filters of 3 x 3, then 2 of 3 x 3 on those 3 maps, then 2 maps of 3 x 3 cells linked to 3 classes.
+    expect(parameterCount(CELLS)).toBe(3 * 9 + 3 + 2 * 3 * 9 + 2 + 3 * 18 + 3);
+    const seen = look(init(CELLS, 1), shapes(4, 1, { side: 12 })[0].image);
+    expect(seen.features).toHaveLength(18);
+    expect(seen.features).toEqual(seen.maps[1].flatMap((map) => map.flat()));
+    expect(seen.peaks[4]).toEqual([1, 1]);
+  });
+
+  test("backpropagation through every cell gives the same slopes as moving the weights", () => {
+    const net = init(CELLS, 3);
+    const example = { image: shapes(4, 1, { side: 12 })[0].image, label: 2 };
+    const { grad } = gradient(net, example);
+    const h = 1e-6;
+    for (let i = 0; i < net.params.length; i += 2) {
+      const moved = (by: number) => {
+        const params = net.params.slice();
+        params[i] += by;
+        return gradient({ ...net, params }, example).loss;
+      };
+      expect(grad[i]).toBeCloseTo((moved(h) - moved(-h)) / (2 * h), 4);
+    }
+  });
+
+  test("learning a batch at a time arrives where learning in one go does", () => {
+    const data = shapes(1, 45);
+    const options = { epochs: 3, seed: 5, batch: 10 };
+    const slow = trainer(init(SMALL, 1), data, options);
+    expect(slow.total).toBe(135);
+    expect(slow.step()).toBe(true);
+    expect(slow.seen).toBe(10);
+    while (slow.step());
+    expect(slow.seen).toBe(135);
+    expect(slow.net.params).toEqual(train(init(SMALL, 1), data, options)[3].params);
   });
 
   test("training learns to name the three shapes wherever they are", () => {

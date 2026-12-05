@@ -9,7 +9,7 @@
 - [x] Menu de thèmes caché, comme dans Argus (taper « atlas », ou trois clics sur le logo). Cinq thèmes de couleur, chacun en sombre et en clair.
 - [x] S'éloigner du site d'inspiration et affirmer notre identité, à commencer par les cartes qui présentent les fiches. Fait pour `/fiches` : une carte (territoires en courbes de niveau, parcours pointillé, anneaux = niveau). Reste le reste du site (accueil, fiches).
 - [x] Réorganiser l'intérieur des fiches : le cours à part, la manipulation en sous-parties, « Casse le modèle » à son propre moment. Fait pour les 17 fiches (trois moments : Manipuler, Casser, Cours).
-- [ ] **Réseaux de neurones : un exemple parlant, reconnaître un chiffre dessiné.** Le lecteur dessine un chiffre de 0 à 9 ; on voit le réseau le traiter couche après couche, quel chiffre il reconnaît et avec quelle probabilité pour chacun. Le réseau doit être réellement entraîné et calculé dans le navigateur ; les données d’entraînement sont à choisir.
+- [x] **Réseaux de neurones : un exemple parlant, reconnaître un chiffre dessiné.** Le lecteur dessine un chiffre de 0 à 9 ; on voit le réseau le traiter couche après couche, quel chiffre il reconnaît et avec quelle probabilité pour chacun. Fait : fiche « Reconnaître un chiffre », 3 moments, 3 défis (le chiffre dans un coin, noir sur blanc, cent images seulement). Réseau à convolutions de 3 898 nombres, entraîné dans le navigateur sur 5 000 images de MNIST, 95 % sur 1 000 images jamais vues.
 - [ ] **Revoir la forme, la présentation et l’architecture du site pour un nombre de fiches qui grandit** (accueil, carte, menu, rangement par thèmes) : d’autres fiches s’ajouteront au fil des apprentissages, le site doit rester clair et facile à étendre.
 
 ## Pistes repérées en cours de route (à valider)
@@ -48,9 +48,9 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
   - [x] Propagation avant : fiche faite, 3 moments, 3 défis (des couches pour rien, l’échelle oubliée, la sortie écrasée). Au programme du cours (séance 5), les défis vont plus loin.
   - [x] Convolution : fiche faite, 3 moments, 3 défis (la clarté trompeuse, passer à côté, la forme tournée). Le cours ne fait que la citer (séance 5), la fiche le dit.
   - [x] Réseaux convolutifs : fiche faite, 3 moments, 3 défis (appris à une seule place, la place effacée, le champ trop étroit). Le cours ne fait que les citer (séance 5), la fiche le dit.
-- [ ] Texte :
+- [x] Texte :
   - [x] Plongements de mots : fiche faite, 3 moments, 3 défis (la fenêtre qui déborde, la longueur trompe, trop à l’étroit). Le cours les annonce pour la séance 7 : écrite avant ses diapositives, à relire avec elles. Nouveau territoire « Texte » sur la carte.
-  - [ ] Attention et transformers
+  - [x] Attention et transformers : fiche faite, 3 moments, 3 défis (l’ordre perdu, lire l’avenir, un seul mot rafle tout). Le cours les annonce pour la séance 7 : écrite avant ses diapositives, à relire avec elles.
 - [ ] Bases : qu'est-ce qu'un modèle, encodage des variables catégorielles
 
 ### Abordés en partie, à développer

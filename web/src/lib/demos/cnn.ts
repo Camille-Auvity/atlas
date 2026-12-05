@@ -1,14 +1,14 @@
 import { createRng, gaussian } from "../rng";
 
 // A small convolutional network, trained by backpropagation with Adam: layers of filters followed by
-// a ReLU and possibly a max pooling of 2 × 2, then one maximum per map (or per half of a map), and a
-// linear layer with a softmax. A filter as large as the image is a layer linked to every pixel, so the
+// a ReLU and possibly a max pooling of 2 × 2, then one maximum per map (or per half of a map, or every
+// cell as it is), and a linear layer with a softmax. A filter as large as the image is a layer linked to every pixel, so the
 // same code also trains the dense network it is compared with.
 
 export type Image = number[][];
 export type Example = { image: Image; label: number };
 export type Block = { filters: number; size: number; pool: boolean };
-export type Shape = { side: number; blocks: Block[]; gather: "whole" | "halves"; classes: number };
+export type Shape = { side: number; blocks: Block[]; gather: "whole" | "halves" | "cells"; classes: number };
 export type Cnn = Shape & { params: Float64Array };
 
 /** Where the weights of each layer start in the one list of parameters, and the sides of its maps. */
@@ -21,7 +21,8 @@ function layout({ side, blocks, gather, classes }: Shape) {
     [inputs, wide] = [filters, layer.out];
     return layer;
   });
-  const regions = gather === "halves" ? 2 : 1;
+  // The parts of a last map that each give one feature: the whole of it, its two halves, or its cells.
+  const regions = gather === "cells" ? wide * wide : gather === "halves" ? 2 : 1;
   const features = inputs * regions;
   const v = at;
   const c = v + classes * features;
@@ -97,8 +98,9 @@ function run(cnn: Cnn, image: Image): Trace {
   }
   trace.last = maps;
   const wide = plan.layers[plan.layers.length - 1].out;
+  const cells = cnn.gather === "cells";
   for (const map of maps) for (let r = 0; r < plan.regions; r++) {
-    const [low, high] = [Math.floor((r * wide) / plan.regions) * wide, Math.floor(((r + 1) * wide) / plan.regions) * wide];
+    const [low, high] = cells ? [r, r + 1] : [Math.floor((r * wide) / plan.regions) * wide, Math.floor(((r + 1) * wide) / plan.regions) * wide];
     let best = low;
     for (let i = low + 1; i < high; i++) if (map[i] > map[best]) best = i;
     trace.features.push(map[best]);
@@ -132,6 +134,15 @@ export function look(cnn: Cnn, image: Image): Seen {
     features: trace.features,
     peaks: trace.from.map((at) => [Math.floor(at / wide), at % wide]),
     probabilities: trace.probabilities,
+  };
+}
+
+/** The last layer: for each class, one weight per feature, and a bias. */
+export function linksOf(cnn: Cnn): { weights: Float64Array[]; biases: number[] } {
+  const { v, c, features } = layout(cnn);
+  return {
+    weights: Array.from({ length: cnn.classes }, (_, k) => cnn.params.slice(v + k * features, v + (k + 1) * features) as Float64Array),
+    biases: Array.from({ length: cnn.classes }, (_, k) => cnn.params[c + k]),
   };
 }
 
@@ -186,21 +197,38 @@ export function gradient(cnn: Cnn, { image, label }: Example, grad: Float64Array
   return { loss: -Math.log(Math.max(1e-12, trace.probabilities[label])), grad };
 }
 
-/** The network after each pass over the examples, the one it started as first. */
-export function train(start: Cnn, data: Example[], { epochs, seed, rate = 0.02, batch = 10 }: { epochs: number; seed: number; rate?: number; batch?: number }): Cnn[] {
+export type Trainer = {
+  /** The network as it stands; it changes with every step. */
+  net: Cnn;
+  /** Examples shown so far, and how many there will be. */
+  seen: number;
+  total: number;
+  /** Learns from one more batch; false once every pass is done. */
+  step: () => boolean;
+};
+
+type Learning = { epochs: number; seed: number; rate?: number; batch?: number };
+
+/** Backpropagation with Adam, one batch at a time, so that a page can stay alive between two. */
+export function trainer(start: Cnn, data: Example[], { epochs, seed, rate = 0.02, batch = 10 }: Learning): Trainer {
   const rng = createRng(seed);
   const net: Cnn = { ...start, params: start.params.slice() };
   const size = net.params.length;
   const [first, second] = [new Float64Array(size), new Float64Array(size)];
   const order = data.map((_, i) => i);
-  const steps = [start];
-  let t = 0;
-  for (let epoch = 0; epoch < epochs; epoch++) {
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-    for (let from = 0; from < order.length; from += batch) {
+  let [t, from] = [0, 0];
+  const self: Trainer = {
+    net,
+    seen: 0,
+    total: epochs * data.length,
+    step() {
+      if (self.seen >= self.total) return false;
+      if (from === 0) {
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+      }
       const chosen = order.slice(from, from + batch);
       const grad = new Float64Array(size);
       for (const i of chosen) gradient(net, data[i], grad);
@@ -211,8 +239,20 @@ export function train(start: Cnn, data: Example[], { epochs, seed, rate = 0.02, 
         second[k] = 0.999 * second[k] + 0.001 * g * g;
         net.params[k] -= (rate * (first[k] / (1 - 0.9 ** t))) / (Math.sqrt(second[k] / (1 - 0.999 ** t)) + 1e-8);
       }
-    }
-    steps.push({ ...net, params: net.params.slice() });
+      self.seen += chosen.length;
+      from = (from + chosen.length) % data.length;
+      return true;
+    },
+  };
+  return self;
+}
+
+/** The network after each pass over the examples, the one it started as first. */
+export function train(start: Cnn, data: Example[], options: Learning): Cnn[] {
+  const learning = trainer(start, data, options);
+  const steps = [start];
+  while (learning.step()) {
+    if (learning.seen % data.length === 0) steps.push({ ...learning.net, params: learning.net.params.slice() });
   }
   return steps;
 }

@@ -439,9 +439,11 @@ a.stop:hover { border-color: var(--c); }
 .word-answers li { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; padding: 0.3rem 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
 .word-answers li > :last-child { margin-left: auto; }
 .word-answers li.right > :last-child { color: var(--mint); }
-.word-answers li.wrong > strong, .word-answers li.wrong > :last-child { color: var(--coral); }
+.word-answers li.wrong strong, .word-answers li.wrong > :last-child { color: var(--coral); }
 .family-key { list-style: none; display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.5rem 0; padding: 0; font-size: 0.83rem; color: var(--muted); }
 .family-key span { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.35rem; }
+.word-answers.long { grid-template-columns: repeat(auto-fill, minmax(min(23rem, 100%), 1fr)); }
+.word-answers.long li { flex-wrap: nowrap; justify-content: space-between; }
 
 .tree-scroll { overflow-x: auto; }
 .tree-scroll svg { min-width: 600px; }
@@ -670,3 +672,17 @@ input[type="range"]:disabled { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* The handwritten digits: the square to draw on, white ink on dark like the images of MNIST in both themes. */
+.drawpad { display: block; width: 100%; max-width: 18rem; aspect-ratio: 1; margin: 0 auto; background: #0d1a1d; border: 1px solid var(--line); border-radius: 12px; touch-action: none; user-select: none; cursor: crosshair; }
+.drawpad path { fill: none; stroke: #f4ecdd; stroke-linecap: round; stroke-linejoin: round; }
+.drawpad text { fill: #a3c0bd; }
+.pad-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.6rem; }
+.received { max-width: 18rem; margin: 0 auto; }
+.school { margin-top: 0.8rem; }
+.school progress { width: 100%; height: 0.5rem; accent-color: var(--mint); }
+.playbar + figure { margin-top: 0.8rem; }
+.maps.six { grid-template-columns: repeat(3, 1fr); }
+.maps.twelve { grid-template-columns: repeat(4, 1fr); }
+.maps.filters { max-width: 22rem; margin-inline: auto; }
+@media (max-width: 600px) { .maps.twelve { grid-template-columns: repeat(3, 1fr); } }

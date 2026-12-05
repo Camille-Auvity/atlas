@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentType } from "react";
@@ -30,12 +32,22 @@ import Neuron from "./Neuron";
 import Forward from "./Forward";
 import Convolution from "./Convolution";
 import ConvNet from "./ConvNet";
+import Attention from "./Attention";
+import Digits from "./Digits";
 import Embeddings from "./Embeddings";
+import { course, parseDigits } from "../lib/demos/digits";
+import { offerDigits } from "../lib/digitsStore";
 import PcaLab from "./PcaLab";
 import RandomForest from "./RandomForest";
 import RegimeLab from "./RegimeLab";
 import Ridge from "./Ridge";
 import TrainTest from "./TrainTest";
+
+// The digits are handed over already learnt, from a handful of them: these pages are not about how well.
+const digits = parseDigits(gunzipSync(readFileSync("public/data/mnist.bin")));
+const taught = course({ train: digits.train.slice(0, 200), test: digits.test.slice(0, 100) });
+taught.finish();
+offerDigits(taught);
 
 const FICHES: [name: string, Page: ComponentType][] = [
   ["train / test", TrainTest],
@@ -65,6 +77,8 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["convolution", Convolution],
   ["convolutional network", ConvNet],
   ["word embeddings", Embeddings],
+  ["attention", Attention],
+  ["handwritten digits", Digits],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],
   ["regime detection", RegimeLab],

@@ -594,3 +594,59 @@ export function analogyReading({ a, b, c, found, answer }: { a: string; b: strin
     ? `Le pas qui va de « ${b} » à « ${a} » mène aussi de « ${c} » à « ${found} ».`
     : `Le calcul tombe sur « ${found} » au lieu de « ${answer} » : les coordonnées ne séparent pas assez ce qui distingue les mots.`;
 }
+
+/** What a question set by hand has made of « avocat ». */
+export function senseReading({ sense, top }: { sense: string; top: string | null }): string {
+  if (top === null) return "La question n’insiste pas : tous les mots sont regardés à parts égales, indices ou non.";
+  return sense === "indécis"
+    ? "Les indices tirent des deux côtés à parts presque égales : le sens reste indécis."
+    : `« ${top} » pèse le plus et tire « avocat » vers le sens « ${sense} ».`;
+}
+
+/** An answer learnt, told with the word the question went to. */
+export function replyReading({ epoch, answer, expected, looked }: { epoch: number; answer: string; expected: string; looked: string }): string {
+  if (epoch === 0) return "Les nombres sont tirés au hasard : la question ne sait pas encore où regarder.";
+  return answer === expected
+    ? `La question a trouvé son mot : elle regarde surtout « ${looked} » et en tire la réponse.`
+    : `Pas encore : la question regarde surtout « ${looked} » et répond « ${answer} », il fallait « ${expected} ».`;
+}
+
+/** How open the sentence still is after the words read. */
+export function followReading({ word, p }: { word: string; p: number }): string {
+  return p >= 0.9
+    ? `La suite est presque sûre : le modèle attend « ${word} ».`
+    : `La suite est encore ouverte : même le mot le plus attendu, « ${word} », ne reçoit que ${Math.round(p * 100)} %.`;
+}
+
+/** A probability as it is read: never rounded to a certainty it does not have. */
+export function chance(p: number): string {
+  if (p > 0.995) return "plus de 99 %";
+  if (p < 0.005) return "moins de 1 %";
+  return `${Math.round(p * 100)} %`;
+}
+
+/** What the network makes of a digit; `truth` when the image comes with its answer. */
+export function digitReading({ answer, p, second, truth, learning }: { answer: number; p: number; second: number; truth: number | null; learning: boolean }): string {
+  if (learning) return "Le réseau apprend encore : sa réponse peut changer d’un instant à l’autre.";
+  if (truth !== null) {
+    return answer === truth ? `C’est bien un ${truth} : le réseau lui donne ${chance(p)}.` : `Le réseau lit un ${answer}, mais c’est un ${truth} : il se trompe.`;
+  }
+  if (p >= 0.9) return `Le réseau lit un ${answer} et n’hésite presque pas.`;
+  if (p >= 0.6) return `Le réseau penche pour un ${answer}, sans écarter le ${second}.`;
+  return `Le réseau hésite : le ${answer} et le ${second} se disputent la réponse.`;
+}
+
+/** What a lead in scores means once the softmax has turned scores into probabilities. */
+export function leadReading({ answer, second, lead }: { answer: number; second: number; lead: number }): string {
+  if (lead < 0.1) return `Le ${answer} et le ${second} sont presque à égalité : leurs scores se touchent.`;
+  const ratio = Math.exp(lead);
+  const times = ratio > 1000 ? "plus de 1 000" : ratio < 10 ? String(Math.round(ratio * 10) / 10).replace(".", ",") : String(Math.round(ratio));
+  return `Le ${answer} devance le ${second} de ${lead.toFixed(2).replace(".", ",")} point${lead >= 2 ? "s" : ""} de score : le softmax le rend ${times} fois plus probable.`;
+}
+
+/** How far the learning of the digits had gone at a moment. */
+export function schoolReading({ seen, accuracy }: { seen: number; accuracy: number }): string {
+  if (seen === 0) return "Les poids sont tirés au hasard : le réseau répond au hasard, à peu près une fois juste sur dix.";
+  if (accuracy < 0.9) return "Le réseau commence à distinguer les chiffres, mais il se trompe encore souvent.";
+  return "Le réseau nomme désormais la plupart des chiffres qu’il n’a jamais vus ; chaque nouvelle image lui apprend un peu moins.";
+}

@@ -1,0 +1,11 @@
+mnist.bin contains 6 000 images of handwritten digits taken from the MNIST
+dataset: 5 000 from its training set and 1 000 from its test set. The pixels
+are unchanged; only the selection, the order and the file layout differ
+(see scripts/export_mnist.py).
+
+Yann LeCun and Corinna Cortes hold the copyright of the MNIST dataset, a
+derivative work from the original NIST datasets. It is made available under
+the terms of the Creative Commons Attribution-Share Alike 3.0 license:
+https://creativecommons.org/licenses/by-sa/3.0/
+
+This selection is shared under the same license.
