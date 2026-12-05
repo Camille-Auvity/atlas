@@ -3,7 +3,7 @@ import {
   alertReading, adaReading, angleReading, boostReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading } from "./readings";
 import { computeReading, slopeReading, trainingReading } from "./readings";
-import { hiddenReading, passReading, appliedReading, piecesReading, sizeReading, slideReading } from "./readings";
+import { hiddenReading, passReading, appliedReading, chainReading, filtersReading, piecesReading, viewReading, sizeReading, slideReading } from "./readings";
 import { linkReading, mergeReading, stockReading } from "./readings";
 import { kindReading, radiusReading, spreadReading } from "./readings";
 import { bellReading, mapReading, unfoldReading } from "./readings";
@@ -528,4 +528,21 @@ test("the size of the map is explained by the margin, the stride and what is nev
   expect(sizeReading({ side: 14, stride: 2, unread: 0 })).toMatch(/avance de 2 cases/);
   expect(sizeReading({ side: 7, stride: 4, unread: 1 })).toMatch(/dernière colonne n’est jamais lue/);
   expect(sizeReading({ side: 7, stride: 4, unread: 3 })).toMatch(/3 dernières colonnes ne sont jamais lues/);
+});
+
+test("the chain says whether the bar drawn is the one read", () => {
+  expect(chainReading({ drawn: "barre debout", read: "barre debout" })).toMatch(/bonne forme/);
+  expect(chainReading({ drawn: "barre debout", read: "barre penchée" })).toMatch(/se trompe/);
+});
+
+test("the filters are told by how far their training has gone", () => {
+  expect(filtersReading({ epoch: 0, accuracy: 0.33 })).toMatch(/au hasard/);
+  expect(filtersReading({ epoch: 1, accuracy: 0.82 })).toMatch(/encore/);
+  expect(filtersReading({ epoch: 30, accuracy: 1 })).toMatch(/réglés/);
+});
+
+test("what a cell sees is compared with the whole image", () => {
+  expect(viewReading({ view: 3, side: 28 })).toMatch(/petit coin/);
+  expect(viewReading({ view: 10, side: 28 })).toMatch(/morceau/);
+  expect(viewReading({ view: 46, side: 28 })).toMatch(/toute l’image/);
 });

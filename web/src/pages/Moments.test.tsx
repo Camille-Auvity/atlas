@@ -29,6 +29,7 @@ import Perceptron from "./Perceptron";
 import Neuron from "./Neuron";
 import Forward from "./Forward";
 import Convolution from "./Convolution";
+import ConvNet from "./ConvNet";
 import PcaLab from "./PcaLab";
 import RandomForest from "./RandomForest";
 import RegimeLab from "./RegimeLab";
@@ -61,6 +62,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["single neuron", Neuron],
   ["forward pass", Forward],
   ["convolution", Convolution],
+  ["convolutional network", ConvNet],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],
   ["regime detection", RegimeLab],

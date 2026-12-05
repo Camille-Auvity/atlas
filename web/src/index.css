@@ -417,6 +417,21 @@ a.stop:hover { border-color: var(--c); }
 .kernels { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.8rem; }
 .kernels .viz { width: 4.2rem; }
 @media (max-width: 600px) { .duo { grid-template-columns: 1fr; } }
+/* The filters of a layer side by side, each above the map it makes. */
+.maps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin: 0.8rem 0; }
+.maps figure, .shots figure { margin: 0; min-width: 0; }
+.stage > div > figure, .stage > figure { margin: 0; }
+.maps figcaption, .shots figcaption, .stage figure figcaption { font-size: 0.83rem; color: var(--muted); margin-bottom: 0.4rem; }
+.maps .small-filter { max-width: 5rem; margin: 0 auto 0.5rem; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 0 auto 0.8rem; max-width: 30rem; }
+.shots figcaption { margin: 0.2rem 0 0; text-align: center; }
+.shots figcaption.right { color: var(--mint); }
+.shots figcaption.wrong { color: var(--coral); }
+.layer-list { margin: 0; padding-left: 1.2rem; font-size: 0.85rem; line-height: 1.8; }
+.fed { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.fed figure { width: 13rem; max-width: 100%; margin: 0; }
+.fed p { flex: 1; min-width: 12rem; }
+@media (max-width: 600px) { .maps { grid-template-columns: repeat(2, 1fr); } }
 
 .tree-scroll { overflow-x: auto; }
 .tree-scroll svg { min-width: 600px; }

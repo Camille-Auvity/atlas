@@ -549,3 +549,26 @@ export function sizeReading({ side, stride, unread }: { side: number; stride: nu
   if (side < 28) return `Sans assez de marge, la carte perd ${28 - side} cases de côté.`;
   return "La marge dépasse ce qu’il faut : la carte est plus grande que l’image, avec des bords faits surtout de zéros.";
 }
+
+/** Whether the bar drawn is the one the trained network names. */
+export function chainReading({ drawn, read }: { drawn: string; read: string }): string {
+  return drawn === read
+    ? "Le réseau nomme la bonne forme : chaque filtre répond le plus là où la barre lui convient, et seul ce maximum est gardé."
+    : `Le réseau se trompe : il répond « ${read} ».`;
+}
+
+/** How far the training of the filters has gone. */
+export function filtersReading({ epoch, accuracy }: { epoch: number; accuracy: number }): string {
+  if (epoch === 0) return "Les filtres sont tirés au hasard : le réseau n’a encore rien appris.";
+  return accuracy < 0.97
+    ? "Les filtres changent encore : à chaque exemple, leurs poids sont corrigés pour réduire l’erreur."
+    : "Les filtres sont réglés : chacun répond à sa façon aux trois formes, et leurs maxima suffisent à les distinguer.";
+}
+
+/** What the square seen by one cell is, next to the image. */
+export function viewReading({ view, side }: { view: number; side: number }): string {
+  if (view >= side) return "Une case de la dernière carte voit toute l’image : elle peut réunir des indices très éloignés.";
+  return view <= 5
+    ? "Une case ne voit qu’un petit coin de l’image : de quoi repérer un trait, pas un chiffre entier."
+    : "Une case voit un morceau de l’image : assez pour assembler des traits en une partie de chiffre.";
+}

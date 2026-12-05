@@ -14,16 +14,19 @@ const written = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(2).r
 export type Mark = { row: number; column: number; size: number; colour: string };
 
 /** A grid of numbers seen as cells: an image (0 dark, 1 bright), or signed answers in blue and coral. */
-export function PixelGrid({ values, signed = false, numbers = false, known, marks = [], width = HALF, cell: largest = 60, label }: {
+export function PixelGrid({ values, signed = false, numbers = false, known, marks = [], width = HALF, cell: largest = 60, scale, label }: {
   values: Grid; signed?: boolean; numbers?: boolean;
   /** How many cells are computed, in reading order; the others are left blank. */
   known?: number;
-  marks?: Mark[]; width?: number; cell?: number; label: string;
+  marks?: Mark[]; width?: number; cell?: number;
+  /** The value drawn with the densest tint, when several grids share it; the largest of this one otherwise. */
+  scale?: number;
+  label: string;
 }): JSX.Element {
   const [rows, columns] = [values.length, values[0].length];
   const cell = Math.min((width - 2 * PAD) / columns, largest);
   const left = (width - cell * columns) / 2;
-  const most = Math.max(1e-9, ...values.flat().map(Math.abs));
+  const most = scale ?? Math.max(1e-9, ...values.flat().map(Math.abs));
   const size = Math.min(15, cell * 0.38);
   return (
     <svg className="viz" viewBox={`0 0 ${width} ${cell * rows + 2 * PAD}`} role="img" aria-label={label}>
