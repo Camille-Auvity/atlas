@@ -4,6 +4,7 @@ import {
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading } from "./readings";
 import { linkReading, mergeReading, stockReading } from "./readings";
 import { kindReading, radiusReading, spreadReading } from "./readings";
+import { bellReading, mapReading, unfoldReading } from "./readings";
 import { retouchReading } from "./readings";
 import { chooseReading, dimensionReading, neighbourReading } from "./readings";
 import { bellsReading, repeatReading, wordsReading } from "./readings";
@@ -396,5 +397,26 @@ describe("DBSCAN readings", () => {
     expect(radiusReading({ found: 0.3, groups: 11, truth: 2, uneven: false })).toMatch(/trop court/);
     expect(radiusReading({ found: 0.5, groups: 1, truth: 2, uneven: false })).toMatch(/trop long/);
     expect(radiusReading({ found: 0.6, groups: 2, truth: 3, uneven: true })).toMatch(/Aucun rayon/);
+  });
+});
+
+describe("t-SNE readings", () => {
+  test("says what the width of a point's bell tells about its surroundings", () => {
+    expect(bellReading({ sigma: 0.02, typical: 0.05, perplexity: 8 })).toMatch(/Zone serrée/);
+    expect(bellReading({ sigma: 0.2, typical: 0.05, perplexity: 8 })).toMatch(/Zone vide/);
+    expect(bellReading({ sigma: 0.05, typical: 0.05, perplexity: 8 })).toMatch(/ordinaire/);
+    expect(bellReading({ sigma: 0.05, typical: 0.05, perplexity: 8 })).toMatch(/8 voisins/);
+  });
+  test("says where the unfolding of a map stands", () => {
+    expect(unfoldReading({ step: 0, last: 500, early: 100 })).toMatch(/au hasard/);
+    expect(unfoldReading({ step: 60, last: 500, early: 100 })).toMatch(/Exagération/);
+    expect(unfoldReading({ step: 200, last: 500, early: 100 })).toMatch(/se détend/);
+    expect(unfoldReading({ step: 500, last: 500, early: 100 })).toMatch(/fini de bouger/);
+  });
+  test("says what the two maps of a shape are worth", () => {
+    expect(mapReading({ shape: "ten", order: 0.7 })).toMatch(/Dix groupes/);
+    expect(mapReading({ shape: "ball", order: null })).toMatch(/boule/);
+    expect(mapReading({ shape: "chain", order: 0.99 })).toMatch(/le donnait déjà/);
+    expect(mapReading({ shape: "chain", order: 0.4 })).toMatch(/perdu/);
   });
 });

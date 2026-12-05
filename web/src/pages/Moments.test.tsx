@@ -13,6 +13,7 @@ import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import NaiveBayes from "./NaiveBayes";
 import Dbscan from "./Dbscan";
+import Tsne from "./Tsne";
 import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
@@ -48,6 +49,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["softmax", Multiclass],
   ["hierarchical clustering", Hierarchy],
   ["DBSCAN", Dbscan],
+  ["t-SNE", Tsne],
   ["neural network", NeuralNet],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],

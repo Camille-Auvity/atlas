@@ -270,6 +270,8 @@ sub, sup { font-size: 0.7em; line-height: 0; }
 .tri { width: 11px; height: 10px; background: var(--amber); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 
 .viz { display: block; width: 100%; height: auto; background: var(--bg); border-radius: 18px; }
+.twins { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+@media (max-width: 600px) { .twins { grid-template-columns: 1fr; } }
 .viz.clickable { cursor: crosshair; touch-action: manipulation; }
 .viz.draggable { touch-action: none; user-select: none; }
 .viz text { font-family: var(--data); }
@@ -497,6 +499,7 @@ a.stop:hover { border-color: var(--c); }
 .term small { font-size: 0.75rem; color: var(--muted); margin-top: 0.35rem; }
 .term b { font: 600 0.95rem var(--data); color: var(--c); }
 .hand { padding: 1.2rem 1.4rem; overflow-x: auto; }
+.hand + p { margin-top: 1rem; }
 .hand table { border-collapse: collapse; width: 100%; min-width: 480px; font-variant-numeric: tabular-nums; }
 /* Three short columns fit a phone: no floor, so no sideways scroll. */
 .hand table.fit { min-width: 0; }

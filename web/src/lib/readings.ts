@@ -393,3 +393,27 @@ export function radiusReading({ found, groups, truth, uneven }: { found: number;
     ? "Rayon trop long : les groupes se soudent."
     : "Rayon trop court : les groupes se brisent ou passent pour du bruit.";
 }
+
+/** What the width of a point's bell says of its surroundings, beside the typical width. */
+export function bellReading({ sigma, typical, perplexity }: { sigma: number; typical: number; perplexity: number }): string {
+  const place = sigma < 0.8 * typical
+    ? "Zone serrée : une cloche étroite suffit"
+    : sigma > 1.25 * typical ? "Zone vide : sa cloche doit s’élargir" : "Zone ordinaire : une cloche de largeur courante suffit";
+  return `${place} pour lui trouver environ ${perplexity} voisins qui comptent.`;
+}
+
+/** Where the unfolding of a map stands; `early` is the last iteration of the exaggeration. */
+export function unfoldReading({ step, last, early }: { step: number; last: number; early: number }): string {
+  if (step === 0) return "Au départ, la carte n’est qu’un tas de points placés au hasard.";
+  if (step <= early) return "Exagération : les attirances sont gonflées, les voisins se rassemblent en paquets serrés.";
+  return step < last ? "L’exagération est levée : la carte se détend et chaque groupe s’étale." : "La carte a fini de bouger.";
+}
+
+/** What the maps of a shape show; `order` is how well t-SNE kept the distances between the groups. */
+export function mapReading({ shape, order }: { shape: "ten" | "ball" | "chain"; order: number | null }): string {
+  if (shape === "ten") return "Dix groupes ne tiennent pas sur deux axes : la PCA en superpose, t-SNE les écarte.";
+  if (shape === "ball") return "La PCA écrase la boule sur la sphère ; t-SNE, qui ne regarde que les voisins, la sort de là.";
+  return order !== null && order >= 0.95
+    ? "t-SNE a gardé l’ordre de la chaîne, mais la PCA le donnait déjà."
+    : "Ces groupes sont alignés : la PCA le montre, t-SNE a perdu leur ordre.";
+}

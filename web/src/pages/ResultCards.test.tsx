@@ -15,6 +15,7 @@ import LogisticRegression from "./LogisticRegression";
 import NaiveBayes from "./NaiveBayes";
 import NearestNeighbours from "./NearestNeighbours";
 import Dbscan from "./Dbscan";
+import Tsne from "./Tsne";
 import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
@@ -151,6 +152,11 @@ const FICHES: Fiche[] = [
     name: "DBSCAN", Page: Dbscan, headline: /^Voisins dans son cercle$/,
     sliders: ["Quel point regarder ?", "Quel rayon autour de chaque point (ε) ?"],
     act: () => set("Quel rayon autour de chaque point (ε) ?", 0.02), says: /c’est du bruit/,
+  },
+  {
+    name: "t-SNE", Page: Tsne, headline: /^Largeur de sa cloche/,
+    sliders: ["Quel point regarder ?", "Combien de voisins un point doit-il écouter (perplexité) ?"],
+    act: () => set("Quel point regarder ?", 55), says: /Zone vide/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,
