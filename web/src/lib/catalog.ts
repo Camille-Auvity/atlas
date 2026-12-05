@@ -1,7 +1,7 @@
 export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "boosting" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
@@ -68,6 +68,8 @@ export const FICHES: Fiche[] = [
     blurb: "Descendre la surface de perte pas à pas." },
   { name: "Perceptron", theme: "Réseaux", level: "Débutant", thumb: "perceptron", status: "nouvelle", to: "/perceptron",
     blurb: "Une droite corrigée à chaque erreur, l’ancêtre des neurones." },
+  { name: "Un neurone seul", theme: "Réseaux", level: "Débutant", thumb: "neuron", status: "nouvelle", to: "/neurone",
+    blurb: "Une somme, un biais, une fonction : la brique des réseaux." },
   { name: "Réseau de neurones", theme: "Réseaux", level: "Avancé", thumb: "net", status: "nouvelle", to: "/reseau-de-neurones",
     blurb: "Empiler des neurones pour tracer des frontières courbes." },
   { name: "Analyse en composantes (PCA)", theme: "Non supervisé", level: "Intermédiaire", thumb: "pca", status: "nouvelle", to: "/acp",

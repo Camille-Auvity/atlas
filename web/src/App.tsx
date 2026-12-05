@@ -36,6 +36,7 @@ const PAGES: Record<PagePath, ComponentType> = {
   "/arbres": lazy(() => import("./pages/Trees")),
   "/descente-de-gradient": lazy(() => import("./pages/DescentLab")),
   "/perceptron": lazy(() => import("./pages/Perceptron")),
+  "/neurone": lazy(() => import("./pages/Neuron")),
   "/reseau-de-neurones": lazy(() => import("./pages/NeuralNet")),
   "/gradient-et-neurones": lazy(() => import("./pages/GradientDescent")),
   "/acp": lazy(() => import("./pages/PcaLab")),

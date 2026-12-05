@@ -464,3 +464,34 @@ export function mingleReading({ errors, best }: { errors: number; best: number }
     ? "La dernière correction a fait grimper les erreurs : la droite du moment ne vaut pas la meilleure déjà rencontrée."
     : "La droite du moment est proche de la meilleure déjà rencontrée, sans garantie qu’elle le reste.";
 }
+
+/** What the function of a neuron does with the sum it received. */
+export function computeReading({ g, z, a }: { g: "identity" | "sigmoid" | "relu"; z: number; a: number }): string {
+  if (g === "identity") return "Sans fonction, le neurone rend la somme telle quelle : c’est une régression linéaire.";
+  if (g === "sigmoid") return `La sigmoïde ramène la somme entre 0 et 1 : pour cette entrée, le neurone répond ${fr(a, 2)}.`;
+  return z > 0
+    ? "La somme est positive : la ReLU la laisse passer telle quelle."
+    : "La somme n’est pas positive : la ReLU répond 0, le neurone est éteint pour cette entrée.";
+}
+
+/** The slope of the loss along the sum, for one observation whose right answer is 1. */
+export function slopeReading({ delta, a }: { delta: number; a: number }): string {
+  const size = Math.abs(delta);
+  if (size < 0.005) {
+    return Math.abs(a - 1) > 0.5
+      ? "La pente est presque nulle alors que le neurone se trompe : il n’apprendrait presque rien de cette observation."
+      : "La pente est presque nulle : le neurone a déjà raison, il n’y a rien à corriger.";
+  }
+  if (size < 0.05 && Math.abs(a - 1) > 0.5) return "La pente est faible alors que le neurone se trompe : il se corrigera très lentement.";
+  return size > 0.5
+    ? "La pente est forte : le prochain pas corrigera nettement la somme."
+    : "La pente est mesurée : le prochain pas corrigera la somme sans la bousculer.";
+}
+
+/** Where a neuron that learns stands, beside the lowest loss its observations allow. */
+export function trainingReading({ epoch, loss, floor, rose }: { epoch: number; loss: number; floor: number; rose: boolean }): string {
+  if (epoch === 0) return "Avant le premier pas, les poids sont nuls : le neurone répond 0,5 partout.";
+  if (rose) return "La perte vient de remonter : le pas saute par-dessus le creux.";
+  if (loss - floor < 0.005) return "La perte touche presque son minimum : c’est la solution de la régression logistique.";
+  return "La perte descend encore : il reste du chemin jusqu’au minimum.";
+}

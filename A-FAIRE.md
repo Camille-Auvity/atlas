@@ -42,7 +42,7 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
   - [x] UMAP : fiche faite, 3 moments, 3 défis (un graphe en miettes, des paquets tassés, des groupes mal rangés). Absent des diapositives du cours, la fiche le dit.
 - [ ] Réseaux :
   - [x] Perceptron : fiche faite, 3 moments, 3 défis (le dernier mot, le ou exclusif, au ras des points). Absent des diapositives du cours, la fiche le dit.
-  - [ ] Un neurone seul
+  - [x] Un neurone seul : fiche faite, 3 moments, 3 défis (sûr de lui à l’envers, le neurone éteint, coincé à l’origine). Au programme du cours (séance 5), les défis vont plus loin.
   - [ ] Propagation avant
   - [ ] Convolution
   - [ ] Réseaux convolutifs

@@ -111,6 +111,13 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [[34, 26], [52, 18], [48, 42], [70, 26]].map(([x, y]) => dot(x, y, color, 5)),
       [[92, 64], [112, 52], [100, 80], [126, 68]].map(([x, y]) => box(x - 4.5, y - 4.5, 9, 9, SKY)),
     ],
+    neuron: () => [
+      [18, 45, 72].map((y) => stroke(`M30 ${y}L74 45`, LINE, 1.4)),
+      stroke("M98 45H130", LINE, 1.4),
+      [18, 45, 72].map((y) => dot(30, y, SKY, 5)),
+      dot(86, 45, color, 13),
+      dot(132, 45, color, 5),
+    ],
     net: () => {
       const layers: [number, number[]][] = [[28, [25, 45, 65]], [80, [15, 35, 55, 75]], [132, [45]]];
       return [

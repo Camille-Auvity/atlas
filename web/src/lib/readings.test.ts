@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   alertReading, adaReading, angleReading, boostReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading } from "./readings";
+import { computeReading, slopeReading, trainingReading } from "./readings";
 import { linkReading, mergeReading, stockReading } from "./readings";
 import { kindReading, radiusReading, spreadReading } from "./readings";
 import { bellReading, mapReading, unfoldReading } from "./readings";
@@ -458,5 +459,27 @@ describe("perceptron readings", () => {
   test("says whether the line of the moment is worth the best one met", () => {
     expect(mingleReading({ errors: 16, best: 8 })).toMatch(/ne vaut pas/);
     expect(mingleReading({ errors: 9, best: 8 })).toMatch(/proche/);
+  });
+});
+
+describe("single neuron readings", () => {
+  test("says what each function does to the sum", () => {
+    expect(computeReading({ g: "identity", z: 1, a: 1 })).toMatch(/régression linéaire/);
+    expect(computeReading({ g: "sigmoid", z: 1, a: 0.731 })).toMatch(/entre 0 et 1.*0,73/);
+    expect(computeReading({ g: "relu", z: 1, a: 1 })).toMatch(/laisse passer/);
+    expect(computeReading({ g: "relu", z: -0.5, a: 0 })).toMatch(/éteint/);
+  });
+  test("tells a flat slope on a wrong answer from one on a right answer", () => {
+    expect(slopeReading({ delta: -0.0003, a: 0.0003 })).toMatch(/presque nulle.*se trompe/);
+    expect(slopeReading({ delta: -0.0001, a: 0.99 })).toMatch(/presque nulle.*raison/);
+    expect(slopeReading({ delta: -0.99, a: 0.01 })).toMatch(/forte/);
+    expect(slopeReading({ delta: -0.2, a: 0.6 })).toMatch(/mesurée/);
+    expect(slopeReading({ delta: -0.017, a: 0.018 })).toMatch(/faible alors que le neurone se trompe/);
+  });
+  test("says where the learning stands", () => {
+    expect(trainingReading({ epoch: 0, loss: 0.693, floor: 0.29, rose: false })).toMatch(/Avant le premier pas/);
+    expect(trainingReading({ epoch: 4, loss: 0.5, floor: 0.29, rose: false })).toMatch(/descend/);
+    expect(trainingReading({ epoch: 4, loss: 1.7, floor: 0.29, rose: true })).toMatch(/remonter/);
+    expect(trainingReading({ epoch: 90, loss: 0.291, floor: 0.29, rose: false })).toMatch(/régression logistique/);
   });
 });

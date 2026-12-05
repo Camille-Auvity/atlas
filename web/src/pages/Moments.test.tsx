@@ -26,6 +26,7 @@ import PrecisionRecall from "./PrecisionRecall";
 import RocCurve from "./RocCurve";
 import NeuralNet from "./NeuralNet";
 import Perceptron from "./Perceptron";
+import Neuron from "./Neuron";
 import PcaLab from "./PcaLab";
 import RandomForest from "./RandomForest";
 import RegimeLab from "./RegimeLab";
@@ -55,6 +56,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["UMAP", Umap],
   ["neural network", NeuralNet],
   ["perceptron", Perceptron],
+  ["single neuron", Neuron],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],
   ["regime detection", RegimeLab],

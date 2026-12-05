@@ -18,6 +18,7 @@ import Dbscan from "./Dbscan";
 import Tsne from "./Tsne";
 import Umap from "./Umap";
 import Perceptron from "./Perceptron";
+import Neuron from "./Neuron";
 import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
@@ -169,6 +170,11 @@ const FICHES: Fiche[] = [
     name: "perceptron", Page: Perceptron, headline: /^Observations mal classées/,
     sliders: ["Quel ordre de visite ?"],
     act: () => set("Quel ordre de visite ?", 7), says: /Il reste 24 erreurs/,
+  },
+  {
+    name: "single neuron", Page: Neuron, headline: /^Sortie pour x = 1/,
+    sliders: ["Quel poids donner à l’entrée ?", "Quel biais ajouter ?"],
+    act: () => set("Quel biais ajouter ?", -3), says: /répond 0,27/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,
