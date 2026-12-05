@@ -677,3 +677,46 @@ export function probaLossReading({ p, cross, squared }: { p: number; cross: numb
   if (p < 0.1) return `Sûr de lui et dans l’erreur : l’entropie croisée corrige ${times} fois plus fort que l’erreur au carré.`;
   return `Les deux pertes corrigent, l’entropie croisée ${times} fois plus fort.`;
 }
+
+/** The steps taken to arrive on the valley, with the momentum and without it. */
+export function momentumReading({ mu, with: kept, without }: { mu: number; with: number; without: number }): string {
+  if (mu === 0) return "Sans vitesse gardée, c’est la descente du cours : montez μ pour la comparer.";
+  if (!Number.isFinite(kept)) {
+    return Number.isFinite(without) ? "Trop de momentum : après 500 pas, le point tourne encore autour du minimum." : "Ni avec ni sans, 500 pas ne suffisent.";
+  }
+  if (!Number.isFinite(without)) return `Sans momentum, 500 pas ne suffisent pas ; avec, ${kept} suffisent.`;
+  const ratio = without / kept;
+  if (ratio >= 1.2) return `Le momentum arrive ${fr(ratio, 1)} fois plus vite : les allers-retours se compensent, les pas répétés dans le même sens s’additionnent.`;
+  if (ratio <= 1 / 1.2) return "Ici le momentum ralentit : le point dépasse le minimum et doit revenir.";
+  return "Ici le momentum change peu le nombre de pas.";
+}
+
+/**
+ * Who arrives first when one slope is `ratio` times the other. Steps are Infinity for those that
+ * never do; `both` is the momentum allowed to choose its share of speed as well as its step.
+ */
+export function unevenReading({ ratio, sgd, momentum, adam, both }: { ratio: number; sgd: number; momentum: number; adam: number; both: number }): string {
+  const first = () => {
+    if (ratio === 1) return "Pentes égales : la descente simple bien réglée va droit au but, les deux autres n’apportent rien.";
+    if (!Number.isFinite(sgd)) return "La descente simple n’arrive plus en 500 pas : un même η pour les deux réglages ne peut pas convenir aux deux pentes.";
+    if (sgd <= Math.min(momentum, adam)) return "À cet écart des pentes, la descente simple bien réglée arrive avant le momentum à 0,9 et avant Adam.";
+    if (adam <= momentum) return "Adam arrive avant les deux autres : chaque réglage avance à sa foulée, quand la descente simple doit caler la sienne sur la pente la plus raide.";
+    return "Le momentum à 0,9 arrive le premier : la vitesse accumulée rattrape le réglage à la pente la plus douce.";
+  };
+  const better = both < Math.min(sgd, momentum, adam) ? ` En réglant aussi sa part de vitesse, le momentum fait mieux encore : ${both} pas.` : "";
+  return first() + better;
+}
+
+/**
+ * How far apart the three optimisers end in the noise, each at its best step,
+ * from the largest gap of each over the last epochs.
+ */
+export function noiseReading(gaps: { sgd: number; momentum: number; adam: number }): string {
+  const ranked = ([["la descente simple", gaps.sgd], ["le momentum", gaps.momentum], ["Adam", gaps.adam]] as const)
+    .slice().sort((a, b) => a[1] - b[1]);
+  const [first, last] = [ranked[0], ranked[2]];
+  const factor = last[1] / first[1];
+  if (factor < 4) return `Chacun à son meilleur pas, les trois restent proches : au pire, un facteur ${fr(factor, 1)} entre le premier et le dernier.`;
+  const than = first[0] === "Adam" ? "qu’Adam" : `que ${first[0]}`;
+  return `Chacun à son meilleur pas, ${last[0]} reste nettement derrière : au pire, ${fr(factor, 1)} fois plus loin ${than}.`;
+}

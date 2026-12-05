@@ -80,15 +80,19 @@ const B2 = { min: -1.9, max: 2.5 };
 export type Trail = { name: string; points: Beta[]; color: string; width?: number; dots?: boolean };
 
 /** The loss over (β₁, β₂) seen from above, with the paths walked on it. */
-export function BowlPlot({ design, axes, trails, onStart }: { design: Design; axes: Eigen; trails: Trail[]; onStart?: (beta: Beta) => void }): JSX.Element {
+export function BowlPlot({ design, axes, trails, onStart, top = B2.max }: {
+  design: Pick<Design, "A" | "best">; axes: Eigen; trails: Trail[]; onStart?: (beta: Beta) => void;
+  /** The highest β₂ shown, raised where the paths climb further. */
+  top?: number;
+}): JSX.Element {
   const H = 480;
   const clip = useId();
   const x = (b: number) => L + ((b - B1.min) / (B1.max - B1.min)) * (W - L - R);
-  const y = (b: number) => T + ((B2.max - b) / (B2.max - B2.min)) * (H - T - B);
+  const y = (b: number) => T + ((top - b) / (top - B2.min)) * (H - T - B);
   const clamp = (v: number, range: { min: number; max: number }) => Math.round(Math.max(range.min, Math.min(range.max, v)) * 100) / 100;
   const handlers = useDrag((px, py) => onStart?.([
     clamp(B1.min + ((px - L) / (W - L - R)) * (B1.max - B1.min), B1),
-    clamp(B2.max - ((py - T) / (H - T - B)) * (B2.max - B2.min), B2),
+    clamp(top - ((py - T) / (H - T - B)) * (top - B2.min), { min: B2.min, max: top }),
   ]));
   const [c1, c2] = design.best;
   const along = (v: Beta, t: number): [number, number] => [x(c1 + t * v[0]), y(c2 + t * v[1])];
@@ -100,7 +104,7 @@ export function BowlPlot({ design, axes, trails, onStart }: { design: Design; ax
   return (
     <svg className={onStart ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="La perte selon les deux coefficients, vue de dessus" {...(onStart ? handlers : {})}>
       <defs><clipPath id={clip}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
-      {[-1, 0, 1, 2].map((b) => <text key={b} x={L - 8} y={y(b) + 4} fill={MUTED} fontSize={12} textAnchor="end">{b}</text>)}
+      {[-1, 0, 1, 2, 3].filter((b) => b <= top).map((b) => <text key={b} x={L - 8} y={y(b) + 4} fill={MUTED} fontSize={12} textAnchor="end">{b}</text>)}
       {[-3, -2, -1, 0, 1, 2, 3, 4].map((b) => <text key={b} x={x(b)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{b}</text>)}
       <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">β₁</text>
       <text x={8} y={T + 30} fill={MUTED} fontSize={12}>β₂</text>
@@ -124,7 +128,7 @@ export function BowlPlot({ design, axes, trails, onStart }: { design: Design; ax
       {/* On a phone the two notes go to the empty lower corner, away from the path. */}
       <g stroke={BG} strokeWidth={5} paintOrder="stroke" fontSize={12} textAnchor={isNarrow() ? "start" : "end"}>
         <text x={isNarrow() ? L + 6 : W - R - 6} y={isNarrow() ? H - B - 24 : T + 14} fill={AMBER}>{isNarrow() ? "ambre :" : "pointillés ambre : direction"} la plus raide, λ = {fr(axes.big, 2)}</text>
-        <text x={isNarrow() ? L + 6 : W - R - 6} y={isNarrow() ? H - B - 8 : T + 30} fill={TEXT}>{isNarrow() ? "blanc :" : "pointillés blancs : direction"} la plus plate, λ = {fr(axes.small, 2)}</text>
+        <text x={isNarrow() ? L + 6 : W - R - 6} y={isNarrow() ? H - B - 8 : T + 30} fill={TEXT}>{isNarrow() ? "l’autre :" : "autres pointillés : direction"} la plus plate, λ = {fr(axes.small, 2)}</text>
       </g>
     </svg>
   );
@@ -132,7 +136,9 @@ export function BowlPlot({ design, axes, trails, onStart }: { design: Design; ax
 
 /** Positive quantities against a step count, on a log scale. */
 export function LogLines({ series, count, xName, label, span, goal }: {
-  series: { name: string; color: string; values: number[]; dashed?: boolean }[]; count: number; xName: string; label: string;
+  series: { name: string; color: string; values: number[]; dashed?: boolean }[]; xName: string; label: string;
+  /** The step marked by an upright, if one is being followed. */
+  count?: number;
   /** Value of the last abscissa, when the points are not one per unit. */
   span: number;
   /** A level to stay under, drawn across the chart. */
@@ -162,7 +168,7 @@ export function LogLines({ series, count, xName, label, span, goal }: {
       ))}
       {[0, 0.25, 0.5, 0.75, 1].map((t) => <text key={t} x={x(t * length)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{fr(t * span, Number.isInteger(t * span) ? 0 : 1)}</text>)}
       <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{xName}</text>
-      <line x1={x(count)} x2={x(count)} y1={T} y2={H - B} stroke={TEXT} strokeWidth={1.5} strokeDasharray="4 5" />
+      {count !== undefined && <line x1={x(count)} x2={x(count)} y1={T} y2={H - B} stroke={TEXT} strokeWidth={1.5} strokeDasharray="4 5" />}
       {series.map((s) => (
         <polyline key={s.name} points={join(s.values.map((v, i) => [x(i), y(v)]))} fill="none" stroke={s.color} strokeWidth={2.5} strokeDasharray={s.dashed ? "6 6" : undefined} />
       ))}

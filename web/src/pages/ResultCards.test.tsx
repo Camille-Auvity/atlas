@@ -27,6 +27,7 @@ import ConvNet from "./ConvNet";
 import Attention from "./Attention";
 import Digits from "./Digits";
 import Losses from "./Losses";
+import Optimizers from "./Optimizers";
 import Embeddings from "./Embeddings";
 import { course, parseDigits } from "../lib/demos/digits";
 import { offerDigits } from "../lib/digitsStore";
@@ -229,6 +230,11 @@ const FICHES: Fiche[] = [
     name: "loss functions", Page: Losses, headline: /^Pente, perte au carré$/,
     sliders: ["À quelle hauteur placer le point à l’écart ?", "À partir de quel écart Huber cesse-t-il d’élever au carré ?"],
     act: () => set("À quelle hauteur placer le point à l’écart ?", 0.8), says: /presque la même chose/,
+  },
+  {
+    name: "optimisers", Page: Optimizers, headline: /^Pas pour arriver, avec momentum$/,
+    sliders: ["Les variables sont-elles corrélées ?", "Quelle part de vitesse garder ?"],
+    act: () => set("Quelle part de vitesse garder ?", 0.99), says: /Trop de momentum/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

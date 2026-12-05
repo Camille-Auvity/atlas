@@ -2,7 +2,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
-  | "tree" | "forest" | "boosting" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
+  | "tree" | "forest" | "boosting" | "descent" | "optim" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -83,6 +83,8 @@ export const FICHES: Fiche[] = [
     blurb: "Partager 100 % entre trois classes ou plus, un score pour chacune." },
   { name: "Descente de gradient", theme: "Réseaux", level: "Intermédiaire", thumb: "descent", status: "nouvelle", to: "/descente-de-gradient",
     blurb: "Descendre la surface de perte pas à pas." },
+  { name: "Optimiseurs", theme: "Réseaux", level: "Intermédiaire", thumb: "optim", status: "nouvelle", to: "/optimiseurs",
+    blurb: "SGD, momentum et Adam : trois façons de descendre la même pente." },
   { name: "Perceptron", theme: "Réseaux", level: "Débutant", thumb: "perceptron", status: "nouvelle", to: "/perceptron",
     blurb: "Une droite corrigée à chaque erreur, l’ancêtre des neurones." },
   { name: "Un neurone seul", theme: "Réseaux", level: "Débutant", thumb: "neuron", status: "nouvelle", to: "/neurone",

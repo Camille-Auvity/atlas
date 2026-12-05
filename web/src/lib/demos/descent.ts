@@ -119,7 +119,7 @@ export function stepsToShrink(eta: number, e: Pick<Eigen, "big" | "small">, time
 export const distance = (a: Beta, b: Beta): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 /** Points where L(β) exceeds its minimum by `level`: an ellipse along the eigenvectors. */
-export function contour(d: Design, level: number, count = 72): Beta[] {
+export function contour(d: Pick<Design, "A" | "best">, level: number, count = 72): Beta[] {
   const e = eigen(d.A);
   const long = Math.sqrt(level / Math.max(e.small, 1e-9));
   const short = Math.sqrt(level / e.big);

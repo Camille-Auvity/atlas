@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import {
   alertReading, adaReading, angleReading, boostReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
-  planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading } from "./readings";
+  planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading, momentumReading, noiseReading, unevenReading,
+} from "./readings";
 import { computeReading, slopeReading, trainingReading } from "./readings";
 import { hiddenReading, passReading, analogyReading, appliedReading, chainReading, filtersReading, nearWordReading, passesReading, piecesReading, viewReading, sizeReading, slideReading } from "./readings";
 import { followReading, replyReading, senseReading } from "./readings";
@@ -634,5 +635,41 @@ describe("loss functions", () => {
     expect(probaLossReading({ p: 0.18, cross: 0.82, squared: 0.242 })).not.toMatch(/Sûr de lui/);
     expect(probaLossReading({ p: 0.98, cross: 0.02, squared: 0.0008 })).toMatch(/Juste et sûr/);
     expect(probaLossReading({ p: 0.82, cross: 0.18, squared: 0.053 })).not.toMatch(/Juste et sûr/);
+  });
+});
+
+describe("optimisers", () => {
+  const N = Infinity;
+
+  test("momentum is read against the same walk without it", () => {
+    expect(momentumReading({ mu: 0, with: 119, without: 119 })).toMatch(/descente du cours/);
+    expect(momentumReading({ mu: 0.7, with: 32, without: 119 })).toMatch(/3,7 fois plus vite/);
+    expect(momentumReading({ mu: 0.9, with: 104, without: 57 })).toMatch(/ralentit/);
+    expect(momentumReading({ mu: 0.7, with: 29, without: 31 })).toMatch(/change peu/);
+    expect(momentumReading({ mu: 0.99, with: N, without: 119 })).toMatch(/Trop de momentum/);
+    expect(momentumReading({ mu: 0.7, with: 173, without: N })).toBe("Sans momentum, 500 pas ne suffisent pas ; avec, 173 suffisent.");
+    expect(momentumReading({ mu: 0.99, with: N, without: N })).toMatch(/Ni avec ni sans/);
+  });
+
+  test("unequal slopes: who arrives first with only its step to choose", () => {
+    expect(unevenReading({ ratio: 1, sgd: 1, momentum: 85, adam: 92, both: 1 })).toMatch(/Pentes égales/);
+    expect(unevenReading({ ratio: 10, sgd: 36, momentum: 93, adam: 92, both: 40 })).toBe(
+      "À cet écart des pentes, la descente simple bien réglée arrive avant le momentum à 0,9 et avant Adam.");
+    expect(unevenReading({ ratio: 100, sgd: 376, momentum: 100, adam: 92, both: 95 })).toMatch(/^Adam arrive avant les deux autres/);
+    expect(unevenReading({ ratio: 1000, sgd: N, momentum: 213, adam: 92, both: 213 })).toMatch(/n’arrive plus en 500 pas/);
+    expect(unevenReading({ ratio: 100, sgd: 376, momentum: 80, adam: 92, both: 80 })).toMatch(/momentum à 0,9 arrive le premier/);
+  });
+
+  test("it says so when the momentum, choosing its share too, beats all three", () => {
+    expect(unevenReading({ ratio: 100, sgd: 376, momentum: 100, adam: 92, both: 47 })).toMatch(/En réglant aussi sa part de vitesse, le momentum fait mieux encore : 47 pas\.$/);
+    expect(unevenReading({ ratio: 1, sgd: 1, momentum: 85, adam: 92, both: 1 })).not.toMatch(/En réglant aussi/);
+  });
+
+  test("in the noise, each at its best step: close together, or one clearly behind", () => {
+    expect(noiseReading({ sgd: 0.0045, momentum: 0.0017, adam: 0.0048 })).toBe(
+      "Chacun à son meilleur pas, les trois restent proches : au pire, un facteur 2,8 entre le premier et le dernier.");
+    expect(noiseReading({ sgd: 0.0149, momentum: 0.0027, adam: 0.0023 })).toBe(
+      "Chacun à son meilleur pas, la descente simple reste nettement derrière : au pire, 6,5 fois plus loin qu’Adam.");
+    expect(noiseReading({ sgd: 0.002, momentum: 0.02, adam: 0.003 })).toMatch(/le momentum reste nettement derrière : au pire, 10,0 fois plus loin que la descente simple/);
   });
 });
