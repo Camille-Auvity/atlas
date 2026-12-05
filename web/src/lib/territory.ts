@@ -17,6 +17,7 @@ export const TERRITORIES: Record<Theme, Territory> = {
   "Classification": { centre: [505, 285], rx: 130, ry: 75, seed: 71 },
   "Réseaux": { centre: [620, 453], rx: 135, ry: 100, seed: 53 },
   "Non supervisé": { centre: [250, 440], rx: 160, ry: 95, seed: 67 },
+  "Texte": { centre: [882, 505], rx: 92, ry: 48, seed: 83 },
 };
 
 /** Where each fiche stands on the map, and on which side its name is written. */
@@ -45,6 +46,7 @@ export const SPOTS: Record<string, { at: Pt; side: Side }> = {
   "Propagation avant": { at: [692, 446], side: "below" },
   "Convolution": { at: [692, 496], side: "below" },
   "Réseaux convolutifs": { at: [625, 527], side: "below" },
+  "Plongements de mots": { at: [882, 505], side: "below" },
   "Réseau de neurones": { at: [558, 496], side: "below" },
   "Analyse en composantes (PCA)": { at: [345, 418], side: "above" },
   "k-means": { at: [250, 472], side: "below" },

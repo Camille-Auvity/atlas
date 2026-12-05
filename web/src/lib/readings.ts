@@ -572,3 +572,25 @@ export function viewReading({ view, side }: { view: number; side: number }): str
     ? "Une case ne voit qu’un petit coin de l’image : de quoi repérer un trait, pas un chiffre entier."
     : "Une case voit un morceau de l’image : assez pour assembler des traits en une partie de chiffre.";
 }
+
+/** What the nearest row of counts says of a word. */
+export function nearWordReading({ word, nearest, same }: { word: string; nearest: string; same: boolean }): string {
+  return same
+    ? `« ${word} » et « ${nearest} », de la même famille, se disent souvent avec les mêmes mots : leurs comptes pointent dans la même direction.`
+    : `Le plus proche voisin de « ${word} » est d’une autre famille : ainsi comptés, ses voisins ne suffisent pas à le situer.`;
+}
+
+/** How far the words have gone towards their families. */
+export function passesReading({ epoch, mates, total }: { epoch: number; mates: number; total: number }): string {
+  if (epoch === 0) return "Les vecteurs sont tirés au hasard : le voisin le plus proche d’un mot ne dit encore rien de lui.";
+  return mates < total
+    ? "Les familles se forment : les mots qui attendent les mêmes voisins se rapprochent."
+    : "Chaque mot a rejoint sa famille, sans qu’on ait jamais dit au programme quelles familles existent.";
+}
+
+/** An analogy told as a step from one word to another. */
+export function analogyReading({ a, b, c, found, answer }: { a: string; b: string; c: string; found: string; answer: string }): string {
+  return found === answer
+    ? `Le pas qui va de « ${b} » à « ${a} » mène aussi de « ${c} » à « ${found} ».`
+    : `Le calcul tombe sur « ${found} » au lieu de « ${answer} » : les coordonnées ne séparent pas assez ce qui distingue les mots.`;
+}

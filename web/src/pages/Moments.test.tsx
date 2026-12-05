@@ -30,6 +30,7 @@ import Neuron from "./Neuron";
 import Forward from "./Forward";
 import Convolution from "./Convolution";
 import ConvNet from "./ConvNet";
+import Embeddings from "./Embeddings";
 import PcaLab from "./PcaLab";
 import RandomForest from "./RandomForest";
 import RegimeLab from "./RegimeLab";
@@ -63,6 +64,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["forward pass", Forward],
   ["convolution", Convolution],
   ["convolutional network", ConvNet],
+  ["word embeddings", Embeddings],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],
   ["regime detection", RegimeLab],

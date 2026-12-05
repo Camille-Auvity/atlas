@@ -56,3 +56,6 @@ export const curve = (f: (x: number) => number): string =>
 
 /** One colour per class of a three-class problem, in the order of the classes. */
 export const CLASS_COLORS = [SKY, AMBER, CORAL];
+
+/** The families of words of the text fiches. */
+export const FAMILY_COLORS = { personnes: SKY, animaux: AMBER, fruits: MINT } as const;

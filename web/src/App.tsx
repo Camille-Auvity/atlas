@@ -39,6 +39,7 @@ const PAGES: Record<PagePath, ComponentType> = {
   "/neurone": lazy(() => import("./pages/Neuron")),
   "/convolution": lazy(() => import("./pages/Convolution")),
   "/reseaux-convolutifs": lazy(() => import("./pages/ConvNet")),
+  "/plongements-de-mots": lazy(() => import("./pages/Embeddings")),
   "/propagation-avant": lazy(() => import("./pages/Forward")),
   "/reseau-de-neurones": lazy(() => import("./pages/NeuralNet")),
   "/gradient-et-neurones": lazy(() => import("./pages/GradientDescent")),

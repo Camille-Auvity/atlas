@@ -139,6 +139,10 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [0, 1].map((i) => stroke(`M${100 + i * 7} ${23 + i * 6}h18v18h-18Z`, i === 1 ? color : SKY, 1.8)),
       [0, 1, 2].map((r) => dot(148, 18 + r * 15, r === 1 ? color : SKY, r === 1 ? 5 : 3.5)),
     ],
+    words: () => [
+      stroke("M34 44L74 20M92 48L132 24", color, 2),
+      [[34, 44], [74, 20], [92, 48], [132, 24]].map(([x, y], i) => dot(x, y, i % 2 ? color : SKY, 5)),
+    ],
     net: () => {
       const layers: [number, number[]][] = [[28, [25, 45, 65]], [80, [15, 35, 55, 75]], [132, [45]]];
       return [

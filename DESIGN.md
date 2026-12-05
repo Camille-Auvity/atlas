@@ -130,14 +130,14 @@ The look replaced two earlier worlds, a 19th-century hydrographic chart and a "f
 
 **Key Characteristics:**
 - Dark teal ground by default, a warm paper light version one switch away, and four more colour themes behind a hidden menu.
-- One action colour (coral) that fills whatever can be pressed, dragged or chosen; seven data colours that identify themes and series and never change with the theme.
+- One action colour (coral) that fills whatever can be pressed, dragged or chosen; eight data colours that identify themes and series and never change with the theme.
 - A single sans voice (Figtree) for the interface, a monospace face (IBM Plex Mono) only for chart text and tabular figures.
 - Large radii (26px cards, pill buttons) and 1px lines, with depth carried by tonal steps instead of shadows.
 - The map: contour territories, a dashed suggested route, rings for the level of a fiche, shown on the landing page, the gallery and in every fiche header.
 
 ## Colors
 
-A deep teal room with one warm coral, and seven data colours borrowed from the charts themselves.
+A deep teal room with one warm coral, and eight data colours borrowed from the charts themselves.
 
 ### Primary
 - **Coral** (`#ff8a6b`, dark) / **Deep Coral** (`#b93d22`, light): the action colour (`--act`) and the accent. It fills the current menu item, the primary button, a pressed toggle, the current part number, the slider thumb's ring and the selected moment's underline. The text on a coral fill is always the dark ground (`#06161a`), in both appearances.
@@ -149,7 +149,8 @@ A deep teal room with one warm coral, and seven data colours borrowed from the c
 - **Pink** (`#f59ac9` / `#a82d73`): the Réseaux territory.
 - **Lime** (`#c3e86b` / `#4a6e0a`): the Arbres territory.
 - **Violet** (`#b4a7ff` / `#5246bf`): the Classification territory.
-- Coral also names the Pénalisation territory. Beyond these seven, the charts draw from a longer set of series colours defined as custom properties in `index.css` (orange, ice, lilac, sand, leaf); they exist for charts only.
+- **Sand** (`#d9b38c` / `#81542d`): the Texte territory.
+- Coral also names the Pénalisation territory. Beyond these eight, the charts draw from a longer set of series colours defined as custom properties in `index.css` (orange, ice, lilac, leaf); they exist for charts only.
 
 ### Neutral
 - **Lagoon Ground** (`#06161a`) / **Warm Paper** (`#f4ede2`): the page.

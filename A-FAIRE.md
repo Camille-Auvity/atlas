@@ -48,7 +48,9 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
   - [x] Propagation avant : fiche faite, 3 moments, 3 défis (des couches pour rien, l’échelle oubliée, la sortie écrasée). Au programme du cours (séance 5), les défis vont plus loin.
   - [x] Convolution : fiche faite, 3 moments, 3 défis (la clarté trompeuse, passer à côté, la forme tournée). Le cours ne fait que la citer (séance 5), la fiche le dit.
   - [x] Réseaux convolutifs : fiche faite, 3 moments, 3 défis (appris à une seule place, la place effacée, le champ trop étroit). Le cours ne fait que les citer (séance 5), la fiche le dit.
-- [ ] Texte : plongements de mots, attention et transformers
+- [ ] Texte :
+  - [x] Plongements de mots : fiche faite, 3 moments, 3 défis (la fenêtre qui déborde, la longueur trompe, trop à l’étroit). Le cours les annonce pour la séance 7 : écrite avant ses diapositives, à relire avec elles. Nouveau territoire « Texte » sur la carte.
+  - [ ] Attention et transformers
 - [ ] Bases : qu'est-ce qu'un modèle, encodage des variables catégorielles
 
 ### Abordés en partie, à développer

@@ -1,7 +1,7 @@
-export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé";
+export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé" | "Texte";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "conv" | "cnn" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "conv" | "cnn" | "words" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "boosting" | "descent" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
@@ -24,6 +24,7 @@ export const THEME_COLORS: Record<Theme, string> = {
   "Classification": "var(--violet)",
   "Réseaux": "var(--pink)",
   "Non supervisé": "var(--amber)",
+  "Texte": "var(--sand)",
 };
 
 export const THEMES = Object.keys(THEME_COLORS) as Theme[];
@@ -94,6 +95,8 @@ export const FICHES: Fiche[] = [
     blurb: "Repérer les périodes calmes et agitées d'un marché." },
   { name: "Autoencodeur", theme: "Non supervisé", level: "Avancé", thumb: "autoencoder", status: "nouvelle", to: "/autoencodeur",
     blurb: "Résumer chaque observation en quelques nombres, puis la reconstruire." },
+  { name: "Plongements de mots", theme: "Texte", level: "Intermédiaire", thumb: "words", status: "nouvelle", to: "/plongements-de-mots",
+    blurb: "Changer les mots en nombres qui rapprochent ceux qu’on emploie pareil." },
 ];
 
 /** Lowercase, accent-free form used by the gallery search. */

@@ -22,6 +22,7 @@ import Neuron from "./Neuron";
 import Forward from "./Forward";
 import Convolution from "./Convolution";
 import ConvNet from "./ConvNet";
+import Embeddings from "./Embeddings";
 import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
@@ -195,6 +196,11 @@ const FICHES: Fiche[] = [
     first: () => press("Ce que voit une case"),
     sliders: ["Combien de couches de filtres ?"],
     act: () => set("Combien de couches de filtres ?", 1), says: /petit coin/,
+  },
+  {
+    name: "word embeddings", Page: Embeddings, headline: /^Mot le plus proche$/,
+    sliders: ["Combien de mots de chaque côté ?"],
+    act: () => press("chat"), says: /« chat » et « chien »/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

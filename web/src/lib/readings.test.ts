@@ -3,7 +3,7 @@ import {
   alertReading, adaReading, angleReading, boostReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading } from "./readings";
 import { computeReading, slopeReading, trainingReading } from "./readings";
-import { hiddenReading, passReading, appliedReading, chainReading, filtersReading, piecesReading, viewReading, sizeReading, slideReading } from "./readings";
+import { hiddenReading, passReading, analogyReading, appliedReading, chainReading, filtersReading, nearWordReading, passesReading, piecesReading, viewReading, sizeReading, slideReading } from "./readings";
 import { linkReading, mergeReading, stockReading } from "./readings";
 import { kindReading, radiusReading, spreadReading } from "./readings";
 import { bellReading, mapReading, unfoldReading } from "./readings";
@@ -545,4 +545,20 @@ test("what a cell sees is compared with the whole image", () => {
   expect(viewReading({ view: 3, side: 28 })).toMatch(/petit coin/);
   expect(viewReading({ view: 10, side: 28 })).toMatch(/morceau/);
   expect(viewReading({ view: 46, side: 28 })).toMatch(/toute l’image/);
+});
+
+test("the nearest word is said to be of the family or not", () => {
+  expect(nearWordReading({ word: "reine", nearest: "princesse", same: true })).toMatch(/même famille/);
+  expect(nearWordReading({ word: "reine", nearest: "vache", same: false })).toMatch(/autre famille/);
+});
+
+test("the passes are told by how many words have found their family", () => {
+  expect(passesReading({ epoch: 0, mates: 3, total: 16 })).toMatch(/au hasard/);
+  expect(passesReading({ epoch: 1, mates: 5, total: 16 })).toMatch(/se forment/);
+  expect(passesReading({ epoch: 30, mates: 16, total: 16 })).toMatch(/rejoint sa famille/);
+});
+
+test("an analogy is told as a step from one word to another", () => {
+  expect(analogyReading({ a: "roi", b: "homme", c: "femme", found: "reine", answer: "reine" })).toBe("Le pas qui va de « homme » à « roi » mène aussi de « femme » à « reine ».");
+  expect(analogyReading({ a: "roi", b: "homme", c: "femme", found: "fille", answer: "reine" })).toMatch(/au lieu de « reine »/);
 });
