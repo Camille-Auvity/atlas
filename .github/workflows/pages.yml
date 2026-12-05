@@ -1,8 +1,9 @@
 # Publishes Atlas on GitHub Pages. No server involved: the Python engine
-# runs entirely in the visitor's browser via Pyodide. This workflow only
+# runs entirely in the visitor's browser via Pyodide. This workflow
 # regenerates the two gitignored build artifacts (the zipped engine, the
-# diabetes CSV) and builds/deploys the static site — there's no live data
-# to refresh, unlike Argus.
+# diabetes CSV), runs the tests of the engine and of the web app, and
+# builds/deploys the static site — there's no live data to refresh, unlike
+# Argus. A failing test stops the publication: the site online stays as it is.
 
 name: Publish site
 
@@ -40,17 +41,28 @@ jobs:
           python scripts/export_diabetes.py
           python scripts/bundle_engine.py
 
+      - name: Test the Python engine
+        run: pytest
+
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: web/package-lock.json
 
+      - name: Install the web dependencies
+        working-directory: web
+        run: npm ci
+
+      # A longer limit than the default 5 s: the runner is slower than a laptop,
+      # and some tests train a small model.
+      - name: Test the web app
+        working-directory: web
+        run: npm run test -- --run --testTimeout=60000
+
       - name: Build the static web app
         working-directory: web
-        run: |
-          npm ci
-          npm run build:pages
+        run: npm run build:pages
 
       - uses: actions/upload-pages-artifact@v5
         with:

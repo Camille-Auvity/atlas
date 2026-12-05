@@ -59,10 +59,11 @@ npm run test -- --run   # tests vitest
 
 Le site est publié sur GitHub Pages à chaque push sur `main`
 ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) : le workflow
-régénère les deux artefacts ci-dessus, construit l'app avec
-`npm run build:pages` (base `/atlas/`), puis déploie `web/dist/`. Aucune
-donnée live à rafraîchir contrairement à Argus — pas de cron, juste un build
-sur push.
+régénère les deux artefacts ci-dessus, lance les tests du moteur (`pytest`) et
+de l'app web, construit l'app avec `npm run build:pages` (base `/atlas/`), puis
+déploie `web/dist/`. Un test en échec arrête la publication : le site en ligne
+reste tel quel. Aucune donnée live à rafraîchir contrairement à Argus — pas de
+cron, juste un build sur push.
 
 Pour tester le build "Pages" en local avant de pousser :
 
