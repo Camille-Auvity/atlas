@@ -1,6 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test } from "vitest";
+import { FICHES } from "../../lib/catalog";
+import { place } from "../../lib/territory";
 import Lasso from "../../pages/Lasso";
 import LinearRegression from "../../pages/LinearRegression";
 import TrainTest from "../../pages/TrainTest";
@@ -27,5 +29,18 @@ describe("the place of a fiche on the map, in its header", () => {
     open(<TrainTest />);
     expect(screen.queryByRole("link", { name: /^Avant/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Après : Biais et variance/ })).toBeInTheDocument();
+  });
+
+  test("the miniature is the territory seen up close: one point per fiche, at the same place", () => {
+    open(<Lasso />);
+    const theme = screen.getByRole("navigation", { name: "Fiches du thème Pénalisation" });
+    const points = [...theme.querySelectorAll("circle.point")].map((c) => [Number(c.getAttribute("cx")), Number(c.getAttribute("cy"))]);
+    expect(points).toEqual(place(FICHES.filter((f) => f.theme === "Pénalisation").length));
+  });
+
+  test("the theme in the path above the title leads to its territory", () => {
+    open(<Lasso />);
+    expect(screen.getByRole("link", { name: "Pénalisation" })).toHaveAttribute("href", "/carte/penalisation");
+    expect(screen.getByRole("link", { name: "Les fiches" })).toHaveAttribute("href", "/fiches");
   });
 });

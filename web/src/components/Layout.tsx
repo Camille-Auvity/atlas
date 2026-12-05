@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { FICHES, THEME_COLORS, THEMES, type Theme } from "../lib/catalog";
+import { FICHES, THEME_COLORS, territoryPath, THEMES, type Theme } from "../lib/catalog";
+import { scrollFor } from "../lib/menuScroll";
 import { useAppearance, usePalette, type Appearance } from "../lib/theme";
 import { Logo } from "./Logo";
 import { useHiddenMenu } from "../lib/useHiddenMenu";
@@ -24,19 +25,36 @@ const MENU = THEMES.map((theme) => ({
 }));
 const themeOf = (pathname: string): Theme | undefined => MENU.find((m) => m.fiches.some((f) => f.to === pathname))?.theme;
 
-/** Which themes are unfolded: the one of the open page, plus whatever the visitor opened or closed by hand. */
-function useUnfolded(pathname: string) {
-  const current = themeOf(pathname);
-  const [chosen, setChosen] = useState<Partial<Record<Theme, boolean>>>({});
-  const [seen, setSeen] = useState(pathname);
-  // Arriving on a page unfolds its theme, even one that had been folded earlier.
-  if (seen !== pathname) {
-    setSeen(pathname);
-    if (current && chosen[current] === false) setChosen({ ...chosen, [current]: true });
-  }
-  const isOpen = (theme: Theme) => chosen[theme] ?? theme === current;
-  const toggle = (theme: Theme) => setChosen({ ...chosen, [theme]: !isOpen(theme) });
-  return { current, isOpen, toggle };
+/**
+ * Scrolls the menu, and only the menu, until the line of the open page is in sight: on each new page,
+ * and when the drawer opens. `scrollIntoView` would move the page behind it too.
+ */
+function useMenuFollows(pathname: string, drawer: boolean) {
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = menu.current;
+    const line = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !line) return;
+    const box = line.getBoundingClientRect();
+    const title = line.closest("ul")?.parentElement?.querySelector<HTMLElement>(".side-link.theme");
+    const to = scrollFor(
+      { top: box.top - nav.getBoundingClientRect().top + nav.scrollTop, height: box.height },
+      { scrollTop: nav.scrollTop, height: nav.clientHeight },
+      title?.offsetHeight ?? 0,
+    );
+    if (to !== null) nav.scrollTop = to;
+  }, [pathname, drawer]);
+  return menu;
+}
+
+/** The first stop of the keyboard: past the menu, which lists every fiche, straight to the page. */
+function SkipLink({ inert }: { inert: boolean }): JSX.Element {
+  return (
+    <a className="skip" href="#contenu" inert={inert}
+      onClick={(event) => { event.preventDefault(); document.getElementById("contenu")?.focus(); }}>
+      Aller au contenu
+    </a>
+  );
 }
 
 /** The name leads home. The mark beside it keeps a secret: see lib/useHiddenMenu. */
@@ -65,12 +83,10 @@ function AppearanceSwitch(): JSX.Element {
   );
 }
 
-const chevron = <svg className="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" /></svg>;
-
 export function Layout({ children }: { children: ReactNode }) {
   useScrollToTopOnNavigate();
   const { pathname } = useLocation();
-  const { current, isOpen, toggle } = useUnfolded(pathname);
+  const current = themeOf(pathname);
   const [palette, choosePalette] = usePalette();
   const secret = useHiddenMenu();
 
@@ -78,12 +94,14 @@ export function Layout({ children }: { children: ReactNode }) {
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const drawer = openedOn === pathname;
   const button = useRef<HTMLButtonElement>(null);
-  const nav = useRef<HTMLElement>(null);
+  const nav = useMenuFollows(pathname, drawer);
 
   useEffect(() => {
     if (!drawer) return;
     const opener = button.current;
-    nav.current?.querySelector("a")?.focus();
+    // The drawer opens on the page being read; useMenuFollows has already brought it into sight.
+    const line = nav.current?.querySelector<HTMLElement>('[aria-current="page"]') ?? nav.current?.querySelector("a");
+    line?.focus({ preventScroll: true });
     const close = () => setOpenedOn(null);
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
     const wide = window.matchMedia?.("(min-width: 961px)");
@@ -96,10 +114,11 @@ export function Layout({ children }: { children: ReactNode }) {
       document.body.style.overflow = "";
       opener?.focus(); // runs once the page behind the drawer is usable again
     };
-  }, [drawer]);
+  }, [drawer, nav]);
 
   return (
     <div className="shell">
+      <SkipLink inert={drawer} />
       <header className="mobilebar" inert={drawer}>
         <Brand onMark={secret.knock} />
         <button ref={button} type="button" className="btn small" aria-expanded={drawer} aria-controls="menu"
@@ -114,13 +133,12 @@ export function Layout({ children }: { children: ReactNode }) {
         <NavLink to="/" end className="side-link">Accueil</NavLink>
         <NavLink to="/fiches" className="side-link">Toutes les fiches</NavLink>
         <div className="themes-menu">
-          {MENU.map(({ theme, fiches }, i) => (
+          {MENU.map(({ theme, fiches }) => (
             <div key={theme} style={{ "--c": THEME_COLORS[theme] } as CSSProperties}>
-              <button type="button" className="side-link theme" aria-expanded={isOpen(theme)} aria-controls={`theme-${i}`}
-                data-current={theme === current || undefined} onClick={() => toggle(theme)}>
-                <i aria-hidden="true" />{theme}{chevron}
-              </button>
-              <ul id={`theme-${i}`} hidden={!isOpen(theme)}>
+              <NavLink to={territoryPath(theme)} className="side-link theme" data-current={theme === current || undefined}>
+                <i aria-hidden="true" />{theme}
+              </NavLink>
+              <ul>
                 {fiches.map((f) => <li key={f.to}><NavLink to={f.to} className="side-link">{f.name}</NavLink></li>)}
               </ul>
             </div>
@@ -129,7 +147,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <AppearanceSwitch />
       </nav>
       {drawer && <div className="scrim" onClick={() => setOpenedOn(null)} />}
-      <main className="main" inert={drawer}>{children}</main>
+      <main id="contenu" className="main" tabIndex={-1} inert={drawer}>{children}</main>
       {secret.open && <ThemeMenu chosen={palette} choose={choosePalette} close={secret.close} />}
     </div>
   );

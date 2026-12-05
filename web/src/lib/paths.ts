@@ -1,18 +1,13 @@
-/**
- * Every page of the app besides the home page. App.tsx must give each one a component, and the build writes
- * one HTML file for each, so that GitHub Pages answers its direct link with a 200 instead of a 404.
- */
-export const PAGE_PATHS = [
-  "/fiches",
-  "/train-test", "/biais-variance", "/validation-croisee",
-  "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc",
-  "/ridge", "/lasso", "/elastic-net",
-  "/arbre-de-decision", "/foret-aleatoire", "/boosting",
-  "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax", "/classification-hierarchique", "/dbscan", "/t-sne", "/umap",
-  "/descente-de-gradient", "/perceptron", "/neurone", "/propagation-avant", "/convolution", "/reseaux-convolutifs", "/plongements-de-mots", "/attention", "/chiffre-dessine", "/reseau-de-neurones",
-  "/acp", "/k-means", "/detection-de-regimes", "/autoencodeur",
-  // Earlier pages, still reachable by their address.
-  "/pipeline", "/regression", "/ridge-lasso", "/arbres", "/gradient-et-neurones", "/non-supervise",
-] as const;
+import { FICHES, territoryPath, THEMES } from "./catalog.ts"; // with its extension: vite.config.ts reads this file too
 
-export type PagePath = (typeof PAGE_PATHS)[number];
+/** Earlier pages, no longer on the map, still reachable by their address. */
+export const OLD_PATHS = ["/pipeline", "/regression", "/ridge-lasso", "/arbres", "/gradient-et-neurones", "/non-supervise"];
+
+/**
+ * Every page of the app besides the home page, drawn from the catalogue. App.tsx must give each one a
+ * component, and the build writes one HTML file for each, so that GitHub Pages answers its direct link with
+ * a 200 instead of a 404.
+ */
+export const PAGE_PATHS: readonly string[] = [
+  ...new Set(["/fiches", ...THEMES.map(territoryPath), ...FICHES.flatMap((f) => (f.status === "bientot" ? [] : [f.to])), ...OLD_PATHS]),
+];

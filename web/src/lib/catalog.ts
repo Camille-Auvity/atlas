@@ -30,6 +30,20 @@ export const THEME_COLORS: Record<Theme, string> = {
 export const THEMES = Object.keys(THEME_COLORS) as Theme[];
 export const LEVELS: Level[] = ["Débutant", "Intermédiaire", "Avancé"];
 
+/** The part of its address that names a territory. */
+export const THEME_SLUGS: Record<Theme, string> = {
+  "Fondations": "fondations",
+  "Régression": "regression",
+  "Pénalisation": "penalisation",
+  "Arbres": "arbres",
+  "Classification": "classification",
+  "Réseaux": "reseaux",
+  "Non supervisé": "non-supervise",
+  "Texte": "texte",
+};
+export const territoryPath = (theme: Theme): string => `/carte/${THEME_SLUGS[theme]}`;
+export const themeOfSlug = (slug: string | undefined): Theme | undefined => THEMES.find((t) => THEME_SLUGS[t] === slug);
+
 export const FICHES: Fiche[] = [
   { name: "Train / test", theme: "Fondations", level: "Débutant", thumb: "split", status: "nouvelle", to: "/train-test",
     blurb: "Garder des données de côté pour mesurer la vraie performance." },

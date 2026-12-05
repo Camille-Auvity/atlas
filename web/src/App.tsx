@@ -2,12 +2,12 @@ import { Suspense, lazy, type ComponentType } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useChartWidth } from "./components/lab/frame";
 import { Layout } from "./components/Layout";
-import { PAGE_PATHS, type PagePath } from "./lib/paths";
 
 const Home = lazy(() => import("./pages/Home"));
+const Territory = lazy(() => import("./pages/Territory"));
 
-// The type makes this table list exactly the paths that the build writes a file for.
-const PAGES: Record<PagePath, ComponentType> = {
+// One component per address of lib/paths, besides the territories of the map: App.test holds the two together.
+const PAGES: Record<string, ComponentType> = {
   "/fiches": lazy(() => import("./pages/Fiches")),
   "/train-test": lazy(() => import("./pages/TrainTest")),
   "/biais-variance": lazy(() => import("./pages/BiasVariance")),
@@ -59,10 +59,9 @@ export function App() {
       <Suspense fallback={<p>Chargement…</p>}>
         <Routes>
           <Route path="/" element={<Home />} />
-          {PAGE_PATHS.map((path) => {
-            const Page = PAGES[path];
-            return <Route key={path} path={path} element={<Page />} />;
-          })}
+          <Route path="/carte/:slug" element={<Territory />} />
+          <Route path="/carte" element={<Navigate to="/fiches" replace />} />
+          {Object.entries(PAGES).map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

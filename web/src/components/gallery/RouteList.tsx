@@ -26,8 +26,20 @@ function Stop({ fiche }: { fiche: Fiche }): JSX.Element {
   );
 }
 
-/** The same fiches as a route read from top to bottom, for a narrow screen: one stretch per theme. */
-export function RouteList({ shown }: { shown: Fiche[] }): JSX.Element {
+/** The small sign of a territory: three contour lines. */
+export function Glyph(): JSX.Element {
+  return (
+    <svg className="glyph" viewBox="0 0 40 28" width="40" height="28" aria-hidden="true">
+      <ellipse cx="20" cy="14" rx="18" ry="12" /><ellipse cx="20" cy="14" rx="12" ry="7.5" /><ellipse cx="20" cy="14" rx="5.5" ry="3" />
+    </svg>
+  );
+}
+
+/**
+ * The same fiches as a route read from top to bottom, for a narrow screen: one stretch per theme.
+ * `headed` drops the theme's title where the page already carries it.
+ */
+export function RouteList({ shown, headed = true }: { shown: Fiche[]; headed?: boolean }): JSX.Element {
   const kept = new Set(shown.map((f) => f.name));
   return (
     <div className="route-list">
@@ -36,12 +48,7 @@ export function RouteList({ shown }: { shown: Fiche[] }): JSX.Element {
         if (stops.length === 0) return null;
         return (
           <section key={theme} style={{ "--c": THEME_COLORS[theme] } as CSSProperties} aria-label={theme}>
-            <h2>
-              <svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true">
-                <ellipse cx="20" cy="14" rx="18" ry="12" /><ellipse cx="20" cy="14" rx="12" ry="7.5" /><ellipse cx="20" cy="14" rx="5.5" ry="3" />
-              </svg>
-              {theme}
-            </h2>
+            {headed && <h2><Glyph />{theme}</h2>}
             <ol>{stops.map((f) => <Stop key={f.name} fiche={f} />)}</ol>
           </section>
         );

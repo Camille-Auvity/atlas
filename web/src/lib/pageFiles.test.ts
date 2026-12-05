@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { pageFiles } from "../../pageFiles";
-import { FICHES } from "./catalog";
+import { FICHES, territoryPath, THEMES } from "./catalog";
 import { PAGE_PATHS } from "./paths";
 
 describe("direct links on a static host", () => {
@@ -16,7 +16,7 @@ describe("direct links on a static host", () => {
   beforeAll(async () => {
     writeFileSync(join(root, "index.html"), '<!doctype html><div id="root"></div><script type="module" src="/main.js"></script>');
     writeFileSync(join(root, "main.js"), "document.title = 'x';");
-    await build({ configFile: false, root, base: "/atlas/", logLevel: "silent", plugins: [pageFiles(["/k-means", "/acp"])] });
+    await build({ configFile: false, root, base: "/atlas/", logLevel: "silent", plugins: [pageFiles(["/k-means", "/acp", "/carte/non-supervise"])] });
   }, 30000);
   afterAll(() => rmSync(root, { recursive: true, force: true }));
 
@@ -24,6 +24,12 @@ describe("direct links on a static host", () => {
     expect(built("index.html")).toMatch(/\/atlas\/assets\/index-.+\.js/);
     expect(built("k-means.html")).toBe(built("index.html"));
     expect(built("acp.html")).toBe(built("index.html"));
+    expect(built("carte/non-supervise.html")).toBe(built("index.html"));
+  });
+
+  test("every territory of the map is among the pages that get a file", () => {
+    for (const theme of THEMES) expect(PAGE_PATHS).toContain(territoryPath(theme));
+    expect(new Set(PAGE_PATHS).size).toBe(PAGE_PATHS.length);
   });
 
   test("every card of the gallery is among the pages that get a file", () => {

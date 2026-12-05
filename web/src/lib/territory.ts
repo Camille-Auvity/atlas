@@ -1,4 +1,4 @@
-import { FICHES, type Fiche, type Theme } from "./catalog";
+import { FICHES, THEMES, type Fiche, type Theme } from "./catalog";
 import { createRng } from "./rng";
 
 // The gallery is drawn as a map: each theme is a territory with contour lines,
@@ -8,57 +8,135 @@ import { createRng } from "./rng";
 export type Pt = [number, number];
 export const MAP = { width: 1000, height: 560 };
 
-type Territory = { centre: Pt; rx: number; ry: number; seed: number };
-export const TERRITORIES: Record<Theme, Territory> = {
-  "Fondations": { centre: [160, 150], rx: 150, ry: 105, seed: 11 },
-  "Régression": { centre: [430, 110], rx: 110, ry: 80, seed: 23 },
-  "Pénalisation": { centre: [690, 160], rx: 140, ry: 100, seed: 37 },
-  "Arbres": { centre: [885, 330], rx: 95, ry: 100, seed: 41 },
-  "Classification": { centre: [505, 285], rx: 130, ry: 75, seed: 71 },
-  "Réseaux": { centre: [620, 453], rx: 135, ry: 100, seed: 53 },
-  "Non supervisé": { centre: [250, 440], rx: 160, ry: 95, seed: 67 },
-  "Texte": { centre: [875, 506], rx: 115, ry: 50, seed: 83 },
+/** A coast: an ellipse made irregular, the same every time for a given seed. */
+export type Shape = { centre: Pt; rx: number; ry: number; seed: number; wobble?: [low: number, span: number] };
+
+const shape = (cx: number, cy: number, rx: number, ry: number, seed: number): Shape => ({ centre: [cx, cy], rx, ry, seed });
+
+/**
+ * Seen from afar: where each territory stands, chosen by hand because these places are the
+ * landmarks, and the size it reaches when it is full. No two of them touch, even then.
+ */
+export const WORLD: Record<Theme, Shape> = {
+  "Fondations": shape(160, 150, 140, 100, 11),
+  "Régression": shape(430, 115, 115, 80, 23),
+  "Pénalisation": shape(705, 150, 135, 95, 37),
+  "Arbres": shape(890, 325, 95, 95, 41),
+  "Classification": shape(500, 285, 125, 70, 71),
+  "Réseaux": shape(625, 465, 135, 85, 53),
+  "Non supervisé": shape(245, 440, 160, 95, 67),
+  "Texte": shape(875, 505, 110, 48, 83),
 };
 
-/** Where each fiche stands on the map, and on which side its name is written. */
-export type Side = "right" | "left" | "below" | "above";
-export const SPOTS: Record<string, { at: Pt; side: Side }> = {
-  "Train / test": { at: [90, 135], side: "below" },
-  "Biais et variance": { at: [160, 188], side: "below" },
-  "Validation croisée": { at: [240, 125], side: "above" },
-  "Régression linéaire": { at: [370, 95], side: "above" },
-  "Régression logistique": { at: [385, 152], side: "below" },
-  "Précision, rappel et F1": { at: [490, 120], side: "below" },
-  "Courbe ROC et AUC": { at: [480, 62], side: "above" },
-  "Ridge (L2)": { at: [625, 130], side: "above" },
-  "LASSO (L1)": { at: [690, 195], side: "below" },
-  "Elastic Net": { at: [765, 135], side: "above" },
-  "Arbre de décision": { at: [850, 262], side: "left" },
-  "Forêt aléatoire": { at: [892, 348], side: "below" },
-  "Boosting": { at: [868, 402], side: "below" },
-  "k plus proches voisins": { at: [575, 278], side: "above" },
-  "Bayes naïf": { at: [445, 262], side: "above" },
-  "Vecteurs de support (SVM)": { at: [466, 322], side: "below" },
-  "Softmax": { at: [542, 316], side: "right" },
-  "Descente de gradient": { at: [710, 402], side: "above" },
-  "Perceptron": { at: [540, 402], side: "above" },
-  "Un neurone seul": { at: [540, 446], side: "below" },
-  "Propagation avant": { at: [710, 446], side: "below" },
-  "Convolution": { at: [710, 496], side: "below" },
-  "Réseaux convolutifs": { at: [625, 527], side: "below" },
-  "Reconnaître un chiffre": { at: [625, 466], side: "below" },
-  "Plongements de mots": { at: [850, 492], side: "above" },
-  "Attention et transformers": { at: [903, 524], side: "below" },
-  "Réseau de neurones": { at: [532, 496], side: "below" },
-  "Analyse en composantes (PCA)": { at: [345, 418], side: "above" },
-  "k-means": { at: [250, 472], side: "below" },
-  "t-SNE": { at: [250, 428], side: "below" },
-  "UMAP": { at: [198, 450], side: "below" },
-  "DBSCAN": { at: [342, 478], side: "below" },
-  "Classification hiérarchique": { at: [272, 381], side: "left" },
-  "Détection de régimes": { at: [150, 425], side: "above" },
-  "Autoencodeur": { at: [150, 486], side: "below" },
-};
+/** The most fiches one territory can show up close; past it, the theme has to be split. */
+export const CAPACITY = 24;
+
+/** A territory seen from afar: the more fiches it holds, the larger, up to its own maximum. */
+export function sized(theme: Theme, count: number): Shape {
+  const full = WORLD[theme];
+  const share = Math.min(1, 0.55 + 0.45 * Math.sqrt(count / CAPACITY));
+  return { ...full, rx: full.rx * share, ry: full.ry * share };
+}
+
+/** A territory seen up close: it fills the frame, with a calmer coast so that every name stays inside. */
+export const field = (theme: Theme): Shape => ({ ...shape(500, 285, 495, 272, WORLD[theme].seed), wobble: [0.95, 0.05] });
+
+/** What a point takes up close: the width of its name, its rings above, three lines of name below. */
+const CELL = { width: 138, up: 21, down: 66, pitch: 94 };
+/** The ellipse the points are kept in, inside the coast. */
+const INNER = { x: 500, y: 285, rx: 470, ry: 255 };
+
+type Row = { y: number; half: number; room: number };
+
+function rowsOf(count: number): { rows: Row[]; pitch: number } {
+  const pitch = Math.min(160, Math.max(CELL.pitch, 420 / count));
+  const first = INNER.y - ((count - 1) * pitch + CELL.up + CELL.down) / 2 + CELL.up;
+  const rows = Array.from({ length: count }, (_, i) => {
+    const y = first + i * pitch;
+    // The row is as wide as the ellipse where the cell reaches furthest from the middle.
+    const far = Math.max(Math.abs(y - INNER.y), Math.abs(y + 45 - INNER.y));
+    const half = INNER.rx * Math.sqrt(Math.max(0, 1 - (far / INNER.ry / 1.12) ** 2));
+    return { y, half, room: Math.floor((2 * half) / CELL.width) };
+  });
+  return { rows, pitch };
+}
+
+/** How many points go on each row: in proportion to its room, the largest remainders served first. */
+function shares(count: number, rows: Row[]): number[] {
+  const room = rows.reduce((total, r) => total + r.room, 0);
+  const exact = rows.map((r) => (count * r.room) / room);
+  const taken = exact.map(Math.floor);
+  let left = count - taken.reduce((a, b) => a + b, 0);
+  const order = rows.map((_, i) => i).sort((a, b) => (exact[b] % 1) - (exact[a] % 1));
+  for (const i of order) {
+    if (left === 0) break;
+    if (taken[i] < rows[i].room) {
+      taken[i]++;
+      left--;
+    }
+  }
+  return taken;
+}
+
+/** The points of a territory seen up close, in the order of the route: row by row, there and back. */
+export function place(count: number): Pt[] {
+  if (count === 0) return [];
+  if (count > CAPACITY) throw new Error(`Plus de ${CAPACITY} fiches : divisez le thème.`);
+  for (let k = Math.min(5, Math.max(1, Math.round(Math.sqrt(count / 2)))); k <= 5; k++) {
+    const { rows, pitch } = rowsOf(k);
+    if (rows.reduce((total, r) => total + r.room, 0) < count) continue;
+    const taken = shares(count, rows);
+    return rows.flatMap((row, i) => {
+      const m = taken[i];
+      const step = Math.min(230, (2 * row.half) / m);
+      const xs = Array.from({ length: m }, (_, j) => INNER.x + (j - (m - 1) / 2) * step);
+      if (i % 2) xs.reverse();
+      const stagger = m > 1 ? Math.min(24, (pitch - CELL.pitch) / 2) : 0;
+      return xs.map((x, j): Pt => [x, row.y + (j % 2 ? stagger : -stagger)]);
+    });
+  }
+  throw new Error(`Impossible de placer ${count} fiches : divisez le thème.`);
+}
+
+/** The marks of a point seen from afar: its dot, then the first and the second ring of its level. */
+export const MARK = { point: 4, inner: 7, ring: 10 };
+
+/** Where the number of fiches is written, near the bottom of a territory seen from afar. */
+export const countAt = ({ centre: [x, y], ry }: Shape): Pt => [x, y + ry * 0.7];
+
+/** How much the marks must shrink so that the closest two of these points keep their rings apart. */
+export function markScale(points: Pt[]): number {
+  let closest = Infinity;
+  points.forEach(([x, y], i) => points.slice(i + 1).forEach(([u, v]) => (closest = Math.min(closest, Math.hypot(x - u, y - v)))));
+  return Math.min(1, closest / (2 * MARK.ring));
+}
+
+/** The same arrangement, seen from afar: brought inside the territory at its present size, above its count. */
+export function miniature(theme: Theme, count: number): Pt[] {
+  const close = field(theme);
+  const afar = sized(theme, count);
+  return place(count).map(([x, y]): Pt => [
+    afar.centre[0] + ((x - close.centre[0]) / close.rx) * afar.rx * 0.8,
+    afar.centre[1] + (((y - close.centre[1]) / close.ry) * 0.75 - 0.15) * afar.ry, // flattened and raised, clear of the count
+  ]);
+}
+
+/** A name cut at its spaces into lines short enough to sit under a point. */
+export function wrapName(name: string): string[] {
+  const lines: string[] = [];
+  for (const word of name.split(" ")) {
+    const last = lines.at(-1);
+    if (last !== undefined && last.length + 1 + word.length <= 16) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+/** The themes just before and just after one on the suggested route. */
+export function neighbourThemes(theme: Theme): { before: Theme | null; after: Theme | null } {
+  const i = THEMES.indexOf(theme);
+  return { before: THEMES[i - 1] ?? null, after: THEMES[i + 1] ?? null };
+}
 
 /** The elevation of a contour ring, as the share of the territory's outline. */
 export const RING_SCALES = [1, 0.74, 0.5, 0.27];
@@ -80,42 +158,35 @@ export function smooth(points: Pt[], closed: boolean): string {
   return closed ? `${d}Z` : d;
 }
 
-/** The outline of a territory, slightly irregular, the same every time. */
-export function outline(theme: Theme): Pt[] {
-  const { centre, rx, ry, seed } = TERRITORIES[theme];
+/** The outline of a shape, slightly irregular, the same every time. */
+export function outlineOf({ centre, rx, ry, seed, wobble: [low, span] = [0.86, 0.16] }: Shape): Pt[] {
   const rng = createRng(seed);
   const count = 10;
   return Array.from({ length: count }, (_, k) => {
     const angle = (2 * Math.PI * k) / count;
-    const wobble = 0.86 + 0.16 * rng();
+    const wobble = low + span * rng();
     return [centre[0] + Math.cos(angle) * rx * wobble, centre[1] + Math.sin(angle) * ry * wobble] as Pt;
   });
 }
 
-/** The contour lines of a territory, from the outer one to the summit. */
-export function rings(theme: Theme): string[] {
-  const { centre } = TERRITORIES[theme];
-  const base = outline(theme);
+/** The contour lines of a shape, from the outer one to the summit. */
+export function contours(of: Shape): string[] {
+  const { centre } = of;
+  const base = outlineOf(of);
   return RING_SCALES.map((scale) =>
     smooth(base.map(([x, y]) => [centre[0] + (x - centre[0]) * scale, centre[1] + (y - centre[1]) * scale] as Pt), true),
   );
 }
 
-/** The dashed route through every fiche, in the order of the catalogue. */
-export function route(): string {
-  return smooth(FICHES.map((f) => SPOTS[f.name].at), false);
+/** The window that frames one shape. */
+export function viewBoxOf({ centre, rx, ry }: Shape): string {
+  const pad = 12;
+  return `${centre[0] - rx - pad} ${centre[1] - ry - pad} ${2 * (rx + pad)} ${2 * (ry + pad)}`;
 }
 
 /** How many rings stand around a point: none for a beginner fiche, two for an advanced one. */
 export const altitude = (level: "Débutant" | "Intermédiaire" | "Avancé"): number =>
   level === "Débutant" ? 0 : level === "Intermédiaire" ? 1 : 2;
-
-/** The window of the map that frames one territory. */
-export function frame(theme: Theme): string {
-  const { centre, rx, ry } = TERRITORIES[theme];
-  const pad = 12;
-  return `${centre[0] - rx - pad} ${centre[1] - ry - pad} ${2 * (rx + pad)} ${2 * (ry + pad)}`;
-}
 
 /** The fiches just before and just after one on the suggested route. */
 export function neighbours(name: string): { before: Fiche | null; after: Fiche | null } {

@@ -1,25 +1,133 @@
 import { describe, expect, test } from "vitest";
-import { FICHES } from "./catalog";
-import { altitude, frame, MAP, neighbours, outline, rings, route, smooth, SPOTS, TERRITORIES } from "./territory";
+import { FICHES, THEMES } from "./catalog";
+import {
+  altitude, CAPACITY, contours, countAt, field, MAP, MARK, markScale, miniature, neighbours, neighbourThemes, outlineOf, place,
+  sized, smooth, viewBoxOf, WORLD, wrapName, type Shape,
+} from "./territory";
 
-describe("the map of the fiches", () => {
-  test("every fiche has a spot, inside its own territory and no other", () => {
-    for (const fiche of FICHES) {
-      const [x, y] = SPOTS[fiche.name].at;
-      const inside = (theme: keyof typeof TERRITORIES) => {
-        const { centre, rx, ry } = TERRITORIES[theme];
-        return ((x - centre[0]) / rx) ** 2 + ((y - centre[1]) / ry) ** 2;
-      };
-      expect(inside(fiche.theme), fiche.name).toBeLessThan(0.8);
-      for (const other of Object.keys(TERRITORIES) as (keyof typeof TERRITORIES)[]) {
-        if (other !== fiche.theme) expect(inside(other), `${fiche.name} in ${other}`).toBeGreaterThan(1.2);
-      }
-      expect(x).toBeGreaterThan(0);
-      expect(x).toBeLessThan(MAP.width);
-      expect(y).toBeLessThan(MAP.height);
+const norm = (x: number, y: number, { centre, rx, ry }: Shape) => ((x - centre[0]) / rx) ** 2 + ((y - centre[1]) / ry) ** 2;
+
+describe("a territory seen up close", () => {
+  // A point, its rings above and its name of up to three lines below.
+  const cells = (n: number) => place(n).map(([x, y]) => ({ x, y, left: x - 69, right: x + 69, top: y - 21, bottom: y + 66 }));
+
+  test("1 to 24 fiches are placed without covering one another, inside the frame and the coast", () => {
+    for (let n = 1; n <= CAPACITY; n++) {
+      const all = cells(n);
+      expect(all).toHaveLength(n);
+      all.forEach((a, i) => {
+        expect(a.left).toBeGreaterThanOrEqual(0);
+        expect(a.right).toBeLessThanOrEqual(MAP.width);
+        expect(a.top).toBeGreaterThanOrEqual(0);
+        expect(a.bottom).toBeLessThanOrEqual(MAP.height);
+        expect(norm(a.x, a.y, field("Réseaux"))).toBeLessThan(0.9);
+        all.slice(i + 1).forEach((b) => expect(Math.abs(a.x - b.x) >= 137.9 || Math.abs(a.y - b.y) >= 87, `${n} fiches`).toBe(true));
+      });
+      expect(place(n)).toEqual(place(n));
     }
   });
 
+  test("a theme too full says to split it", () => {
+    expect(() => place(CAPACITY + 1)).toThrow(/divisez le thème/);
+    expect(place(0)).toEqual([]);
+  });
+
+  test("every theme of the catalogue fits", () => {
+    for (const theme of THEMES) expect(FICHES.filter((f) => f.theme === theme).length, `divisez « ${theme} »`).toBeLessThanOrEqual(CAPACITY);
+  });
+
+  test("every name wraps into three lines of sixteen characters at most", () => {
+    for (const f of FICHES) {
+      const lines = wrapName(f.name);
+      expect(lines.length, f.name).toBeLessThanOrEqual(3);
+      for (const line of lines) expect(line.length, f.name).toBeLessThanOrEqual(16);
+      expect(lines.join(" ")).toBe(f.name);
+    }
+  });
+});
+
+describe("the territories seen from afar", () => {
+  test("a territory grows with its fiches, up to its own maximum", () => {
+    expect(sized("Texte", 2).rx).toBeLessThan(sized("Texte", 8).rx);
+    expect(sized("Texte", 2).ry).toBeLessThan(sized("Texte", 8).ry);
+    expect(sized("Texte", CAPACITY).rx).toBe(WORLD["Texte"].rx);
+    expect(sized("Texte", 40).rx).toBe(WORLD["Texte"].rx);
+    expect(sized("Texte", 8).centre).toEqual(WORLD["Texte"].centre);
+  });
+
+  test("even full, no two territories overlap, no name falls on another, and all stay on the map", () => {
+    for (const a of THEMES) {
+      const { centre: [cx, cy], rx, ry } = WORLD[a];
+      expect(cx - rx * 1.02, a).toBeGreaterThanOrEqual(0);
+      expect(cx + rx * 1.02, a).toBeLessThanOrEqual(MAP.width);
+      expect(cy + ry * 1.02, a).toBeLessThanOrEqual(MAP.height);
+      expect(cy - ry - 24, a).toBeGreaterThanOrEqual(0);
+      for (const b of THEMES) {
+        if (a === b) continue;
+        for (let k = 0; k < 64; k++) {
+          const angle = (2 * Math.PI * k) / 64;
+          expect(norm(cx + Math.cos(angle) * rx * 1.02, cy + Math.sin(angle) * ry * 1.02, WORLD[b]), `${a} sur ${b}`).toBeGreaterThanOrEqual(1);
+        }
+        const other = WORLD[b];
+        for (let dx = -85; dx <= 85; dx += 17) {
+          expect(norm(other.centre[0] + dx, other.centre[1] - other.ry - 15, WORLD[a]), `nom de ${b} sur ${a}`).toBeGreaterThanOrEqual(1);
+        }
+      }
+    }
+  });
+
+  test("from afar, up to 24 fiches, no ring covers another or the count written beneath them", () => {
+    const inside = (outline: [number, number][], x: number, y: number) =>
+      outline.reduce((odd, [ax, ay], i) => {
+        const [bx, by] = outline[(i + 1) % outline.length];
+        return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd;
+      }, false);
+    for (const theme of THEMES) {
+      for (let n = 1; n <= CAPACITY; n++) {
+        const shape = sized(theme, n);
+        const points = miniature(theme, n);
+        const scale = markScale(points);
+        const [cx, baseline] = countAt(shape);
+        const where = `${theme}, ${n} fiches`;
+        expect(scale, where).toBeGreaterThanOrEqual(0.6);
+        // "24 fiches" in 13 units of type: 29 either side, 10 above the line, 3 below.
+        for (const [dx, dy] of [[-29, -10], [29, -10], [-29, 3], [29, 3]]) {
+          expect(inside(outlineOf(shape), cx + dx, baseline + dy), `${where} : compte hors de la côte`).toBe(true);
+        }
+        points.forEach(([x, y], i) => {
+          expect(y + MARK.ring * scale, `${where} : anneau sur le compte`).toBeLessThanOrEqual(baseline - 10);
+          expect(inside(outlineOf(shape), x, y), where).toBe(true);
+          for (const [u, v] of points.slice(i + 1)) expect(Math.hypot(x - u, y - v), where).toBeGreaterThanOrEqual(2 * MARK.ring * scale - 0.01);
+        });
+      }
+    }
+  });
+
+  test("the miniature of a territory stays inside it, one point per fiche", () => {
+    for (let n = 0; n <= CAPACITY; n++) {
+      const points = miniature("Arbres", n);
+      expect(points).toHaveLength(n);
+      for (const [x, y] of points) expect(norm(x, y, sized("Arbres", n))).toBeLessThan(0.7);
+    }
+  });
+
+  test("a shape is drawn in four closed lines, always the same, and framed with a margin", () => {
+    expect(contours(WORLD["Réseaux"])).toEqual(contours(WORLD["Réseaux"]));
+    expect(contours(WORLD["Réseaux"])).toHaveLength(4);
+    for (const line of contours(field("Réseaux"))) expect(line).toMatch(/^M.*Z$/);
+    expect(outlineOf(field("Réseaux"))).toHaveLength(10);
+    for (const [x, y] of outlineOf(field("Réseaux"))) expect(norm(x, y, field("Réseaux"))).toBeGreaterThanOrEqual(0.9);
+    expect(viewBoxOf({ centre: [100, 50], rx: 30, ry: 20, seed: 1 })).toBe("58 18 84 64");
+  });
+
+  test("each territory knows the one before and the one after it", () => {
+    expect(neighbourThemes("Fondations")).toEqual({ before: null, after: "Régression" });
+    expect(neighbourThemes("Réseaux")).toEqual({ before: "Classification", after: "Non supervisé" });
+    expect(neighbourThemes("Texte")).toEqual({ before: "Non supervisé", after: null });
+  });
+});
+
+describe("the route through the fiches", () => {
   test("the four classifiers share a territory of their own, walked in a row between the trees and the networks", () => {
     const route_ = FICHES.map((f) => f.name);
     const at = route_.indexOf("k plus proches voisins");
@@ -27,39 +135,12 @@ describe("the map of the fiches", () => {
     expect(FICHES.filter((f) => f.theme === "Classification").map((f) => f.name)).toEqual(route_.slice(at, at + 4));
   });
 
-  test("two fiches never share a spot", () => {
-    const spots = FICHES.map((f) => SPOTS[f.name].at.join(","));
-    expect(new Set(spots).size).toBe(FICHES.length);
-  });
-
-  test("a territory is always drawn the same, in four nested closed lines", () => {
-    expect(rings("Arbres")).toEqual(rings("Arbres"));
-    expect(rings("Arbres")).toHaveLength(4);
-    for (const line of rings("Réseaux")) expect(line).toMatch(/^M.*Z$/);
-    expect(outline("Arbres")).toHaveLength(10);
-  });
-
-  test("the route starts at the first fiche and ends at the last", () => {
-    const d = route();
-    const [first, last] = [SPOTS[FICHES[0].name].at, SPOTS[FICHES[FICHES.length - 1].name].at];
-    expect(d.startsWith(`M${first[0].toFixed(1)} ${first[1].toFixed(1)}`)).toBe(true);
-    expect(d.endsWith(`${last[0].toFixed(1)} ${last[1].toFixed(1)}`)).toBe(true);
+  test("an open curve through three points is two arcs", () => {
     expect(smooth([[0, 0], [10, 0], [10, 10]], false).match(/C/g)).toHaveLength(2);
   });
 
   test("a harder fiche stands higher", () => {
     expect([altitude("Débutant"), altitude("Intermédiaire"), altitude("Avancé")]).toEqual([0, 1, 2]);
-  });
-
-  test("the frame of a territory holds all its fiches", () => {
-    for (const fiche of FICHES) {
-      const [x, y, w, h] = frame(fiche.theme).split(" ").map(Number);
-      const [px, py] = SPOTS[fiche.name].at;
-      expect(px, fiche.name).toBeGreaterThan(x);
-      expect(px, fiche.name).toBeLessThan(x + w);
-      expect(py, fiche.name).toBeGreaterThan(y);
-      expect(py, fiche.name).toBeLessThan(y + h);
-    }
   });
 
   test("the first fiche has nothing before it, the last nothing after, the others both", () => {
