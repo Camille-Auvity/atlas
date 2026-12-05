@@ -18,6 +18,7 @@ import { bellsReading, repeatReading, wordsReading } from "./readings";
 import { kernelReading, marginReading, softReading } from "./readings";
 import { learnReading, restReading, scoresReading } from "./readings";
 import { leadLossReading, lineLossReading, probaLossReading } from "./readings";
+import { cellReading, directionReading, groupReading } from "./readings";
 import { activationSlopeReading, depthReading, layersReading } from "./readings";
 import { COURSE_NET } from "./demos/net";
 import { walk } from "./demos/backprop";
@@ -773,5 +774,50 @@ describe("bagging", () => {
       .toBe("La moyenne divise la variance par 1,9 et en retire 0,013. Le biais², lui, reste grand : 0,045.");
     expect(biasVarianceReading({ one: { bias2: 0.112, variance: 0.0077 }, bag: { bias2: 0.113, variance: 0.008 } }))
       .toBe("La moyenne change peu la variance : ce modèle variait déjà peu d’un échantillon à l’autre.");
+  });
+});
+
+describe("confusion matrix", () => {
+  const cells = { tp: 28, fn: 16, fp: 29, tn: 127 };
+
+  test("the same four cells say three things, one for each direction", () => {
+    expect(directionReading("row", cells)).toBe("Sur les 44 clients qui ont fait défaut, 28 sont refusés ; sur les 156 bons clients, 29 le sont aussi.");
+    expect(directionReading("column", cells)).toBe("Sur les 57 clients refusés, 28 font défaut ; sur les 143 acceptés, 16 font défaut.");
+    expect(directionReading("total", cells)).toBe("155 clients sur 200 sont dans les bonnes cases. Accepter tout le monde en mettrait 156, davantage que le modèle.");
+    expect(directionReading("total", { tp: 40, fn: 4, fp: 6, tn: 150 })).toBe("190 clients sur 200 sont dans les bonnes cases. Accepter tout le monde en mettrait 156, moins que le modèle.");
+    expect(directionReading("total", { tp: 0, fn: 44, fp: 0, tn: 156 })).toBe("156 clients sur 200 sont dans les bonnes cases. Accepter tout le monde en mettrait autant.");
+  });
+
+  test("with one client, none, or an empty column, the sentence still holds", () => {
+    expect(directionReading("row", { tp: 1, fn: 43, fp: 0, tn: 156 })).toBe("Sur les 44 clients qui ont fait défaut, 1 est refusé ; sur les 156 bons clients, aucun ne l’est.");
+    expect(directionReading("column", { tp: 0, fn: 44, fp: 0, tn: 156 })).toBe("Aucun client n’est refusé : la colonne des refus est vide, et la précision n’est pas définie.");
+    expect(directionReading("column", { tp: 44, fn: 0, fp: 156, tn: 0 })).toBe("Tous les clients sont refusés : sur les 200, 44 font défaut.");
+    expect(directionReading("column", { tp: 1, fn: 43, fp: 0, tn: 156 })).toBe("Sur le seul client refusé, 1 fait défaut ; sur les 199 acceptés, 43 font défaut.");
+    expect(directionReading("column", { tp: 0, fn: 44, fp: 2, tn: 154 })).toBe("Sur les 2 clients refusés, aucun ne fait défaut ; sur les 198 acceptés, 44 font défaut.");
+  });
+
+  test("a cell of the ten-class matrix, read along its line and its column", () => {
+    expect(cellReading({ truth: 8, answered: 3, count: 11, row: 0.11, column: 0.102 }))
+      .toBe("11 images de 8 sont prises pour des 3 : 11,0 % des 8, et 10,2 % de tout ce qui est appelé 3.");
+    expect(cellReading({ truth: 0, answered: 3, count: 1, row: 0.01, column: 0.009 }))
+      .toBe("Une image de 0 est prise pour un 3 : 1,0 % des 0, et 0,9 % de tout ce qui est appelé 3.");
+    expect(cellReading({ truth: 0, answered: 1, count: 0, row: 0, column: 0 })).toBe("Aucun 0 n’est pris pour un 1.");
+    expect(cellReading({ truth: 1, answered: 1, count: 96, row: 0.96, column: 0.696 }))
+      .toBe("96 images de 1 sont bien lues : le rappel du 1 est de 96,0 %, sa précision de 69,6 %.");
+  });
+
+  test("two groups under the same threshold, whoever bears more of each error", () => {
+    const rates = (falsePositive: number, falseNegative: number) => ({ falsePositive, falseNegative });
+    expect(groupReading(rates(0.435, 0.189), rates(0.166, 0.435)))
+      .toBe("Les bons clients du groupe A sont refusés plus souvent (43,5 % contre 16,6 %), et ses défauts passent moins souvent (18,9 % contre 43,5 %).");
+    expect(groupReading(rates(0.1, 0.5), rates(0.2, 0.3)))
+      .toBe("Les bons clients du groupe B sont refusés plus souvent (20,0 % contre 10,0 %), et ses défauts passent moins souvent (30,0 % contre 50,0 %).");
+    expect(groupReading(rates(0.3, 0.4), rates(0.1, 0.405)))
+      .toBe("Les bons clients du groupe A sont refusés plus souvent (30,0 % contre 10,0 %), pour des défauts manqués à peu près égaux.");
+    expect(groupReading(rates(0.3, 0.5), rates(0.1, 0.3)))
+      .toBe("Les bons clients du groupe A sont refusés plus souvent (30,0 % contre 10,0 %), et ses défauts passent aussi plus souvent (50,0 % contre 30,0 %).");
+    expect(groupReading(rates(0.2, 0.5), rates(0.21, 0.3)))
+      .toBe("Les bons clients des deux groupes sont refusés à peu près autant, mais les défauts passent plus souvent dans le groupe A (50,0 % contre 30,0 %).");
+    expect(groupReading(rates(0.001, 0.99), rates(0, 1))).toBe("Les deux groupes subissent à peu près les mêmes erreurs : les écarts restent sous 2 points.");
   });
 });

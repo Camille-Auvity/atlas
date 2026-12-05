@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { course, parseDigits, unpack, type Course } from "./demos/digits";
+import { course, parseDigits, unpack, type Course, type Digits } from "./demos/digits";
 
 // The digits are fetched once and the network learns them once: leaving the fiche and coming back
 // finds it where it was. It learns only while the fiche is on screen.
@@ -26,14 +26,19 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
+/** The digits shipped with the site. */
+export async function fetchDigits(): Promise<Digits> {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/mnist.bin`);
+  if (!response.ok) throw new Error(`mnist.bin : ${response.status}`);
+  return parseDigits(await unpack(new Uint8Array(await response.arrayBuffer())));
+}
+
 async function load() {
   if (asked || learnt) return;
   asked = true;
   const mine = handed;
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/mnist.bin`);
-    if (!response.ok) throw new Error(`mnist.bin : ${response.status}`);
-    const data = parseDigits(await unpack(new Uint8Array(await response.arrayBuffer())));
+    const data = await fetchDigits();
     if (mine === handed) learnt = course(data);
   } catch {
     if (mine === handed) failed = true;

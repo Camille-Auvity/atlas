@@ -197,6 +197,11 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       Array.from({ length: 9 }, () => dot(x + (rng() - 0.5) * 30, y + (rng() - 0.5) * 22, fill)),
       stroke(`M${x - 4} ${y - 4}l8 8m0 -8l-8 8`, TEXT, 2),
     ]),
+    // A matrix of four classes: the right answers on the diagonal, a few errors beside it.
+    confusion: () => [0, 1, 2, 3].flatMap((row) => [0, 1, 2, 3].map((col) => {
+      const error = (row === 1 && col === 2) || (row === 3 && col === 1);
+      return box(46 + col * 18, 9 + row * 19, 16, 17, row === col ? color : error ? AMBER : MUTED, row === col ? 0.85 : error ? 0.7 : 0.2);
+    })),
     precision: () => [[0, 1].flatMap((row) => [0, 1].map((col) => box(40 + col * 42, 12 + row * 35, 38, 31, (row + col) % 2 === 0 ? color : MUTED, (row + col) % 2 === 0 ? 0.85 : 0.28)))],
     roc: () => [stroke("M20 74L142 14", LINE, 1.4), stroke("M20 74Q26 20 142 14"), dot(42, 38, TEXT, 4.5)],
     autoencoder: () => {

@@ -1,7 +1,7 @@
 export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé" | "Texte";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
@@ -57,6 +57,8 @@ export const FICHES: Fiche[] = [
     blurb: "Tracer la droite qui minimise les erreurs au carré." },
   { name: "Régression logistique", theme: "Régression", level: "Débutant", thumb: "sigmoid", status: "nouvelle", to: "/regression-logistique",
     blurb: "Prédire une probabilité avec une courbe en S." },
+  { name: "Matrice de confusion", theme: "Régression", level: "Débutant", thumb: "confusion", status: "nouvelle", to: "/matrice-de-confusion",
+    blurb: "Ranger chaque cas selon la réalité et la réponse, puis lire le tableau dans le bon sens." },
   { name: "Précision, rappel et F1", theme: "Régression", level: "Débutant", thumb: "precision", status: "nouvelle", to: "/precision-rappel",
     blurb: "Compter les refus justifiés, les défauts manqués, et les résumer en un chiffre." },
   { name: "Courbe ROC et AUC", theme: "Régression", level: "Intermédiaire", thumb: "roc", status: "nouvelle", to: "/courbe-roc",

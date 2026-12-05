@@ -11,6 +11,7 @@ import { Workbench } from "../components/lab/Workbench";
 import { AMBER, CORAL, MINT, MUTED, SKY, TEXT } from "../components/lab/view";
 import { untouched } from "../lib/challenge";
 import { PORTFOLIO, PRECISION_CHALLENGES, precisionRun, type PrecisionChallenge, type PrecisionKnobs } from "../lib/challenges/precision";
+import { COURSE_MATRIX } from "../lib/demos/confusion";
 import { bestF1, evaluation, f1, f1FromCells, prCurve, precisionFromRates } from "../lib/demos/precision";
 import { countsAt, POPULATION, rates, type Cells } from "../lib/demos/roc";
 import { fr } from "../lib/format";
@@ -24,9 +25,6 @@ const ASK: Record<Part, string> = {
   curve: "Rendez les défauts plus rares sans toucher au modèle, et regardez ce que devient la précision.",
 };
 const SHARES = [0.5, POPULATION.rate, 0.05, 0.01];
-/** The confusion matrix of the course (Session 5). */
-const COURSE_CELLS = { tp: 687, fn: 1304, fp: 333, tn: 6676 };
-
 const percent = (v: number, digits = 1) => `${fr(v * 100, digits)} %`;
 const count = (v: number) => fr(v, 0);
 const PALE = 0.35;
@@ -167,7 +165,7 @@ export default function PrecisionRecall(): JSX.Element {
             "La précision dépend de la part des défauts, pas le rappel ni le taux de faux positifs : mesurez-la sur un test à la proportion réelle.",
           ]}
           source={<>Source : Introduction to Machine Learning, séance 5, partie G, pour la matrice de confusion, la précision et le rappel ; le F1 et l’effet de la rareté prolongent le cours. Clients simulés, ce ne sont pas les données de crédit du cours. Calculs en JavaScript dans votre navigateur.{" "}
-            <Link to="/courbe-roc">Voir aussi la courbe ROC et l’AUC</Link></>}>
+            Voir aussi <Link to="/matrice-de-confusion">la matrice de confusion</Link> · <Link to="/courbe-roc">la courbe ROC et l’AUC</Link></>}>
           <section>
             <h2>L'idée en mots simples</h2>
             <p>Au-dessus du seuil, le client est refusé. Deux questions se posent alors. Quand le modèle refuse, a-t-il raison ? C’est la précision. Parmi tous les clients qui font défaut, combien en attrape-t-il ? C’est le rappel.</p>
@@ -227,8 +225,8 @@ export default function PrecisionRecall(): JSX.Element {
           <section>
             <h2>L'exemple du cours</h2>
             <p>
-              Sur les 9 000 clients de test du cours, au seuil 0,5 : {count(COURSE_CELLS.tp)} défauts détectés, {count(COURSE_CELLS.fn)} manqués, {count(COURSE_CELLS.fp)} bons clients refusés.
-              L’exactitude est de {percent(rates(COURSE_CELLS).accuracy)}, la précision de {percent(rates(COURSE_CELLS).precision)}, le rappel de {percent(rates(COURSE_CELLS).recall)} et le F1 de {fr(f1FromCells(COURSE_CELLS), 3)} : deux défauts sur trois passent.
+              Sur les 9 000 clients de test du cours, au seuil 0,5 : {count(COURSE_MATRIX.tp)} défauts détectés, {count(COURSE_MATRIX.fn)} manqués, {count(COURSE_MATRIX.fp)} bons clients refusés.
+              L’exactitude est de {percent(rates(COURSE_MATRIX).accuracy)}, la précision de {percent(rates(COURSE_MATRIX).precision)}, le rappel de {percent(rates(COURSE_MATRIX).recall)} et le F1 de {fr(f1FromCells(COURSE_MATRIX), 3)} : deux défauts sur trois passent.
             </p>
           </section>
         </CourseSheet>

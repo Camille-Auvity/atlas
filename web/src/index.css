@@ -446,6 +446,43 @@ figure.plain figcaption { font-size: 0.83rem; color: var(--muted); margin-bottom
 .draws li { text-align: center; padding: 0.25rem 0; border: 1.5px solid var(--line); border-radius: 6px; font: 600 0.85rem var(--data); }
 .draws li.bad { border: 3px solid var(--amber); padding: calc(0.25rem - 1.5px) 0; }
 .draws li.out { color: var(--muted); opacity: 0.55; border-style: dashed; }
+/* Confusion matrices: what happened in lines, what was answered in columns. */
+.fourfold { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; margin: 0.8rem 0 0.2rem; }
+.fourfold .head { align-self: end; text-align: center; font-size: 0.8rem; color: var(--muted); }
+.fourfold .head.side { align-self: center; text-align: right; }
+.fourfold .head b { display: block; font: 600 0.9rem var(--data); color: var(--text); }
+.fourfold.by-row .head.side, .fourfold.by-row .head.side b, .fourfold.by-column .head:not(.side), .fourfold.by-column .head:not(.side) b { color: var(--amber); }
+.fourfold .case, .printed .case { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; border: 1.5px solid var(--line); border-radius: 10px; padding: 0.6rem; }
+.fourfold .case strong { font: 700 1.35rem var(--data); }
+.case-name, .case-share { font-size: 0.76rem; color: var(--muted); overflow-wrap: anywhere; }
+.squares { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2px; margin-top: 0.35rem; }
+.squares i, .legend i.hollow { box-sizing: border-box; width: 7px; height: 7px; border: 1.5px solid var(--sky); border-radius: 1.5px; }
+.squares i.bad { background: var(--coral); border-color: var(--coral); }
+.legend i.solid, .legend i.hollow { width: 9px; height: 9px; }
+.legend i.hollow { background: none; }
+.maps.cell-images { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.fourfold.small { grid-template-columns: minmax(0, 4.5rem) minmax(0, 1fr) minmax(0, 1fr); gap: 0.35rem; margin: 0; }
+.fourfold.small .case { align-items: center; padding: 0.45rem 0.2rem; text-align: center; }
+.fourfold.small .case strong { font-size: 1rem; }
+.pair-bars { display: flex; flex-direction: column; gap: 0.8rem; margin: 1rem 0 0.6rem; }
+.pair-bars > div { display: grid; gap: 0.2rem; }
+.pair-name { font-size: 0.83rem; color: var(--muted); }
+.pair-bar { display: grid; grid-template-columns: 1rem minmax(0, 1fr) 4.2rem; align-items: center; gap: 0.5rem; font: 600 0.8rem var(--data); }
+.pair-track { height: 10px; overflow: hidden; background: var(--raised); border-radius: 99px; }
+.pair-track i { display: block; height: 100%; background: var(--amber); }
+.pair-bar.second .pair-track i { background: var(--sky); }
+.pair-bar .value { text-align: right; }
+.printed { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; max-width: 24rem; margin: 0.6rem auto; }
+.printed .case { align-items: center; padding: 1.2rem 0.5rem; text-align: center; }
+.printed .case strong { font: 700 1.5rem var(--data); }
+.tens-wrap { margin-bottom: 1rem; }
+.tens { display: grid; grid-template-columns: 1rem repeat(10, minmax(0, 1fr)); gap: 2px; max-width: 30rem; margin: 0.6rem auto 0; }
+.tens .head { display: flex; align-items: center; justify-content: center; font: 600 0.75rem var(--data); color: var(--muted); }
+.tens .tally { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 4px; font: 600 0.72rem var(--data); color: var(--text); background: color-mix(in srgb, var(--coral) calc(var(--k) * 1%), transparent); }
+.tens .tally.right { background: color-mix(in srgb, var(--mint) calc(var(--k) * 1%), transparent); }
+.tens button.tally { cursor: pointer; }
+.tens .tally[aria-pressed="true"], .tens .tally.darkest { outline: 2.5px solid var(--amber); outline-offset: 0; }
+@media (max-width: 600px) { .fourfold, .fourfold.small { grid-template-columns: minmax(0, 3.8rem) minmax(0, 1fr) minmax(0, 1fr); gap: 0.35rem; } .fourfold .head.side { font-size: 0.75rem; } }
 .duo figcaption { font-size: 0.83rem; color: var(--muted); margin-bottom: 0.4rem; }
 .duo + .duo { margin-top: 0.8rem; }
 .kernels { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.8rem; }

@@ -820,3 +820,56 @@ export function biasVarianceReading({ one, bag }: { one: BiasVariance; bag: Bias
   return `La moyenne divise la variance par ${fr(ratio, 1)} et en retire ${fr(one.variance - bag.variance, 3)}. ${bias}`;
 }
 
+
+/** "none", the singular, or the number and the plural. */
+const counted = (n: number, none: string, one: string, many: string) => (n === 0 ? none : n === 1 ? `1 ${one}` : `${n} ${many}`);
+
+/** The four cells of the confusion matrix, read along the lines, along the columns, or over everybody. */
+export function directionReading(direction: "row" | "column" | "total", { tp, fn, fp, tn }: { tp: number; fn: number; fp: number; tn: number }): string {
+  const [defaults, calm, refused, accepted] = [tp + fn, fp + tn, tp + fp, fn + tn];
+  const n = defaults + calm;
+  if (direction === "row") {
+    const good = fp === 0 ? "aucun ne l’est" : fp === 1 ? "1 l’est aussi" : `${fp} le sont aussi`;
+    return `Sur les ${defaults} clients qui ont fait défaut, ${counted(tp, "aucun n’est refusé", "est refusé", "sont refusés")} ; sur les ${calm} bons clients, ${good}.`;
+  }
+  if (direction === "column") {
+    if (refused === 0) return "Aucun client n’est refusé : la colonne des refus est vide, et la précision n’est pas définie.";
+    if (accepted === 0) return `Tous les clients sont refusés : sur les ${n}, ${counted(tp, "aucun ne fait défaut", "fait défaut", "font défaut")}.`;
+    const first = refused === 1 ? "Sur le seul client refusé" : `Sur les ${refused} clients refusés`;
+    return `${first}, ${counted(tp, "aucun ne fait défaut", "fait défaut", "font défaut")} ; sur les ${accepted} acceptés, ${counted(fn, "aucun ne fait défaut", "fait défaut", "font défaut")}.`;
+  }
+  const right = tp + tn;
+  const compared = calm > right ? `${calm}, davantage que le modèle` : calm < right ? `${calm}, moins que le modèle` : "autant";
+  return `${right} clients sur ${n} sont dans les bonnes cases. Accepter tout le monde en mettrait ${compared}.`;
+}
+
+/** One cell of a matrix of many classes; `row` and `column` are its shares of its line and of its column. */
+export function cellReading({ truth, answered, count, row, column }: { truth: number; answered: number; count: number; row: number; column: number }): string {
+  if (truth === answered) {
+    if (count === 0) return `Aucun ${truth} n’est bien lu.`;
+    return `${count === 1 ? `Une image de ${truth} est bien lue` : `${count} images de ${truth} sont bien lues`} : le rappel du ${truth} est de ${percent(row)}, sa précision de ${percent(column)}.`;
+  }
+  if (count === 0) return `Aucun ${truth} n’est pris pour un ${answered}.`;
+  const subject = count === 1 ? `Une image de ${truth} est prise pour un ${answered}` : `${count} images de ${truth} sont prises pour des ${answered}`;
+  return `${subject} : ${percent(row)} des ${truth}, et ${percent(column)} de tout ce qui est appelé ${answered}.`;
+}
+
+type Errors = { falsePositive: number; falseNegative: number };
+/** Under this gap, two error rates are told to be about the same. */
+const SAME = 0.02;
+
+/** Who bears more of each error, between group A and group B. */
+export function groupReading(a: Errors, b: Errors): string {
+  const refusedApart = Math.abs(a.falsePositive - b.falsePositive) >= SAME;
+  const missedApart = Math.abs(a.falseNegative - b.falseNegative) >= SAME;
+  if (!refusedApart && !missedApart) return "Les deux groupes subissent à peu près les mêmes erreurs : les écarts restent sous 2 points.";
+  if (!refusedApart) {
+    const [name, more, less] = a.falseNegative > b.falseNegative ? ["A", a, b] : ["B", b, a];
+    return `Les bons clients des deux groupes sont refusés à peu près autant, mais les défauts passent plus souvent dans le groupe ${name} (${percent(more.falseNegative)} contre ${percent(less.falseNegative)}).`;
+  }
+  const [name, hit, spared] = a.falsePositive > b.falsePositive ? ["A", a, b] : ["B", b, a];
+  const refused = `Les bons clients du groupe ${name} sont refusés plus souvent (${percent(hit.falsePositive)} contre ${percent(spared.falsePositive)})`;
+  if (!missedApart) return `${refused}, pour des défauts manqués à peu près égaux.`;
+  const missed = `(${percent(hit.falseNegative)} contre ${percent(spared.falseNegative)})`;
+  return `${refused}, et ses défauts passent ${hit.falseNegative < spared.falseNegative ? "moins souvent" : "aussi plus souvent"} ${missed}.`;
+}

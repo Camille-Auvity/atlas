@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import Activations from "./Activations";
 import Backprop from "./Backprop";
+import ConfusionMatrix from "./ConfusionMatrix";
+import { readDigits } from "../lib/demos/confusion";
+import { offerReading } from "../lib/digitReadingStore";
 import Bagging from "./Bagging";
 import { gunzipSync } from "node:zlib";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -52,6 +55,7 @@ const digits = parseDigits(gunzipSync(readFileSync("public/data/mnist.bin")));
 const taught = course({ train: digits.train.slice(0, 200), test: digits.test.slice(0, 100) });
 taught.finish();
 offerDigits(taught);
+offerReading(readDigits({ train: digits.train.slice(0, 200), test: digits.test.slice(0, 100) }));
 
 type Fiche = {
   name: string;
@@ -248,6 +252,11 @@ const FICHES: Fiche[] = [
     name: "bagging", Page: Bagging, headline: /^Écart-type des tirages$/,
     sliders: ["Combien de clients dans l’échantillon ?", "Combien de tirages ?", "Quel tirage regarder ?"],
     act: () => set("Combien de tirages ?", 0), says: /Avec 10 tirages/,
+  },
+  {
+    name: "confusion matrix", Page: ConfusionMatrix, headline: /^Défauts détectés \(rappel\)$/,
+    sliders: ["À partir de quelle probabilité refuser le client ?"],
+    act: () => set("À partir de quelle probabilité refuser le client ?", 0.98), says: /aucun n’est refusé/,
   },
   {
     name: "backpropagation", Page: Backprop, headline: /^La réponse du réseau, ŷ$/,

@@ -7,6 +7,9 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, test } from "vitest";
 import Activations from "./Activations";
 import Backprop from "./Backprop";
+import ConfusionMatrix from "./ConfusionMatrix";
+import { readDigits } from "../lib/demos/confusion";
+import { offerReading } from "../lib/digitReadingStore";
 import Bagging from "./Bagging";
 import BiasVariance from "./BiasVariance";
 import CrossValidation from "./CrossValidation";
@@ -53,6 +56,7 @@ const digits = parseDigits(gunzipSync(readFileSync("public/data/mnist.bin")));
 const taught = course({ train: digits.train.slice(0, 200), test: digits.test.slice(0, 100) });
 taught.finish();
 offerDigits(taught);
+offerReading(readDigits({ train: digits.train.slice(0, 200), test: digits.test.slice(0, 100) }));
 
 const FICHES: [name: string, Page: ComponentType][] = [
   ["train / test", TrainTest],
@@ -89,6 +93,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["activation functions", Activations],
   ["backpropagation", Backprop],
   ["bagging", Bagging],
+  ["confusion matrix", ConfusionMatrix],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],
   ["regime detection", RegimeLab],
