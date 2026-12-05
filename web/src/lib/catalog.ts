@@ -1,7 +1,7 @@
 export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | "Classification" | "Réseaux" | "Non supervisé" | "Texte";
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
-  | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
+  | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "roc" | "ridge" | "lasso" | "elastic"
   | "tree" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
@@ -91,6 +91,8 @@ export const FICHES: Fiche[] = [
     blurb: "Une somme, un biais, une fonction : la brique des réseaux." },
   { name: "Propagation avant", theme: "Réseaux", level: "Intermédiaire", thumb: "forward", status: "nouvelle", to: "/propagation-avant",
     blurb: "De l’observation à la réponse, une couche après l’autre." },
+  { name: "Rétropropagation", theme: "Réseaux", level: "Intermédiaire", thumb: "backprop", status: "nouvelle", to: "/retropropagation",
+    blurb: "Faire remonter l’erreur, une étape à la fois, jusqu’à la pente de chaque poids." },
   { name: "Réseau de neurones", theme: "Réseaux", level: "Avancé", thumb: "net", status: "nouvelle", to: "/reseau-de-neurones",
     blurb: "Empiler des neurones pour tracer des frontières courbes." },
   { name: "Fonctions d’activation", theme: "Réseaux", level: "Intermédiaire", thumb: "activation", status: "nouvelle", to: "/fonctions-activation",

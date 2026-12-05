@@ -4,6 +4,7 @@ import { oneStandardError } from "./demos/foundations";
 import { fr } from "./format";
 import { FNS, GOAL, NAMES, type Fn } from "./demos/activations";
 import { timesText } from "./times";
+import type { Walk } from "./demos/backprop";
 
 const several = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const percent = (v: number) => `${fr(v * 100, 1)} %`;
@@ -752,3 +753,38 @@ export function depthReading({ behind }: { behind: Fn[] }): string {
   return `En fin d’entraînement, ${listed} ${named.length === 1 ? "reste" : "restent"} sous ${goal}.`;
 }
 
+
+/** What happens at one step of the backward pass of the course network, from its figures. */
+export function backwardReading({ step, pass }: { step: number; pass: Walk }): string {
+  const off = pass.h.flatMap((h, j) => (h > 0 ? [] : [j + 1]));
+  if (step === 0) {
+    const silent = off.length === 2 ? " Les deux neurones sont éteints." : off.length === 1 ? ` Le neurone ${off[0]} est éteint.` : "";
+    return `Le passage avant calcule et garde les sommes et les sorties : le retour s’en servira.${silent}`;
+  }
+  if (pass.error === 0) return step === 1 ? "La réponse est juste : il n’y a rien à corriger." : "Sans erreur, il n’y a rien à faire remonter : les neuf pentes sont nulles.";
+  if (step === 1) return pass.error > 0 ? "La réponse est trop haute : l’erreur est positive." : "La réponse est trop basse : l’erreur est négative.";
+  if (step === 2) {
+    if (off.length === 2) return "Les deux neurones sont éteints. Aucun poids venant des neurones cachés ne reçoit rien ; seul le biais c reçoit l’erreur.";
+    const silent = off.length === 1 ? ` Celui du neurone ${off[0]}, éteint, ne reçoit rien.` : "";
+    return `Chaque poids de sortie reçoit l’erreur multipliée par ce qui est entré par lui.${silent}`;
+  }
+  if (step === 3) {
+    if (off.length === 2) return "Les deux neurones sont éteints : aucune erreur ne leur arrive.";
+    if (off.length === 1) return `Le neurone ${3 - off[0]} reçoit l’erreur multipliée par v${off[0] === 1 ? "₂" : "₁"} ; le neurone ${off[0]}, éteint, ne reçoit rien.`;
+    return "Chaque neurone reçoit l’erreur multipliée par son poids de sortie.";
+  }
+  const nothing = Object.values(pass.slope).filter((v) => v === 0).length;
+  return `Le retour est fini : les neuf pentes sont connues${nothing > 0 ? `, dont ${nothing} ${nothing > 1 ? "nulles" : "nulle"}` : ""}.`;
+}
+
+/** One weight: its slope from the backward pass, beside the one measured by moving it. */
+export function weightReading({ slope, measured }: { slope: number; measured: number }): string {
+  if (Math.abs(measured - slope) > 1e-4 * (1 + Math.abs(slope))) return "Au coude : un neurone passe juste par 0. La rétropropagation prend la pente d’un côté, la mesure fait la moyenne des deux.";
+  if (slope === 0) return "La perte ne bouge pas quand on bouge à peine ce poids : le retour ne lui envoie rien.";
+  return slope > 0 ? "Augmenter ce poids fait monter la perte : la descente le diminuera." : "Augmenter ce poids fait baisser la perte : la descente l’augmentera.";
+}
+
+/** How many times more multiplications one weight at a time asks for. */
+export function costReading({ ratio }: { ratio: number }): string {
+  return `Pour obtenir toutes les pentes, un poids à la fois demande ${Math.round(ratio).toLocaleString("fr-FR")} fois plus de multiplications que la rétropropagation.`;
+}

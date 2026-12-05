@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import Activations from "./Activations";
+import Backprop from "./Backprop";
 import { gunzipSync } from "node:zlib";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -241,6 +242,11 @@ const FICHES: Fiche[] = [
     name: "activation functions", Page: Activations, headline: /^La pente en ce point$/,
     sliders: ["Quelle somme reçoit le neurone ?"],
     act: () => set("Quelle somme reçoit le neurone ?", 6), says: /Presque plate/,
+  },
+  {
+    name: "backpropagation", Page: Backprop, headline: /^La réponse du réseau, ŷ$/,
+    sliders: ["À quelle étape en est le calcul ?", "Que vaut x₁ ?", "Que vaut x₂ ?", "Quelle réponse attendait-on ?"],
+    act: () => set("À quelle étape en est le calcul ?", 1), says: /trop haute/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

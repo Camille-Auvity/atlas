@@ -68,4 +68,4 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 - [ ] Frontières de décision, en comparant les modèles
 - [ ] Mélanges gaussiens et algorithme EM (amorcés dans la détection de régimes)
 - [x] Fonctions d'activation : fiche faite, 3 moments, 3 défis (la sigmoïde en profondeur, la couche qui meurt, des poids trop timides). La sigmoïde, la ReLU et sa dérivée sont au programme (séance 5) ; la tanh, la ReLU à fuite, les pentes qui s’éteignent, la taille des poids de départ et les défis vont plus loin. Rangée dans le territoire « Réseaux », après le réseau de neurones.
-- [ ] Rétropropagation, pas à pas
+- [x] Rétropropagation, pas à pas : fiche faite, 3 moments, 3 défis (la pente oubliée, corrigé trop tôt, les pentes qui s’accumulent). La règle de la chaîne, le retour de l’erreur et le neurone éteint sont au programme (séance 5) ; la vérification en bougeant les poids, le compte des multiplications, le coude de la ReLU en 0, zero_grad et les défis vont plus loin. Rangée dans le territoire « Réseaux », après la propagation avant.

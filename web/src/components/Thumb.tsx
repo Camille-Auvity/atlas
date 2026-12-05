@@ -142,6 +142,15 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [30, 60].map((y) => dot(78, y, color, 8)),
       dot(128, 45, color, 8),
     ],
+    backprop: () => [
+      [30, 60].flatMap((from) => [30, 60].map((to) => stroke(`M26 ${from}L78 ${to}`, LINE, 1.4))),
+      [30, 60].map((from) => stroke(`M78 ${from}L128 45`, LINE, 1.4)),
+      stroke("M134 76H30", color, 2.4),
+      stroke("M42 70L28 76L42 82", color, 2.4),
+      [30, 60].map((y) => dot(26, y, SKY, 6)),
+      [30, 60].map((y) => dot(78, y, color, 8)),
+      dot(128, 45, TEXT, 8),
+    ],
     conv: () => [
       [0, 1, 2, 3].flatMap((c) => [0, 1, 2, 3].map((r) => dot(30 + c * 17, 20 + r * 17, c >= 2 ? color : SKY, c >= 2 ? 5 : 3))),
       stroke("M21 11H55V45H21Z", color, 2),

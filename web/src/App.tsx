@@ -46,6 +46,7 @@ const PAGES: Record<string, ComponentType> = {
   "/attention": lazy(() => import("./pages/Attention")),
   "/plongements-de-mots": lazy(() => import("./pages/Embeddings")),
   "/propagation-avant": lazy(() => import("./pages/Forward")),
+  "/retropropagation": lazy(() => import("./pages/Backprop")),
   "/reseau-de-neurones": lazy(() => import("./pages/NeuralNet")),
   "/gradient-et-neurones": lazy(() => import("./pages/GradientDescent")),
   "/acp": lazy(() => import("./pages/PcaLab")),

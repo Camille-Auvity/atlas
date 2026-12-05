@@ -19,6 +19,9 @@ import { kernelReading, marginReading, softReading } from "./readings";
 import { learnReading, restReading, scoresReading } from "./readings";
 import { leadLossReading, lineLossReading, probaLossReading } from "./readings";
 import { activationSlopeReading, depthReading, layersReading } from "./readings";
+import { COURSE_NET } from "./demos/net";
+import { walk } from "./demos/backprop";
+import { backwardReading, costReading, weightReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -704,5 +707,44 @@ describe("activation functions", () => {
     expect(depthReading({ behind: ["sigmoid"] })).toBe("En fin d’entraînement, la sigmoïde reste sous 80 % de points bien classés.");
     expect(depthReading({ behind: ["sigmoid", "relu", "leaky"] })).toBe("En fin d’entraînement, la sigmoïde, la ReLU et la ReLU à fuite restent sous 80 % de points bien classés.");
     expect(depthReading({ behind: ["sigmoid", "tanh", "relu", "leaky"] })).toBe("À cette profondeur et à ce pas, aucune des quatre n’atteint 80 % de points bien classés en fin d’entraînement.");
+  });
+});
+
+describe("backpropagation", () => {
+  const course = walk(COURSE_NET, [1, 2], 2);
+  const exact = walk(COURSE_NET, [1, 2], 2.5);
+
+  test("each step of the course's backward pass says what happens there", () => {
+    expect(backwardReading({ step: 0, pass: course })).toBe("Le passage avant calcule et garde les sommes et les sorties : le retour s’en servira. Le neurone 1 est éteint.");
+    expect(backwardReading({ step: 1, pass: course })).toBe("La réponse est trop haute : l’erreur est positive.");
+    expect(backwardReading({ step: 1, pass: walk(COURSE_NET, [1, 2], 4) })).toBe("La réponse est trop basse : l’erreur est négative.");
+    expect(backwardReading({ step: 2, pass: course })).toBe("Chaque poids de sortie reçoit l’erreur multipliée par ce qui est entré par lui. Celui du neurone 1, éteint, ne reçoit rien.");
+    expect(backwardReading({ step: 3, pass: course })).toBe("Le neurone 2 reçoit l’erreur multipliée par v₂ ; le neurone 1, éteint, ne reçoit rien.");
+    expect(backwardReading({ step: 4, pass: course })).toBe("Le retour est fini : les neuf pentes sont connues, dont 4 nulles.");
+  });
+
+  test("a right answer sends nothing back, and two silent neurons let nothing through", () => {
+    expect(backwardReading({ step: 1, pass: exact })).toBe("La réponse est juste : il n’y a rien à corriger.");
+    for (const step of [2, 3, 4]) expect(backwardReading({ step, pass: exact }), String(step)).toBe("Sans erreur, il n’y a rien à faire remonter : les neuf pentes sont nulles.");
+    const silent = walk(COURSE_NET, [-1, 1], 2);
+    expect(silent.h).toEqual([0, 0]);
+    expect(backwardReading({ step: 0, pass: silent })).toMatch(/Les deux neurones sont éteints\./);
+    expect(backwardReading({ step: 2, pass: silent })).toMatch(/Aucun poids venant des neurones cachés ne reçoit rien/);
+    expect(backwardReading({ step: 3, pass: silent })).toBe("Les deux neurones sont éteints : aucune erreur ne leur arrive.");
+    const both = walk(COURSE_NET, [2, 0], 0);
+    expect(both.h.every((h) => h > 0)).toBe(true);
+    expect(backwardReading({ step: 3, pass: both })).toBe("Chaque neurone reçoit l’erreur multipliée par son poids de sortie.");
+  });
+
+  test("one weight: which way its slope sends it, and the corner of a ReLU", () => {
+    expect(weightReading({ slope: 2, measured: 2 })).toBe("Augmenter ce poids fait monter la perte : la descente le diminuera.");
+    expect(weightReading({ slope: -1, measured: -1 })).toBe("Augmenter ce poids fait baisser la perte : la descente l’augmentera.");
+    expect(weightReading({ slope: 0, measured: 0 })).toBe("La perte ne bouge pas quand on bouge à peine ce poids : le retour ne lui envoie rien.");
+    expect(weightReading({ slope: 0, measured: 0.25 })).toBe("Au coude : un neurone passe juste par 0. La rétropropagation prend la pente d’un côté, la mesure fait la moyenne des deux.");
+  });
+
+  test("what the two ways of getting every slope cost", () => {
+    expect(costReading({ ratio: 105.07 })).toBe("Pour obtenir toutes les pentes, un poids à la fois demande 105 fois plus de multiplications que la rétropropagation.");
+    expect(costReading({ ratio: 620123 })).toMatch(/demande 620\s123 fois plus/);
   });
 });

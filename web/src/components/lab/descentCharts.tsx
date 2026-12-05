@@ -135,7 +135,7 @@ export function BowlPlot({ design, axes, trails, onStart, top = B2.max }: {
 }
 
 /** Positive quantities against a step count, on a log scale. */
-export function LogLines({ series, count, xName, label, span, goal, ticks: named, floor = 1e-6 }: {
+export function LogLines({ series, count, xName, label, span, goal, ticks: named, floor = 1e-6, ceiling = 1e4 }: {
   series: { name: string; color: string; values: number[]; dashed?: boolean }[]; xName: string; label: string;
   /** The step marked by an upright, if one is being followed. */
   count?: number;
@@ -147,13 +147,15 @@ export function LogLines({ series, count, xName, label, span, goal, ticks: named
   ticks?: [index: number, name: string][];
   /** The smallest value the scale goes down to. */
   floor?: number;
+  /** The largest value the scale goes up to. */
+  ceiling?: number;
 }): JSX.Element {
   // Alone on the stage, the chart takes the height of the other views.
   const H = 400;
   const left = 62;
   const all = [...series.flatMap((s) => s.values), goal ?? 0].filter((v) => Number.isFinite(v) && v > 0);
   const low = Math.floor(Math.log10(Math.max(floor, Math.min(...all, 1))));
-  const high = Math.max(low + 1, Math.ceil(Math.log10(Math.min(1e4, Math.max(...all, 1e-5)))));
+  const high = Math.max(low + 1, Math.ceil(Math.log10(Math.min(ceiling, Math.max(...all, 1e-5)))));
   const length = Math.max(...series.map((s) => s.values.length)) - 1;
   const x = (i: number) => left + (i / length) * (W - left - R);
   const y = (v: number) => {
