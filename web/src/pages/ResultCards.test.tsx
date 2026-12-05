@@ -19,6 +19,7 @@ import Tsne from "./Tsne";
 import Umap from "./Umap";
 import Perceptron from "./Perceptron";
 import Neuron from "./Neuron";
+import Forward from "./Forward";
 import Hierarchy from "./Hierarchy";
 import Multiclass from "./Multiclass";
 import SupportVectors from "./SupportVectors";
@@ -175,6 +176,11 @@ const FICHES: Fiche[] = [
     name: "single neuron", Page: Neuron, headline: /^Sortie pour x = 1/,
     sliders: ["Quel poids donner à l’entrée ?", "Quel biais ajouter ?"],
     act: () => set("Quel biais ajouter ?", -3), says: /répond 0,27/,
+  },
+  {
+    name: "forward pass", Page: Forward, headline: /^Sortie ŷ/,
+    sliders: ["Que vaut la première entrée ?", "Que vaut la seconde entrée ?"],
+    act: () => set("Que vaut la première entrée ?", 3), says: /Les deux neurones sont allumés/,
   },
   {
     name: "gradient descent", Page: DescentLab, headline: /^b après \d+ pas$/,

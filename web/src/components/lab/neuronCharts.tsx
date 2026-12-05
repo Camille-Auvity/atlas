@@ -15,7 +15,7 @@ const decimal = (v: number) => String(Math.round(v * 100) / 100).replace(".", ",
 type Range = [number, number];
 
 /** The frame shared by the curves: grid, ticks and the two names of the axes. */
-function Frame({ xs, ys, xTicks, yTicks, across, label, children }: {
+export function Frame({ xs, ys, xTicks, yTicks, across, label, children }: {
   xs: Range; ys: Range; xTicks: number[]; yTicks: number[]; across: string; label: string;
   children: (x: (v: number) => number, y: (v: number) => number) => JSX.Element;
 }): JSX.Element {

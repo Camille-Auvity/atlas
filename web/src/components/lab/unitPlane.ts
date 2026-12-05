@@ -10,8 +10,8 @@ export const PLANE_B = 44;
 export const TICKS = [0, 0.25, 0.5, 0.75, 1];
 
 /** One unit is as long on each axis; the square is centred when the chart is wider than tall. Call it while drawing. */
-export function unitPlane() {
-  const room = chartWidth - PLANE_L - PLANE_R;
+export function unitPlane(width = chartWidth) {
+  const room = width - PLANE_L - PLANE_R;
   const side = Math.min(PLANE_H - PLANE_T - PLANE_B, room);
   const left = PLANE_L + (room - side) / 2;
   return { side, x: (v: number) => left + v * side, y: (v: number) => PLANE_T + (1 - v) * side };

@@ -3,6 +3,7 @@ import {
   alertReading, adaReading, angleReading, boostReading, bottleneckReading, batchReading, biasReading, componentsReading, cutReading, f1Reading, flaggedReading, foldsReading, forestReading, industryReading, lineReading, networkReading, parabolaReading, penaltyReading, thresholdCostReading,
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading } from "./readings";
 import { computeReading, slopeReading, trainingReading } from "./readings";
+import { hiddenReading, passReading, piecesReading } from "./readings";
 import { linkReading, mergeReading, stockReading } from "./readings";
 import { kindReading, radiusReading, spreadReading } from "./readings";
 import { bellReading, mapReading, unfoldReading } from "./readings";
@@ -481,5 +482,26 @@ describe("single neuron readings", () => {
     expect(trainingReading({ epoch: 4, loss: 0.5, floor: 0.29, rose: false })).toMatch(/descend/);
     expect(trainingReading({ epoch: 4, loss: 1.7, floor: 0.29, rose: true })).toMatch(/remonter/);
     expect(trainingReading({ epoch: 90, loss: 0.291, floor: 0.29, rose: false })).toMatch(/régression logistique/);
+  });
+});
+
+describe("forward pass readings", () => {
+  test("follows the pass neuron after neuron", () => {
+    expect(passReading({ step: 0, hidden: [0, 1] })).toMatch(/pas commencé/);
+    expect(passReading({ step: 1, hidden: [0, 1] })).toMatch(/neurone 1.*éteint/);
+    expect(passReading({ step: 2, hidden: [0, 1] })).toMatch(/neurone 2.*allumé/);
+    expect(passReading({ step: 3, hidden: [0, 1] })).toMatch(/Un neurone est éteint/);
+    expect(passReading({ step: 3, hidden: [0, 0] })).toMatch(/Les deux neurones sont éteints/);
+    expect(passReading({ step: 3, hidden: [2, 1] })).toMatch(/Les deux neurones sont allumés/);
+  });
+  test("says on which side the cut of the hidden plane is wrong", () => {
+    expect(hiddenReading({ errors: 0, threshold: 0.6 })).toMatch(/une seule droite sépare/);
+    expect(hiddenReading({ errors: 14, threshold: 0.05 })).toMatch(/trop près/);
+    expect(hiddenReading({ errors: 10, threshold: 1.2 })).toMatch(/trop loin/);
+  });
+  test("says what the pieces of a network are", () => {
+    expect(piecesReading({ activation: "relu", count: 13, layers: 3 })).toMatch(/13 morceaux/);
+    expect(piecesReading({ activation: "none", count: 1, layers: 3 })).toMatch(/3 couches cachées.*une seule/);
+    expect(piecesReading({ activation: "none", count: 1, layers: 1 })).toMatch(/1 couche cachée/);
   });
 });

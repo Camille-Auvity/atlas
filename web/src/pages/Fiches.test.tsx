@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import Fiches from "./Fiches";
 
 const open = () => render(<MemoryRouter><Fiches /></MemoryRouter>);
-const count = () => screen.getByText(/fiches? sur 29/).textContent;
+const count = () => screen.getByText(/fiches? sur 30/).textContent;
 const narrow = (matches: boolean) =>
   vi.stubGlobal("matchMedia", (query: string) => ({ matches, media: query, addEventListener: () => {}, removeEventListener: () => {} }));
 
@@ -18,7 +18,7 @@ describe("the gallery, drawn as a map", () => {
   test("every fiche is a point on the map, named with its theme and level", () => {
     open();
     const map = screen.getByRole("group", { name: /Carte des fiches/ });
-    expect(within(map).getAllByRole("link")).toHaveLength(29);
+    expect(within(map).getAllByRole("link")).toHaveLength(30);
     expect(within(map).getByRole("link", { name: "Elastic Net, Pénalisation, Avancé" })).toHaveAttribute("href", "/elastic-net");
   });
 
@@ -33,19 +33,19 @@ describe("the gallery, drawn as a map", () => {
   test("the search keeps the matching points and quiets the others", async () => {
     open();
     await userEvent.setup().type(screen.getByRole("searchbox", { name: "Chercher une méthode" }), "forêt");
-    expect(count()).toBe("1 fiche sur 29");
+    expect(count()).toBe("1 fiche sur 30");
     expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(screen.getByRole("link", { name: /^Forêt aléatoire/ })).not.toHaveAttribute("aria-hidden");
-    expect(document.querySelectorAll(".spot.off")).toHaveLength(28);
+    expect(document.querySelectorAll(".spot.off")).toHaveLength(29);
   });
 
   test("a level and a theme combine, and an empty result says what to do", async () => {
     open();
     const user = userEvent.setup();
     await user.click(within(screen.getByRole("group", { name: "Filtrer par niveau" })).getByRole("button", { name: "Avancé" }));
-    expect(count()).toBe("7 fiches sur 29");
+    expect(count()).toBe("7 fiches sur 30");
     await user.click(within(screen.getByRole("group", { name: "Filtrer par thème" })).getByRole("button", { name: "Fondations" }));
-    expect(count()).toBe("0 fiche sur 29");
+    expect(count()).toBe("0 fiche sur 30");
     expect(screen.getByText(/Aucune fiche ne correspond/)).toBeInTheDocument();
   });
 
@@ -72,7 +72,7 @@ describe("the gallery on a narrow screen", () => {
     const stretch = screen.getByRole("region", { name: "Pénalisation" });
     expect(within(stretch).getAllByRole("listitem")).toHaveLength(3);
     expect(within(stretch).getByRole("link", { name: /LASSO/ })).toHaveAttribute("href", "/lasso");
-    expect(screen.getAllByRole("link")).toHaveLength(29);
+    expect(screen.getAllByRole("link")).toHaveLength(30);
   });
 
   test("a theme with no match disappears from the route", () => {

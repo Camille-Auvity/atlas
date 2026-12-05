@@ -42,6 +42,7 @@ export const SPOTS: Record<string, { at: Pt; side: Side }> = {
   "Descente de gradient": { at: [690, 418], side: "above" },
   "Perceptron": { at: [572, 420], side: "above" },
   "Un neurone seul": { at: [668, 482], side: "below" },
+  "Propagation avant": { at: [722, 448], side: "below" },
   "Réseau de neurones": { at: [575, 468], side: "below" },
   "Analyse en composantes (PCA)": { at: [345, 418], side: "above" },
   "k-means": { at: [250, 472], side: "below" },

@@ -27,16 +27,18 @@ function ends({ w: [a, b], b: c }: Line): [number, number][] {
  * Observations of two classes on the square from −1 to 1: circles for the class +1, squares for −1.
  * `sides` shades the plane by the sign of a score, whatever the shape of its frontier.
  */
-export function ClassPlane({ data, lines = [], sides, ringed = [], looked, label }: {
+export function ClassPlane({ data, lines = [], sides, ringed = [], looked, width = W, label }: {
   data: Labelled; lines?: Drawn[]; sides?: (x: number[]) => number; ringed?: number[]; looked?: number; label: string;
+  /** The width of the viewBox, narrower than the page's when two planes stand side by side. */
+  width?: number;
 }): JSX.Element {
   const clip = useId();
-  const { side, x, y } = unitPlane();
+  const { side, x, y } = unitPlane(width);
   const px = (v: number) => x((v + 1) / 2);
   const py = (v: number) => y((v + 1) / 2);
   const cell = side / CELLS;
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${PLANE_T + side + PLANE_B}`} role="img" aria-label={label}>
+    <svg className="viz" viewBox={`0 0 ${width} ${PLANE_T + side + PLANE_B}`} role="img" aria-label={label}>
       <clipPath id={clip}><rect x={px(-1)} y={py(1)} width={side} height={side} /></clipPath>
       {sides && (
         // One layer made see-through as a whole: cells made see-through one by one would show where they overlap.

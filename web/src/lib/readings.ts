@@ -495,3 +495,31 @@ export function trainingReading({ epoch, loss, floor, rose }: { epoch: number; l
   if (loss - floor < 0.005) return "La perte touche presque son minimum : c’est la solution de la régression logistique.";
   return "La perte descend encore : il reste du chemin jusqu’au minimum.";
 }
+
+/** Where a forward pass through two hidden neurons stands: `step` neurons computed, then the output. */
+export function passReading({ step, hidden }: { step: number; hidden: [number, number] | number[] }): string {
+  if (step === 0) return "Seules les deux entrées sont connues : la passe avant n’a pas commencé.";
+  if (step < 3) {
+    return hidden[step - 1] > 0
+      ? `La somme du neurone ${step} est positive : il est allumé et la transmet.`
+      : `La somme du neurone ${step} n’est pas positive : la ReLU le laisse éteint.`;
+  }
+  const off = hidden.filter((h) => h === 0).length;
+  if (off === 2) return "Les deux neurones sont éteints : la sortie ne vaut que son biais.";
+  if (off === 1) return "Un neurone est éteint : seul l’autre pèse sur la sortie, en plus du biais.";
+  return "Les deux neurones sont allumés : la sortie les additionne, chacun avec son poids.";
+}
+
+/** What a threshold on the hidden plane of the corners does. */
+export function hiddenReading({ errors, threshold }: { errors: number; threshold: number }): string {
+  if (errors === 0) return "Vue après la couche cachée, une seule droite sépare les deux classes.";
+  return threshold < 0.6
+    ? "La droite passe trop près de l’origine : des observations corail se retrouvent du côté bleu."
+    : "La droite passe trop loin de l’origine : des observations bleues restent en deçà.";
+}
+
+/** What the flat pieces of a random network say about it. */
+export function piecesReading({ activation, count, layers }: { activation: "relu" | "none"; count: number; layers: number }): string {
+  if (activation === "none") return `Sans fonction, ${layers} ${layers > 1 ? "couches cachées ne font" : "couche cachée ne fait"} qu’une seule formule droite sur tout le plan.`;
+  return `Le plan est découpé en ${count} morceaux : dans chacun, les mêmes neurones sont allumés et la réponse est une formule droite.`;
+}
