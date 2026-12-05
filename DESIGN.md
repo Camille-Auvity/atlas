@@ -133,7 +133,7 @@ The look replaced two earlier worlds, a 19th-century hydrographic chart and a "f
 - One action colour (coral) that fills whatever can be pressed, dragged or chosen; eight data colours that identify themes and series and never change with the theme.
 - A single sans voice (Figtree) for the interface, a monospace face (IBM Plex Mono) only for chart text and tabular figures.
 - Large radii (26px cards, pill buttons) and 1px lines, with depth carried by tonal steps instead of shadows.
-- The map: contour territories, a dashed suggested route, rings for the level of a fiche, shown on the landing page, the gallery and in every fiche header.
+- The map, at two levels: contour territories, a dashed suggested route, rings for the level of a fiche, shown on the landing page, the gallery, each territory's page and in every fiche header.
 
 ## Colors
 
@@ -198,9 +198,9 @@ A two-column shell: a rounded, sticky menu 268px wide (dark in both appearances,
 
 A fiche is its header, three moments (Manipuler, Casser, Cours) as an underlined tab row, and the moment's panel. Manipuler holds a chart stage on the left and a column of cards on the right (a controls panel of one or two settings, then the result card). Under 900px of container the two columns stack; under 560px the lead and the territory mark are hidden so that the chart comes first, and the stage's chart is capped at `max(250px, 36vh)`.
 
-The home page alternates two demo heroes (2fr / 3fr, mirrored) and closes on the map. The gallery is a title, a search, two chip rows, the count, then the map.
+The home page alternates two demo heroes (2fr / 3fr, mirrored) and closes on the map of the territories. The gallery is a title, a search and the level chips on one row, the count, then the map; a territory's page is the same under its name, with the ways back and to its neighbours beside it. The map's height is bounded (`calc(100svh - 330px)`, never under 380px) so that the map and the preview beneath it show together on a 1440 × 900 screen.
 
-Breakpoints that matter: the menu becomes a drawer at 960px of viewport, the map gives way to a route list at 1100px, charts are drawn on a narrower viewBox at 600px, and container queries break at 900px and 560px. Spacing is a loose rem rhythm (0.45, 0.6, 0.8, 1.2, 2.5) rather than a strict scale; groups are tight and sections breathe.
+Breakpoints that matter: the menu becomes a drawer at 960px of viewport, the map gives way to lists at 1100px, charts are drawn on a narrower viewBox at 600px, and container queries break at 900px and 560px. Spacing is a loose rem rhythm (0.45, 0.6, 0.8, 1.2, 2.5) rather than a strict scale; groups are tight and sections breathe.
 
 ## Elevation & Depth
 
@@ -213,7 +213,7 @@ Flat by default. Depth is three tonal steps (ground, surface, raised) plus a 1px
 
 Round and generous. Panels and result cards are 26px (`--round`); charts sit in 18px plates; the menu, the segmented controls and the theme menu are 14–22px; every button, chip and tag is a full pill. A slider is a 10px pill track with a 26px disc thumb ringed in coral.
 
-The recurring silhouette is **the territory**: a closed, slightly irregular outline, repeated inward at 74 %, 50 % and 27 % as contour lines. The same four lines are the map's islands, the hero's faint backdrop and the miniature in a fiche header; the logo echoes them as nested discs. Territories are generated, not drawn: the same seed always gives the same coast.
+The recurring silhouette is **the territory**: a closed, slightly irregular outline, repeated inward at 74 %, 50 % and 27 % as contour lines. The same four lines are the map's islands, the territory seen up close, the hero's faint backdrop and the miniature in a fiche header; the logo echoes them as nested discs. Territories are generated, not drawn: the same seed always gives the same coast.
 
 ## Components
 
@@ -235,17 +235,19 @@ The recurring silhouette is **the territory**: a closed, slightly irregular outl
 - **Slider:** each carries its question as a label, with the live value in the accent beside it; the track is 10px, the thumb a 26px disc with a 7px coral ring. Settings beyond the first two live behind a "Les autres réglages" disclosure.
 
 ### Navigation
-- **Menu:** themes fold open with a rotating chevron; each fiche is a row of 14px radius, muted at rest, filled coral when current. At the foot, a dark/light switch. On a phone the same menu is a drawer behind a "Menu" button.
+- **Menu:** nothing folds. Every fiche is listed under its theme, whose title is a link to the territory and stays stuck at the top while its fiches scroll under it. Rows are tight under a mouse (10px radius, muted at rest, filled coral when current) and finger-sized in the drawer. On each new page the menu scrolls itself, never the page, until the current line shows. At the foot, a dark/light switch. On a phone the same menu is a drawer behind a "Menu" button, opened on the current line. The first stop of the keyboard is a coral "Aller au contenu" pill, off screen until focused, that carries the focus past the menu to the page.
 - **Moments:** three tabs in a bottom-ruled row; the selected one gets a 3px coral underline.
 - **Parts:** pills with a numbered disc; the current part has an accent border and wash, its number turns coral.
 
 ### The map (signature component)
-- **Territories:** one per theme, a coast plus three contour lines in the theme's data colour, washed at 8 %. The theme name is written above in capitals, letterspaced.
-- **Points:** a disc in the theme's colour, with 0, 1 or 2 rings for a beginner, intermediate or advanced fiche. The name is written beside it with a plate-coloured halo so that it stays legible over the lines.
-- **Route:** a dashed line through all fiches in the catalogue's order, drawn once on arrival (2.6s, ease-out) and still when motion is reduced.
-- **Preview and key:** pointing at a point shows the fiche beside the map (thumbnail, sentence, level, "Ouvrir la fiche"); a key explains the dashes and the rings.
-- **Route list:** under 1100px the same fiches read downwards, one stretch per theme: a heading with a three-ring glyph, a dotted line and a point per stop.
-- **Territory mark:** in a fiche header, the territory in miniature, its fiches as points to go to, the current one haloed, with the fiches before and after on the route.
+The map has two levels, so that it stays legible as fiches are added.
+- **Far (`/fiches`, home):** one territory per theme at a place chosen by hand, a coast and three contour lines in the theme's data colour, washed at 8 %. It grows with its number of fiches, up to a maximum at which no two territories touch. Its name is written above in capitals, letterspaced, its count near its foot, and one unnamed dot per fiche reproduces the close-up arrangement, flattened and raised; the marks shrink where a full territory brings them together. The whole territory is one link. A dashed route links the themes, drawn once on arrival (2.6s, ease-out) and still when motion is reduced.
+- **Theme preview:** under the map, the territory pointed at lists its fiches as pills, each a link; the down arrow enters the list from the keyboard, Escape goes back. The pointer takes the preview over only where it rests (150ms), so that places crossed on the way to the list leave it alone.
+- **Close (`/carte/<territoire>`):** one territory fills the frame with a calmer coast, appearing in 0.25s. Its fiches are named points placed by computation in the catalogue's order, up to 24, never covering one another; names wrap under their point with a plate-coloured halo. Pointing at a point shows the fiche (thumbnail, sentence, level, "Ouvrir la fiche").
+- **Points:** a disc in the theme's colour, with 0, 1 or 2 rings for a beginner, intermediate or advanced fiche.
+- **Search and level:** the search looks through all of Atlas and lists what it finds under the field, without dimming the map. The level dims the points it leaves out and changes the counts. Both stay in the address. Themes have no filter buttons: the territories are the filter.
+- **Narrow screens:** under 1100px nothing is drawn as a map. The far level is one card per territory (three-ring glyph, name, count) along a dotted line; the close level is its route list, a dotted line and a point per stop.
+- **Territory mark:** in a fiche header, the territory seen up close, scaled down, its fiches as points to go to, the current one haloed, with the fiches before and after on the route. The theme in the path above the title leads to the territory.
 
 ## Do's and Don'ts
 
