@@ -8,7 +8,7 @@ const decimal = (v: number) => String(v).replace(".", ",");
 
 /**
  * Observations on the unit square and the links between them, each as visible as it is strong.
- * A colour per piece of the graph; the links of the point looked at are drawn over the others, in white.
+ * A colour per piece of the graph; the links of the point looked at are drawn over the others, in the ink colour of the theme.
  */
 export function GraphPlane({ points, links, piece, at, onSelect, label }: {
   points: number[][]; links: [number, number, number][]; piece: number[]; at: number; onSelect: (i: number) => void; label: string;

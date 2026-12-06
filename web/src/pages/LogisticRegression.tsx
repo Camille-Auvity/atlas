@@ -49,7 +49,7 @@ function Curve({ obs, model, threshold, truth, straight, handlers }: {
         {straight && <span><i style={{ background: SKY }} /><b>droite des moindres carrés</b></span>}
         <span><i style={{ background: AMBER }} /><b>récession (losanges)</b></span>
         <span><i style={{ background: SKY }} /><b>pas de récession (ronds)</b></span>
-        <span><i style={{ background: TEXT }} /><b>cerclé de blanc : mal classé</b></span>
+        <span><i style={{ background: TEXT }} /><b>cerclé d’encre : mal classé</b></span>
       </div>
     </>
   );

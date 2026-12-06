@@ -139,7 +139,7 @@ export default function Neuron(): JSX.Element {
       return (
         <>
           <OutputCurve neuron={{ w: [w], b }} g={g} probe={PROBE} label="La sortie du neurone selon l’entrée x" />
-          <p className="muted small-text">En vert, la sortie ; le point blanc, celle pour x = 1 ; en ambre, l’entrée où la somme vaut 0.{g === "relu" && " En pointillé, la somme avant la ReLU."}</p>
+          <p className="muted small-text">En vert, la sortie ; le point d’encre (la couleur du texte), celle pour x = 1 ; en ambre, l’entrée où la somme vaut 0.{g === "relu" && " En pointillé, la somme avant la ReLU."}</p>
         </>
       );
     }

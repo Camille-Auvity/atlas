@@ -128,7 +128,7 @@ export default function Tsne(): JSX.Element {
         <>
           <AffinityPlane points={PLANE.points} weights={weights} at={looked} sigma={sigma} onSelect={setLooked}
             label="Les observations, selon le poids que leur donne le point regardé" />
-          <p className="muted small-text">En blanc, le point regardé ; le cercle s’étend à deux largeurs de sa cloche (2σ). Plus un voisin est gros, plus il pèse.</p>
+          <p className="muted small-text">En encre (la couleur du texte), le point regardé ; le cercle s’étend à deux largeurs de sa cloche (2σ). Plus un voisin est gros, plus il pèse.</p>
         </>
       );
     }

@@ -118,7 +118,7 @@ export default function Umap(): JSX.Element {
         <>
           <GraphPlane points={PLANE.points} links={graph.links} piece={graph.piece} at={looked} onSelect={setLooked}
             label="Le graphe des voisins, chaque lien d’autant plus marqué qu’il est fort" />
-          <p className="muted small-text">En blanc, le point regardé et ses liens. Une couleur par morceau du graphe. Le point lui-même compte parmi ses voisins.</p>
+          <p className="muted small-text">En encre (la couleur du texte), le point regardé et ses liens. Une couleur par morceau du graphe. Le point lui-même compte parmi ses voisins.</p>
         </>
       );
     }
