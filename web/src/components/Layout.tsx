@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { THEME_COLORS, territoryPath, type Theme } from "../lib/catalog";
 import { MENU, themeOf } from "../lib/menu";
@@ -6,8 +6,6 @@ import { scrollFor } from "../lib/menuScroll";
 import { useAppearance, usePalette, type Appearance } from "../lib/theme";
 import { useMedia } from "../lib/useMedia";
 import { useMenuPinned } from "../lib/useMenuPinned";
-import { SHORTCUT } from "../lib/shortcut";
-import { Finder } from "./Finder";
 import { Logo } from "./Logo";
 import { Rail } from "./Rail";
 import { useHiddenMenu } from "../lib/useHiddenMenu";
@@ -101,11 +99,6 @@ function FullList({ current }: { current?: Theme }): JSX.Element {
   );
 }
 
-const Magnifier = () => (
-  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-    <circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" />
-  </svg>
-);
 const Pin = () => (
   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M7 3h6l-1 5 3 3H5l3-3z" /><path d="M10 11v6" />
@@ -122,30 +115,6 @@ export function Layout({ children }: { children: ReactNode }) {
   // Under 961 px the menu is a drawer, whatever was pinned; otherwise a rail, unless it is pinned open.
   const phone = useMedia("(max-width: 960px)");
   const mode = phone ? "drawer" : pinned ? "full" : "rail";
-
-  // The search opens from its buttons and from Ctrl or Cmd + K; closing it gives the keyboard back to where it was.
-  const [finding, setFinding] = useState(false);
-  const before = useRef<Element | null>(null);
-  const find = useCallback((on: boolean, back = true) => {
-    if (on) before.current = document.activeElement;
-    else if (!back) before.current = null; // a result was chosen: the new page starts at its top
-    setFinding(on);
-  }, []);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "k") return;
-      event.preventDefault();
-      find(!finding);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [find, finding]);
-  useEffect(() => {
-    if (finding) return;
-    const back = before.current;
-    before.current = null;
-    if (back instanceof HTMLElement && back.isConnected) back.focus();
-  }, [finding]);
 
   // On a narrow screen the menu is a drawer. It remembers the page it was opened on, so any navigation closes it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
@@ -189,9 +158,6 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
         <NavLink to="/" end className="side-link">Accueil</NavLink>
         <NavLink to="/fiches" className="side-link">Toutes les fiches</NavLink>
-        <button type="button" className="side-link find" aria-keyshortcuts="Control+K Meta+K" title={`Rechercher (${SHORTCUT})`} onClick={() => find(true)}>
-          <Magnifier />Rechercher<kbd aria-hidden="true">{SHORTCUT}</kbd>
-        </button>
         {mode === "rail" ? <Rail current={current} /> : <FullList current={current} />}
         {mode !== "drawer" && (
           <button type="button" className="side-link pin" aria-pressed={pinned} aria-label="Épingler le menu" title="Garder tout le menu affiché" onClick={() => pin(!pinned)}>
@@ -202,7 +168,6 @@ export function Layout({ children }: { children: ReactNode }) {
       </nav>
       {drawer && <div className="scrim" onClick={() => setOpenedOn(null)} />}
       <main id="contenu" className="main" tabIndex={-1} inert={drawer}>{children}</main>
-      {finding && <Finder close={(back) => find(false, back)} />}
       {secret.open && <ThemeMenu chosen={palette} choose={choosePalette} close={secret.close} />}
     </div>
   );

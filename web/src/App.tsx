@@ -42,6 +42,7 @@ const PAGES: Record<string, ComponentType> = {
   "/ridge-lasso": lazy(() => import("./pages/LassoRidge")),
   "/arbres": lazy(() => import("./pages/Trees")),
   "/descente-de-gradient": lazy(() => import("./pages/DescentLab")),
+  "/montagne-du-gradient": lazy(() => import("./pages/Mountain")),
   "/perceptron": lazy(() => import("./pages/Perceptron")),
   "/neurone": lazy(() => import("./pages/Neuron")),
   "/convolution": lazy(() => import("./pages/Convolution")),

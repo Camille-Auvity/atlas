@@ -137,6 +137,13 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       stroke("M18 16Q80 130 142 16", MUTED, 2),
       [[30, 33], [44, 50], [57, 63], [69, 70], [80, 73]].map(([x, y], i) => dot(x, y, color, 3 + i * 0.8)),
     ],
+    mountain: () => [
+      [[80, 46, 62, 34], [80, 46, 42, 22], [80, 46, 22, 10]].map(([x, y, rx, ry]) => (
+        <ellipse key={rx} cx={x} cy={y} rx={rx} ry={ry} fill="none" stroke={MUTED} strokeWidth={1.4} />
+      )),
+      stroke("M26 22Q44 20 52 34T76 44", color, 2.4),
+      [[26, 22], [40, 24], [52, 34], [64, 40], [76, 44]].map(([x, y], i) => dot(x, y, color, 2.4 + i * 0.5)),
+    ],
     perceptron: () => [
       stroke("M52 82L112 12", LINE, 1.4),
       stroke("M40 70L124 22", color),

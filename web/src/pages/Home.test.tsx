@@ -57,9 +57,9 @@ describe("the landing page", () => {
     const pair = demos();
     expect(pair.querySelectorAll("article")).toHaveLength(2);
     expect(within(pair).getByRole("img", { name: /classifieur logistique/i })).toBeInTheDocument();
-    expect(within(pair).getByRole("img", { name: /régression polynomiale/i })).toBeInTheDocument();
+    expect(within(pair).getByRole("img", { name: /deux vallées vues de dessus/i })).toBeInTheDocument();
     expect(within(pair).getByRole("link", { name: "Comprendre ce classifieur" })).toHaveAttribute("href", "/regression-logistique");
-    expect(within(pair).getByRole("link", { name: "Comprendre ce compromis" })).toHaveAttribute("href", "/biais-variance");
+    expect(within(pair).getByRole("link", { name: "Explorer la montagne" })).toHaveAttribute("href", "/montagne-du-gradient");
   });
 
   test("the contour lines behind the title are decoration only", () => {

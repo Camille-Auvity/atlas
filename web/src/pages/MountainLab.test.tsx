@@ -1,0 +1,162 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, test, vi } from "vitest";
+import Mountain from "./Mountain";
+
+// jsdom draws nothing, so it cannot turn a pointer position into chart units: a click lands where we say
+// (x = 0,70 and y = 0,45 of the map, on the 760-unit frame).
+vi.mock("../lib/svg", () => ({ svgPoint: () => [534.6, 249.2] }));
+
+const open = (moment = "") => {
+  SVGElement.prototype.setPointerCapture = () => {};
+  window.scrollTo = () => {};
+  return render(<MemoryRouter initialEntries={[`/montagne-du-gradient${moment}`]}><Mountain /></MemoryRouter>);
+};
+const slider = (name: string) => screen.getByRole("slider", { name });
+const set = (name: string, value: number) => fireEvent.change(slider(name), { target: { value: String(value) } });
+const result = () => screen.getByRole("region", { name: "Résultat" });
+const part = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+
+describe("feeling the slope", () => {
+  test("opens on a ball with its slope: where the ground climbs, and how hard", () => {
+    open();
+    expect(screen.getByRole("img", { name: /le relief vu de dessus, la bille et la flèche/i })).toBeInTheDocument();
+    expect(within(result()).getByText("Altitude ici")).toBeInTheDocument();
+    expect(result()).toHaveTextContent(/Le sol monte vers/);
+    expect(document.querySelector("[data-slope]")).not.toBeNull();
+  });
+
+  test("the sliders carry the ball, and the result follows", () => {
+    open();
+    const before = result().textContent;
+    set("Position est–ouest (θ₁)", 0.7);
+    expect(screen.getAllByText("0,70").length).toBeGreaterThan(0);
+    expect(result().textContent).not.toBe(before);
+  });
+
+  test("a click on the map puts the ball there", () => {
+    open();
+    fireEvent.pointerDown(screen.getByRole("img", { name: /le relief vu de dessus, la bille/i }));
+    expect(screen.getByText("0,70", { selector: "output" })).toBeInTheDocument();
+    expect(screen.getByText("0,45", { selector: "output" })).toBeInTheDocument();
+  });
+
+  test("at the bottom of a basin, the arrow gives way to a ring and the result says it is a minimum", () => {
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Une cuvette" }));
+    set("Position est–ouest (θ₁)", 0.55);
+    set("Position sud–nord (θ₂)", 0.45);
+    expect(document.querySelector("[data-slope]")).toBeNull();
+    expect(result()).toHaveTextContent(/un creux. C’est un minimum/);
+  });
+});
+
+describe("walking down", () => {
+  test("starts at step 0, moves with each step, and ends where the slope is nil", () => {
+    open();
+    part("Descendre");
+    expect(screen.getByText("pas 0 sur 80")).toBeInTheDocument();
+    expect(result()).toHaveTextContent(/encore au départ/);
+    fireEvent.click(screen.getByRole("button", { name: "Étape suivante" }));
+    expect(screen.getByText("pas 1 sur 80")).toBeInTheDocument();
+    for (let i = 0; i < 80; i++) fireEvent.click(screen.getByRole("button", { name: "Étape suivante" }));
+    expect(screen.getByText("pas 80 sur 80")).toBeInTheDocument();
+    // From (0,35 ; 0,50) the ball settles in the shallower valley, and the card says so.
+    expect(result()).toHaveTextContent(/alors que le point le plus bas du relief est à −0,92/);
+  });
+
+  test("another start, on the other side of the ridge, reaches the deepest valley", () => {
+    open();
+    part("Descendre");
+    fireEvent.click(screen.getByText("Changer le départ"));
+    set("Départ : est–ouest (θ₁)", 0.7);
+    set("Départ : sud–nord (θ₂)", 0.45);
+    for (let i = 0; i < 80; i++) fireEvent.click(screen.getByRole("button", { name: "Étape suivante" }));
+    expect(result()).toHaveTextContent(/Arrivée au creux le plus profond/);
+  });
+
+  test("a step too large for the relief throws the ball to the edge of the map", () => {
+    open();
+    part("Descendre");
+    set("Quel pas de descente η ?", 0.06);
+    for (let i = 0; i < 80; i++) fireEvent.click(screen.getByRole("button", { name: "Étape suivante" }));
+    expect(result()).not.toHaveTextContent(/Arrivée au creux/);
+  });
+});
+
+describe("sculpting", () => {
+  test("shows a handle for each bump, and a bump added shows up on the map and in the count", () => {
+    open();
+    part("Sculpter le relief");
+    expect(document.querySelectorAll("[data-bump]")).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter un creux" }));
+    expect(document.querySelectorAll("[data-bump]")).toHaveLength(4);
+    expect(result()).toHaveTextContent("4 sur 8");
+  });
+
+  test("the last bump stays, and a full map takes no more", () => {
+    open();
+    part("Sculpter le relief");
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole("button", { name: "Ajouter un sommet" }));
+    expect(document.querySelectorAll("[data-bump]")).toHaveLength(8);
+    expect(screen.getByRole("button", { name: "Ajouter un sommet" })).toBeDisabled();
+    for (let i = 0; i < 9; i++) fireEvent.click(screen.getByRole("button", { name: "Retirer cette bosse" }));
+    expect(document.querySelectorAll("[data-bump]")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Retirer cette bosse" })).toBeDisabled();
+  });
+
+  test("a relief with no basin left says so, and its lowest point is on the edge", () => {
+    open();
+    part("Sculpter le relief");
+    fireEvent.click(screen.getByRole("button", { name: "Creux 1" }));
+    set("Hauteur de la bosse (négative : un creux)", 0.8);
+    fireEvent.click(screen.getByRole("button", { name: "Creux 2" }));
+    set("Hauteur de la bosse (négative : un creux)", 0.8);
+    expect(result()).toHaveTextContent(/aucun creux à creuser/);
+  });
+
+  test("a bump moved from its sliders changes the lowest point", () => {
+    open();
+    part("Sculpter le relief");
+    const before = result().textContent;
+    fireEvent.click(screen.getByText("Position de la bosse, départ et pas"));
+    set("Bosse : est–ouest", 0.9);
+    expect(result().textContent).not.toBe(before);
+  });
+});
+
+describe("breaking it", () => {
+  test("a wrong valley: the start repairs it, from the sliders or by a click on the map", () => {
+    open("?moment=casser");
+    expect(document.querySelector(".told")).toHaveTextContent(/creux de gauche/);
+    expect(result()).toHaveTextContent(/Pas encore/);
+    fireEvent.pointerDown(screen.getByRole("img", { name: /le relief et la descente de 120 pas/i }));
+    expect(result()).toHaveTextContent(/Réparé : d’ici/);
+  });
+
+  test("a step too large for a narrow valley is repaired by a small one only", () => {
+    open("?moment=casser");
+    fireEvent.click(screen.getByRole("button", { name: /Un pas trop grand/ }));
+    expect(result()).toHaveTextContent(/Pas encore/);
+    set("Quel pas de descente η ?", 0.004);
+    expect(result()).toHaveTextContent(/Réparé/);
+    expect(screen.getByRole("button", { name: /Un pas trop grand.*réparé/ })).toBeInTheDocument();
+  });
+
+  test("a step too small for a wide valley is repaired by a larger one", () => {
+    open("?moment=casser");
+    fireEvent.click(screen.getByRole("button", { name: /Un pas trop petit/ }));
+    expect(result()).toHaveTextContent(/trop petit/);
+    set("Quel pas de descente η ?", 0.1);
+    expect(result()).toHaveTextContent(/Réparé/);
+  });
+});
+
+describe("the course", () => {
+  test("shows the gradient of the starting point, and the three flat spots", () => {
+    open("?moment=cours");
+    expect(screen.getByRole("heading", { name: "Le gradient, en direct" })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Sommet, col, creux" })).toBeInTheDocument();
+    expect(screen.getByText("pente vers l’est")).toBeInTheDocument();
+  });
+});

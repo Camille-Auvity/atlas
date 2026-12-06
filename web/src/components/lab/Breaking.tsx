@@ -7,7 +7,8 @@ export function Breaking<K, C extends Challenge<K>>({ challenges, state, onState
   challenges: readonly C[];
   state: Broken<K>;
   onState: (next: Broken<K>) => void;
-  stage: (challenge: C, knobs: K) => ReactNode;
+  /** What is drawn; `set` lets the chart itself change a setting, by a click or a drag. */
+  stage: (challenge: C, knobs: K, set: (change: Partial<K>) => void) => ReactNode;
   controls: (challenge: C, knobs: K, set: (change: Partial<K>) => void) => ReactNode;
 }): JSX.Element {
   const challenge = challenges.find((c) => c.id === state.open)!;
@@ -16,6 +17,7 @@ export function Breaking<K, C extends Challenge<K>>({ challenges, state, onState
   const verdict = verdicts.get(challenge.id)!;
   const told = useMemo(() => challenge.story(), [challenge]);
   const put = (next: K) => onState({ ...state, knobs: { ...state.knobs, [challenge.id]: next } });
+  const set = (change: Partial<K>) => put({ ...knobs, ...change });
 
   return (
     <>
@@ -32,14 +34,14 @@ export function Breaking<K, C extends Challenge<K>>({ challenges, state, onState
         <section className="stage panel" aria-label="Graphique">
           {/* What fails is told above the chart; the goal, the settings and the verdict stay together beside it. */}
           <p className="verdict told" role="status">{told}</p>
-          <div key={challenge.id}>{stage(challenge, knobs)}</div>
+          <div key={challenge.id}>{stage(challenge, knobs, set)}</div>
         </section>
 
         <aside className="controls side-stack" aria-label="Réglages">
           <div className="panel">
             <h2 className="panel-title">{challenge.name}</h2>
             <p className="goal">À vous : {challenge.goal}</p>
-            {controls(challenge, knobs, (change) => put({ ...knobs, ...change }))}
+            {controls(challenge, knobs, set)}
             <button type="button" className="btn small retry" onClick={() => put(challenge.broken)}>Recommencer ce défi</button>
           </div>
           <ResultCard wide headline={verdict.measure} reading={verdict.status} figures={verdict.figures} />

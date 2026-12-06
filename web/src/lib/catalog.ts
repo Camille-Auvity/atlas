@@ -2,7 +2,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "scale" | "boundary" | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "pca" | "kmeans" | "regimes" | "autoencoder";
+  | "scale" | "boundary" | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -91,6 +91,8 @@ export const FICHES: Fiche[] = [
     blurb: "Comparer la forme que trace chaque modèle, leurs désaccords, et ce qu’ils disent loin des données." },
   { name: "Descente de gradient", theme: "Réseaux", level: "Intermédiaire", thumb: "descent", status: "nouvelle", to: "/descente-de-gradient",
     blurb: "Descendre la surface de perte pas à pas." },
+  { name: "La montagne du gradient", theme: "Réseaux", level: "Intermédiaire", thumb: "mountain", status: "nouvelle", to: "/montagne-du-gradient",
+    blurb: "Sculpter un relief, y poser une bille, et voir où la pente la mène." },
   { name: "Optimiseurs", theme: "Réseaux", level: "Intermédiaire", thumb: "optim", status: "nouvelle", to: "/optimiseurs",
     blurb: "SGD, momentum et Adam : trois façons de descendre la même pente." },
   { name: "Perceptron", theme: "Réseaux", level: "Débutant", thumb: "perceptron", status: "nouvelle", to: "/perceptron",

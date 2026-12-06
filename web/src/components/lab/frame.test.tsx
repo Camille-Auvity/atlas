@@ -42,7 +42,7 @@ describe("charts on a phone", () => {
   test.each([
     "/train-test", "/biais-variance", "/validation-croisee", "/mise-a-l-echelle", "/fonctions-de-perte", "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax", "/frontieres-de-decision", "/classification-hierarchique", "/dbscan", "/t-sne", "/umap", "/regression-lineaire", "/regression-logistique", "/precision-rappel", "/courbe-roc", "/autoencodeur",
     "/arbre-de-decision", "/bagging", "/foret-aleatoire", "/boosting", "/ridge", "/lasso", "/elastic-net",
-    "/descente-de-gradient", "/optimiseurs", "/fonctions-activation", "/retropropagation", "/perceptron", "/neurone", "/propagation-avant", "/convolution", "/reseaux-convolutifs", "/plongements-de-mots", "/attention", "/chiffre-dessine", "/reseau-de-neurones", "/acp", "/k-means", "/detection-de-regimes",
+    "/descente-de-gradient", "/montagne-du-gradient", "/optimiseurs", "/fonctions-activation", "/retropropagation", "/perceptron", "/neurone", "/propagation-avant", "/convolution", "/reseaux-convolutifs", "/plongements-de-mots", "/attention", "/chiffre-dessine", "/reseau-de-neurones", "/acp", "/k-means", "/detection-de-regimes",
   ])("%s is drawn on a narrow frame", async (route) => {
     screenOf(true);
     await open(route);

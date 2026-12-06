@@ -8,7 +8,7 @@ import { AMBER, BG, LINE, MUTED, SKY, TEXT } from "./view";
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
 
 /** The unit square of the two variables: a shaded background, then the observations. */
-export function FeaturePlane({ label, rows, background, children, margin, handlers, drawn, selected, bare = false }: {
+export function FeaturePlane({ label, rows, background, children, margin, handlers, drawn, selected, bare = false, axes = ["x₁", "x₂"] }: {
   label: string; rows: Row[]; background: ReactNode; children?: ReactNode; handlers?: SvgHandlers;
   /** Drawn around the square, where `children` would be clipped away. */
   margin?: ReactNode;
@@ -16,6 +16,8 @@ export function FeaturePlane({ label, rows, background, children, margin, handle
   drawn?: number[]; selected?: number | null;
   /** For small side-by-side maps: no axis labels, larger marks. */
   bare?: boolean;
+  /** The names of the two axes. */
+  axes?: [string, string];
 }): JSX.Element {
   const clip = useId();
   const FH = fh();
@@ -31,8 +33,8 @@ export function FeaturePlane({ label, rows, background, children, margin, handle
           <text x={fx(v)} y={FH - 20} fill={MUTED} fontSize={13} textAnchor="middle">{String(v).replace(".", ",")}</text>
         </g>
       ))}
-      {!bare && <text x={FW - FR} y={FH - 4} fill={MUTED} fontSize={13} textAnchor="end">x₁</text>}
-      {!bare && <text x={6} y={FT + 30} fill={MUTED} fontSize={13}>x₂</text>}
+      {!bare && <text x={FW - FR} y={FH - 4} fill={MUTED} fontSize={13} textAnchor="end">{axes[0]}</text>}
+      {!bare && <text x={6} y={FT + 30} fill={MUTED} fontSize={13}>{axes[1]}</text>}
       <rect x={FL} y={FT} width={FW - FL - FR} height={FH - FT - FB} fill="none" stroke={LINE} />
       <g clipPath={`url(#${clip})`}>
         {background}

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { TerritoryTiles } from "../components/gallery/TerritoryTiles";
 import { WorldView } from "../components/gallery/WorldView";
 import { ClassifierDemo } from "../components/ClassifierDemo";
-import { CurveDemo } from "../components/CurveDemo";
+import { MountainDemo } from "../components/MountainDemo";
 import { FICHES, THEMES } from "../lib/catalog";
 import { contours, viewBoxOf, WORLD } from "../lib/territory";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -49,14 +49,14 @@ export default function Home(): JSX.Element {
         </article>
 
         <article className="try">
-          <h2>Courbez la droite.</h2>
+          <h2>Descendez la montagne.</h2>
           <p>
-            Ici, le modèle prédit une valeur. Montez le degré du polynôme : l'erreur sur vos points baisse toujours,
-            celle sur des points jamais vus finit par remonter. Ajoutez un point isolé et regardez la courbe se tordre.
+            La perte d’un modèle est un relief, vu ici de dessus. Posez la bille : la descente de gradient suit la pente sous ses pieds,
+            et s’arrête dans un creux, pas forcément le plus profond. Passez la crête, et regardez où elle arrive.
           </p>
-          <CurveDemo />
+          <MountainDemo />
           <div className="row">
-            <Link className="btn" to="/biais-variance">Comprendre ce compromis</Link>
+            <Link className="btn" to="/montagne-du-gradient">Explorer la montagne</Link>
           </div>
         </article>
       </section>

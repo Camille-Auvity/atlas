@@ -14,7 +14,7 @@ describe("App routing", () => {
     open("/");
     await title(/à manipuler/i);
     expect(screen.getByRole("img", { name: /classifieur logistique/i })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /régression polynomiale/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /deux vallées vues de dessus/i })).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("link", { name: `Voir les ${FICHES.length} fiches` }));
     expect(await title(/toutes les fiches/i)).toBeInTheDocument();
   });

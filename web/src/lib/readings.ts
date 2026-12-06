@@ -7,6 +7,7 @@ import { timesText } from "./times";
 import type { Walk } from "./demos/backprop";
 import type { Source, Unit, Writing } from "./demos/scaling";
 import type { Alone, Model, Pair } from "./demos/boundaries";
+import { FLAT, NEAR, type Spot } from "./demos/mountain";
 
 const several = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const percent = (v: number) => `${fr(v * 100, 1)} %`;
@@ -994,4 +995,39 @@ export function farReading({ limit, far, best }: { limit: number; far: number | 
   if (limit >= 1 || far === undefined || best === undefined) return "Les clients d’entraînement couvrent tout le carré : aucune zone n’est inconnue du modèle.";
   if (far - best > 0.03) return `Là où il n’a vu aucun client, le modèle fait ${points(far - best)} points d’erreur de plus que la vraie règle : il y prolonge sa forme, sans rien pour la corriger.`;
   return "Ici, la forme prolongée fait à peu près aussi bien que la vraie règle. Rien ne le garantissait : le modèle n’a vu aucun client là-bas.";
+}
+
+
+// ---- The mountain: what the ground says under the walker, and where a descent ends ----
+
+const STEEP_WORDS = (steep: number) => (steep < 0.5 ? "douce" : steep < 1.5 ? "marquée" : "raide");
+
+/** The ground under the walker: where it climbs and how hard, or what kind of flat spot the walker stands on. */
+export function groundReading({ steep, up, down, spot }: { steep: number; up: string; down: string; spot: Spot | null }): string {
+  if (spot === "sommet") return "Ici la pente est nulle et le sol redescend de tous côtés : un sommet. La descente s’y croirait arrivée, alors qu’un sommet n’est pas un minimum.";
+  if (spot === "creux") return "Ici la pente est nulle et le sol remonte de tous côtés : un creux. C’est un minimum, au moins autour d’ici.";
+  if (spot === "col") return "Ici la pente est nulle, mais le sol remonte d’un côté et redescend de l’autre : un col. Le moindre écart fait repartir la descente.";
+  if (spot === "plat") return "Le sol est plat ici : la pente est nulle, et la descente n’a aucune raison de bouger.";
+  return `Le sol monte vers ${up}, d’une pente ${STEEP_WORDS(steep)}. Le pas de la descente part à l’opposé, vers ${down}.`;
+}
+
+/** Where a walk down the slope has got to, and whether that is the lowest ground of the map. */
+export function landingReading({ steps, altitude, floor, slope, edge, spot }: {
+  steps: number; altitude: number; floor: number; slope: number; edge: boolean; spot: Spot | null;
+}): string {
+  if (steps === 0) return "Le point est encore au départ : lancez la lecture, ou avancez d’un pas.";
+  if (edge && slope >= FLAT) return "Elle a touché le bord de la carte : avec ce pas, elle a été projetée hors du relief.";
+  if (slope >= FLAT) return `Après ${several(steps, "pas", "pas")}, la pente est encore de ${fr(slope, 2)} : la descente n’a pas fini.`;
+  if (spot === "sommet") return "Elle ne bouge plus, mais elle est sur un sommet : la pente y est nulle, et la descente s’y croit arrivée.";
+  if (spot === "col") return "Elle s’est arrêtée sur un col : la pente y est nulle, mais ce n’est pas un minimum.";
+  if (altitude < floor + NEAR) return `Arrivée au creux le plus profond du relief, à l’altitude ${fr(altitude, 2)}.`;
+  return `Arrêtée à l’altitude ${fr(altitude, 2)}, alors que le point le plus bas du relief est à ${fr(floor, 2)} : la pente est nulle ici aussi, et la descente ne peut pas savoir qu’il existe mieux.`;
+}
+
+/** What a sculpted relief holds, and whether the walk from the chosen start reaches its lowest point. */
+export function reliefReading({ summits, basins, floor, altitude }: { summits: number; basins: number; floor: number; altitude: number }): string {
+  const made = `${several(summits, "sommet", "sommets")} et ${several(basins, "creux", "creux")}`;
+  if (basins === 0) return `Ce relief n’a que ${several(summits, "sommet", "sommets")} : aucun creux à creuser, donc le point le plus bas est sur le bord de la carte.`;
+  if (altitude < floor + NEAR) return `${made[0].toUpperCase()}${made.slice(1)}. La descente depuis votre départ arrive au point le plus bas.`;
+  return `${made[0].toUpperCase()}${made.slice(1)}. La descente depuis votre départ s’arrête à ${fr(altitude, 2)}, au-dessus du point le plus bas (${fr(floor, 2)}) : changez de départ, et elle ira ailleurs.`;
 }

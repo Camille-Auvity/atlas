@@ -11,6 +11,7 @@ import { linkReading, mergeReading, stockReading } from "./readings";
 import { kindReading, radiusReading, spreadReading } from "./readings";
 import { bellReading, mapReading, unfoldReading } from "./readings";
 import { retouchReading } from "./readings";
+import { groundReading, landingReading, reliefReading } from "./readings";
 import { duelReading, graphReading, layoutReading } from "./readings";
 import { correctionReading, corridorReading, mingleReading } from "./readings";
 import { chooseReading, dimensionReading, neighbourReading } from "./readings";
@@ -924,5 +925,34 @@ describe("decision boundaries", () => {
     // Ten points short of the true rule is not "as good", whatever the error is elsewhere.
     expect(farReading({ limit: 0.4, far: 0.155, best: 0.055 })).toMatch(/10,0 points d’erreur de plus que la vraie règle/);
     expect(farReading({ limit: 0.8, far: 0.224, best: 0.224 })).toBe("Ici, la forme prolongée fait à peu près aussi bien que la vraie règle. Rien ne le garantissait : le modèle n’a vu aucun client là-bas.");
+  });
+});
+
+describe("the readings of the mountain", () => {
+  test("the ground under the walker: a slope, or the kind of flat spot", () => {
+    expect(groundReading({ steep: 2, up: "le nord-est", down: "le sud-ouest", spot: null })).toBe("Le sol monte vers le nord-est, d’une pente raide. Le pas de la descente part à l’opposé, vers le sud-ouest.");
+    expect(groundReading({ steep: 0.2, up: "l’est", down: "l’ouest", spot: null })).toMatch(/pente douce/);
+    expect(groundReading({ steep: 1, up: "l’est", down: "l’ouest", spot: null })).toMatch(/pente marquée/);
+    expect(groundReading({ steep: 0, up: "aucune", down: "aucune", spot: "sommet" })).toMatch(/un sommet n’est pas un minimum/);
+    expect(groundReading({ steep: 0, up: "aucune", down: "aucune", spot: "creux" })).toMatch(/un minimum/);
+    expect(groundReading({ steep: 0, up: "aucune", down: "aucune", spot: "col" })).toMatch(/un col/);
+    expect(groundReading({ steep: 0, up: "aucune", down: "aucune", spot: "plat" })).toMatch(/aucune raison de bouger/);
+  });
+
+  test("where a walk has got to", () => {
+    const base = { steps: 40, altitude: -0.9, floor: -0.92, slope: 0.001, edge: false, spot: null as null };
+    expect(landingReading({ ...base, steps: 0 })).toMatch(/encore au départ/);
+    expect(landingReading({ ...base, slope: 1.2 })).toBe("Après 40 pas, la pente est encore de 1,20 : la descente n’a pas fini.");
+    expect(landingReading({ ...base, slope: 1.2, edge: true })).toMatch(/bord de la carte/);
+    expect(landingReading(base)).toBe("Arrivée au creux le plus profond du relief, à l’altitude −0,90.");
+    expect(landingReading({ ...base, altitude: -0.6 })).toMatch(/alors que le point le plus bas du relief est à −0,92/);
+    expect(landingReading({ ...base, altitude: 1, spot: "sommet" })).toMatch(/sur un sommet/);
+    expect(landingReading({ ...base, altitude: 0.2, spot: "col" })).toMatch(/sur un col/);
+  });
+
+  test("a sculpted relief, and whether the walk reaches its lowest point", () => {
+    expect(reliefReading({ summits: 2, basins: 1, floor: -0.9, altitude: -0.9 })).toBe("2 sommets et 1 creux. La descente depuis votre départ arrive au point le plus bas.");
+    expect(reliefReading({ summits: 1, basins: 2, floor: -0.9, altitude: -0.5 })).toMatch(/s’arrête à −0,50, au-dessus du point le plus bas \(−0,90\)/);
+    expect(reliefReading({ summits: 3, basins: 0, floor: 0, altitude: 0 })).toMatch(/aucun creux à creuser/);
   });
 });
