@@ -4,6 +4,7 @@ import {
   planeReading, rankingReading, returnReading, rateReading, seedsReading, sharpeReading, spellReading, testReading, treeReading, walkReading, momentumReading, noiseReading, unevenReading,
 } from "./readings";
 import { computeReading, slopeReading, trainingReading } from "./readings";
+import { blendReading, collapseReading, criterionReading, stepReading } from "./readings";
 import { hiddenReading, passReading, analogyReading, appliedReading, chainReading, filtersReading, nearWordReading, passesReading, piecesReading, viewReading, sizeReading, slideReading } from "./readings";
 import { followReading, replyReading, senseReading } from "./readings";
 import { digitReading, leadReading, schoolReading } from "./readings";
@@ -981,5 +982,37 @@ describe("the readings of the encoding", () => {
     expect(leakReading({ scheme: "naive", train: 31, test: 58, baseline: 59 })).toMatch(/tombe à 31 k€ sur les ventes vues, puis remonte à 58 k€/);
     expect(leakReading({ scheme: "folds", train: 52, test: 54, baseline: 59 })).toMatch(/reste proche de celle sur des ventes nouvelles/);
     expect(leakReading({ scheme: "smooth", train: 34, test: 55, baseline: 59 })).toMatch(/se réduit, sans disparaître/);
+  });
+});
+
+describe("the readings of the mixtures", () => {
+  test("the steps: nothing yet, the shares, the refit, arrival, and an unlucky arrival", () => {
+    expect(stepReading({ phase: "start", loglik: null, unsure: 0, finished: false, top: 300 })).toMatch(/^Les composantes sont posées, rondes et de même poids/);
+    expect(stepReading({ phase: "expect", loglik: 250, unsure: 5, finished: false, top: 300 })).toBe("Chaque point reçoit une part de chaque composante, jamais un tout ou rien : 5 points sont partagés, aucune composante n’en ayant 90 %.");
+    expect(stepReading({ phase: "expect", loglik: 250, unsure: 1, finished: false, top: 300 })).toMatch(/un point est partagé/);
+    expect(stepReading({ phase: "maximise", loglik: 250, unsure: 5, finished: false, top: 300 })).toMatch(/^Chaque composante est refaite avec ses parts/);
+    expect(stepReading({ phase: "maximise", loglik: 306.5, unsure: 0, finished: true, top: 306.5 })).toBe("L’algorithme s’est arrêté : la log-vraisemblance (307) ne monte plus, et aucun point n’est partagé.");
+    expect(stepReading({ phase: "maximise", loglik: 270, unsure: 0, finished: true, top: 306.5 })).toMatch(/moins bon que les 307 du meilleur de dix départs/);
+  });
+
+  test("soft against hard: bands cut across by round components, shapes that fit, a big group beside a small one", () => {
+    expect(blendReading({ shape: "long", kind: "spherical", mixture: 0.55, kmeans: 0.55, unsure: 80 })).toMatch(/coupe lui aussi les bandes en travers : 55 % .* comme k-means \(55 %\)/);
+    expect(blendReading({ shape: "long", kind: "full", mixture: 1, kmeans: 0.55, unsure: 0 })).toMatch(/chaque bande est une composante : 100 % .* contre 55 % pour k-means/);
+    expect(blendReading({ shape: "unequal", kind: "full", mixture: 1, kmeans: 0.83, unsure: 0 })).toMatch(/mord sur le grand groupe/);
+    expect(blendReading({ shape: "mixed", kind: "full", mixture: 0.98, kmeans: 0.87, unsure: 5 })).toMatch(/98 % .*contre 87 % pour k-means.*5 points restent partagés/);
+    expect(blendReading({ shape: "mixed", kind: "full", mixture: 0.98, kmeans: 0.98, unsure: 1 })).toMatch(/autant que k-means \(98 %\).*un point reste partagé entre/);
+  });
+
+  test("the criterion: at its lowest, too few components, too many", () => {
+    expect(criterionReading({ k: 3, best: 3, loglik: 306.5, bic: -524, bestBic: -524 })).toMatch(/BIC est à son plus bas \(−524\)/);
+    expect(criterionReading({ k: 2, best: 3, loglik: 248, bic: -470, bestBic: -524 })).toMatch(/Avec 2 composantes, des groupes sont fondus en un/);
+    expect(criterionReading({ k: 1, best: 3, loglik: 80, bic: -300, bestBic: -524 })).toMatch(/Avec 1 composante, des groupes/);
+    expect(criterionReading({ k: 7, best: 3, loglik: 368.5, bic: -444, bestBic: -524 })).toMatch(/plus haute qu’avec 3.*BIC \(−444\) remonte, parce que chacune coûte 5 paramètres/);
+  });
+
+  test("a component on a point: collapsed, held up, held up too hard", () => {
+    expect(collapseReading({ stuck: 1, narrow: 0.001, floor: "0,000001", found: 0.975, loglik: 124.1 })).toMatch(/son écart-type tombe à 0,001.*monte à 124/);
+    expect(collapseReading({ stuck: 0, narrow: 0.032, floor: "0,001", found: 0.975, loglik: 112 })).toMatch(/Avec 0,001 ajouté aux variances.*largeur de 0,032.*restent distincts/);
+    expect(collapseReading({ stuck: 0, narrow: 0.1, floor: "0,01", found: 0.95, loglik: 71 })).toMatch(/élargis : 95 % des points bien rangés/);
   });
 });

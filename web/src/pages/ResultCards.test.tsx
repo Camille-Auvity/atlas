@@ -4,6 +4,7 @@ import Backprop from "./Backprop";
 import ConfusionMatrix from "./ConfusionMatrix";
 import Scaling from "./Scaling";
 import Encoding from "./Encoding";
+import Mixture from "./Mixture";
 import Boundaries from "./Boundaries";
 import { readDigits } from "../lib/demos/confusion";
 import { offerReading } from "../lib/digitReadingStore";
@@ -270,6 +271,11 @@ const FICHES: Fiche[] = [
     name: "categorical encoding", Page: Encoding, headline: /^Erreur sur 600 ventes nouvelles$/,
     sliders: [],
     act: () => userEvent.setup().click(screen.getByRole("button", { name: "une colonne par quartier" })), says: /Chaque quartier a sa colonne/,
+  },
+  {
+    name: "gaussian mixtures", Page: Mixture, headline: /^Log-vraisemblance$/,
+    sliders: ["Combien de composantes ?", "Quel départ au hasard ?"],
+    act: () => { fireEvent.click(screen.getByRole("button", { name: "Étape suivante" })); }, says: /^Chaque point reçoit une part de chaque composante/,
   },
   {
     name: "decision boundaries", Page: Boundaries, headline: /^Erreur sur 2.000 clients de test$/,

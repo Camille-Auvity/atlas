@@ -10,6 +10,7 @@ import Backprop from "./Backprop";
 import ConfusionMatrix from "./ConfusionMatrix";
 import Scaling from "./Scaling";
 import Encoding from "./Encoding";
+import Mixture from "./Mixture";
 import Boundaries from "./Boundaries";
 import { readDigits } from "../lib/demos/confusion";
 import { offerReading } from "../lib/digitReadingStore";
@@ -99,6 +100,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["confusion matrix", ConfusionMatrix],
   ["feature scaling", Scaling],
   ["categorical encoding", Encoding],
+  ["gaussian mixtures", Mixture],
   ["decision boundaries", Boundaries],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],

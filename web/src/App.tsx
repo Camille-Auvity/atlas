@@ -56,6 +56,7 @@ const PAGES: Record<string, ComponentType> = {
   "/reseau-de-neurones": lazy(() => import("./pages/NeuralNet")),
   "/gradient-et-neurones": lazy(() => import("./pages/GradientDescent")),
   "/acp": lazy(() => import("./pages/PcaLab")),
+  "/melanges-gaussiens": lazy(() => import("./pages/Mixture")),
   "/k-means": lazy(() => import("./pages/KMeansLab")),
   "/detection-de-regimes": lazy(() => import("./pages/RegimeLab")),
   "/autoencodeur": lazy(() => import("./pages/Autoencoder")),

@@ -9,6 +9,9 @@ export function fr(value: number, digits = 3): string {
   return text.replace(".", ",").replace(/^-/, "−");
 }
 
+/** A width read in thousandths: a value a hair under 0,001 is not written in powers of ten. */
+export const thousandths = (value: number): string => fr(Math.round(value * 1000) / 1000, 3);
+
 /** An error that can be close to nothing: said in words below a thousandth, rather than in powers of ten. */
 export const tiny = (value: number): string => (value < 0.001 ? "moins de 0,001" : fr(value, 3));
 

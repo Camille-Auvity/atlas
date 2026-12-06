@@ -1,7 +1,7 @@
 // The sentence of each result card. Every claim is drawn from figures the page has computed.
 import { TARGET } from "./demos/descent";
 import { oneStandardError } from "./demos/foundations";
-import { fr, tiny } from "./format";
+import { fr, thousandths, tiny } from "./format";
 import { FNS, GOAL, NAMES, type Fn } from "./demos/activations";
 import { timesText } from "./times";
 import type { Walk } from "./demos/backprop";
@@ -1077,4 +1077,46 @@ export function leakReading({ scheme, train, test, baseline }: { scheme: Encodin
     return `La moyenne vient des autres parts des ventes : l’erreur sur les ventes vues (${thousands(train)}) reste proche de celle sur des ventes nouvelles (${thousands(test)}), soit ${share} de la réponse constante.`;
   }
   return `Rapprochée de la moyenne générale, la moyenne compte moins la vente elle-même : l’écart entre ${thousands(train)} et ${thousands(test)} se réduit, sans disparaître. Sur des ventes nouvelles, ${share} de la réponse constante.`;
+}
+
+
+// ---- Gaussian mixtures: soft shares, the number of components, a component on one point ----
+
+const share = (v: number) => `${fr(v * 100, 0)} %`;
+
+/** Where the fit stands: the E step, the M step, or arrived. */
+export function stepReading({ phase, loglik, unsure, finished, top }: { phase: "start" | "expect" | "maximise"; loglik: number | null; unsure: number; finished: boolean; top: number }): string {
+  const shared = unsure === 0 ? "aucun point n’est partagé" : unsure === 1 ? "un point est partagé" : `${unsure} points sont partagés`;
+  if (phase === "start") return "Les composantes sont posées, rondes et de même poids. Aucun point n’a encore reçu sa part : appuyez sur Lecture.";
+  if (finished && loglik !== null) {
+    if (loglik < top - 1) return `L’algorithme s’est arrêté à une log-vraisemblance de ${fr(loglik, 1)}, sur un ajustement moins bon que les ${fr(top, 1)} du meilleur de dix départs : il est monté jusqu’au sommet le plus proche de son départ, et pas plus haut.`;
+    return `L’algorithme s’est arrêté : la log-vraisemblance (${fr(loglik, 1)}) ne monte plus, et ${shared}.`;
+  }
+  if (phase === "expect") return `Chaque point reçoit une part de chaque composante, jamais un tout ou rien : ${shared}, aucune composante n’en ayant 90 %.`;
+  return "Chaque composante est refaite avec ses parts : son poids est la somme de ses parts, son centre leur moyenne, sa forme leur dispersion.";
+}
+
+/** A mixture against k-means on one shape of cloud. */
+export function blendReading({ shape, kind, mixture, kmeans, unsure }: { shape: "mixed" | "long" | "unequal"; kind: "spherical" | "diagonal" | "full"; mixture: number; kmeans: number; unsure: number }): string {
+  if (shape === "long") {
+    if (kind === "spherical") return `Avec des composantes rondes, le mélange coupe lui aussi les bandes en travers : ${share(mixture)} des points bien rangés, comme k-means (${share(kmeans)}).`;
+    return `Avec une forme par composante, chaque bande est une composante : ${share(mixture)} des points bien rangés, contre ${share(kmeans)} pour k-means, qui coupe les bandes en travers.`;
+  }
+  if (shape === "unequal") return `Une composante peut être petite et serrée, l’autre large et lourde : ${share(mixture)} des points bien rangés, contre ${share(kmeans)} pour k-means, dont la frontière à mi-chemin des centres mord sur le grand groupe.`;
+  const against = mixture - kmeans < 0.005 ? `autant que k-means (${share(kmeans)})` : `contre ${share(kmeans)} pour k-means`;
+  return `Trois groupes de formes et de tailles différentes, deux qui se touchent : ${share(mixture)} des points bien rangés, ${against}. Au contact, le mélange ne tranche pas : ${unsure === 0 ? "aucun point" : unsure === 1 ? "un point reste" : `${unsure} points restent`} partagé${unsure > 1 ? "s" : ""} entre deux composantes.`;
+}
+
+/** The likelihood, which only rises with k, against BIC, which turns round. */
+export function criterionReading({ k, best, loglik, bic, bestBic }: { k: number; best: number; loglik: number; bic: number; bestBic: number }): string {
+  if (k === best) return `Avec ${k} composantes, BIC est à son plus bas (${fr(bic, 0)}) : une composante de plus gagnerait moins de vraisemblance que ses paramètres ne coûtent.`;
+  if (k < best) return `Avec ${k} composante${k > 1 ? "s" : ""}, des groupes sont fondus en un : BIC (${fr(bic, 0)}) est plus haut que son minimum (${fr(bestBic, 0)}, à ${best} composantes).`;
+  return `Avec ${k} composantes, la log-vraisemblance (${fr(loglik, 1)}) est plus haute qu’avec ${best}, comme elle l’est toujours quand on ajoute des composantes ; BIC (${fr(bic, 0)}) remonte, parce que chacune coûte 5 paramètres.`;
+}
+
+/** A component that has shrunk onto the stray point, or not. `floor` is already written. */
+export function collapseReading({ stuck, narrow, floor, found, loglik }: { stuck: number; narrow: number; floor: string; found: number; loglik: number }): string {
+  if (stuck > 0) return `Une composante est posée sur l’observation isolée : son écart-type tombe à ${thousandths(narrow)}, la densité en ce point devient énorme et la log-vraisemblance monte à ${fr(loglik, 1)}, pour une composante qui ne décrit rien.`;
+  if (found >= 0.97) return `Avec ${floor} ajouté aux variances, la composante de l’observation isolée garde une largeur de ${thousandths(narrow)} : rien ne s’effondre et les deux groupes restent distincts.`;
+  return `Avec ${floor} ajouté aux variances, plus rien ne s’effondre, mais les vrais groupes en sont élargis : ${share(found)} des points bien rangés.`;
 }

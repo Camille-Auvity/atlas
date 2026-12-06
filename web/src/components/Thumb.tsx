@@ -34,6 +34,12 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [0, 1, 2].map((row) => dot(24, 24 + row * 22, SKY, 4.2)),
       [stroke("M30 24H38M30 46H38M30 68H38", MUTED, 1.4)],
     ),
+    mixture: () => [
+      [[52, 54, 34, 14, -30], [100, 36, 24, 10, 20], [96, 66, 28, 9, -8]].map(([x, y, rx, ry, a]) => (
+        <ellipse key={`${x}${y}`} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${a} ${x} ${y})`} fill={color} fillOpacity={0.14} stroke={color} strokeWidth={1.8} />
+      )),
+      [[40, 60], [52, 52], [62, 46], [96, 34], [106, 40], [88, 64], [100, 68], [110, 62]].map(([x, y]) => dot(x, y, SKY, 3.2)),
+    ],
     ushape: () => [stroke("M15 20C40 65 65 72 85 70S125 55 145 18"), stroke("M15 24C45 62 90 74 145 80", SKY)],
     folds: () => [0, 1, 2, 3].flatMap((k) => [0, 1, 2, 3].map((i) => box(28 + i * 27, 14 + k * 17, 24, 12, i === k ? color : LINE))),
     scale: () => [

@@ -2,7 +2,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "regimes" | "autoencoder";
+  | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -123,6 +123,8 @@ export const FICHES: Fiche[] = [
     blurb: "Relier les observations à leurs voisines, puis dessiner ce graphe à plat." },
   { name: "k-means", theme: "Non supervisé", level: "Débutant", thumb: "kmeans", status: "nouvelle", to: "/k-means",
     blurb: "Alterner affectation aux centres et déplacement des centres." },
+  { name: "Mélanges gaussiens et EM", theme: "Non supervisé", level: "Avancé", thumb: "mixture", status: "nouvelle", to: "/melanges-gaussiens",
+    blurb: "Des groupes qui se chevauchent : chaque point reçoit une part de chaque groupe, et EM les refait tour après tour." },
   { name: "DBSCAN", theme: "Non supervisé", level: "Intermédiaire", thumb: "dbscan", status: "nouvelle", to: "/dbscan",
     blurb: "Suivre les zones denses et laisser les points isolés de côté." },
   { name: "Classification hiérarchique", theme: "Non supervisé", level: "Intermédiaire", thumb: "hierarchy", status: "nouvelle", to: "/classification-hierarchique",
