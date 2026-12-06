@@ -40,6 +40,14 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       )),
       [[40, 60], [52, 52], [62, 46], [96, 34], [106, 40], [88, 64], [100, 68], [110, 62]].map(([x, y]) => dot(x, y, SKY, 3.2)),
     ],
+    model: () => [
+      [[26, 70], [38, 62], [50, 66], [64, 50], [78, 52], [92, 40], [106, 38], [120, 26]].map(([x, y]) => dot(x, y, SKY, 3.2)),
+      [stroke("M16 76L134 24")],
+      [[100, 84], [128, 84]].flatMap(([x, y]) => [
+        <circle key={`k${x}`} cx={x} cy={y} r={8} fill="none" stroke={MUTED} strokeWidth={1.6} />,
+        <path key={`t${x}`} d={`M${x} ${y}L${x + 4} ${y - 6}`} stroke={TEXT} strokeWidth={1.8} strokeLinecap="round" />,
+      ]),
+    ],
     ushape: () => [stroke("M15 20C40 65 65 72 85 70S125 55 145 18"), stroke("M15 24C45 62 90 74 145 80", SKY)],
     folds: () => [0, 1, 2, 3].flatMap((k) => [0, 1, 2, 3].map((i) => box(28 + i * 27, 14 + k * 17, 24, 12, i === k ? color : LINE))),
     scale: () => [

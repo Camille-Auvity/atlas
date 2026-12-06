@@ -9,6 +9,7 @@ const Territory = lazy(() => import("./pages/Territory"));
 // One component per address of lib/paths, besides the territories of the map: App.test holds the two together.
 const PAGES: Record<string, ComponentType> = {
   "/fiches": lazy(() => import("./pages/Fiches")),
+  "/qu-est-ce-qu-un-modele": lazy(() => import("./pages/ModelLab")),
   "/train-test": lazy(() => import("./pages/TrainTest")),
   "/biais-variance": lazy(() => import("./pages/BiasVariance")),
   "/validation-croisee": lazy(() => import("./pages/CrossValidation")),

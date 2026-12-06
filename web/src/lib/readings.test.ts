@@ -13,7 +13,7 @@ import { kindReading, radiusReading, spreadReading } from "./readings";
 import { bellReading, mapReading, unfoldReading } from "./readings";
 import { retouchReading } from "./readings";
 import { groundReading, landingReading, reliefReading } from "./readings";
-import { columnsReading, encodingReading, leakReading, rareReading } from "./readings";
+import { baselineReading, columnsReading, encodingReading, familyReading, handReading, leakReading, predictReading, rareReading } from "./readings";
 import { duelReading, graphReading, layoutReading } from "./readings";
 import { correctionReading, corridorReading, mingleReading } from "./readings";
 import { chooseReading, dimensionReading, neighbourReading } from "./readings";
@@ -1016,3 +1016,39 @@ describe("the readings of the mixtures", () => {
     expect(collapseReading({ stuck: 0, narrow: 0.1, floor: "0,01", found: 0.95, loglik: 71 })).toMatch(/élargis : 95 % des points bien rangés/);
   });
 });
+
+describe("what a model is", () => {
+  test("a line set by hand: close to the best, or far, with the computer's setting when it is shown", () => {
+    const found = { slope: 8, start: 430 };
+    expect(handReading({ error: 45.4, best: 45.2, shown: false, found })).toMatch(/^Votre règle est à peu près aussi bonne que le meilleur réglage : 45 € d’erreur moyenne sur les 14 logements, contre 45 €/);
+    expect(handReading({ error: 49, best: 45, shown: false, found })).toMatch(/soit 9 % de plus\. Les deux boutons ne se règlent pas seuls/);
+    expect(handReading({ error: 141, best: 45, shown: false, found })).toMatch(/Monter la pente corrige les grandes surfaces mais gâte les petites/);
+    expect(handReading({ error: 141, best: 45, shown: true, found })).toMatch(/L’ordinateur a trouvé une pente de 8,0 € par m² et un départ de 430 €/);
+    expect(handReading({ error: 141, best: 45, shown: false, found })).not.toMatch(/L’ordinateur a trouvé/);
+  });
+
+  test("each family says how many knobs it has and what they cost on new flats", () => {
+    expect(familyReading({ degree: 0, train: 169, fresh: 171, line: 64, noise: 60 })).toMatch(/Une constante n’a qu’un bouton.*171 € sur des logements nouveaux, quand le hasard seul en coûte 60 €/);
+    expect(familyReading({ degree: 1, train: 45, fresh: 64, line: 64, noise: 60 })).toMatch(/deux boutons.*tout près des 60 €/);
+    expect(familyReading({ degree: 1, train: 45, fresh: 90, line: 90, noise: 60 })).toMatch(/au-dessus des 60 €/);
+    expect(familyReading({ degree: 2, train: 44, fresh: 66, line: 64, noise: 60 })).toMatch(/trois boutons.*pas mieux que la droite/);
+    expect(familyReading({ degree: 2, train: 44, fresh: 50, line: 64, noise: 60 })).toMatch(/mieux que la droite/);
+    expect(familyReading({ degree: 7, train: 23, fresh: 80, line: 64, noise: 60 })).toMatch(/Huit boutons pour quatorze logements.*23 € d’erreur sur eux, mais 80 €.*plus que la droite \(64 €\)/);
+  });
+
+  test("a prediction is said fair inside the surfaces seen and unfounded outside them", () => {
+    expect(predictReading({ degree: 1, size: 60, said: 915, real: 930 })).toMatch(/^Dans les surfaces vues \(25 à 95 m²\), la règle annonce 915 € pour 60 m²/);
+    expect(predictReading({ degree: 1, size: 160, said: 1717, real: 1518 })).toMatch(/^160 m² est au-delà des surfaces vues .*13 % d’écart\. Elle prolonge ce qu’elle a appris, sans rien qui l’y autorise/);
+    expect(predictReading({ degree: 1, size: 10, said: 400, real: 380 })).toMatch(/^10 m² est en dessous des surfaces vues/);
+    expect(predictReading({ degree: 0, size: 160, said: 918, real: 1518 })).toMatch(/^Une constante répond 918 € à toute surface/);
+    expect(predictReading({ degree: 7, size: 160, said: 4208076, real: 1518 })).toMatch(/plus de 10 000 €.*plus de 1000 % d’écart/);
+  });
+
+  test("against the simplest answer: a gain, no gain, or worse than none", () => {
+    expect(baselineReading({ input: "size", fresh: 64, baseline: 171, train: 45 })).toMatch(/Avec la surface.*soit 37 % de l’erreur de la réponse la plus simple \(171 €\)/);
+    expect(baselineReading({ input: "size", fresh: 400, baseline: 443, train: 380 })).toMatch(/La surface n’aide presque pas ici/);
+    expect(baselineReading({ input: "street", fresh: 172, baseline: 171, train: 167 })).toMatch(/Elle n’a rien gagné/);
+    expect(baselineReading({ input: "street", fresh: 381, baseline: 171, train: 124 })).toMatch(/124 € d’erreur sur les logements vus, mais 381 €.*Pire que ne rien faire/);
+  });
+});
+

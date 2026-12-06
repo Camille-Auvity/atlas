@@ -5,6 +5,7 @@ import ConfusionMatrix from "./ConfusionMatrix";
 import Scaling from "./Scaling";
 import Encoding from "./Encoding";
 import Mixture from "./Mixture";
+import ModelLab from "./ModelLab";
 import Boundaries from "./Boundaries";
 import { readDigits } from "../lib/demos/confusion";
 import { offerReading } from "../lib/digitReadingStore";
@@ -271,6 +272,11 @@ const FICHES: Fiche[] = [
     name: "categorical encoding", Page: Encoding, headline: /^Erreur sur 600 ventes nouvelles$/,
     sliders: [],
     act: () => userEvent.setup().click(screen.getByRole("button", { name: "une colonne par quartier" })), says: /Chaque quartier a sa colonne/,
+  },
+  {
+    name: "what is a model", Page: ModelLab, headline: /^Erreur sur les 14 logements$/,
+    sliders: ["Quelle pente ?", "Quel départ ?"],
+    act: () => userEvent.setup().click(screen.getByRole("button", { name: "oui, le montrer" })), says: /L’ordinateur a trouvé une pente de 8,0 € par m²/,
   },
   {
     name: "gaussian mixtures", Page: Mixture, headline: /^Log-vraisemblance$/,

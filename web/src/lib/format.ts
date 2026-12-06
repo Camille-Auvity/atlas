@@ -12,6 +12,15 @@ export function fr(value: number, digits = 3): string {
 /** A width read in thousandths: a value a hair under 0,001 is not written in powers of ten. */
 export const thousandths = (value: number): string => fr(Math.round(value * 1000) / 1000, 3);
 
+/** A rent or an error in euros; a runaway value is said in words, not in powers of ten. */
+export const euros = (value: number): string => (Math.abs(value) >= 10000 ? `${value < 0 ? "moins de −" : "plus de "}10 000 €` : `${fr(value, 0)} €`);
+
+/** How far an answer is from the right one, in percent of it; a miss of ten times or more is said in words. */
+export const missedBy = (said: number, real: number): string => {
+  const miss = Math.abs(said - real) / Math.abs(real);
+  return miss >= 10 ? "plus de 1000 %" : `${fr(miss * 100, 0)} %`;
+};
+
 /** An error that can be close to nothing: said in words below a thousandth, rather than in powers of ten. */
 export const tiny = (value: number): string => (value < 0.001 ? "moins de 0,001" : fr(value, 3));
 

@@ -2,7 +2,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
+  | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -45,6 +45,8 @@ export const territoryPath = (theme: Theme): string => `/carte/${THEME_SLUGS[the
 export const themeOfSlug = (slug: string | undefined): Theme | undefined => THEMES.find((t) => THEME_SLUGS[t] === slug);
 
 export const FICHES: Fiche[] = [
+  { name: "Qu’est-ce qu’un modèle", theme: "Fondations", level: "Débutant", thumb: "model", status: "nouvelle", to: "/qu-est-ce-qu-un-modele",
+    blurb: "Une règle à boutons : les régler à la main, les laisser trouver à l’ordinateur, et voir ce qu’elle vaut face à la moyenne." },
   { name: "Train / test", theme: "Fondations", level: "Débutant", thumb: "split", status: "nouvelle", to: "/train-test",
     blurb: "Garder des données de côté pour mesurer la vraie performance." },
   { name: "Biais et variance", theme: "Fondations", level: "Débutant", thumb: "ushape", status: "nouvelle", to: "/biais-variance",

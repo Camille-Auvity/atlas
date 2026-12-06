@@ -1,13 +1,14 @@
 // The sentence of each result card. Every claim is drawn from figures the page has computed.
 import { TARGET } from "./demos/descent";
 import { oneStandardError } from "./demos/foundations";
-import { fr, thousandths, tiny } from "./format";
+import { euros, fr, missedBy, thousandths, tiny } from "./format";
 import { FNS, GOAL, NAMES, type Fn } from "./demos/activations";
 import { timesText } from "./times";
 import type { Walk } from "./demos/backprop";
 import type { Source, Unit, Writing } from "./demos/scaling";
 import type { Alone, Model, Pair } from "./demos/boundaries";
 import { FLAT, NEAR, type Spot } from "./demos/mountain";
+import { SIZES, type Degree as RuleDegree, type Input as RuleInput } from "./demos/model";
 import type { Order as EncodingOrder, Scheme as EncodingScheme, TargetScheme as EncodingTarget } from "./demos/encoding";
 
 const several = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
@@ -1120,3 +1121,47 @@ export function collapseReading({ stuck, narrow, floor, found, loglik }: { stuck
   if (found >= 0.97) return `Avec ${floor} ajouté aux variances, la composante de l’observation isolée garde une largeur de ${thousandths(narrow)} : rien ne s’effondre et les deux groupes restent distincts.`;
   return `Avec ${floor} ajouté aux variances, plus rien ne s’effondre, mais les vrais groupes en sont élargis : ${share(found)} des points bien rangés.`;
 }
+
+
+// ---- What a model is: a rule with knobs, set by hand or by the computer, judged on what it has not seen ----
+
+const rentRange = `${SIZES[0]} à ${SIZES[1]} m²`;
+
+/** A line whose two knobs the reader sets, against the best setting. */
+export function handReading({ error, best, shown, found }: { error: number; best: number; shown: boolean; found: { slope: number; start: number } }): string {
+  const gap = (error / best - 1) * 100;
+  const head = gap <= 2
+    ? `Votre règle est à peu près aussi bonne que le meilleur réglage : ${euros(error)} d’erreur moyenne sur les 14 logements, contre ${euros(best)}.`
+    : gap <= 15
+      ? `Votre règle est proche du meilleur réglage : ${euros(error)} d’erreur moyenne sur les 14 logements, contre ${euros(best)}, soit ${fr(gap, 0)} % de plus. Les deux boutons ne se règlent pas seuls : quand la pente monte, le départ doit baisser.`
+      : `Votre règle se trompe de ${euros(error)} en moyenne sur les 14 logements, quand le meilleur réglage se trompe de ${euros(best)}. Monter la pente corrige les grandes surfaces mais gâte les petites : les deux boutons se règlent ensemble.`;
+  return shown ? `${head} L’ordinateur a trouvé une pente de ${fr(found.slope, 1)} € par m² et un départ de ${euros(found.start)} par un calcul, sans tâtonner.` : head;
+}
+
+/** One family of rules, its knobs found by the computer: its error on the flats seen and on new ones. */
+export function familyReading({ degree, train, fresh, line, noise }: { degree: RuleDegree; train: number; fresh: number; line: number; noise: number }): string {
+  if (degree === 0) return `Une constante n’a qu’un bouton, la hauteur : sa meilleure valeur est la moyenne des loyers vus. La règle ignore la surface, et se trompe de ${euros(fresh)} sur des logements nouveaux, quand le hasard seul en coûte ${euros(noise)}.`;
+  if (degree === 1) return `Une droite a deux boutons, la pente et le départ, que l’ordinateur trouve en minimisant l’erreur : ${euros(fresh)} sur des logements nouveaux, ${fresh <= 1.15 * noise ? "tout près des" : "au-dessus des"} ${euros(noise)} que le hasard coûte quoi que l’on fasse.`;
+  if (degree === 2) return `Une parabole a trois boutons : la courbe peut se plier une fois. ${euros(train)} d’erreur sur les logements vus, ${euros(fresh)} sur des logements nouveaux${fresh >= line * 0.98 ? ", pas mieux que la droite : un bouton de plus n’apporte rien ici" : ", mieux que la droite"}.`;
+  return `Huit boutons pour quatorze logements : la courbe passe presque par chaque point, ${euros(train)} d’erreur sur eux, mais ${euros(fresh)} sur des logements nouveaux${fresh > line ? `, plus que la droite (${euros(line)})` : ""}. Plus de boutons, c’est plus de liberté, pas plus de vérité.`;
+}
+
+/** What a rule says of a flat of a given surface, against what such flats rent for. */
+export function predictReading({ degree, size, said, real }: { degree: RuleDegree; size: number; said: number; real: number }): string {
+  const place = size < SIZES[0] ? "en dessous" : size > SIZES[1] ? "au-delà" : "dedans";
+  if (degree === 0) return `Une constante répond ${euros(said)} à toute surface : ${size} m² ou 30 m², c’est pareil. Un logement de ${size} m² se loue ${euros(real)} en moyenne.`;
+  if (place === "dedans") return `Dans les surfaces vues (${rentRange}), la règle annonce ${euros(said)} pour ${size} m², quand un tel logement se loue ${euros(real)} en moyenne : ${missedBy(said, real)} d’écart.`;
+  return `${size} m² est ${place} des surfaces vues (${rentRange}) : la règle annonce ${euros(said)}, quand un tel logement se loue ${euros(real)} en moyenne, ${missedBy(said, real)} d’écart. Elle prolonge ce qu’elle a appris, sans rien qui l’y autorise.`;
+}
+
+/** A rule against the simplest answer, which is always the mean rent. */
+export function baselineReading({ input, fresh, baseline, train }: { input: RuleInput; fresh: number; baseline: number; train: number }): string {
+  const share = `${fr((fresh / baseline) * 100, 0)} %`;
+  if (input === "size") {
+    if (fresh >= 0.9 * baseline) return `La surface n’aide presque pas ici : ${euros(fresh)} d’erreur sur des logements nouveaux, ${share} de celle de la réponse la plus simple (${euros(baseline)}). Tant le hasard des loyers est grand.`;
+    return `Avec la surface, la règle se trompe de ${euros(fresh)} sur des logements nouveaux, soit ${share} de l’erreur de la réponse la plus simple (${euros(baseline)}) : ce qu’elle gagne sur elle est ce qui la justifie.`;
+  }
+  if (fresh > 1.02 * baseline) return `Le numéro de la rue ne dit rien du loyer, et la règle s’y accroche : ${euros(train)} d’erreur sur les logements vus, mais ${euros(fresh)} sur des logements nouveaux, ${share} de l’erreur de la réponse la plus simple (${euros(baseline)}). Pire que ne rien faire.`;
+  return `Le numéro de la rue ne dit rien du loyer : la règle fait ${euros(fresh)} sur des logements nouveaux, ${share} de l’erreur de la réponse la plus simple (${euros(baseline)}). Elle n’a rien gagné : un modèle ne vaut que ce qu’il gagne sur elle.`;
+}
+

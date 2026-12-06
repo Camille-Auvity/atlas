@@ -5,6 +5,7 @@ import { FICHES } from "../../lib/catalog";
 import { place } from "../../lib/territory";
 import Lasso from "../../pages/Lasso";
 import LinearRegression from "../../pages/LinearRegression";
+import ModelLab from "../../pages/ModelLab";
 import TrainTest from "../../pages/TrainTest";
 
 const open = (page: React.JSX.Element) => render(<MemoryRouter>{page}</MemoryRouter>);
@@ -26,8 +27,14 @@ describe("the place of a fiche on the map, in its header", () => {
   });
 
   test("the first fiche has no way back", () => {
-    open(<TrainTest />);
+    open(<ModelLab />);
     expect(screen.queryByRole("link", { name: /^Avant/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Après : Train \/ test/ })).toHaveAttribute("href", "/train-test");
+  });
+
+  test("train / test comes right after it", () => {
+    open(<TrainTest />);
+    expect(screen.getByRole("link", { name: /Avant : Qu’est-ce qu’un modèle/ })).toHaveAttribute("href", "/qu-est-ce-qu-un-modele");
     expect(screen.getByRole("link", { name: /Après : Biais et variance/ })).toBeInTheDocument();
   });
 
