@@ -145,11 +145,11 @@ describe("the territories seen from afar", () => {
 });
 
 describe("the route through the fiches", () => {
-  test("the four classifiers share a territory of their own, walked in a row between the trees and the networks", () => {
+  test("the classifiers and their comparison share a territory of their own, walked in a row between the trees and the networks", () => {
     const route_ = FICHES.map((f) => f.name);
     const at = route_.indexOf("k plus proches voisins");
-    expect(route_.slice(at - 1, at + 5)).toEqual(["Boosting", "k plus proches voisins", "Bayes naïf", "Vecteurs de support (SVM)", "Softmax", "Descente de gradient"]);
-    expect(FICHES.filter((f) => f.theme === "Classification").map((f) => f.name)).toEqual(route_.slice(at, at + 4));
+    expect(route_.slice(at - 1, at + 6)).toEqual(["Boosting", "k plus proches voisins", "Bayes naïf", "Vecteurs de support (SVM)", "Softmax", "Frontières de décision", "Descente de gradient"]);
+    expect(FICHES.filter((f) => f.theme === "Classification").map((f) => f.name)).toEqual(route_.slice(at, at + 5));
   });
 
   test("an open curve through three points is two arcs", () => {

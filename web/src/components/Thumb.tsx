@@ -100,6 +100,12 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       ]),
       stroke("M10 80H150", MUTED, 1.5),
     ],
+    boundary: () => [
+      stroke("M20 84C34 40 62 20 92 30S128 62 146 50", TEXT, 3),
+      stroke("M14 62H48V44H78V26H112V12", color, 2),
+      [[30, 24], [48, 18], [44, 34], [66, 14]].map(([x, y]) => dot(x, y, AMBER, 4.2)),
+      [[62, 66], [90, 52], [106, 72], [132, 76], [84, 78]].map(([x, y]) => dot(x, y, SKY, 4.2)),
+    ],
     line: () => [scatter(14, (x) => 75 - x * 0.38), stroke("M14 70L146 20")],
     sigmoid: () => [
       stroke("M14 72C70 72 74 66 80 45S92 18 146 18"),

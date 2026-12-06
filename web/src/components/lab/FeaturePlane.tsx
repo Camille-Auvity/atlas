@@ -8,8 +8,10 @@ import { AMBER, BG, LINE, MUTED, SKY, TEXT } from "./view";
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
 
 /** The unit square of the two variables: a shaded background, then the observations. */
-export function FeaturePlane({ label, rows, background, children, handlers, drawn, selected, bare = false }: {
+export function FeaturePlane({ label, rows, background, children, margin, handlers, drawn, selected, bare = false }: {
   label: string; rows: Row[]; background: ReactNode; children?: ReactNode; handlers?: SvgHandlers;
+  /** Drawn around the square, where `children` would be clipped away. */
+  margin?: ReactNode;
   /** Times each row entered a bootstrap sample; rows at zero are drawn hollow. */
   drawn?: number[]; selected?: number | null;
   /** For small side-by-side maps: no axis labels, larger marks. */
@@ -52,6 +54,7 @@ export function FeaturePlane({ label, rows, background, children, handlers, draw
         })}
         {children}
       </g>
+      {margin}
     </svg>
   );
 }

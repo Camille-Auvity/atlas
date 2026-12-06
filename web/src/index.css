@@ -473,6 +473,13 @@ figure.plain figcaption { font-size: 0.83rem; color: var(--muted); margin-bottom
 .pair-bar.second .pair-track i { background: var(--sky); }
 .pair-bar .value { text-align: right; }
 .pair-bars.wide .pair-bar { grid-template-columns: 7.2rem minmax(0, 1fr) 4.2rem; }
+
+/* The six boundaries side by side under the main map. */
+.boundary-six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin-top: 1rem; }
+.boundary-six figure { margin: 0; min-width: 0; padding: 0.35rem; border: 1px solid var(--line); border-radius: 10px; }
+.boundary-six figure.on { border-color: var(--coral); }
+.boundary-six figcaption { margin-top: 0.3rem; font-size: 0.75rem; text-align: center; color: var(--muted); }
+@media (max-width: 600px) { .boundary-six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .printed { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; max-width: 24rem; margin: 0.6rem auto; }
 .printed .case { align-items: center; padding: 1.2rem 0.5rem; text-align: center; }
 .printed .case strong { font: 700 1.5rem var(--data); }
@@ -567,6 +574,8 @@ figure.plain figcaption { font-size: 0.83rem; color: var(--muted); margin-bottom
 .parts .num { display: grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--raised); font-variant-numeric: tabular-nums; }
 .parts button[aria-current] .num { background: var(--act); color: var(--on-act); }
 .challenges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+/* The words hidden for screen readers stay inside their button, so the strip that scrolls on a phone keeps them. */
+.challenges button { position: relative; }
 .challenges .done { color: var(--accent); font-weight: 800; }
 .panel-title { font-size: 1.15rem; margin: 0 0 0.5rem; }
 .verdict.told { margin: 0 0 0.8rem; max-width: none; }

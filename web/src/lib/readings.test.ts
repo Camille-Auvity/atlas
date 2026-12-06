@@ -25,6 +25,7 @@ import { walk } from "./demos/backprop";
 import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
+import { boundaryReading, farReading, pairReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -875,5 +876,53 @@ describe("rewriting columns", () => {
     expect(say("train", 0.93, 0.885, { n: 1 })).toBe("Écrit avec les nombres de l’entraînement, ce client garde son endettement : le risque annoncé est proche de son risque réel.");
     expect(say("both", 0.92, 0.885, { n: 1 })).toBe("Mêlé à l’entraînement, ce client déplace à peine la moyenne : le risque annoncé est proche de son risque réel.");
     expect(say("train", 0.9, 0.5, { n: 1 })).toMatch(/le risque annoncé s’écarte de son risque réel/);
+  });
+});
+
+describe("decision boundaries", () => {
+  const shape = (model: "line" | "knn" | "tree" | "forest" | "kernel" | "net", error: number, { best = 0.1, train = error } = {}) =>
+    boundaryReading({ model, error, best, train }).replace(/\s/g, " ");
+
+  test("the shape of each model is told, then how far from the true rule it stays", () => {
+    expect(shape("line", 0.35, { best: 0.116 })).toBe("La frontière est une droite, quoi qu’il arrive. Ici, cette forme ne convient pas : la vraie règle ferait mieux de 23,4 points.");
+    expect(shape("net", 0.063, { best: 0.053 })).toBe("La frontière est faite de morceaux droits mis bout à bout, par des neurones ReLU. Ici, le modèle fait presque aussi bien que la vraie règle.");
+    expect(shape("tree", 0.139, { best: 0.053, train: 0.13 })).toMatch(/marches parallèles aux axes.*Ici, la vraie règle ferait mieux de 8,6 points\.$/);
+  });
+
+  test("a model much better on its own clients has learnt their chance", () => {
+    expect(shape("forest", 0.19, { best: 0.165, train: 0.095 })).toMatch(/Sur ses propres clients, il ne se trompe que sur 9,5 % : il en a aussi appris le hasard\.$/);
+    expect(shape("forest", 0.19, { best: 0.165, train: 0.18 })).not.toMatch(/hasard/);
+  });
+
+  test("a boundary outside the square is said to be so", () => {
+    expect(boundaryReading({ model: "line", error: 0.351, best: 0.116, train: 0.345, alone: "repaid" }).replace(/\s/g, " "))
+      .toBe("La frontière est une droite, quoi qu’il arrive. Ici, elle ne traverse même pas le carré : le modèle répond « remboursé » partout, et la vraie règle ferait mieux de 23,5 points.");
+  });
+
+  const pair = (a: "forest" | "line", b: "kernel" | "forest" | "line", p: { apart: number; clients: number; errors: [number, number]; firstRight: number }) =>
+    pairReading({ a, b, ...p }).replace(/\s/g, " ");
+
+  test("two models with the same grade may still disagree", () => {
+    expect(pair("forest", "kernel", { apart: 0.062, clients: 124, errors: [0.1645, 0.1645], firstRight: 0.5 }))
+      .toBe("Presque la même erreur, mais 124 clients sur 2 000 sont jugés différemment : la note ne dit pas lesquels.");
+  });
+
+  test("where they differ, the weaker model is sometimes the right one", () => {
+    expect(pair("line", "forest", { apart: 0.254, clients: 508, errors: [0.35, 0.16], firstRight: 0.13 }))
+      .toBe("Les deux diffèrent sur 508 des 2 000 clients. Pour 13 % d’entre eux, c’est pourtant le modèle qui se trompe le plus au total qui a raison : droite (logistique).");
+    expect(pair("forest", "line", { apart: 0.254, clients: 508, errors: [0.16, 0.35], firstRight: 0.87 })).toMatch(/Pour 13 % .* qui a raison : droite \(logistique\)\./);
+  });
+
+  test("two models that nearly always agree, or one model twice", () => {
+    expect(pair("forest", "kernel", { apart: 0.004, clients: 8, errors: [0.1, 0.101], firstRight: 0.6 })).toBe("Les deux modèles répondent presque toujours pareil : 8 clients sur 2 000 seulement les séparent.");
+    expect(pair("line", "line", { apart: 0, clients: 0, errors: [0.3, 0.3], firstRight: 0 })).toBe("C’est deux fois le même modèle : choisissez-en deux différents.");
+  });
+
+  test("far from the data", () => {
+    expect(farReading({ limit: 1, far: undefined, best: undefined })).toBe("Les clients d’entraînement couvrent tout le carré : aucune zone n’est inconnue du modèle.");
+    expect(farReading({ limit: 0.6, far: 0.349, best: 0.11 })).toBe("Là où il n’a vu aucun client, le modèle fait 23,9 points d’erreur de plus que la vraie règle : il y prolonge sa forme, sans rien pour la corriger.");
+    // Ten points short of the true rule is not "as good", whatever the error is elsewhere.
+    expect(farReading({ limit: 0.4, far: 0.155, best: 0.055 })).toMatch(/10,0 points d’erreur de plus que la vraie règle/);
+    expect(farReading({ limit: 0.8, far: 0.224, best: 0.224 })).toBe("Ici, la forme prolongée fait à peu près aussi bien que la vraie règle. Rien ne le garantissait : le modèle n’a vu aucun client là-bas.");
   });
 });

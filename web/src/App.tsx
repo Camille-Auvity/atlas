@@ -19,6 +19,7 @@ const PAGES: Record<string, ComponentType> = {
   "/bayes-naif": lazy(() => import("./pages/NaiveBayes")),
   "/svm": lazy(() => import("./pages/SupportVectors")),
   "/softmax": lazy(() => import("./pages/Multiclass")),
+  "/frontieres-de-decision": lazy(() => import("./pages/Boundaries")),
   "/classification-hierarchique": lazy(() => import("./pages/Hierarchy")),
   "/dbscan": lazy(() => import("./pages/Dbscan")),
   "/t-sne": lazy(() => import("./pages/Tsne")),

@@ -6,6 +6,7 @@ import { FNS, GOAL, NAMES, type Fn } from "./demos/activations";
 import { timesText } from "./times";
 import type { Walk } from "./demos/backprop";
 import type { Source, Unit, Writing } from "./demos/scaling";
+import type { Alone, Model, Pair } from "./demos/boundaries";
 
 const several = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const percent = (v: number) => `${fr(v * 100, 1)} %`;
@@ -945,4 +946,52 @@ export function arrivalReading({ source, n, rise, announced, real }: { source: S
   // Mixed in, they pull the mean towards themselves: a few points short are then a good part of their rise.
   if (rise > 0 && gap < -0.04) return "Mêlés à l’entraînement, les nouveaux clients tirent la moyenne vers eux : une partie de la hausse disparaît.";
   return near ? "Mêlés à l’entraînement, les nouveaux clients reçoivent ici une annonce proche de leur risque réel." : `Mêlés à l’entraînement, ${apart}`;
+}
+
+/** The six models of the boundaries fiche, as they are named. */
+export const MODEL_NAMES: Record<Model, string> = {
+  line: "droite (logistique)", knn: "15 voisins", tree: "arbre", forest: "forêt", kernel: "SVM à noyau", net: "réseau",
+};
+
+const SHAPES: Record<Model, string> = {
+  line: "La frontière est une droite, quoi qu’il arrive.",
+  knn: "La frontière suit les 15 voisins de chaque point : aucune forme n’est imposée.",
+  tree: "La frontière est faite de marches parallèles aux axes : chaque question coupe une seule variable.",
+  forest: "La frontière vient de la moyenne de 100 arbres : encore des marches, plus petites et plus nombreuses.",
+  kernel: "La frontière est une courbe lisse, portée par une partie des clients, les vecteurs de support.",
+  net: "La frontière est faite de morceaux droits mis bout à bout, par des neurones ReLU.",
+};
+
+const points = (v: number) => fr(v * 100, 1);
+
+/** The one answer of a model whose boundary does not cross the square. */
+export const ALONE_WORDS: Record<Alone, string> = { default: "défaut", repaid: "remboursé" };
+
+/** The shape a model draws, how far from the true rule it stays here, and whether it learnt its own clients by heart. */
+export function boundaryReading({ model, error, best, train, alone }: { model: Model; error: number; best: number; train: number; alone?: Alone }): string {
+  const gap = error - best;
+  const against = alone ? `Ici, elle ne traverse même pas le carré : le modèle répond « ${ALONE_WORDS[alone]} » partout, et la vraie règle ferait mieux de ${points(gap)} points.`
+    : gap < 0.02 ? "Ici, le modèle fait presque aussi bien que la vraie règle."
+    : gap <= 0.1 ? `Ici, la vraie règle ferait mieux de ${points(gap)} points.`
+    : `Ici, cette forme ne convient pas : la vraie règle ferait mieux de ${points(gap)} points.`;
+  const heart = error - train > 0.05 ? ` Sur ses propres clients, il ne se trompe que sur ${percent(train)} : il en a aussi appris le hasard.` : "";
+  return `${SHAPES[model]} ${against}${heart}`;
+}
+
+/** What two models side by side agree and disagree on. */
+export function pairReading({ a, b, apart, clients, errors }: { a: Model; b: Model } & Pair): string {
+  if (a === b) return "C’est deux fois le même modèle : choisissez-en deux différents.";
+  if (apart < 0.01) return `Les deux modèles répondent presque toujours pareil : ${clients} clients sur 2 000 seulement les séparent.`;
+  if (Math.abs(errors[0] - errors[1]) < 0.01) return `Presque la même erreur, mais ${clients} clients sur 2 000 sont jugés différemment : la note ne dit pas lesquels.`;
+  const weaker = errors[0] > errors[1] ? 0 : 1;
+  // Where they differ one is right and the other wrong, so the weaker one is right on what the gap leaves of half.
+  const right = Math.round(50 * (1 - Math.abs(errors[0] - errors[1]) / apart));
+  return `Les deux diffèrent sur ${clients} des 2 000 clients. Pour ${right} % d’entre eux, c’est pourtant le modèle qui se trompe le plus au total qui a raison : ${MODEL_NAMES[weaker ? b : a]}.`;
+}
+
+/** How a model does where it has no data, against the true rule there: some zones are harder than others for anyone. */
+export function farReading({ limit, far, best }: { limit: number; far: number | undefined; best: number | undefined }): string {
+  if (limit >= 1 || far === undefined || best === undefined) return "Les clients d’entraînement couvrent tout le carré : aucune zone n’est inconnue du modèle.";
+  if (far - best > 0.03) return `Là où il n’a vu aucun client, le modèle fait ${points(far - best)} points d’erreur de plus que la vraie règle : il y prolonge sa forme, sans rien pour la corriger.`;
+  return "Ici, la forme prolongée fait à peu près aussi bien que la vraie règle. Rien ne le garantissait : le modèle n’a vu aucun client là-bas.";
 }

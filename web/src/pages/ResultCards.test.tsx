@@ -3,6 +3,7 @@ import Activations from "./Activations";
 import Backprop from "./Backprop";
 import ConfusionMatrix from "./ConfusionMatrix";
 import Scaling from "./Scaling";
+import Boundaries from "./Boundaries";
 import { readDigits } from "../lib/demos/confusion";
 import { offerReading } from "../lib/digitReadingStore";
 import Bagging from "./Bagging";
@@ -263,6 +264,11 @@ const FICHES: Fiche[] = [
     name: "feature scaling", Page: Scaling, headline: /^Place des 9 clients sur 10 du milieu sur l’axe$/,
     sliders: ["Quel revenu déclare un client hors norme ?"],
     act: () => set("Quel revenu déclare un client hors norme ?", 4), says: /prend l’essentiel de la place/,
+  },
+  {
+    name: "decision boundaries", Page: Boundaries, headline: /^Erreur sur 2.000 clients de test$/,
+    sliders: [],
+    act: () => userEvent.setup().click(screen.getByRole("button", { name: "réseau" })), says: /morceaux droits/,
   },
   {
     name: "backpropagation", Page: Backprop, headline: /^La réponse du réseau, ŷ$/,
