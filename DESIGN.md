@@ -194,7 +194,7 @@ Lagon (above) is the default. Abysse (indigo, action `#ffd166`), Sienne (brown, 
 
 ## Layout
 
-A two-column shell: a rounded, sticky menu 268px wide (dark in both appearances, detached from the edges by 14px), and a main column up to 1240px with `clamp(1rem, 3vw, 2.5rem)` of side padding and 5rem under the content. The main column is a **size container**: layouts follow the width left beside the menu, not the width of the window.
+A two-column shell: a rounded, sticky menu (dark in both appearances, detached from the edges by 14px) that is a 132px rail by default and 254px wide when pinned open, and a main column up to 1240px with `clamp(1rem, 3vw, 2.5rem)` of side padding and 5rem under the content. The main column is a **size container**: layouts follow the width left beside the menu, not the width of the window.
 
 A fiche is its header, three moments (Manipuler, Casser, Cours) as an underlined tab row, and the moment's panel. Manipuler holds a chart stage on the left and a column of cards on the right (a controls panel of one or two settings, then the result card). Under 900px of container the two columns stack; under 560px the lead and the territory mark are hidden so that the chart comes first, and the stage's chart is capped at `max(250px, 36vh)`.
 
@@ -204,10 +204,10 @@ Breakpoints that matter: the menu becomes a drawer at 960px of viewport, the map
 
 ## Elevation & Depth
 
-Flat by default. Depth is three tonal steps (ground, surface, raised) plus a 1px line, never a cast shadow. The only shadow in the product is the hidden theme menu floating over the page (`0 18px 44px #00000066`), and the inset ring in a slider's track. Anything a visitor can press moves instead: buttons scale to 0.97 when pressed, gallery rows lift their border colour.
+Flat by default. Depth is three tonal steps (ground, surface, raised) plus a 1px line, never a cast shadow. The only shadows in the product belong to what floats over the page (`0 18px 44px #00000066`): the hidden theme menu, the rail's list of fiches and the search box; and there is the inset ring in a slider's track. Anything a visitor can press moves instead: buttons scale to 0.97 when pressed, gallery rows lift their border colour.
 
 ### Named Rules
-**The Tonal Step Rule.** To lift a surface, change its step (ground → surface → raised) or its border. Adding a shadow to a panel is a drift; the theme menu is the single exception, and it earns it by overlapping content.
+**The Tonal Step Rule.** To lift a surface, change its step (ground → surface → raised) or its border. Adding a shadow to a panel is a drift; what floats over the page (the theme menu, the rail's list, the search) is the exception, and it earns it by overlapping content.
 
 ## Shapes
 
@@ -235,7 +235,10 @@ The recurring silhouette is **the territory**: a closed, slightly irregular outl
 - **Slider:** each carries its question as a label, with the live value in the accent beside it; the track is 10px, the thumb a 26px disc with a 7px coral ring. Settings beyond the first two live behind a "Les autres réglages" disclosure.
 
 ### Navigation
-- **Menu:** nothing folds. Every fiche is listed under its theme, whose title is a link to the territory and stays stuck at the top while its fiches scroll under it. Rows are tight under a mouse (10px radius, muted at rest, filled coral when current) and finger-sized in the drawer. On each new page the menu scrolls itself, never the page, until the current line shows. At the foot, a dark/light switch. On a phone the same menu is a drawer behind a "Menu" button, opened on the current line. The first stop of the keyboard is a coral "Aller au contenu" pill, off screen until focused, that carries the focus past the menu to the page.
+- **Menu, as a rail:** by default the menu is narrow. From the top: the mark and the name, "Accueil", "Toutes les fiches", "Rechercher", then the eight territories, each a colour dot and its name; at the foot, "Épingler" and a dark/light switch. A territory is a button: it opens, beside the rail and over the page, a list of its fiches (name and a two-line description, the open one filled coral) headed by the territory's name, which is a link to its map. One list at a time; it closes on Escape (the keyboard goes back to the territory), on a click on the page, on leaving it with Tab and on any new page. The territory of the open page is marked in the rail. The list's rows are 14px round, muted description, coral when current.
+- **Menu, pinned:** "Épingler" (a toggle, remembered) brings back the whole menu: nothing folds, every fiche is listed under its territory, whose title is a link to the territory and stays stuck at the top while its fiches scroll under it. Rows are tight under a mouse (10px radius, muted at rest, filled coral when current). On each new page the menu scrolls itself, never the page, until the current line shows.
+- **Menu, on a phone:** under 961px the same whole menu is a drawer behind a "Menu" button, opened on the current line, with finger-sized rows and the search under "Toutes les fiches"; there is no pin.
+- **Search:** "Rechercher" or Ctrl/Cmd+K, from anywhere, opens a box over a dimmed page: a combobox and a list of territories and fiches, accents and capitals ignored, the closest name first (at most ten), the chosen line filled coral. Before anything is typed it lists the eight territories. Arrows choose, Enter opens, Escape or a click beside it closes and gives the keyboard back; choosing a result does not, since a new page starts at its top. The first stop of the keyboard is a coral "Aller au contenu" pill, off screen until focused, that carries the focus past the menu to the page.
 - **Moments:** three tabs in a bottom-ruled row; the selected one gets a 3px coral underline.
 - **Parts:** pills with a numbered disc; the current part has an accent border and wash, its number turns coral.
 

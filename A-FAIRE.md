@@ -14,7 +14,7 @@
 - [ ] **Accueil : remplacer le deuxième graphique** (la courbe approchée par des polynômes) : une autre idée à proposer. Le reste des éléments de la page est à garder.
 - [ ] **Accueil : réagencer la page** pour qu’on voie dès l’arrivée ce qu’Atlas traite ; aujourd’hui les thèmes arrivent trop bas. Être innovant.
 - [ ] **La montagne du gradient** : un relief (clin d’œil au nom Atlas) qu’on modifie à la main, un point qu’on promène dessus, et le vecteur gradient qui évolue, par exemple de couleur selon son intensité.
-- [ ] **Menu de côté** : pas forcément toujours ouvert (rangé sur le côté, ou une autre forme). Regarder ce qui existe, soigner le design et l’ergonomie.
+- [x] **Menu de côté** : pas forcément toujours ouvert (rangé sur le côté, ou une autre forme). Regarder ce qui existe, soigner le design et l’ergonomie. Fait : un rail étroit des huit territoires (132 px au lieu de 254), dont chacun ouvre une liste de ses fiches par-dessus la page ; une épingle qui redonne le menu complet (retenue d’une visite à l’autre) ; une recherche sur tout Atlas (Ctrl/Cmd + K) ; sur téléphone, le tiroir reste complet et porte la recherche.
 - [ ] Changer la façon dont les fiches sont faites : à discuter, les détails viendront.
 
 ## Pistes repérées en cours de route (à valider)

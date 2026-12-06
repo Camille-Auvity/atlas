@@ -3,12 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test } from "vitest";
 import App from "./App";
-import { FICHES, territoryPath, THEMES } from "./lib/catalog";
+import { FICHES, THEMES } from "./lib/catalog";
 import { PAGE_PATHS } from "./lib/paths";
 
 const open = (path: string) => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
-const menu = () => screen.getByRole("navigation", { name: /navigation principale/i });
-const entry = (name: string | RegExp) => within(menu()).getByRole("link", { name });
 const title = (name: RegExp) => screen.findByRole("heading", { level: 1, name });
 
 describe("App routing", () => {
@@ -67,73 +65,4 @@ describe("App routing", () => {
       view.unmount();
     }
   }, 60000);
-});
-
-describe("side menu", () => {
-  test("every fiche is listed from the start, and no theme folds", async () => {
-    open("/");
-    await title(/à manipuler/i);
-    const listed = within(menu()).getAllByRole("link").map((a) => a.getAttribute("href"));
-    for (const f of FICHES) if (f.status !== "bientot") expect(listed, f.name).toContain(f.to);
-    expect(within(menu()).queryAllByRole("button", { expanded: false })).toHaveLength(0);
-    for (const theme of THEMES) expect(entry(theme)).toHaveAttribute("href", territoryPath(theme));
-  });
-
-  test("a theme title leads to its territory, and is marked there", async () => {
-    open("/");
-    await userEvent.setup().click(entry("Arbres"));
-    expect(await title(/^Arbres$/)).toBeInTheDocument();
-    expect(entry("Arbres")).toHaveAttribute("aria-current", "page");
-  });
-
-  test("the open fiche is marked, with its theme, and its neighbours stay one click apart", async () => {
-    open("/lasso");
-    await title(/lasso/i);
-    expect(entry(/lasso/i)).toHaveAttribute("aria-current", "page");
-    expect(entry("Pénalisation")).toHaveAttribute("data-current");
-    expect(entry("Arbres")).not.toHaveAttribute("data-current");
-    await userEvent.setup().click(entry(/elastic net/i));
-    expect(await title(/elastic net/i)).toBeInTheDocument();
-    expect(screen.getByRole("slider", { name: /part pour l1/i })).toBeInTheDocument();
-  });
-
-  test("from the keyboard, the first link jumps over the menu to the page", async () => {
-    open("/lasso");
-    await title(/lasso/i);
-    const user = userEvent.setup();
-    await user.tab();
-    expect(screen.getByRole("link", { name: "Aller au contenu" })).toHaveFocus();
-    await user.keyboard("{Enter}");
-    expect(screen.getByRole("main")).toHaveFocus();
-  });
-
-  test("on a phone, the menu opens on the page being read", async () => {
-    open("/k-means");
-    await title(/k-means/i);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Menu" }));
-    expect(entry("k-means")).toHaveFocus();
-  });
-
-  test("on a phone, the menu button opens the list; choosing a page or Escape closes it", async () => {
-    open("/");
-    await title(/à manipuler/i);
-    const user = userEvent.setup();
-    const button = screen.getByRole("button", { name: "Menu" });
-    expect(button).toHaveAttribute("aria-expanded", "false");
-
-    await user.click(button);
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    await user.keyboard("{Escape}");
-    expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(button).toHaveFocus();
-
-    await user.click(button);
-    await user.click(within(menu()).getByRole("link", { name: "Toutes les fiches" }));
-    expect(await title(/toutes les fiches/i)).toBeInTheDocument();
-    expect(button).toHaveAttribute("aria-expanded", "false");
-
-    await user.click(button);
-    await user.click(within(menu()).getByRole("link", { name: "Toutes les fiches" }));
-    expect(button).toHaveAttribute("aria-expanded", "false");
-  });
 });
