@@ -472,6 +472,7 @@ figure.plain figcaption { font-size: 0.83rem; color: var(--muted); margin-bottom
 .pair-track i { display: block; height: 100%; background: var(--amber); }
 .pair-bar.second .pair-track i { background: var(--sky); }
 .pair-bar .value { text-align: right; }
+.pair-bars.wide .pair-bar { grid-template-columns: 7.2rem minmax(0, 1fr) 4.2rem; }
 .printed { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; max-width: 24rem; margin: 0.6rem auto; }
 .printed .case { align-items: center; padding: 1.2rem 0.5rem; text-align: center; }
 .printed .case strong { font: 700 1.5rem var(--data); }

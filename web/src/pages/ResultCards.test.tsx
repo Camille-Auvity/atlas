@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import Activations from "./Activations";
 import Backprop from "./Backprop";
 import ConfusionMatrix from "./ConfusionMatrix";
+import Scaling from "./Scaling";
 import { readDigits } from "../lib/demos/confusion";
 import { offerReading } from "../lib/digitReadingStore";
 import Bagging from "./Bagging";
@@ -257,6 +258,11 @@ const FICHES: Fiche[] = [
     name: "confusion matrix", Page: ConfusionMatrix, headline: /^Défauts détectés \(rappel\)$/,
     sliders: ["À partir de quelle probabilité refuser le client ?"],
     act: () => set("À partir de quelle probabilité refuser le client ?", 0.98), says: /aucun n’est refusé/,
+  },
+  {
+    name: "feature scaling", Page: Scaling, headline: /^Place des 9 clients sur 10 du milieu sur l’axe$/,
+    sliders: ["Quel revenu déclare un client hors norme ?"],
+    act: () => set("Quel revenu déclare un client hors norme ?", 4), says: /prend l’essentiel de la place/,
   },
   {
     name: "backpropagation", Page: Backprop, headline: /^La réponse du réseau, ŷ$/,

@@ -26,6 +26,7 @@ const PAGES: Record<string, ComponentType> = {
   "/regression-lineaire": lazy(() => import("./pages/LinearRegression")),
   "/regression-logistique": lazy(() => import("./pages/LogisticRegression")),
   "/matrice-de-confusion": lazy(() => import("./pages/ConfusionMatrix")),
+  "/mise-a-l-echelle": lazy(() => import("./pages/Scaling")),
   "/precision-rappel": lazy(() => import("./pages/PrecisionRecall")),
   "/courbe-roc": lazy(() => import("./pages/RocCurve")),
   "/arbre-de-decision": lazy(() => import("./pages/DecisionTree")),

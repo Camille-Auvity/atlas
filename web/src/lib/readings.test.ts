@@ -24,6 +24,7 @@ import { COURSE_NET } from "./demos/net";
 import { walk } from "./demos/backprop";
 import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
+import { arrivalReading, columnReading, unitReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -819,5 +820,60 @@ describe("confusion matrix", () => {
     expect(groupReading(rates(0.2, 0.5), rates(0.21, 0.3)))
       .toBe("Les bons clients des deux groupes sont refusés à peu près autant, mais les défauts passent plus souvent dans le groupe A (50,0 % contre 30,0 %).");
     expect(groupReading(rates(0.001, 0.99), rates(0, 1))).toBe("Les deux groupes subissent à peu près les mêmes erreurs : les écarts restent sous 2 points.");
+  });
+});
+
+describe("rewriting columns", () => {
+  const percentOf = (text: string) => text.replace(/\s/g, " ");
+
+  test("the picture a writing draws", () => {
+    expect(percentOf(columnReading({ writing: "raw", share: 0.45, far: false }))).toBe("En euros, les 9 clients sur 10 du milieu tiennent sur 45,0 % de l’axe.");
+    expect(columnReading({ writing: "zscore", share: 0.45, far: false })).toMatch(/^Centrer et réduire change les nombres, pas le dessin : .*comme en euros\.$/);
+    expect(columnReading({ writing: "minmax", share: 0.004, far: true })).toMatch(/^Ramener entre 0 et 1 change les nombres, pas le dessin : .*0,4 % de l’axe, comme en euros\. Le client hors norme prend l’essentiel de la place\.$/);
+    expect(columnReading({ writing: "clipped", share: 0.8, far: false })).toMatch(/^Rognée puis centrée-réduite, la colonne remplit l’axe : .*80,0 %\.$/);
+    expect(columnReading({ writing: "clipped", share: 0.8, far: true })).toMatch(/Le client hors norme est ramené au repère des 99 %\.$/);
+  });
+
+  const errors = (knn: number, ridge: number) => ({ knn, ridge, ols: 0.16, tree: 0.18 });
+  const reference = errors(0.17, 0.164);
+
+  test("which methods the unit hurts", () => {
+    expect(percentOf(unitReading({ unit: 1, standard: true, errors: reference, reference })))
+      .toBe("Chaque colonne comptée en écarts-types, l’unité n’a plus d’effet : les quatre méthodes se trompent sur 16,0 % à 18,0 % des clients.");
+    expect(unitReading({ unit: 1, standard: false, errors: errors(0.28, 0.26), reference }))
+      .toBe("Avec le revenu en euros, sans standardiser, les plus proches voisins et la régression ridge se trompent nettement plus qu’avec des colonnes standardisées. La droite sans pénalité et l’arbre ne changent pas.");
+    expect(unitReading({ unit: 1_000_000, standard: false, errors: errors(0.169, 0.28), reference }))
+      .toBe("Avec le revenu en millions d’euros, sans standardiser, la régression ridge se trompe nettement plus qu’avec des colonnes standardisées. Les voisins y perdent peu : dans leurs distances, le revenu compte alors moins que l’endettement, sans disparaître ; la droite sans pénalité et l’arbre ne changent pas.");
+  });
+
+  const say = (source: "train" | "own" | "both", announced: number, real: number, { n = 500, rise = 0.1 } = {}) => arrivalReading({ source, n, rise, announced, real });
+
+  test("new clients written with their own numbers lose what sets them apart", () => {
+    expect(say("own", 0.276, 0.538)).toMatch(/paraissent aussi peu endettés que d’habitude : le modèle annonce moins de défauts/);
+    expect(say("own", 0.5, 0.3)).toMatch(/le modèle annonce plus de défauts/);
+    expect(say("own", 0.35, 0.381, { n: 5, rise: 0.04 })).toBe("Écrits avec leurs propres chiffres, les nouveaux clients perdent leur hausse d’endettement. L’annonce tombe ici près de leur risque réel par hasard : elle serait la même sans hausse.");
+    // With no rise there is nothing to hide: only the chance of this batch is erased.
+    expect(say("own", 0.266, 0.343, { n: 20, rise: 0 })).toBe("Écrits avec leurs propres chiffres, les nouveaux clients sont ramenés à la moyenne : le modèle annonce moins de défauts que leur risque réel, car ce lot est, par hasard, plus risqué que d’habitude.");
+    expect(say("own", 0.28, 0.3, { rise: 0 })).toBe("Aucune hausse ici : écrits avec leurs propres chiffres, les nouveaux clients reçoivent une annonce proche de leur risque réel.");
+    expect(say("own", 0.4, 0.3, { n: 5, rise: 0 })).toMatch(/le modèle annonce plus de défauts que leur risque réel, car ce lot est, par hasard, moins risqué/);
+  });
+
+  test("with the numbers of the training rows, or of both", () => {
+    expect(say("train", 0.55, 0.538)).toBe("Écrits avec les nombres de l’entraînement, les nouveaux clients gardent leur endettement : l’annonce est proche de leur risque réel.");
+    expect(say("train", 0.9, 0.5)).toMatch(/l’annonce s’écarte de leur risque réel/);
+    expect(say("both", 0.358, 0.538)).toBe("Mêlés à l’entraînement, les nouveaux clients tirent la moyenne vers eux : une partie de la hausse disparaît.");
+    expect(say("both", 0.28, 0.3)).toBe("Mêlés à l’entraînement, les nouveaux clients reçoivent ici une annonce proche de leur risque réel.");
+    expect(say("both", 0.5, 0.3)).toMatch(/l’annonce s’écarte/);
+    expect(say("both", 0.2, 0.3, { rise: 0 })).toMatch(/l’annonce s’écarte/);
+    // 500 clients up by 2 points: 4.5 points short is most of their rise, so "close" would hide it.
+    expect(say("both", 0.301, 0.346, { rise: 0.02 })).toMatch(/une partie de la hausse disparaît/);
+    expect(say("both", 0.365, 0.394, { n: 100, rise: 0.04 })).toMatch(/une annonce proche/);
+  });
+
+  test("a client alone is spoken of in the singular", () => {
+    expect(say("own", 0.108, 0.9, { n: 1 })).toBe("Seul, ce client est sa propre moyenne : écrit avec ses propres chiffres, il devient un client ordinaire, quel que soit son endettement.");
+    expect(say("train", 0.93, 0.885, { n: 1 })).toBe("Écrit avec les nombres de l’entraînement, ce client garde son endettement : le risque annoncé est proche de son risque réel.");
+    expect(say("both", 0.92, 0.885, { n: 1 })).toBe("Mêlé à l’entraînement, ce client déplace à peine la moyenne : le risque annoncé est proche de son risque réel.");
+    expect(say("train", 0.9, 0.5, { n: 1 })).toMatch(/le risque annoncé s’écarte de son risque réel/);
   });
 });

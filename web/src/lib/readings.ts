@@ -5,6 +5,7 @@ import { fr, tiny } from "./format";
 import { FNS, GOAL, NAMES, type Fn } from "./demos/activations";
 import { timesText } from "./times";
 import type { Walk } from "./demos/backprop";
+import type { Source, Unit, Writing } from "./demos/scaling";
 
 const several = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const percent = (v: number) => `${fr(v * 100, 1)} %`;
@@ -872,4 +873,76 @@ export function groupReading(a: Errors, b: Errors): string {
   if (!missedApart) return `${refused}, pour des défauts manqués à peu près égaux.`;
   const missed = `(${percent(hit.falseNegative)} contre ${percent(spared.falseNegative)})`;
   return `${refused}, et ses défauts passent ${hit.falseNegative < spared.falseNegative ? "moins souvent" : "aussi plus souvent"} ${missed}.`;
+}
+
+// ——— Rewriting columns ———
+
+/** The picture of a column once written; `share` is the part of the axis the middle nine clients out of ten take. */
+export function columnReading({ writing, share, far }: { writing: Writing; share: number; far: boolean }): string {
+  const nine = "les 9 clients sur 10 du milieu";
+  if (writing === "clipped") {
+    return `Rognée puis centrée-réduite, la colonne remplit l’axe : ${nine} en occupent ${percent(share)}.${far ? " Le client hors norme est ramené au repère des 99 %." : ""}`;
+  }
+  const start = writing === "raw" ? `En euros, ${nine} tiennent sur ${percent(share)} de l’axe.`
+    : `${writing === "zscore" ? "Centrer et réduire" : "Ramener entre 0 et 1"} change les nombres, pas le dessin : ${nine} tiennent sur ${percent(share)} de l’axe, comme en euros.`;
+  return far && share < 0.2 ? `${start} Le client hors norme prend l’essentiel de la place.` : start;
+}
+
+type Errs = { knn: number; ridge: number; ols: number; tree: number };
+/** Beyond this, a method errs clearly more than with standardised columns. */
+const CLEARLY = 0.02;
+
+/** How the unit of the income is named. */
+export const UNIT_WORDS: Record<Unit, string> = { 1: "euros", 1000: "milliers d’euros", 1000000: "millions d’euros" };
+
+/** Which methods the unit of the income hurts, against the same methods on standardised columns. */
+export function unitReading({ unit, standard, errors, reference }: { unit: Unit; standard: boolean; errors: Errs; reference: Errs }): string {
+  if (standard) {
+    const all = Object.values(errors);
+    return `Chaque colonne comptée en écarts-types, l’unité n’a plus d’effet : les quatre méthodes se trompent sur ${percent(Math.min(...all))} à ${percent(Math.max(...all))} des clients.`;
+  }
+  const start = `Avec le revenu en ${UNIT_WORDS[unit]}, sans standardiser,`;
+  const knn = errors.knn - reference.knn > CLEARLY;
+  const ridge = errors.ridge - reference.ridge > CLEARLY;
+  const rest = "la droite sans pénalité et l’arbre ne changent pas.";
+  if (knn && ridge) return `${start} les plus proches voisins et la régression ridge se trompent nettement plus qu’avec des colonnes standardisées. ${rest[0].toUpperCase()}${rest.slice(1)}`;
+  if (ridge) return `${start} la régression ridge se trompe nettement plus qu’avec des colonnes standardisées. Les voisins y perdent peu : dans leurs distances, le revenu compte alors moins que l’endettement, sans disparaître ; ${rest}`;
+  if (knn) return `${start} les plus proches voisins se trompent nettement plus qu’avec des colonnes standardisées. La pénalité s’en tire ici ; ${rest}`;
+  return `${start} les quatre méthodes se trompent à peu près autant qu’avec des colonnes standardisées : cette unité tombe bien.`;
+}
+
+/** What the model announces for new clients, against their true risk, by the numbers they are written with; `rise` is how much more indebted they are. */
+export function arrivalReading({ source, n, rise, announced, real }: { source: Source; n: number; rise: number; announced: number; real: number }): string {
+  const gap = announced - real;
+  const near = Math.abs(gap) < (source === "own" ? 0.05 : 0.06);
+  const imperfect = "le modèle, appris sur 300 clients, n’est pas parfait.";
+  if (n === 1) {
+    if (source === "own") return "Seul, ce client est sa propre moyenne : écrit avec ses propres chiffres, il devient un client ordinaire, quel que soit son endettement.";
+    if (source === "train") {
+      const start = "Écrit avec les nombres de l’entraînement, ce client garde son endettement";
+      return near ? `${start} : le risque annoncé est proche de son risque réel.` : `${start}, mais le risque annoncé s’écarte de son risque réel : ${imperfect}`;
+    }
+    return near ? "Mêlé à l’entraînement, ce client déplace à peine la moyenne : le risque annoncé est proche de son risque réel."
+      : "Mêlé à l’entraînement, ce client déplace un peu la moyenne : le risque annoncé s’écarte de son risque réel.";
+  }
+  if (source === "own") {
+    const start = "Écrits avec leurs propres chiffres, les nouveaux clients";
+    const told = gap < 0 ? "moins" : "plus";
+    if (rise === 0) {
+      if (near) return "Aucune hausse ici : écrits avec leurs propres chiffres, les nouveaux clients reçoivent une annonce proche de leur risque réel.";
+      return `${start} sont ramenés à la moyenne : le modèle annonce ${told} de défauts que leur risque réel, car ce lot est, par hasard, ${gap < 0 ? "plus" : "moins"} risqué que d’habitude.`;
+    }
+    if (near) return `${start} perdent leur hausse d’endettement. L’annonce tombe ici près de leur risque réel par hasard : elle serait la même sans hausse.`;
+    return gap < 0
+      ? `${start} paraissent aussi peu endettés que d’habitude : le modèle annonce moins de défauts que leur risque réel.`
+      : `${start} perdent ce qui les distingue : le modèle annonce plus de défauts que leur risque réel.`;
+  }
+  const apart = `l’annonce s’écarte de leur risque réel : ${imperfect}`;
+  if (source === "train") {
+    const start = "Écrits avec les nombres de l’entraînement,";
+    return near ? `${start} les nouveaux clients gardent leur endettement : l’annonce est proche de leur risque réel.` : `${start} ${apart}`;
+  }
+  // Mixed in, they pull the mean towards themselves: a few points short are then a good part of their rise.
+  if (rise > 0 && gap < -0.04) return "Mêlés à l’entraînement, les nouveaux clients tirent la moyenne vers eux : une partie de la hausse disparaît.";
+  return near ? "Mêlés à l’entraînement, les nouveaux clients reçoivent ici une annonce proche de leur risque réel." : `Mêlés à l’entraînement, ${apart}`;
 }

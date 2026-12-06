@@ -8,6 +8,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import Activations from "./Activations";
 import Backprop from "./Backprop";
 import ConfusionMatrix from "./ConfusionMatrix";
+import Scaling from "./Scaling";
 import { readDigits } from "../lib/demos/confusion";
 import { offerReading } from "../lib/digitReadingStore";
 import Bagging from "./Bagging";
@@ -94,6 +95,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["backpropagation", Backprop],
   ["bagging", Bagging],
   ["confusion matrix", ConfusionMatrix],
+  ["feature scaling", Scaling],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],
   ["regime detection", RegimeLab],

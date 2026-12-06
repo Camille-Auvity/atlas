@@ -3,6 +3,7 @@ import type { Example, Image } from "../../lib/demos/cnn";
 import { LAYOUTS, PRINTED, shown, topError, type Layout, type Matrix, type Place, type View } from "../../lib/demos/confusion";
 import type { Cells, Counts } from "../../lib/demos/roc";
 import { fr } from "../../lib/format";
+import { PairBars } from "./PairBars";
 import { PixelGrid } from "./convCharts";
 
 // Confusion matrices drawn as boxes rather than as charts: what was written, or
@@ -83,22 +84,7 @@ export function SmallMatrix({ counts, label }: { counts: Counts; label: string }
 
 /** The error rates of two groups, one bar each, on the same scale from 0 to 100 %. */
 export function GroupBars({ rows }: { rows: [label: string, a: number, b: number][] }): JSX.Element {
-  return (
-    <div className="pair-bars" role="group" aria-label="Les erreurs des deux groupes côte à côte">
-      {rows.map(([label, a, b]) => (
-        <div key={label}>
-          <span className="pair-name">{label}</span>
-          {([["A", a], ["B", b]] as const).map(([name, v]) => (
-            <span key={name} className={`pair-bar ${name === "A" ? "first" : "second"}`}>
-              <b>{name}</b>
-              <span className="pair-track"><i style={{ width: `${v * 100}%` }} /></span>
-              <span className="value">{percent(v)}</span>
-            </span>
-          ))}
-        </div>
-      ))}
-    </div>
-  );
+  return <PairBars label="Les erreurs des deux groupes côte à côte" rows={rows} names={["A", "B"]} format={percent} />;
 }
 
 /** The four numbers a script prints, each under the name the reader gives it. */
