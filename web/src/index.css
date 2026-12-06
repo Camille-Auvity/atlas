@@ -677,6 +677,9 @@ figure.plain figcaption { font-size: 0.83rem; color: var(--muted); margin-bottom
 .hand tr > :last-child { padding-right: 0; }
 .hand .whole { white-space: nowrap; }
 .hand table.words td { font-family: inherit; }
+/* A table drawn inside a chart's own panel, which is already the box. */
+.hand.flat { padding: 0; }
+.design .coef > * { font-weight: 600; }
 /* One step of a calculation, line by line, under the picture it belongs to. */
 .calc { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
 .calc li { padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }

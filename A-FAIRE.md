@@ -61,7 +61,8 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 - [x] Texte :
   - [x] Plongements de mots : fiche faite, 3 moments, 3 défis (la fenêtre qui déborde, la longueur trompe, trop à l’étroit). Le cours les annonce pour la séance 7 : écrite avant ses diapositives, à relire avec elles. Nouveau territoire « Texte » sur la carte.
   - [x] Attention et transformers : fiche faite, 3 moments, 3 défis (l’ordre perdu, lire l’avenir, un seul mot rafle tout). Le cours les annonce pour la séance 7 : écrite avant ses diapositives, à relire avec elles.
-- [ ] Bases : qu'est-ce qu'un modèle, encodage des variables catégorielles
+- [x] Encodage des variables catégorielles : fiche faite, 3 moments, 3 défis (un ordre inventé, un quartier jamais vu, la moyenne qui triche). Les K colonnes d’un secteur (séance 1, étape 3b), la case vide comme catégorie « aucune » et les catégories écrites en colonnes avant la régression logistique et le réseau (séances 4 et 5) sont au programme ; les numéros qui inventent un ordre, le piège des variables indicatrices, le quartier jamais vu, les catégories rares, la moyenne de la cible et les défis vont plus loin. Rangée dans le territoire « Fondations », après la mise à l’échelle.
+- [ ] Bases : qu'est-ce qu'un modèle
 
 ### Abordés en partie, à développer
 

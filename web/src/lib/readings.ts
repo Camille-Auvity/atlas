@@ -8,6 +8,7 @@ import type { Walk } from "./demos/backprop";
 import type { Source, Unit, Writing } from "./demos/scaling";
 import type { Alone, Model, Pair } from "./demos/boundaries";
 import { FLAT, NEAR, type Spot } from "./demos/mountain";
+import type { Order as EncodingOrder, Scheme as EncodingScheme, TargetScheme as EncodingTarget } from "./demos/encoding";
 
 const several = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const percent = (v: number) => `${fr(v * 100, 1)} %`;
@@ -1030,4 +1031,50 @@ export function reliefReading({ summits, basins, floor, altitude }: { summits: n
   if (basins === 0) return `Ce relief n’a que ${several(summits, "sommet", "sommets")} : aucun creux à creuser, donc le point le plus bas est sur le bord de la carte.`;
   if (altitude < floor + NEAR) return `${made[0].toUpperCase()}${made.slice(1)}. La descente depuis votre départ arrive au point le plus bas.`;
   return `${made[0].toUpperCase()}${made.slice(1)}. La descente depuis votre départ s’arrête à ${fr(altitude, 2)}, au-dessus du point le plus bas (${fr(floor, 2)}) : changez de départ, et elle ira ailleurs.`;
+}
+
+
+// ---- The encoding: what a written category lets a model do ----
+
+const thousands = (v: number) => `${fr(v, 0)} k€`;
+
+/** What a neighbourhood written as one number, or as one column each, lets the model say. */
+export function encodingReading({ scheme, order, test, noise }: { scheme: EncodingScheme; order: EncodingOrder; test: number; noise: number }): string {
+  if (scheme === "codes" && order === "price") {
+    return `Rangés du moins cher au plus cher, les codes montent avec les prix, et une droite les suit presque : ${thousands(test)} d’erreur. Mais pour choisir cet ordre, il a fallu connaître les prix que l’on veut prédire.`;
+  }
+  if (scheme === "codes") {
+    return `Le modèle ne connaît qu’un nombre par quartier : il trace une droite sur les codes, comme si chaque quartier valait le précédent plus un. Il se trompe de ${thousands(test)}, soit ${fr(test / noise, 1)} fois le hasard.`;
+  }
+  return `Chaque quartier a sa colonne, donc son propre prix, sans ordre imposé. L’erreur, ${thousands(test)}, est tout près du hasard (${thousands(noise)}), que nul modèle ne peut passer.`;
+}
+
+/** The columns of the three ways of writing a neighbourhood as columns, and whether they say anything the others do not. */
+export function columnsReading({ scheme, rank, columns }: { scheme: EncodingScheme; rank: number; columns: number }): string {
+  if (scheme === "onehot") return "Une colonne par quartier et pas de constante : chaque coefficient est le prix moyen de son quartier. Aucune colonne ne répète les autres.";
+  if (scheme === "drop") return "Une colonne de moins et une constante : la constante est le prix du quartier laissé de côté, la référence, et chaque coefficient est l’écart avec lui. Aucune colonne ne répète les autres.";
+  if (scheme === "trap") {
+    return `Toutes les colonnes et une constante : les colonnes des quartiers s’additionnent pour refaire la constante. Il n’y a que ${rank} colonnes indépendantes sur ${columns} : une infinité de coefficients donnent les mêmes prix, et aucun n’a de sens pris seul.`;
+  }
+  return "Un seul nombre par quartier : une seule colonne en plus de la constante.";
+}
+
+/** How well the price of a neighbourhood with few sales is known, and what pulling it toward the average costs. */
+export function rareReading({ n, pull, bias, spread }: { n: number; pull: number; bias: number; spread: number }): string {
+  const sales = several(n, "vente", "ventes");
+  if (pull === 0) return `Avec ${sales}, l’estimation du prix du quartier change de ${thousands(spread)} environ d’un tirage à l’autre, et reste juste en moyenne.`;
+  const side = bias < 0 ? "plus bas" : "plus haut";
+  return `Avec ${sales}, rapprochée de la moyenne générale, l’estimation ne change plus que de ${thousands(spread)} d’un tirage à l’autre, mais elle penche : le quartier paraît ${thousands(Math.abs(bias))} ${side} qu’il n’est.`;
+}
+
+/** What the mean price of a commune, written as the only column, did to the error. */
+export function leakReading({ scheme, train, test, baseline }: { scheme: EncodingTarget; train: number; test: number; baseline: number }): string {
+  const share = `${fr((test / baseline) * 100, 0)} %`;
+  if (scheme === "naive") {
+    return `La moyenne de la commune contient la vente qu’elle décrit : l’erreur tombe à ${thousands(train)} sur les ventes vues, puis remonte à ${thousands(test)} sur des ventes nouvelles, soit ${share} de celle d’une réponse constante (${thousands(baseline)}).`;
+  }
+  if (scheme === "folds") {
+    return `La moyenne vient des autres parts des ventes : l’erreur sur les ventes vues (${thousands(train)}) reste proche de celle sur des ventes nouvelles (${thousands(test)}), soit ${share} de la réponse constante.`;
+  }
+  return `Rapprochée de la moyenne générale, la moyenne compte moins la vente elle-même : l’écart entre ${thousands(train)} et ${thousands(test)} se réduit, sans disparaître. Sur des ventes nouvelles, ${share} de la réponse constante.`;
 }

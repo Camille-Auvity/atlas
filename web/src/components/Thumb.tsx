@@ -30,6 +30,10 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
 
   const drawings: Record<ThumbKind, () => ReactNode> = {
     split: () => Array.from({ length: 10 }, (_, i) => box(15 + i * 13, 35, 11, 20, i < 7 ? SKY : color)),
+    encoding: () => [0, 1, 2].flatMap((row) => [0, 1, 2, 3].map((col) => box(44 + col * 18, 16 + row * 22, 15, 17, (row + col * 2) % 4 === 0 ? color : LINE))).concat(
+      [0, 1, 2].map((row) => dot(24, 24 + row * 22, SKY, 4.2)),
+      [stroke("M30 24H38M30 46H38M30 68H38", MUTED, 1.4)],
+    ),
     ushape: () => [stroke("M15 20C40 65 65 72 85 70S125 55 145 18"), stroke("M15 24C45 62 90 74 145 80", SKY)],
     folds: () => [0, 1, 2, 3].flatMap((k) => [0, 1, 2, 3].map((i) => box(28 + i * 27, 14 + k * 17, 24, 12, i === k ? color : LINE))),
     scale: () => [

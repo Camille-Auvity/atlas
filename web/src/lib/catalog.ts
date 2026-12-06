@@ -2,7 +2,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "scale" | "boundary" | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "regimes" | "autoencoder";
+  | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -53,6 +53,8 @@ export const FICHES: Fiche[] = [
     blurb: "Faire tourner le bloc de validation pour une estimation stable." },
   { name: "Mise à l’échelle des variables", theme: "Fondations", level: "Débutant", thumb: "scale", status: "nouvelle", to: "/mise-a-l-echelle",
     blurb: "Écrire les colonnes dans une même mesure, et savoir quelles méthodes y sont sensibles." },
+  { name: "Encodage des variables catégorielles", theme: "Fondations", level: "Débutant", thumb: "encoding", status: "nouvelle", to: "/encodage-categories",
+    blurb: "Écrire un quartier en nombres : ce que chaque écriture permet au modèle de dire, et ce qui casse." },
   { name: "Fonctions de perte", theme: "Fondations", level: "Intermédiaire", thumb: "loss", status: "nouvelle", to: "/fonctions-de-perte",
     blurb: "Ce que coûte une erreur, et comment ce prix change le modèle." },
   { name: "Régression linéaire", theme: "Régression", level: "Débutant", thumb: "line", status: "nouvelle", to: "/regression-lineaire",

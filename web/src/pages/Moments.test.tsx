@@ -9,6 +9,7 @@ import Activations from "./Activations";
 import Backprop from "./Backprop";
 import ConfusionMatrix from "./ConfusionMatrix";
 import Scaling from "./Scaling";
+import Encoding from "./Encoding";
 import Boundaries from "./Boundaries";
 import { readDigits } from "../lib/demos/confusion";
 import { offerReading } from "../lib/digitReadingStore";
@@ -97,6 +98,7 @@ const FICHES: [name: string, Page: ComponentType][] = [
   ["bagging", Bagging],
   ["confusion matrix", ConfusionMatrix],
   ["feature scaling", Scaling],
+  ["categorical encoding", Encoding],
   ["decision boundaries", Boundaries],
   ["principal components", PcaLab],
   ["k-means", KMeansLab],

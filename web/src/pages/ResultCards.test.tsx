@@ -3,6 +3,7 @@ import Activations from "./Activations";
 import Backprop from "./Backprop";
 import ConfusionMatrix from "./ConfusionMatrix";
 import Scaling from "./Scaling";
+import Encoding from "./Encoding";
 import Boundaries from "./Boundaries";
 import { readDigits } from "../lib/demos/confusion";
 import { offerReading } from "../lib/digitReadingStore";
@@ -264,6 +265,11 @@ const FICHES: Fiche[] = [
     name: "feature scaling", Page: Scaling, headline: /^Place des 9 clients sur 10 du milieu sur l’axe$/,
     sliders: ["Quel revenu déclare un client hors norme ?"],
     act: () => set("Quel revenu déclare un client hors norme ?", 4), says: /prend l’essentiel de la place/,
+  },
+  {
+    name: "categorical encoding", Page: Encoding, headline: /^Erreur sur 600 ventes nouvelles$/,
+    sliders: [],
+    act: () => userEvent.setup().click(screen.getByRole("button", { name: "une colonne par quartier" })), says: /Chaque quartier a sa colonne/,
   },
   {
     name: "decision boundaries", Page: Boundaries, headline: /^Erreur sur 2.000 clients de test$/,

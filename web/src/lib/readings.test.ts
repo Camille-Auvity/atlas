@@ -12,6 +12,7 @@ import { kindReading, radiusReading, spreadReading } from "./readings";
 import { bellReading, mapReading, unfoldReading } from "./readings";
 import { retouchReading } from "./readings";
 import { groundReading, landingReading, reliefReading } from "./readings";
+import { columnsReading, encodingReading, leakReading, rareReading } from "./readings";
 import { duelReading, graphReading, layoutReading } from "./readings";
 import { correctionReading, corridorReading, mingleReading } from "./readings";
 import { chooseReading, dimensionReading, neighbourReading } from "./readings";
@@ -954,5 +955,31 @@ describe("the readings of the mountain", () => {
     expect(reliefReading({ summits: 2, basins: 1, floor: -0.9, altitude: -0.9 })).toBe("2 sommets et 1 creux. La descente depuis votre départ arrive au point le plus bas.");
     expect(reliefReading({ summits: 1, basins: 2, floor: -0.9, altitude: -0.5 })).toMatch(/s’arrête à −0,50, au-dessus du point le plus bas \(−0,90\)/);
     expect(reliefReading({ summits: 3, basins: 0, floor: 0, altitude: 0 })).toMatch(/aucun creux à creuser/);
+  });
+});
+
+describe("the readings of the encoding", () => {
+  test("a neighbourhood written as numbers, in an order that carries nothing, then ranked by price, then as columns", () => {
+    expect(encodingReading({ scheme: "codes", order: "alphabetical", test: 131, noise: 45 })).toBe("Le modèle ne connaît qu’un nombre par quartier : il trace une droite sur les codes, comme si chaque quartier valait le précédent plus un. Il se trompe de 131 k€, soit 2,9 fois le hasard.");
+    expect(encodingReading({ scheme: "codes", order: "price", test: 43, noise: 45 })).toMatch(/il a fallu connaître les prix/);
+    expect(encodingReading({ scheme: "onehot", order: "alphabetical", test: 43, noise: 45 })).toMatch(/tout près du hasard \(45 k€\)/);
+  });
+
+  test("the columns: the three ways, and the trap's missing rank", () => {
+    expect(columnsReading({ scheme: "onehot", rank: 6, columns: 6 })).toMatch(/prix moyen de son quartier/);
+    expect(columnsReading({ scheme: "drop", rank: 6, columns: 6 })).toMatch(/quartier laissé de côté/);
+    expect(columnsReading({ scheme: "trap", rank: 6, columns: 7 })).toMatch(/Il n’y a que 6 colonnes indépendantes sur 7/);
+  });
+
+  test("a rare neighbourhood: noisy when raw, calmer and biased when pulled", () => {
+    expect(rareReading({ n: 1, pull: 0, bias: -2, spread: 47 })).toBe("Avec 1 vente, l’estimation du prix du quartier change de 47 k€ environ d’un tirage à l’autre, et reste juste en moyenne.");
+    expect(rareReading({ n: 3, pull: 6, bias: -80, spread: 12 })).toMatch(/penche : le quartier paraît 80 k€ plus bas qu’il n’est/);
+    expect(rareReading({ n: 3, pull: 6, bias: 80, spread: 12 })).toMatch(/plus haut/);
+  });
+
+  test("a mean that contains the sale, one that leaves it out, and one pulled toward the average", () => {
+    expect(leakReading({ scheme: "naive", train: 31, test: 58, baseline: 59 })).toMatch(/tombe à 31 k€ sur les ventes vues, puis remonte à 58 k€/);
+    expect(leakReading({ scheme: "folds", train: 52, test: 54, baseline: 59 })).toMatch(/reste proche de celle sur des ventes nouvelles/);
+    expect(leakReading({ scheme: "smooth", train: 34, test: 55, baseline: 59 })).toMatch(/se réduit, sans disparaître/);
   });
 });
