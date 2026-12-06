@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type JSX } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { THEME_COLORS, territoryPath, type Theme } from "../lib/catalog";
+import { THEME_COLORS, THEME_NAMES, territoryPath, type Theme } from "../lib/catalog";
+import { tr } from "../lib/i18n";
 import { scrollFor } from "../lib/menuScroll";
 import { MENU } from "../lib/menu";
 
@@ -49,16 +50,16 @@ export function Rail({ current }: { current?: Theme }): JSX.Element {
             aria-expanded={theme === open} aria-controls={theme === open ? "rail-panel" : undefined}
             style={{ "--c": THEME_COLORS[theme] } as CSSProperties}
             onClick={() => setOpened(theme === open ? null : { theme, on: pathname })}>
-            <i aria-hidden="true" />{theme}
+            <i aria-hidden="true" />{THEME_NAMES[theme]}
           </button>
         ))}
       </div>
       {shown && (
-        <div ref={list} id="rail-panel" className="rail-panel" role="group" aria-label={`Fiches du territoire ${shown.theme}`}
+        <div ref={list} id="rail-panel" className="rail-panel" role="group" aria-label={tr(`Fiches du territoire ${THEME_NAMES[shown.theme]}`, `Entries of the ${THEME_NAMES[shown.theme]} territory`)}
           style={{ "--c": THEME_COLORS[shown.theme] } as CSSProperties}>
           <header>
-            <NavLink to={territoryPath(shown.theme)} className="rail-title"><i aria-hidden="true" />{shown.theme}</NavLink>
-            <span>{shown.fiches.length} fiche{shown.fiches.length > 1 ? "s" : ""}</span>
+            <NavLink to={territoryPath(shown.theme)} className="rail-title"><i aria-hidden="true" />{THEME_NAMES[shown.theme]}</NavLink>
+            <span>{tr(`${shown.fiches.length} fiche${shown.fiches.length > 1 ? "s" : ""}`, `${shown.fiches.length} ${shown.fiches.length === 1 ? "entry" : "entries"}`)}</span>
           </header>
           <ul>
             {shown.fiches.map((f) => (

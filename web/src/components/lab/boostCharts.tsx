@@ -2,7 +2,8 @@ import { useId, type JSX } from "react";
 import type { Pair, Stump } from "../../lib/demos/boosting";
 import { DISK, truth } from "../../lib/demos/boosting";
 import type { Row } from "../../lib/demos/cart";
-import { fr } from "../../lib/format";
+import { num, powers } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { chartWidth as W, isNarrow } from "./frame";
 import { PLANE_H, TICKS, unitPlane } from "./unitPlane";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY } from "./view";
@@ -29,10 +30,10 @@ function Frame({ height, low, high, step, label, children }: {
       {ticks.map((v) => (
         <g key={v}>
           <line x1={L} y1={y(v)} x2={W - R} y2={y(v)} stroke={v === 0 ? MUTED : LINE} />
-          <text x={L - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{fr(v, 0)}</text>
+          <text x={L - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{num(v, 0)}</text>
         </g>
       ))}
-      {[0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={x(v)} y={height - 10} fill={MUTED} fontSize={12} textAnchor="middle">{String(v).replace(".", ",")}</text>)}
+      {[0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={x(v)} y={height - 10} fill={MUTED} fontSize={12} textAnchor="middle">{powers(v)}</text>)}
       <g clipPath={`url(#${clip})`}>{children(x, y)}</g>
     </svg>
   );
@@ -41,7 +42,7 @@ function Frame({ height, low, high, step, label, children }: {
 /** The points, the relation they come from, and what the trees added so far predict. */
 export function FitChart({ points, predict }: { points: Pair[]; predict: (x: number) => number }): JSX.Element {
   return (
-    <Frame height={isNarrow() ? 280 : 340} low={-2} high={2.5} step={1} label="Les points et la prédiction des arbres additionnés">
+    <Frame height={isNarrow() ? 280 : 340} low={-2} high={2.5} step={1} label={tr("Les points et la prédiction des arbres additionnés", "The points and the prediction of the added trees")}>
       {(x, y) => (
         <>
           <polyline points={join(XS.map((v) => [x(v), y(truth(v))]))} fill="none" stroke={MINT} strokeWidth={2} strokeDasharray="7 6" />
@@ -56,7 +57,7 @@ export function FitChart({ points, predict }: { points: Pair[]; predict: (x: num
 /** What the model still misses at each point, and the tree that is about to be added to it. */
 export function ResidualChart({ points, next }: { points: { x: number; r: number }[]; next: (x: number) => number }): JSX.Element {
   return (
-    <Frame height={isNarrow() ? 200 : 220} low={-2} high={2} step={1} label="Ce qui reste à expliquer, et le prochain arbre">
+    <Frame height={isNarrow() ? 200 : 220} low={-2} high={2} step={1} label={tr("Ce qui reste à expliquer, et le prochain arbre", "What is left to explain, and the next tree")}>
       {(x, y) => (
         <>
           {points.map((p, i) => <line key={i} x1={x(p.x)} x2={x(p.x)} y1={y(0)} y2={y(p.r)} stroke={MUTED} opacity={0.35} />)}
@@ -81,7 +82,7 @@ export function VoteChart({ rows, weights, says, stump }: {
   const { side, x, y } = unitPlane();
   const cell = side / CELLS;
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${PLANE_H}`} role="img" aria-label="Le vote des souches et le poids de chaque point">
+    <svg className="viz" viewBox={`0 0 ${W} ${PLANE_H}`} role="img" aria-label={tr("Le vote des souches et le poids de chaque point", "The vote of the stumps and the weight of each point")}>
       {Array.from({ length: CELLS * CELLS }, (_, k) => {
         const a = ((k % CELLS) + 0.5) / CELLS;
         const b = (Math.floor(k / CELLS) + 0.5) / CELLS;
@@ -91,8 +92,8 @@ export function VoteChart({ rows, weights, says, stump }: {
       })}
       {TICKS.map((v) => (
         <g key={v}>
-          <text x={x(0) - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{String(v).replace(".", ",")}</text>
-          <text x={x(v)} y={y(0) + 18} fill={MUTED} fontSize={12} textAnchor="middle">{String(v).replace(".", ",")}</text>
+          <text x={x(0) - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{powers(v)}</text>
+          <text x={x(v)} y={y(0) + 18} fill={MUTED} fontSize={12} textAnchor="middle">{powers(v)}</text>
         </g>
       ))}
       <circle cx={x(DISK.x)} cy={y(DISK.y)} r={DISK.radius * side} fill="none" stroke={MINT} strokeWidth={2} strokeDasharray="7 6" />

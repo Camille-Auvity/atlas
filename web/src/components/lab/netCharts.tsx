@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type JSX, type MouseEvent, type PointerEvent } from "react";
 import { bends, predict, type Activation, type Net, type Sample } from "../../lib/demos/net";
-import { fr } from "../../lib/format";
+import { percentOf } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, SURFACE, TEXT } from "./view";
@@ -50,7 +51,7 @@ export function WavePlot({ data, net, activation, scale, reach, covered = 3, sel
   const ticks = reach === 3 ? [-3, -2, -1, 0, 1, 2, 3] : [-6, -4, -2, 0, 2, 4, 6];
 
   return (
-    <svg className={onMove ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Le réseau face aux observations"
+    <svg className={onMove ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Le réseau face aux observations", "The network against the observations")}
       {...(onMove && onToggle ? {
         onPointerDown: (e: PointerEvent<SVGSVGElement>) => { const at = read(e); if (at.index < 0) return; drag.current = at.index; e.currentTarget.setPointerCapture(e.pointerId); },
         onPointerMove: (e: PointerEvent<SVGSVGElement>) => { if (drag.current === null) return; const at = read(e); if (live) onMove(drag.current, at.x, at.y); else setPending({ index: drag.current, x: at.x, y: at.y }); },
@@ -81,7 +82,7 @@ export function WavePlot({ data, net, activation, scale, reach, covered = 3, sel
           return <circle key={i} cx={x(held ? held.x : p.x[0])} cy={y(held ? held.y : p.y)} r={5.5} fill={SKY} stroke={BG} strokeWidth={1.5} cursor={onMove ? "pointer" : undefined} />;
         })}
       </g>
-      {reach > covered && <text x={W - R - 6} y={T + 14} fill={TEXT} fontSize={12} textAnchor="end">zones sombres : aucune observation</text>}
+      {reach > covered && <text x={W - R - 6} y={T + 14} fill={TEXT} fontSize={12} textAnchor="end">{tr("zones sombres : aucune observation", "dark zones: no observations")}</text>}
     </svg>
   );
 }
@@ -95,7 +96,7 @@ export function NetDiagram({ net, inputs, selected, onSelect }: { net: Net; inpu
   const radius = (layer: number) => Math.min(13, (height / sizes[layer]) * 0.42);
   const biggest = Math.max(1e-9, ...net.flatMap((l) => l.w.flatMap((row) => row.map(Math.abs))));
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${height}`} role="img" aria-label={`Réseau : ${sizes.join(" puis ")} neurones`}>
+    <svg className="viz" viewBox={`0 0 ${W} ${height}`} role="img" aria-label={tr(`Réseau : ${sizes.join(" puis ")} neurones`, `Network: ${sizes.join(", then ")} neurons`)}>
       {net.map((layer, l) => layer.w.map((row, j) => row.map((v, i) => (
         <line key={`${l}-${j}-${i}`} x1={x(l)} y1={y(l, i)} x2={x(l + 1)} y2={y(l + 1, j)} stroke={v > 0 ? AMBER : SKY}
           strokeWidth={0.4 + (3 * Math.abs(v)) / biggest} opacity={(l === 0 && j === selected) ? 0.95 : 0.15 + (0.45 * Math.abs(v)) / biggest} />
@@ -121,11 +122,11 @@ export function SeedStrips({ clients, seed }: { clients: { name: string; values:
   const x = (p: number) => left + p * (W - left - R);
   const height = clients.length * row + 30;
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${height}`} role="img" aria-label="Probabilité de défaut selon le réseau, client par client">
+    <svg className="viz" viewBox={`0 0 ${W} ${height}`} role="img" aria-label={tr("Probabilité de défaut selon le réseau, client par client", "Default probability by network, client by client")}>
       {[0, 0.25, 0.5, 0.75, 1].map((p) => (
         <g key={p}>
           <line x1={x(p)} x2={x(p)} y1={4} y2={clients.length * row} stroke={LINE} />
-          <text x={x(p)} y={height - 10} fill={MUTED} fontSize={12} textAnchor={p === 1 ? "end" : "middle"}>{fr(p * 100, 0)} %</text>
+          <text x={x(p)} y={height - 10} fill={MUTED} fontSize={12} textAnchor={p === 1 ? "end" : "middle"}>{percentOf(p)}</text>
         </g>
       ))}
       {clients.map((c, i) => (

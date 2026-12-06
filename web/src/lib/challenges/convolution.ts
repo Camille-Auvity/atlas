@@ -3,6 +3,7 @@ import {
   centred, convolve, denseWeights, FILTERS, outputSide, SHAPES, SQUARE, sumOf, unread, windowAt,
   type FilterId, type Grid,
 } from "../demos/convolution";
+import { LOCALE, tr } from "../i18n";
 
 // The data of the three parts of the fiche, and the three ways it breaks a filter.
 
@@ -30,7 +31,7 @@ export function sizeRun(size: number, stride: number, pad: number) {
   return { side, weights: size * size + 1, dense: denseWeights(DIGIT * DIGIT, side * side), unread: unread(DIGIT, size, stride, pad) };
 }
 
-export const number = (v: number): string => v.toLocaleString("fr-FR", { maximumFractionDigits: 2 }).replace("-", "−");
+export const number = (v: number): string => v.toLocaleString(LOCALE, { maximumFractionDigits: 2 }).replace("-", "−");
 
 export type BrightFix = "none" | "threshold" | "double" | "centre";
 export type StrideFix = "none" | "low" | "two" | "one";
@@ -145,53 +146,61 @@ const BROKEN: ConvKnobs = { bright: "none", stride: "none", turned: "none" };
 
 export const CONV_CHALLENGES: ConvChallenge[] = [
   {
-    id: "bright", name: "La clarté trompeuse", offers: ["bright"], broken: BROKEN,
-    goal: "Faites signaler la croix, et elle seule.",
-    story: () => `Ce filtre pèse 1 sur chaque case d’une croix. Il signale bien la croix, mais aussi ${trialRun("bright", BROKEN).wrong.length} endroits d’une plage claire qui n’en contient aucune.`,
+    id: "bright", name: tr("La clarté trompeuse", "Misleading brightness"), offers: ["bright"], broken: BROKEN,
+    goal: tr("Faites signaler la croix, et elle seule.", "Make it flag the cross, and only the cross."),
+    story: () => tr(`Ce filtre pèse 1 sur chaque case d’une croix. Il signale bien la croix, mais aussi ${trialRun("bright", BROKEN).wrong.length} endroits d’une plage claire qui n’en contient aucune.`,
+      `This filter weighs 1 on each cell of a cross. It does flag the cross, but also ${trialRun("bright", BROKEN).wrong.length} places in a bright area that holds none.`),
     judge: (k) => {
       const trial = trialRun("bright", k);
       const met = trial.found === trial.total && trial.wrong.length === 0;
       return {
-        measure: ["Fausses alarmes", String(trial.wrong.length)],
-        figures: [["Réponse sur la croix", number(trial.on)], ["Plus forte réponse ailleurs", number(trial.elsewhere)]],
+        measure: [tr("Fausses alarmes", "False alarms"), String(trial.wrong.length)],
+        figures: [[tr("Réponse sur la croix", "Response on the cross"), number(trial.on)], [tr("Plus forte réponse ailleurs", "Strongest response elsewhere"), number(trial.elsewhere)]],
         repaired: met,
-        status: repaired(met, "des poids de somme nulle répondent aux contrastes, pas à la seule clarté.",
-          "une plage claire fait réagir le filtre autant que la croix."),
+        status: repaired(met,
+          tr("des poids de somme nulle répondent aux contrastes, pas à la seule clarté.", "weights that sum to zero respond to contrasts, not to brightness alone."),
+          tr("une plage claire fait réagir le filtre autant que la croix.", "a bright area makes the filter react as much as the cross does.")),
       };
     },
   },
   {
-    id: "stride", name: "Passer à côté", offers: ["stride"], broken: BROKEN,
-    goal: "Faites trouver la croix à toutes ses places.",
+    id: "stride", name: tr("Passer à côté", "Missing it"), offers: ["stride"], broken: BROKEN,
+    goal: tr("Faites trouver la croix à toutes ses places.", "Make it find the cross in every place it can be."),
     story: () => {
       const trial = trialRun("stride", BROKEN);
-      return `Pour aller vite, le filtre avance de ${STRIDES.none} cases à la fois. Sur les ${trial.total} places où la croix peut se trouver, il ne la voit qu’à ${trial.found}.`;
+      return tr(`Pour aller vite, le filtre avance de ${STRIDES.none} cases à la fois. Sur les ${trial.total} places où la croix peut se trouver, il ne la voit qu’à ${trial.found}.`,
+        `To go fast, the filter moves ${STRIDES.none} cells at a time. Of the ${trial.total} places where the cross can be, it sees it in only ${trial.found}.`);
     },
     judge: (k) => {
       const trial = trialRun("stride", k);
       const met = trial.found === trial.total && trial.wrong.length === 0;
       return {
-        measure: ["Places où la croix est trouvée", `${trial.found} sur ${trial.total}`],
-        figures: [["Fenêtres regardées", String(trial.windows)], ["Fausses alarmes", String(trial.wrong.length)]],
+        measure: [tr("Places où la croix est trouvée", "Places where the cross is found"), tr(`${trial.found} sur ${trial.total}`, `${trial.found} of ${trial.total}`)],
+        figures: [[tr("Fenêtres regardées", "Windows looked at"), String(trial.windows)], [tr("Fausses alarmes", "False alarms"), String(trial.wrong.length)]],
         repaired: met,
-        status: repaired(met, "le filtre regarde chaque place : la croix ne peut plus lui échapper.",
-          "le filtre saute des places, et la croix peut se trouver dans l’une d’elles."),
+        status: repaired(met,
+          tr("le filtre regarde chaque place : la croix ne peut plus lui échapper.", "the filter looks at every place: the cross can no longer slip past it."),
+          tr("le filtre saute des places, et la croix peut se trouver dans l’une d’elles.", "the filter skips places, and the cross may be in one of them.")),
       };
     },
   },
   {
-    id: "turned", name: "La forme tournée", offers: ["turned"], broken: BROKEN,
-    goal: "Trouvez les quatre T sans signaler autre chose.",
-    story: () => `Le filtre est dessiné comme un T debout. L’image contient quatre T, tournés dans les quatre sens : il n’en trouve ${trialRun("turned", BROKEN).found === 1 ? "qu’un" : `que ${trialRun("turned", BROKEN).found}`}.`,
+    id: "turned", name: tr("La forme tournée", "The turned shape"), offers: ["turned"], broken: BROKEN,
+    goal: tr("Trouvez les quatre T sans signaler autre chose.", "Find the four Ts without flagging anything else."),
+    story: () => tr(`Le filtre est dessiné comme un T debout. L’image contient quatre T, tournés dans les quatre sens : il n’en trouve ${trialRun("turned", BROKEN).found === 1 ? "qu’un" : `que ${trialRun("turned", BROKEN).found}`}.`,
+      `The filter is drawn as an upright T. The image holds four Ts, turned in the four directions: it finds only ${trialRun("turned", BROKEN).found}.`),
     judge: (k) => {
       const trial = trialRun("turned", k);
       const met = trial.found === trial.total && trial.wrong.length === 0;
       return {
-        measure: ["T trouvés", `${trial.found} sur ${trial.total}`],
-        figures: [["Fausses alarmes", String(trial.wrong.length)], ["Filtres utilisés", String(trial.filters.length)]],
+        measure: [tr("T trouvés", "Ts found"), tr(`${trial.found} sur ${trial.total}`, `${trial.found} of ${trial.total}`)],
+        figures: [[tr("Fausses alarmes", "False alarms"), String(trial.wrong.length)], [tr("Filtres utilisés", "Filters used"), String(trial.filters.length)]],
         repaired: met,
-        status: repaired(met, "un filtre par sens, et chaque T trouve le sien.",
-          trial.wrong.length > 0 ? "un seuil plus bas signale d’autres formes sans reconnaître tous les T." : "un filtre ne reconnaît la forme que dans le sens où il est dessiné."),
+        status: repaired(met,
+          tr("un filtre par sens, et chaque T trouve le sien.", "one filter per direction, and every T finds its own."),
+          trial.wrong.length > 0
+            ? tr("un seuil plus bas signale d’autres formes sans reconnaître tous les T.", "a lower threshold flags other shapes without recognizing every T.")
+            : tr("un filtre ne reconnaît la forme que dans le sens où il est dessiné.", "a filter only recognizes the shape in the direction it is drawn.")),
       };
     },
   },

@@ -1,6 +1,7 @@
 import { useRef, type JSX, type MouseEvent, type PointerEvent } from "react";
 import type { Pt } from "../../lib/demos/kmeans";
-import { fr } from "../../lib/format";
+import { num } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { BG, GROUP_COLORS, join, LINE, MUTED, TEXT } from "./view";
@@ -33,7 +34,7 @@ export function GroupPlot({ points, labels, centres, trails, claim, onCentre, on
     return { px, py, x: clamp((px - W / 2) / UNIT + 0.5), y: clamp((H - P - py) / UNIT) };
   };
   return (
-    <svg className={onCentre ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Les observations, les centres et leurs régions"
+    <svg className={onCentre ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Les observations, les centres et leurs régions", "The observations, the centers and their regions")}
       {...(onCentre && onToggle ? {
         onPointerDown: (e: PointerEvent<SVGSVGElement>) => {
           const at = read(e);
@@ -69,8 +70,11 @@ export function GroupPlot({ points, labels, centres, trails, claim, onCentre, on
 }
 
 /** The industries on the first two components of their return series. */
-export function IndustryMap({ coords, labels, names, picked = [], onPick }: {
-  coords: Pt[]; labels: number[]; names: string[]; picked?: number[]; onPick?: (industry: number) => void;
+export function IndustryMap({ coords, labels, names, quiet = [], picked = [], onPick }: {
+  coords: Pt[]; labels: number[]; names: string[];
+  /** Industries of the catch-all family: left unnamed on the map unless they are compared. */
+  quiet?: boolean[];
+  picked?: number[]; onPick?: (industry: number) => void;
 }): JSX.Element {
   const height = 480;
   const xs = coords.map((c) => c[0]);
@@ -87,7 +91,7 @@ export function IndustryMap({ coords, labels, names, picked = [], onPick }: {
   const order = [...new Set([...picked, ...coords.map((_, i) => i)])];
   for (const i of order) {
     const compared = picked.includes(i);
-    if (!compared && names[i].startsWith("Divers")) continue;
+    if (!compared && quiet[i]) continue;
     const [px, py] = at[i];
     const width = names[i].length * 7.3;
     const sides = [false, true].map((end) => {
@@ -103,10 +107,10 @@ export function IndustryMap({ coords, labels, names, picked = [], onPick }: {
     written.set(i, { x: side.end ? px - 12 : px + 12, end: side.end });
   }
   return (
-    <svg className={onPick ? "viz clickable" : "viz"} viewBox={`0 0 ${W} ${height}`} role="img" aria-label="Les 49 industries sur les deux premières composantes">
+    <svg className={onPick ? "viz clickable" : "viz"} viewBox={`0 0 ${W} ${height}`} role="img" aria-label={tr("Les 49 industries sur les deux premières composantes", "The 49 industries on the first two components")}>
       <line x1={x(x0)} x2={x(x1)} y1={height - 36} y2={height - 36} stroke={LINE} />
-      <text x={W - 16} y={height - 12} fill={MUTED} fontSize={12} textAnchor="end">première composante</text>
-      <text x={12} y={16} fill={MUTED} fontSize={12}>deuxième composante</text>
+      <text x={W - 16} y={height - 12} fill={MUTED} fontSize={12} textAnchor="end">{tr("première composante", "first component")}</text>
+      <text x={12} y={16} fill={MUTED} fontSize={12}>{tr("deuxième composante", "second component")}</text>
       {picked[0] !== picked[1] && <line x1={x(coords[picked[0]][0])} y1={y(coords[picked[0]][1])} x2={x(coords[picked[1]][0])} y2={y(coords[picked[1]][1])} stroke={TEXT} strokeDasharray="4 5" />}
       {coords.map((c, i) => (
         <g key={i} onClick={onPick && (() => onPick(i))}>
@@ -126,14 +130,14 @@ export function NumberLine({ values, labels, centres }: { values: number[]; labe
   // When the two centres are too close for their names to sit side by side, the second goes under the line.
   const crowded = Math.abs(x(centres[0]) - x(centres[1])) < 70;
   return (
-    <svg className="viz" viewBox={`0 0 ${W} 96`} role="img" aria-label="Les cinq nombres et les deux centres">
+    <svg className="viz" viewBox={`0 0 ${W} 96`} role="img" aria-label={tr("Les cinq nombres et les deux centres", "The five numbers and the two centers")}>
       <line x1={x(0)} x2={x(12)} y1={52} y2={52} stroke={LINE} strokeWidth={2} />
       {Array.from({ length: 13 }, (_, v) => <text key={v} x={x(v)} y={84} fill={MUTED} fontSize={12} textAnchor="middle">{v}</text>)}
       {values.map((v, i) => <circle key={v} cx={x(v)} cy={52} r={8} fill={GROUP_COLORS[labels[i]]} stroke={BG} strokeWidth={2} />)}
       {centres.map((c, k) => (
         <g key={k}>
           <path d={`M${x(c)} 42l-8 -14h16z`} fill={GROUP_COLORS[k]} stroke={TEXT} strokeWidth={1.5} />
-          <text x={x(c)} y={crowded && k === 1 ? 70 : 18} fill={TEXT} fontSize={12} textAnchor="middle">µ{k + 1} = {fr(c, 2)}</text>
+          <text x={x(c)} y={crowded && k === 1 ? 70 : 18} fill={TEXT} fontSize={12} textAnchor="middle">µ{k + 1} = {num(c, 2)}</text>
         </g>
       ))}
     </svg>

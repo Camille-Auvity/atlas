@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { tr } from "../../lib/i18n";
 
 /** A label, its value, and the series it belongs to on the charts. */
 export type Figure = [label: ReactNode, value: ReactNode, tone?: "train" | "test"];
@@ -16,7 +17,7 @@ export function ResultCard({ headline, reading, figures, wide = false }: {
   wide?: boolean;
 }): JSX.Element {
   return (
-    <section className="result" aria-label="Résultat">
+    <section className="result" aria-label={tr("Résultat", "Result")}>
       <dl className="headline">{entry(headline, 0)}</dl>
       <p aria-live="polite">{reading}</p>
       <dl className={wide ? "wide" : undefined}>{figures.filter((f) => f !== false).map(entry)}</dl>

@@ -1,3 +1,4 @@
+import { LANG, tr } from "../i18n";
 import { createRng } from "../rng";
 
 // Word vectors on a small French corpus written by the code: counting who stands near whom, weighing
@@ -11,6 +12,23 @@ export const FAMILIES: Record<Family, string[]> = {
   fruits: ["citron", "melon", "pomme", "poire"],
 };
 export const WORDS: string[] = Object.values(FAMILIES).flat();
+
+// The corpus is French and stays French: the words are the data, and what identifies them. The English page shows
+// each one through its gloss, so that a sentence of the text reads as English.
+const ENGLISH: Record<string, string> = {
+  roi: "king", reine: "queen", prince: "prince", princesse: "princess", homme: "man", femme: "woman", garçon: "boy", fille: "girl",
+  chat: "cat", chien: "dog", vache: "cow", chèvre: "goat", citron: "lemon", melon: "melon", pomme: "apple", poire: "pear",
+  un: "a", une: "a", dort: "sleeps", renifle: "sniffs", gambade: "frolics", boit: "drinks",
+  "mûrit": "ripens", pousse: "grows", tombe: "falls", parfume: "smells sweet", "règne": "reigns", gouverne: "governs",
+  laboure: "plows", cuisine: "cooks", semble: "seems", "fière": "proud", fier: "proud", contente: "happy", content: "happy",
+  joue: "plays", apprend: "learns", vote: "votes", conduit: "drives", souvent: "often", ici: "here", alors: "then", parfois: "sometimes",
+};
+/** A word of the corpus as the page shows it: itself in French, its English gloss in English. */
+export const shown = (word: string): string => (LANG === "en" ? ENGLISH[word] ?? word : word);
+/** What the families are called on the page. */
+export const FAMILY_NAMES: Record<Family, string> = {
+  personnes: tr("personnes", "people"), animaux: tr("animaux", "animals"), fruits: tr("fruits", "fruits"),
+};
 export const familyOf = (word: string): Family => (Object.keys(FAMILIES) as Family[]).find((f) => FAMILIES[f].includes(word))!;
 
 const FEMININE = ["reine", "princesse", "femme", "fille", "vache", "chèvre", "pomme", "poire"];

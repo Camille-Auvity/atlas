@@ -1,4 +1,5 @@
 import { useEffect, useRef, type JSX, type KeyboardEvent } from "react";
+import { tr } from "../lib/i18n";
 import { PALETTES, type Palette } from "../lib/theme";
 
 /** The menu behind the easter egg (see lib/useHiddenMenu): it closes on a pick, Escape or a click elsewhere. */
@@ -36,7 +37,7 @@ export function ThemeMenu({ chosen, choose, close }: { chosen: Palette; choose: 
   };
 
   return (
-    <div ref={menu} className="theme-menu" role="menu" aria-label="Thème" onKeyDown={onKey}>
+    <div ref={menu} className="theme-menu" role="menu" aria-label={tr("Thème", "Theme")} onKeyDown={onKey}>
       {PALETTES.map((p) => (
         <button key={p.value} type="button" role="menuitemradio" aria-checked={p.value === chosen}
           onClick={() => { choose(p.value); leave(); }}>

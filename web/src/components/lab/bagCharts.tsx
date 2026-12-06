@@ -3,14 +3,15 @@ import { average, MONTHS, SHOWN, TRAIN, truth, type Model, type Resampling } fro
 import { Frame } from "./neuronCharts";
 import { niceCeiling } from "./unitPlane";
 import { AMBER, BG, CORAL, MINT, MUTED, SKY, TEXT } from "./view";
+import { tr } from "../../lib/i18n";
 
 /** How many times each client enters the draw looked at; a default has a thick amber edge. */
 export function DrawnClients({ sample, times }: { sample: number[]; times: number[] }): JSX.Element {
   const shown = Math.min(40, sample.length);
   return (
-    <ul className="draws" aria-label={`Combien de fois sont tirés les ${shown < sample.length ? `${shown} premiers ` : `${shown} `}clients`}>
+    <ul className="draws" aria-label={tr(`Combien de fois sont tirés les ${shown < sample.length ? `${shown} premiers ` : `${shown} `}clients`, `How many times each of the ${shown < sample.length ? `first ${shown} ` : `${shown} `}clients is drawn`)}>
       {times.slice(0, shown).map((k, i) => (
-        <li key={i} className={`${sample[i] ? "bad" : ""}${k === 0 ? " out" : ""}`}>{k}<span className="sr-only"> fois{sample[i] ? ", défaut" : ""}</span></li>
+        <li key={i} className={`${sample[i] ? "bad" : ""}${k === 0 ? " out" : ""}`}>{k}<span className="sr-only">{tr(" fois", k === 1 ? " time" : " times")}{sample[i] ? tr(", défaut", ", default") : ""}</span></li>
       ))}
     </ul>
   );
@@ -35,7 +36,7 @@ export function Estimates({ found, label }: { found: Resampling; label: string }
   const xTicks: number[] = [];
   for (let k = Math.ceil(lo / step); k * step <= hi; k++) xTicks.push(Math.round(k * step * 1000) / 1000);
   return (
-    <Frame xs={[lo, hi]} ys={[0, top]} xTicks={xTicks} yTicks={[0, top / 2, top]} across="part de défauts d’un tirage" label={label}>
+    <Frame xs={[lo, hi]} ys={[0, top]} xTicks={xTicks} yTicks={[0, top / 2, top]} across={tr("part de défauts d’un tirage", "share of defaults in a draw")} label={label}>
       {(x, y) => (
         <>
           {[...bins].map(([bin, count]) => {
@@ -99,7 +100,7 @@ export function SampleCurves({ curves, centre, grid, label }: { curves: number[]
 export function Months({ values, label, colour, every }: { values: number[]; label: string; colour: string; every?: number }): JSX.Element {
   const seams = every && every >= 6 ? Array.from({ length: Math.floor((MONTHS - 1) / every) }, (_, k) => (k + 1) * every) : [];
   return (
-    <Frame xs={[0, MONTHS - 1]} ys={[-3.5, 3.5]} xTicks={[0, 60, 120, 180]} yTicks={[-3, 0, 3]} across="mois" label={label}>
+    <Frame xs={[0, MONTHS - 1]} ys={[-3.5, 3.5]} xTicks={[0, 60, 120, 180]} yTicks={[-3, 0, 3]} across={tr("mois", "month")} label={label}>
       {(x, y) => (
         <>
           {seams.map((at) => <line key={at} data-seam x1={x(at - 0.5)} x2={x(at - 0.5)} y1={y(-3.5)} y2={y(3.5)} stroke={MUTED} strokeWidth={0.8} strokeDasharray="3 4" opacity={0.6} />)}

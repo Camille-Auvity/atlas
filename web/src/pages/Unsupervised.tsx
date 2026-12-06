@@ -7,6 +7,8 @@ import {
   kMeans,
   principalComponent,
 } from "../lib/demos/unsupervised";
+import { fixed, percentOf } from "../lib/format";
+import { tr } from "../lib/i18n";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { HeaderBand, TickValue } from "../components/FicheHeader";
 
@@ -18,11 +20,11 @@ import { HeaderBand, TickValue } from "../components/FicheHeader";
 // ("Two regimes: calm and turbulent"), pre-rendered to KaTeX's HTML once at
 // module load — the LaTeX source never changes across renders.
 const PCA_OBJECTIVE_HTML = katex.renderToString(
-  String.raw`\max_{\varphi} \ \varphi^{\top} \Sigma \varphi \quad \text{sous } \lVert \varphi \rVert = 1`,
+  String.raw`\max_{\varphi} \ \varphi^{\top} \Sigma \varphi \quad \text{${tr("sous", "subject to")} } \lVert \varphi \rVert = 1`,
   { throwOnError: false, displayMode: true },
 );
 const PCA_EIGEN_HTML = katex.renderToString(
-  String.raw`\Sigma \varphi_k = \lambda_k \varphi_k, \qquad \text{part de variance expliquée} = \dfrac{\lambda_k}{\sum_j \lambda_j}`,
+  String.raw`\Sigma \varphi_k = \lambda_k \varphi_k, \qquad \text{${tr("part de variance expliquée", "share of variance explained")}} = \dfrac{\lambda_k}{\sum_j \lambda_j}`,
   { throwOnError: false, displayMode: true },
 );
 const KMEANS_WCSS_HTML = katex.renderToString(
@@ -37,9 +39,11 @@ const REGIME_MODEL_HTML = katex.renderToString(
 /** The "cours" section: unsupervised learning without a target, PCA on the yield curve, k-means on industries, regime detection (S06_IML.pdf, parts A-D). */
 function CoursSection(): JSX.Element {
   return (
-    <section className="fiche-cours" aria-label="Cours">
-      <h2>Cours</h2>
+    <section className="fiche-cours" aria-label={tr("Cours", "Course")}>
+      <h2>{tr("Cours", "Course")}</h2>
       <p>
+        {tr(
+          <>
         Jusqu&apos;ici (sessions 2 à 5), chaque modèle avait une cible <code>y</code> et une erreur à mesurer hors
         échantillon. Ici, il n&apos;y a plus que des prédicteurs <code>X</code> : pas de bonne réponse à laquelle se
         comparer. Un résultat se juge à sa <strong>stabilité</strong>, son <strong>interprétabilité</strong> et son{" "}
@@ -47,21 +51,42 @@ function CoursSection(): JSX.Element {
         pratique, l&apos;apprentissage non supervisé sert souvent de <em>première étape</em> : les composantes, les
         groupes ou les régimes trouvés ici deviennent les entrées d&apos;un modèle supervisé ou d&apos;une règle
         d&apos;investissement.
+          </>,
+          <>
+            So far (sessions 2 to 5), every model had a target <code>y</code> and an error to measure out of sample. Here there are only predictors <code>X</code>: no right answer to compare against. A result is judged by its <strong>stability</strong>, its <strong>interpretability</strong> and its <strong>usefulness</strong> (hedging, diversification, risk management): a judgment, not a score. In practice, unsupervised learning often serves as a <em>first step</em>: the components, clusters or regimes found here become the inputs of a supervised model or an investment rule.
+          </>,
+        )}
       </p>
       <p>
+        {tr(
+          <>
         <strong>Analyse en composantes principales (PCA).</strong> La courbe des taux américains compte 30 maturités
         qui bougent presque toutes ensemble (corrélation de 0,77 entre les variations des taux à 2 et 10 ans). Plutôt
         que de retenir 30 nombres, on cherche la direction <code>φ</code> (un vecteur de poids, <code>‖φ‖ = 1</code>)
         qui maximise la variance de la projection des données :
+          </>,
+          <>
+            <strong>Principal component analysis (PCA).</strong> The US yield curve has 30 maturities that almost all move together (a correlation of 0.77 between the changes in 2-year and 10-year rates). Rather than keep 30 numbers, you look for the direction <code>φ</code> (a weight vector, <code>‖φ‖ = 1</code>) that maximizes the variance of the projection of the data:
+          </>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: PCA_OBJECTIVE_HTML }} />
       <p>
+        {tr(
+          <>
         La solution est un vecteur propre de la matrice de covariance <code>Σ</code> : le vecteur propre associé à
         la plus grande valeur propre donne la première composante principale (PC1), celui associé à la deuxième
         donne PC2 (orthogonale à PC1), etc. La part de variance expliquée par la composante <code>k</code> est :
+          </>,
+          <>
+            The solution is an eigenvector of the covariance matrix <code>Σ</code>: the eigenvector associated with the largest eigenvalue gives the first principal component (PC1), the one associated with the second gives PC2 (orthogonal to PC1), and so on. The share of variance explained by component <code>k</code> is:
+          </>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: PCA_EIGEN_HTML }} />
       <p>
+        {tr(
+          <>
         Sur la courbe des taux, 3 composantes — <strong>niveau</strong> (la courbe entière monte ou descend),{" "}
         <strong>pente</strong> (elle s&apos;accentue ou s&apos;aplatit) et <strong>courbure</strong> (le ventre de la
         courbe bouge contre les extrémités) — résument à elles seules 98,9&nbsp;% de la variance des 30 variations
@@ -69,14 +94,28 @@ function CoursSection(): JSX.Element {
         la même unité (sinon la variable aux plus grands nombres capte toute la variance) ; c&apos;est pourquoi on
         travaille sur les <em>variations</em> des taux (en points de base), pas sur leurs niveaux, qui dérivent sur
         des décennies et feraient capter cette tendance par PC1.
+          </>,
+          <>
+            On the yield curve, 3 components (<strong>level</strong>, the whole curve moving up or down; <strong>slope</strong>, the curve steepening or flattening; and <strong>curvature</strong>, the belly of the curve moving against the ends) alone sum up 98.9%&nbsp;of the variance of the 30 monthly changes. PCA assumes linear relationships, weights that are stable over time, and variables in the same unit (otherwise the variable with the largest numbers captures all the variance); this is why you work on the <em>changes</em> in rates (in basis points), not on their levels, which drift over decades and would make PC1 capture that trend.
+          </>,
+        )}
       </p>
       <p>
+        {tr(
+          <>
         <strong>k-means.</strong> Pour regrouper les 49 industries qui bougent ensemble plutôt que de résumer des
         variables, on cherche une partition <code>C₁, …, C_k</code> qui minimise la somme des carrés des distances
         de chaque point au centre de son groupe (within-group sum of squares) :
+          </>,
+          <>
+            <strong>k-means.</strong> To group the 49 industries that move together rather than summarize variables, you look for a partition <code>C₁, …, C_k</code> that minimizes the sum of squared distances from each point to the center of its cluster (within-cluster sum of squares):
+          </>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: KMEANS_WCSS_HTML }} />
       <p>
+        {tr(
+          <>
         L&apos;algorithme de Lloyd alterne deux étapes jusqu&apos;à stabilité : assigner chaque point au centroïde
         le plus proche, puis déplacer chaque centroïde à la moyenne de ses points assignés — chaque étape ne peut
         que faire baisser le WCSS, donc l&apos;algorithme converge, mais seulement vers un{" "}
@@ -85,14 +124,28 @@ function CoursSection(): JSX.Element {
         comparable, force chaque point dans un seul groupe (pas de doute), et le nombre de groupes <code>k</code>{" "}
         est choisi par l&apos;utilisateur — souvent sans coude net dans la courbe du WCSS, auquel cas{" "}
         <code>k</code> se choisit pour l&apos;interprétation et l&apos;usage, pas par un critère automatique.
+          </>,
+          <>
+            Lloyd’s algorithm alternates two steps until it stabilizes: assign each point to the nearest centroid, then move each centroid to the mean of its assigned points. Each step can only lower the WCSS, so the algorithm converges, but only to a <strong>local minimum</strong>, which depends on the starting point: you rerun it several times (several initializations) and keep the best WCSS obtained. k-means assumes round clusters of comparable size, forces each point into a single cluster (no room for doubt), and the number of clusters <code>k</code> is chosen by the user, often with no clear elbow in the WCSS curve, in which case <code>k</code> is chosen for interpretation and use, not by an automatic criterion.
+          </>,
+        )}
       </p>
       <p>
+        {tr(
+          <>
         <strong>Détection de régimes.</strong> Le marché actions alterne des mois{" "}
         <strong>calmes</strong> et des mois <strong>turbulents</strong>, chacun avec sa propre distribution de
         rendement (une moyenne et un écart-type différents) :
+          </>,
+          <>
+            <strong>Regime detection.</strong> The stock market alternates between <strong>calm</strong> months and <strong>turbulent</strong> months, each with its own return distribution (a different mean and standard deviation):
+          </>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: REGIME_MODEL_HTML }} />
       <p>
+        {tr(
+          <>
         Le régime <code>S_t</code> n&apos;est jamais observé, seul le rendement l&apos;est : le modèle reconstruit
         une <em>probabilité</em> de régime à partir des rendements. Il a de la mémoire — un régime a tendance à
         durer (<code>p_ii</code> élevé) — et distingue deux lectures : la probabilité{" "}
@@ -102,6 +155,11 @@ function CoursSection(): JSX.Element {
         <strong>biais d&apos;anticipation</strong> (look-ahead bias) : elle &quot;sait&quot; déjà qu&apos;une crise
         arrive avant qu&apos;elle ne survienne, ce qui gonfle artificiellement la performance d&apos;une règle
         d&apos;investissement qui en découlerait.
+          </>,
+          <>
+            The regime <code>S_t</code> is never observed, only the return is: the model reconstructs a <em>probability</em> of regime from the returns. It has memory (a regime tends to last, <code>p_ii</code> high) and distinguishes two readings: the <strong>filtered</strong> probability (based only on the returns up to month <code>t</code>, what an investor really knew at the time) and the <strong>smoothed</strong> probability (based on the whole sample, past and future). Using the smoothed probability in a backtest is a <strong>look-ahead bias</strong>: it “knows” a crisis is coming before it happens, which artificially inflates the performance of an investment rule derived from it.
+          </>,
+        )}
       </p>
     </section>
   );
@@ -166,11 +224,14 @@ function PcaDiagram(): JSX.Element {
       viewBox={`0 0 ${width} ${height}`}
       style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }}
       role="img"
-      aria-label={
+      aria-label={tr(
         "Nuage de points dont les deux coordonnées sont corrélées : la forme est allongée selon une direction " +
         "(la première composante principale, trait plein), beaucoup plus resserrée perpendiculairement à celle-ci " +
-        "(la seconde composante, trait pointillé). La première composante capte l'essentiel de la variance du nuage."
-      }
+        "(la seconde composante, trait pointillé). La première composante capte l'essentiel de la variance du nuage.",
+        "Scatter plot whose two coordinates are correlated: the shape is stretched along one direction " +
+        "(the first principal component, solid line) and much tighter perpendicular to it " +
+        "(the second component, dotted line). The first component captures most of the variance of the cloud.",
+      )}
     >
       {points.map(([x, y], i) => (
         <circle key={`${x}-${y}-${i}`} cx={toPx(x)} cy={toPy(y)} r={3} fill="var(--sky)" fillOpacity={0.55} />
@@ -335,7 +396,7 @@ function computeWcss(points: Array<[number, number]>, centroids: Array<[number, 
 }
 
 export default function Unsupervised(): JSX.Element {
-  useDocumentTitle("Atlas — PCA, k-means & détection de régimes");
+  useDocumentTitle(tr("Atlas — PCA, k-means & détection de régimes", "Atlas — PCA, k-means & regime detection"));
 
   const [correlation, setCorrelation] = useState(DEFAULT_CORRELATION);
   const [k, setK] = useState(DEFAULT_K);
@@ -359,32 +420,41 @@ export default function Unsupervised(): JSX.Element {
 
   return (
     <div className="fiche-page">
-      <HeaderBand title="PCA, k-means & détection de régimes" session="Session 6" status="cours-leger" />
+      <HeaderBand title={tr("PCA, k-means & détection de régimes", "PCA, k-means & regime detection")} session="Session 6" status="cours-leger" />
 
       <CoursSection />
 
       <div className="chart-plate">
-        <div className="plate-title">Fig. 1 — Un nuage de points et sa première composante principale</div>
+        <div className="plate-title">{tr("Fig. 1 — Un nuage de points et sa première composante principale", "Fig. 1 — A scatter plot and its first principal component")}</div>
         <div className="plate-body">
           <PcaDiagram />
         </div>
       </div>
 
-      <section aria-label="Exemple dynamique — PCA" className="fiche-demo">
-        <h2>Exemple dynamique — analyse en composantes principales</h2>
+      <section aria-label={tr("Exemple dynamique — PCA", "Live example: PCA")} className="fiche-demo">
+        <h2>{tr("Exemple dynamique — analyse en composantes principales", "Live example: principal component analysis")}</h2>
         <p>
-          {PCA_N} points dont les deux coordonnées partagent un facteur commun pondéré par la corrélation choisie.
-          Déplacez le curseur de corrélation : le nuage et sa première composante principale (vecteur propre
-          dominant de la matrice de covariance 2×2) sont recalculés à chaque changement, rien n&apos;est
-          préenregistré.
+          {tr(
+            <>
+              {PCA_N} points dont les deux coordonnées partagent un facteur commun pondéré par la corrélation choisie.
+              Déplacez le curseur de corrélation : le nuage et sa première composante principale (vecteur propre
+              dominant de la matrice de covariance 2×2) sont recalculés à chaque changement, rien n&apos;est
+              préenregistré.
+            </>,
+            <>
+              {PCA_N} points whose two coordinates share a common factor weighted by the chosen correlation. Move the
+              correlation slider: the cloud and its first principal component (the dominant eigenvector of the 2×2
+              covariance matrix) are recomputed at every change, nothing is prerecorded.
+            </>,
+          )}
         </p>
 
         <div className="data-panel">
           <div className="scale-bar" style={{ flex: "1 1 240px" }}>
             <div className="scale-label">
-              <label htmlFor="pca-correlation">Corrélation</label>
+              <label htmlFor="pca-correlation">{tr("Corrélation", "Correlation")}</label>
               <span className="value">
-                <TickValue>{correlation.toFixed(2)}</TickValue>
+                <TickValue>{fixed(correlation, 2)}</TickValue>
               </span>
             </div>
             <input
@@ -400,7 +470,7 @@ export default function Unsupervised(): JSX.Element {
         </div>
 
         <div className="chart-plate">
-          <div className="plate-title">Fig. 2 — Nuage de points et première composante principale</div>
+          <div className="plate-title">{tr("Fig. 2 — Nuage de points et première composante principale", "Fig. 2 — Scatter plot and first principal component")}</div>
           <div className="plate-body">
             <Scatter points={pcaPoints} axis={{ mean: pc.mean, direction: pc.direction }} />
           </div>
@@ -408,26 +478,36 @@ export default function Unsupervised(): JSX.Element {
 
         <div className="stat-tiles">
           <div className="stat-tile">
-            <div className="lbl">Variance expliquée par PC1</div>
+            <div className="lbl">{tr("Variance expliquée par PC1", "Variance explained by PC1")}</div>
             <div className="val" data-testid="pca-explained-variance">
-              <TickValue>{(pc.explainedVarianceRatio * 100).toFixed(1)}%</TickValue>
+              <TickValue>{percentOf(pc.explainedVarianceRatio, 1)}</TickValue>
             </div>
           </div>
         </div>
       </section>
 
-      <section aria-label="Exemple dynamique — k-means" className="fiche-demo">
-        <h2>Exemple dynamique — k-means</h2>
+      <section aria-label={tr("Exemple dynamique — k-means", "Live example: k-means")} className="fiche-demo">
+        <h2>{tr("Exemple dynamique — k-means", "Live example: k-means")}</h2>
         <p>
-          {TRUE_CLUSTERS_COUNT * POINTS_PER_CLUSTER} points organisés en {TRUE_CLUSTERS_COUNT} groupes bien séparés.
-          Changez le nombre de groupes <code>k</code> demandé à l&apos;algorithme : k-means (algorithme de Lloyd,
-          initialisation déterministe) est relancé à chaque changement sur le même échantillon, et la couleur de
-          chaque point ainsi que la position des centroïdes (croix) sont recalculées.
+          {tr(
+            <>
+              {TRUE_CLUSTERS_COUNT * POINTS_PER_CLUSTER} points organisés en {TRUE_CLUSTERS_COUNT} groupes bien séparés.
+              Changez le nombre de groupes <code>k</code> demandé à l&apos;algorithme : k-means (algorithme de Lloyd,
+              initialisation déterministe) est relancé à chaque changement sur le même échantillon, et la couleur de
+              chaque point ainsi que la position des centroïdes (croix) sont recalculées.
+            </>,
+            <>
+              {TRUE_CLUSTERS_COUNT * POINTS_PER_CLUSTER} points arranged in {TRUE_CLUSTERS_COUNT} well-separated
+              clusters. Change the number of clusters <code>k</code> asked of the algorithm: k-means (Lloyd’s algorithm,
+              deterministic initialization) is rerun at every change on the same sample, and the color of each point
+              and the position of the centroids (crosses) are recomputed.
+            </>,
+          )}
         </p>
 
         <div className="data-panel">
           <div>
-            <label htmlFor="kmeans-k">Nombre de groupes k</label>
+            <label htmlFor="kmeans-k">{tr("Nombre de groupes k", "Number of clusters k")}</label>
             <br />
             <select id="kmeans-k" value={k} onChange={(e) => setK(Number(e.target.value))}>
               {K_OPTIONS.map((value) => (
@@ -440,7 +520,7 @@ export default function Unsupervised(): JSX.Element {
         </div>
 
         <div className="chart-plate">
-          <div className="plate-title">Fig. 3 — Points colorés par groupe assigné et centroïdes (k={k})</div>
+          <div className="plate-title">{tr(`Fig. 3 — Points colorés par groupe assigné et centroïdes (k=${k})`, `Fig. 3 — Points colored by assigned cluster, and centroids (k=${k})`)}</div>
           <div className="plate-body">
             <Scatter points={kmeansPoints} colors={pointColors} shapes={assignments} markers={centroids} />
           </div>
@@ -448,13 +528,13 @@ export default function Unsupervised(): JSX.Element {
 
         <div className="stat-tiles">
           <div className="stat-tile">
-            <div className="lbl">Somme des carrés intra-groupe (WCSS)</div>
+            <div className="lbl">{tr("Somme des carrés intra-groupe (WCSS)", "Within-cluster sum of squares (WCSS)")}</div>
             <div className="val" data-testid="kmeans-wcss">
-              <TickValue>{wcss.toFixed(1)}</TickValue>
+              <TickValue>{fixed(wcss, 1)}</TickValue>
             </div>
           </div>
           <div className="stat-tile">
-            <div className="lbl">Nombre de groupes</div>
+            <div className="lbl">{tr("Nombre de groupes", "Number of clusters")}</div>
             <div className="val" data-testid="kmeans-k">
               <TickValue>{k}</TickValue>
             </div>
@@ -463,7 +543,7 @@ export default function Unsupervised(): JSX.Element {
       </section>
 
       <p className="footnote">
-        Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 6.
+        {tr(<>Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 6.</>, <>To go further: <em>Introduction to Machine Learning</em>, Session 6.</>)}
       </p>
     </div>
   );

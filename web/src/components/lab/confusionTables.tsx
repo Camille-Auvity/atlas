@@ -2,19 +2,23 @@ import { type CSSProperties, type JSX } from "react";
 import type { Example, Image } from "../../lib/demos/cnn";
 import { LAYOUTS, PRINTED, shown, topError, type Layout, type Matrix, type Place, type View } from "../../lib/demos/confusion";
 import type { Cells, Counts } from "../../lib/demos/roc";
-import { fr } from "../../lib/format";
+import { percentOf } from "../../lib/format";
 import { PairBars } from "./PairBars";
 import { PixelGrid } from "./convCharts";
+import { LOCALE, tr } from "../../lib/i18n";
 
 // Confusion matrices drawn as boxes rather than as charts: what was written, or
 // what happened, in lines; what the model answered in columns.
 
-const percent = (v: number) => `${fr(v * 100, 1)} %`;
-const grouped = (v: number) => v.toLocaleString("fr-FR");
+const percent = (v: number) => percentOf(v, 1);
+const grouped = (v: number) => v.toLocaleString(LOCALE);
 
 export type Direction = "row" | "column" | "total";
 
-const NAMES: Record<keyof Cells, string> = { tp: "vrais positifs", fn: "faux négatifs", fp: "faux positifs", tn: "vrais négatifs" };
+const NAMES: Record<keyof Cells, string> = {
+  tp: tr("vrais positifs", "true positives"), fn: tr("faux négatifs", "false negatives"),
+  fp: tr("faux positifs", "false positives"), tn: tr("vrais négatifs", "true negatives"),
+};
 
 /** The share a cell holds of what the chosen direction divides by. */
 function shareOf(cells: Cells, name: keyof Cells, direction: Direction): string {
@@ -22,9 +26,9 @@ function shareOf(cells: Cells, name: keyof Cells, direction: Direction): string 
   const line = name === "tp" || name === "fn" ? tp + fn : fp + tn;
   const column = name === "tp" || name === "fp" ? tp + fp : fn + tn;
   const all = tp + fn + fp + tn;
-  if (direction === "row") return line ? `${percent(cells[name] / line)} de sa ligne` : "ligne vide";
-  if (direction === "column") return column ? `${percent(cells[name] / column)} de sa colonne` : "colonne vide";
-  return `${percent(cells[name] / all)} des ${all}`;
+  if (direction === "row") return line ? tr(`${percent(cells[name] / line)} de sa ligne`, `${percent(cells[name] / line)} of its row`) : tr("ligne vide", "empty row");
+  if (direction === "column") return column ? tr(`${percent(cells[name] / column)} de sa colonne`, `${percent(cells[name] / column)} of its column`) : tr("colonne vide", "empty column");
+  return tr(`${percent(cells[name] / all)} des ${all}`, `${percent(cells[name] / all)} of ${all}`);
 }
 
 /** The four cells of a small sample, one square for each client. */
@@ -41,14 +45,14 @@ export function FourCells({ counts, direction }: { counts: Counts; direction: Di
     </div>
   );
   return (
-    <div className={`fourfold by-${direction}`} role="group" aria-label={`Matrice de confusion des ${tp + fn + fp + tn} clients`}>
+    <div className={`fourfold by-${direction}`} role="group" aria-label={tr(`Matrice de confusion des ${tp + fn + fp + tn} clients`, `Confusion matrix of the ${tp + fn + fp + tn} clients`)}>
       <span />
-      <span className="head">refusé <b>{tp + fp}</b></span>
-      <span className="head">accepté <b>{fn + tn}</b></span>
-      <span className="head side">défaut <b>{tp + fn}</b></span>
+      <span className="head">{tr("refusé", "refused")} <b>{tp + fp}</b></span>
+      <span className="head">{tr("accepté", "accepted")} <b>{fn + tn}</b></span>
+      <span className="head side">{tr("défaut", "default")} <b>{tp + fn}</b></span>
       {box("tp")}
       {box("fn")}
-      <span className="head side">pas de défaut <b>{fp + tn}</b></span>
+      <span className="head side">{tr("pas de défaut", "no default")} <b>{fp + tn}</b></span>
       {box("fp")}
       {box("tn")}
     </div>
@@ -61,7 +65,7 @@ export function SmallMatrix({ counts, label }: { counts: Counts; label: string }
     const line = name === "tp" || name === "fn" ? counts.tp + counts.fn : counts.fp + counts.tn;
     return (
       <div className="case">
-        <span className="sr-only">{NAMES[name]} : </span>
+        <span className="sr-only">{NAMES[name]}{tr(" : ", ": ")}</span>
         <strong>{grouped(counts[name])}</strong>
         <span className="case-share">{line ? percent(counts[name] / line) : "—"}</span>
       </div>
@@ -70,12 +74,12 @@ export function SmallMatrix({ counts, label }: { counts: Counts; label: string }
   return (
     <div className="fourfold small" role="group" aria-label={label}>
       <span />
-      <span className="head">refusé</span>
-      <span className="head">accepté</span>
-      <span className="head side">défaut</span>
+      <span className="head">{tr("refusé", "refused")}</span>
+      <span className="head">{tr("accepté", "accepted")}</span>
+      <span className="head side">{tr("défaut", "default")}</span>
       {box("tp")}
       {box("fn")}
-      <span className="head side">pas de défaut</span>
+      <span className="head side">{tr("pas de défaut", "no default")}</span>
       {box("fp")}
       {box("tn")}
     </div>
@@ -84,13 +88,13 @@ export function SmallMatrix({ counts, label }: { counts: Counts; label: string }
 
 /** The error rates of two groups, one bar each, on the same scale from 0 to 100 %. */
 export function GroupBars({ rows }: { rows: [label: string, a: number, b: number][] }): JSX.Element {
-  return <PairBars label="Les erreurs des deux groupes côte à côte" rows={rows} names={["A", "B"]} format={percent} />;
+  return <PairBars label={tr("Les erreurs des deux groupes côte à côte", "The errors of the two groups side by side")} rows={rows} names={["A", "B"]} format={percent} />;
 }
 
 /** The four numbers a script prints, each under the name the reader gives it. */
 export function PrintedMatrix({ layout }: { layout: Layout }): JSX.Element {
   return (
-    <div className="printed" role="group" aria-label="Le tableau affiché par le script">
+    <div className="printed" role="group" aria-label={tr("Le tableau affiché par le script", "The array the script prints")}>
       {LAYOUTS[layout].map((name, i) => (
         <div className="case" key={i}>
           <strong>{grouped(PRINTED[i])}</strong>
@@ -102,7 +106,7 @@ export function PrintedMatrix({ layout }: { layout: Layout }): JSX.Element {
 }
 
 const DIGITS = Array.from({ length: 10 }, (_, i) => i);
-const images = (n: number) => `${n} image${n > 1 ? "s" : ""}`;
+const images = (n: number) => tr(`${n} image${n > 1 ? "s" : ""}`, `${n} image${n === 1 ? "" : "s"}`);
 
 /** What a cell shows: nothing when empty, and never zero when it is not. */
 const inCell = (value: number, view: View) => (!value ? "" : view === "count" ? String(value) : value < 0.005 ? "<1" : String(Math.round(value * 100)));
@@ -123,7 +127,11 @@ export function DigitMatrix({ matrix, view, selected, outline = false, onSelect,
   const [best, worst] = [most(true), most(false)];
   return (
     <div className="tens-wrap">
-      <p className="muted small-text">En ligne, le chiffre écrit ; en colonne, la réponse du modèle. {view === "count" ? "Chaque case compte des images." : `Chaque case donne, en pour cent, la part de sa ${view === "row" ? "ligne" : "colonne"}.`}</p>
+      <p className="muted small-text">
+        {tr("En ligne, le chiffre écrit ; en colonne, la réponse du modèle. ", "In rows, the digit that was written; in columns, the model’s answer. ")}
+        {view === "count" ? tr("Chaque case compte des images.", "Each cell counts images.")
+          : tr(`Chaque case donne, en pour cent, la part de sa ${view === "row" ? "ligne" : "colonne"}.`, `Each cell gives, in percent, the share of its ${view === "row" ? "row" : "column"}.`)}
+      </p>
       <div className="tens" role="group" aria-label={label}>
         <span />
         {DIGITS.map((j) => <span key={j} className="head">{j}</span>)}
@@ -135,8 +143,10 @@ export function DigitMatrix({ matrix, view, selected, outline = false, onSelect,
             const chosen = selected?.truth === i && selected.answered === j;
             const ringed = darkest?.truth === i && darkest.answered === j;
             const text = inCell(value, view);
-            const part = view === "count" || !text ? "" : `, ${text === "<1" ? "moins de 1" : text} % de la ${view === "row" ? "ligne" : "colonne"}`;
-            const name = `${i} écrit, ${j} répondu : ${images(matrix[i][j])}${part}${ringed ? ", l’erreur la plus foncée" : ""}`;
+            const part = view === "count" || !text ? ""
+              : tr(`, ${text === "<1" ? "moins de 1" : text} % de la ${view === "row" ? "ligne" : "colonne"}`, `, ${text === "<1" ? "under 1" : text}% of the ${view === "row" ? "row" : "column"}`);
+            const name = tr(`${i} écrit, ${j} répondu : ${images(matrix[i][j])}${part}${ringed ? ", l’erreur la plus foncée" : ""}`,
+              `${i} written, ${j} answered: ${images(matrix[i][j])}${part}${ringed ? ", the darkest error" : ""}`);
             const look = {
               className: `tally ${i === j ? "right" : "wrong"}${ringed ? " darkest" : ""}`,
               style: { "--k": strength } as CSSProperties,
@@ -165,26 +175,30 @@ const SHOTS = 8;
 /** Some of the images of a cell, then the average images the model compared them with. */
 export function CellImages({ examples, means, place }: { examples: Example[]; means: Image[]; place: Place }): JSX.Element {
   const { truth, answered } = place;
-  const name = truth === answered ? `Un ${truth} bien lu` : `Un ${truth} pris pour un ${answered}`;
+  const name = truth === answered ? tr(`Un ${truth} bien lu`, `A ${truth} read correctly`) : tr(`Un ${truth} pris pour un ${answered}`, `A ${truth} taken for a ${answered}`);
   const compared = truth === answered ? [truth] : [truth, answered];
   return (
     <>
       <figure className="plain">
-        <figcaption>{truth === answered ? `Des ${truth} bien lus` : `Des ${truth} pris pour des ${answered}`}{examples.length > SHOTS ? `, ${SHOTS} images sur ${examples.length}` : ""}</figcaption>
+        <figcaption>
+          {truth === answered ? tr(`Des ${truth} bien lus`, `${truth}s read correctly`) : tr(`Des ${truth} pris pour des ${answered}`, `${truth}s taken for ${answered}s`)}
+          {examples.length > SHOTS ? tr(`, ${SHOTS} images sur ${examples.length}`, `, ${SHOTS} images out of ${examples.length}`) : ""}
+        </figcaption>
         {examples.length ? (
           <div className="maps cell-images">
             {examples.slice(0, SHOTS).map((e, i) => <PixelGrid key={i} values={e.image} width={160} label={`${name}, image ${i + 1}`} />)}
           </div>
-        ) : <p className="muted">Aucune image dans cette case.</p>}
+        ) : <p className="muted">{tr("Aucune image dans cette case.", "No image in this cell.")}</p>}
       </figure>
       <figure className="plain">
-        <figcaption>{truth === answered ? "L’image moyenne de ce chiffre, la plus proche des dix pour celles-ci."
-          : `Les images moyennes du ${truth} et du ${answered} : celles-ci sont plus proches de la seconde, la plus proche des dix.`}</figcaption>
+        <figcaption>{truth === answered ? tr("L’image moyenne de ce chiffre, la plus proche des dix pour celles-ci.", "The average image of this digit, the closest of the ten for these.")
+          : tr(`Les images moyennes du ${truth} et du ${answered} : celles-ci sont plus proches de la seconde, la plus proche des dix.`,
+            `The average images of the ${truth} and of the ${answered}: these are closer to the second, the closest of the ten.`)}</figcaption>
         <div className="maps cell-images">
           {compared.map((digit) => (
             <figure key={digit}>
-              <PixelGrid values={means[digit]} width={160} label={`L’image moyenne des ${digit} appris`} />
-              <figcaption>moyenne des {digit}</figcaption>
+              <PixelGrid values={means[digit]} width={160} label={tr(`L’image moyenne des ${digit} appris`, `The average image of the ${digit}s learned`)} />
+              <figcaption>{tr(`moyenne des ${digit}`, `average of the ${digit}s`)}</figcaption>
             </figure>
           ))}
         </div>

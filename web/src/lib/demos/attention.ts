@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { createRng, gaussian } from "../rng";
 
 // Attention as its formula says it, and one head of it small enough to learn in the browser: each word
@@ -35,6 +36,19 @@ const ARTICLES: Record<Gender, string> = { m: "un", f: "une" };
 export const VOCABULARY = [...Object.values(ARTICLES), ...PERSONS.map(([w]) => w), ...DOINGS, ...Object.values(QUESTIONS)];
 export const idOf = (word: string): number => VOCABULARY.indexOf(word);
 const article = (word: string) => ARTICLES[PERSONS.find(([w]) => w === word)![1]];
+
+/**
+ * The words are what the head is trained on, and stay French in the code. A reader of the English page is shown their
+ * English; « avocat », the word with two senses in French, is the one word left as it is.
+ */
+const GLOSS: Record<string, string> = {
+  un: "a", une: "a", roi: "king", reine: "queen", prince: "prince", princesse: "princess", homme: "man", femme: "woman",
+  garçon: "boy", fille: "girl", suit: "follows", appelle: "calls", regarde: "looks at",
+  "qui agit ?": "who acts?", "envers qui ?": "to whom?",
+  "l’": "the", au: "in", à: "to", la: "a", plaide: "pleads", tribunal: "court", ajoute: "add", mange: "eats", salade: "salad",
+};
+/** A word of the corpus as the reader of the page is shown it. */
+export const shown = (word: string): string => tr(word, GLOSS[word] ?? word);
 
 /** « une reine suit un roi — qui agit ? » and the answer; each question counts as a single word. */
 export const said = (first: string, doing: string, second: string, question: Question): string[] =>

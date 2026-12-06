@@ -2,6 +2,8 @@ import { useMemo, useState, type JSX } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { buildTree, predict, type Point, type TreeNode } from "../lib/demos/trees";
+import { percentOf } from "../lib/format";
+import { tr } from "../lib/i18n";
 import { createRng } from "../lib/rng";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { HeaderBand, TickValue } from "../components/FicheHeader";
@@ -63,9 +65,11 @@ function accuracyOf(points: Point[], tree: TreeNode): number {
 /** The "cours" section: why trees, CART/Gini, overfitting & pruning, random forests (S04_IML.pdf). */
 function CoursSection(): JSX.Element {
   return (
-    <section className="fiche-cours" aria-label="Cours">
-      <h2>Cours</h2>
+    <section className="fiche-cours" aria-label={tr("Cours", "Course")}>
+      <h2>{tr("Cours", "Course")}</h2>
       <p>
+        {tr(
+          <>
         Un modèle linéaire ou logistique impose deux hypothèses fortes : une pente identique partout, et des effets{" "}
         <strong>additifs</strong> (l&apos;effet d&apos;un prédicteur ne dépend pas des autres, sauf à ajouter des
         termes d&apos;interaction à la main). Un <strong>arbre de décision</strong> abandonne ces deux hypothèses :
@@ -74,19 +78,33 @@ function CoursSection(): JSX.Element {
         constante. Seuils et interactions apparaissent donc sans travail supplémentaire, et comme une coupure ne
         dépend que de l&apos;<em>ordre</em> des valeurs, aucune standardisation n&apos;est nécessaire : x, log x ou
         x/1000 donnent le même arbre.
+          </>,
+          <>
+            A linear or logistic model imposes two strong assumptions: the same slope everywhere, and <strong>additive</strong> effects (one predictor’s effect does not depend on the others, unless you add interaction terms by hand). A <strong>decision tree</strong> drops both assumptions: it asks a series of yes/no questions, each on a single predictor at a time, and so cuts the predictor space into rectangles (parallel to the axes), each with a constant prediction. Thresholds and interactions therefore appear with no extra work, and since a cut depends only on the <em>order</em> of the values, no standardization is needed: x, log x or x/1000 give the same tree.
+          </>,
+        )}
       </p>
       <p>
+        {tr(
+          <>
         La construction (algorithme <strong>CART</strong>) est <strong>récursive</strong> et{" "}
         <strong>gloutonne</strong> : à chaque nœud, on cherche le couple (prédicteur, seuil) qui réduit le plus
         l&apos;impureté pondérée des deux enfants, sans jamais revenir sur un choix déjà fait — ce qui trouve un bon
         arbre, pas nécessairement le meilleur (les explorer tous est hors de portée). Pour une cible binaire,
         l&apos;impureté d&apos;un nœud est mesurée par l&apos;indice de <strong>Gini</strong>, qui vaut 0 si le nœud
         est pur (une seule classe) et son maximum si les classes y sont à 50/50 :
+          </>,
+          <>
+            The construction (the <strong>CART</strong> algorithm) is <strong>recursive</strong> and <strong>greedy</strong>: at each node, you look for the pair (predictor, threshold) that most reduces the weighted impurity of the two children, never going back on a choice already made. This finds a good tree, not necessarily the best one (trying them all is out of reach). For a binary target, the impurity of a node is measured by the <strong>Gini</strong> index, which is 0 if the node is pure (a single class) and at its maximum if the classes are split 50/50:
+          </>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: GINI_HTML }} />
-      <p>Un split est noté par l&apos;impureté de ses deux enfants, pondérée par leur taille :</p>
+      <p>{tr("Un split est noté par l'impureté de ses deux enfants, pondérée par leur taille :", "A split is scored by the impurity of its two children, weighted by their size:")}</p>
       <div dangerouslySetInnerHTML={{ __html: SPLIT_SCORE_HTML }} />
       <p>
+        {tr(
+          <>
         Un arbre que l&apos;on laisse grandir jusqu&apos;à ce que chaque feuille soit pure atteint une erreur
         d&apos;entraînement nulle — il a appris l&apos;échantillon par cœur — mais son erreur de test se dégrade :
         c&apos;est le <strong>sur-apprentissage</strong>. On le contrôle en limitant la profondeur maximale ou le
@@ -97,8 +115,15 @@ function CoursSection(): JSX.Element {
         au-delà du domaine d&apos;entraînement (la prédiction reste plate, celle de la dernière feuille), et il est{" "}
         <strong>instable</strong> — un petit changement dans les données peut changer le premier split et, en
         cascade, tout l&apos;arbre en dessous.
+          </>,
+          <>
+            A tree left to grow until every leaf is pure reaches zero training error (it has learned the sample by heart), but its test error gets worse: this is <strong>overfitting</strong>. You control it by limiting the maximum depth or the minimum number of observations per leaf, or by pruning afterward (cost-complexity pruning), with the level chosen by cross-validation, never on the test set. A tree also has structural weaknesses: a diagonal boundary is approximated by a staircase of rectangles (where a logistic regression would need only two coefficients), it cannot <strong>extrapolate</strong> beyond the training domain (the prediction stays flat, that of the last leaf), and it is <strong>unstable</strong>: a small change in the data can change the first split and, in cascade, the whole tree below it.
+          </>,
+        )}
       </p>
       <p>
+        {tr(
+          <>
         Les <strong>forêts aléatoires</strong> exploitent cette instabilité plutôt que de la subir. Le{" "}
         <strong>bagging</strong> construit B arbres profonds sur B échantillons bootstrap (tirés avec remise dans
         l&apos;échantillon d&apos;entraînement) et moyenne leurs prédictions : chaque arbre garde un biais faible, et
@@ -113,6 +138,11 @@ function CoursSection(): JSX.Element {
         payer : contrairement à un petit arbre, une forêt de centaines d&apos;arbres ne se lit plus directement, et
         son interprétation passe par des mesures d&apos;importance des variables (à prendre avec précaution si des
         prédicteurs sont corrélés).
+          </>,
+          <>
+            <strong>Random forests</strong> exploit this instability rather than suffer from it. <strong>Bagging</strong> builds B deep trees on B bootstrap samples (drawn with replacement from the training sample) and averages their predictions: each tree keeps a low bias, and the average reduces the variance. But bagged trees stay correlated, because almost all of them open on the same strong predictor. The random forest adds a second ingredient of chance: at each split, only a subset of m randomly drawn predictors (out of p) is allowed to compete, which decorrelates the trees. The variance of the average of B trees with correlation ρ and variance σ² is ρσ² + (1-ρ)σ²/B: more trees drive the second term toward 0, but only a smaller m lowers the floor ρσ². m is therefore a trade-off (too small, and each tree becomes too weak); in practice you tune it, along with the leaf size, using the <strong>out-of-bag</strong> error (since each tree has not seen about 37%&nbsp;of the sample, it serves as free validation) rather than the test set. The price to pay: unlike a small tree, a forest of hundreds of trees can no longer be read directly, and its interpretation goes through variable importance measures (to be taken with care if predictors are correlated).
+          </>,
+        )}
       </p>
     </section>
   );
@@ -125,16 +155,16 @@ type DiagramNode = { label: string; left?: DiagramNode; right?: DiagramNode; lea
 // show the mechanism (a threshold on one feature at a time) without being
 // tied to the dataset below.
 const DIAGRAM_TREE: DiagramNode = {
-  label: "x ≤ 5 ?",
+  label: tr("x ≤ 5 ?", "x ≤ 5?"),
   left: {
-    label: "y ≤ 3 ?",
-    left: { label: "classe 0", leaf: true },
-    right: { label: "classe 0", leaf: true },
+    label: tr("y ≤ 3 ?", "y ≤ 3?"),
+    left: { label: tr("classe 0", "class 0"), leaf: true },
+    right: { label: tr("classe 0", "class 0"), leaf: true },
   },
   right: {
-    label: "y ≤ 7 ?",
-    left: { label: "classe 1", leaf: true },
-    right: { label: "classe 1", leaf: true },
+    label: tr("y ≤ 7 ?", "y ≤ 7?"),
+    left: { label: tr("classe 1", "class 1"), leaf: true },
+    right: { label: tr("classe 1", "class 1"), leaf: true },
   },
 };
 
@@ -174,23 +204,26 @@ function TreeDiagram(): JSX.Element {
       viewBox={`0 0 ${width} ${height}`}
       style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }}
       role="img"
-      aria-label={
+      aria-label={tr(
         "Arbre de décision à trois niveaux : la racine pose la question « x est-il inférieur ou égal à 5 ? », " +
         "chacun de ses deux enfants pose une question sur y avec un seuil différent, et les quatre feuilles " +
-        "prédisent une classe constante. Chaque question ne porte que sur un seul prédicteur à la fois."
-      }
+        "prédisent une classe constante. Chaque question ne porte que sur un seul prédicteur à la fois.",
+        "Three-level decision tree: the root asks the question “is x less than or equal to 5?”, " +
+        "each of its two children asks a question about y with a different threshold, and the four leaves " +
+        "predict a constant class. Each question concerns only a single predictor at a time.",
+      )}
     >
       {box(levelX[0][0], levelY[0], root.label)}
       {l1.map((node, i) => box(levelX[1][i], levelY[1], node.label))}
       {l2.map((node, i) => box(levelX[2][i], levelY[2], node.label))}
 
-      {edge(levelX[0][0] - 20, levelY[0] + boxHeight, levelX[1][0] + 10, levelY[1], "oui")}
-      {edge(levelX[0][0] + 20, levelY[0] + boxHeight, levelX[1][1] - 10, levelY[1], "non")}
+      {edge(levelX[0][0] - 20, levelY[0] + boxHeight, levelX[1][0] + 10, levelY[1], tr("oui", "yes"))}
+      {edge(levelX[0][0] + 20, levelY[0] + boxHeight, levelX[1][1] - 10, levelY[1], tr("non", "no"))}
 
-      {edge(levelX[1][0] - 20, levelY[1] + boxHeight, levelX[2][0] + 10, levelY[2], "oui")}
-      {edge(levelX[1][0] + 20, levelY[1] + boxHeight, levelX[2][1] - 10, levelY[2], "non")}
-      {edge(levelX[1][1] - 20, levelY[1] + boxHeight, levelX[2][2] + 10, levelY[2], "oui")}
-      {edge(levelX[1][1] + 20, levelY[1] + boxHeight, levelX[2][3] - 10, levelY[2], "non")}
+      {edge(levelX[1][0] - 20, levelY[1] + boxHeight, levelX[2][0] + 10, levelY[2], tr("oui", "yes"))}
+      {edge(levelX[1][0] + 20, levelY[1] + boxHeight, levelX[2][1] - 10, levelY[2], tr("non", "no"))}
+      {edge(levelX[1][1] - 20, levelY[1] + boxHeight, levelX[2][2] + 10, levelY[2], tr("oui", "yes"))}
+      {edge(levelX[1][1] + 20, levelY[1] + boxHeight, levelX[2][3] - 10, levelY[2], tr("non", "no"))}
     </svg>
   );
 }
@@ -279,7 +312,7 @@ function TreesChart({ trainPoints, testPoints, tree }: TreesChartProps): JSX.Ele
 }
 
 export default function Trees(): JSX.Element {
-  useDocumentTitle("Atlas — Arbres de décision & forêts aléatoires");
+  useDocumentTitle(tr("Atlas — Arbres de décision & forêts aléatoires", "Atlas — Decision trees & random forests"));
 
   const [maxDepth, setMaxDepth] = useState(DEFAULT_MAX_DEPTH);
 
@@ -299,33 +332,46 @@ export default function Trees(): JSX.Element {
 
   return (
     <div className="fiche-page">
-      <HeaderBand title="Arbres de décision & forêts aléatoires" session="Session 4" status="cours-leger" />
+      <HeaderBand title={tr("Arbres de décision & forêts aléatoires", "Decision trees & random forests")} session="Session 4" status="cours-leger" />
 
       <CoursSection />
 
       <div className="chart-plate">
-        <div className="plate-title">Fig. 1 — Un petit arbre de décision</div>
+        <div className="plate-title">{tr("Fig. 1 — Un petit arbre de décision", "Fig. 1 — A small decision tree")}</div>
         <div className="plate-body">
           <TreeDiagram />
         </div>
       </div>
 
-      <section aria-label="Exemple dynamique" className="fiche-demo">
-        <h2>Exemple dynamique — construction d&apos;un arbre par impureté de Gini</h2>
+      <section aria-label={tr("Exemple dynamique", "Live example")} className="fiche-demo">
+        <h2>{tr("Exemple dynamique — construction d'un arbre par impureté de Gini", "Live example: building a tree with Gini impurity")}</h2>
         <p>
-          {N_POINTS} points tirés dans le carré [0,&nbsp;10] × [0,&nbsp;10] et séparés en {TRAIN_SIZE} points
-          d&apos;entraînement (pleins) et {N_POINTS - TRAIN_SIZE} points de test (cerclés). L&apos;étiquette suit la
-          position par rapport à la droite x&nbsp;=&nbsp;5, mais {Math.round(LABEL_FLIP_PROB * 100)}&nbsp;% des
-          points sont volontairement mal étiquetés : aucune profondeur n&apos;atteint donc 100&nbsp;% de précision.
-          Changez la profondeur maximale : l&apos;arbre (CART, impureté de Gini) est reconstruit sur l&apos;échantillon
-          d&apos;entraînement et ses rectangles de partition sont recalculés en direct — au-delà d&apos;une certaine
-          profondeur, la précision d&apos;entraînement continue de monter alors que la précision de test stagne ou
-          se degrade : c&apos;est le sur-apprentissage décrit plus haut.
+          {tr(
+            <>
+              {N_POINTS} points tirés dans le carré [0,&nbsp;10] × [0,&nbsp;10] et séparés en {TRAIN_SIZE} points
+              d&apos;entraînement (pleins) et {N_POINTS - TRAIN_SIZE} points de test (cerclés). L&apos;étiquette suit la
+              position par rapport à la droite x&nbsp;=&nbsp;5, mais {Math.round(LABEL_FLIP_PROB * 100)}&nbsp;% des
+              points sont volontairement mal étiquetés : aucune profondeur n&apos;atteint donc 100&nbsp;% de précision.
+              Changez la profondeur maximale : l&apos;arbre (CART, impureté de Gini) est reconstruit sur l&apos;échantillon
+              d&apos;entraînement et ses rectangles de partition sont recalculés en direct — au-delà d&apos;une certaine
+              profondeur, la précision d&apos;entraînement continue de monter alors que la précision de test stagne ou
+              se degrade : c&apos;est le sur-apprentissage décrit plus haut.
+            </>,
+            <>
+              {N_POINTS} points drawn in the square [0,&nbsp;10] × [0,&nbsp;10] and split into {TRAIN_SIZE} training
+              points (filled) and {N_POINTS - TRAIN_SIZE} test points (ringed). The label follows the position
+              relative to the line x&nbsp;=&nbsp;5, but {Math.round(LABEL_FLIP_PROB * 100)}% of the points are
+              deliberately mislabeled: no depth therefore reaches 100% accuracy. Change the maximum depth: the tree
+              (CART, Gini impurity) is rebuilt on the training sample and its partition rectangles are recomputed live.
+              Beyond a certain depth, the training accuracy keeps rising while the test accuracy stalls or gets worse:
+              this is the overfitting described above.
+            </>,
+          )}
         </p>
 
         <div className="data-panel">
           <div>
-            <label htmlFor="trees-max-depth">Profondeur maximale</label>
+            <label htmlFor="trees-max-depth">{tr("Profondeur maximale", "Maximum depth")}</label>
             <br />
             <select
               id="trees-max-depth"
@@ -342,7 +388,7 @@ export default function Trees(): JSX.Element {
         </div>
 
         <div className="chart-plate">
-          <div className="plate-title">Fig. 2 — Nuage de points et partitions de l&apos;arbre (profondeur {maxDepth})</div>
+          <div className="plate-title">{tr(`Fig. 2 — Nuage de points et partitions de l'arbre (profondeur ${maxDepth})`, `Fig. 2 — Scatter plot and partitions of the tree (depth ${maxDepth})`)}</div>
           <div className="plate-body">
             <TreesChart trainPoints={trainPoints} testPoints={testPoints} tree={tree} />
           </div>
@@ -350,19 +396,19 @@ export default function Trees(): JSX.Element {
 
         <div className="stat-tiles">
           <div className="stat-tile">
-            <div className="lbl">Précision — entraînement</div>
+            <div className="lbl">{tr("Précision — entraînement", "Accuracy: training")}</div>
             <div className="val" data-testid="trees-accuracy">
-              <TickValue>{(trainAccuracy * 100).toFixed(1)}%</TickValue>
+              <TickValue>{percentOf(trainAccuracy, 1)}</TickValue>
             </div>
           </div>
           <div className="stat-tile">
-            <div className="lbl">Précision — test</div>
+            <div className="lbl">{tr("Précision — test", "Accuracy: test")}</div>
             <div className="val" data-testid="trees-test-accuracy">
-              <TickValue>{(testAccuracy * 100).toFixed(1)}%</TickValue>
+              <TickValue>{percentOf(testAccuracy, 1)}</TickValue>
             </div>
           </div>
           <div className="stat-tile">
-            <div className="lbl">Nombre de feuilles</div>
+            <div className="lbl">{tr("Nombre de feuilles", "Number of leaves")}</div>
             <div className="val" data-testid="trees-leaves">
               <TickValue>{leafCount}</TickValue>
             </div>
@@ -371,7 +417,7 @@ export default function Trees(): JSX.Element {
       </section>
 
       <p className="footnote">
-        Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 4.
+        {tr(<>Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 4.</>, <>To go further: <em>Introduction to Machine Learning</em>, Session 4.</>)}
       </p>
     </div>
   );

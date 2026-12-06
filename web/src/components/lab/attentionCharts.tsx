@@ -1,9 +1,11 @@
 import { type JSX } from "react";
+import { fixed } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { spread } from "../../lib/labels";
 import { chartWidth, isNarrow } from "./frame";
 import { BG, CORAL, LINE, MUTED, SKY, TEXT } from "./view";
 
-const two = (v: number) => v.toFixed(2).replace(".", ",").replace("-", "−");
+const two = (v: number) => fixed(v, 2);
 
 /** The two senses of a word as the two directions of a plane: where each value pulls, and where their mix lands. */
 export function SensePlane({ values, alone, mix, label }: {
@@ -29,8 +31,8 @@ export function SensePlane({ values, alone, mix, label }: {
   const under = points.filter((p) => p.at[1] === 0);
   const named = [
     ...points.filter((p) => p.at[1] !== 0),
-    { word: "avocat seul", at: alone },
-    { word: "après attention", at: mix },
+    { word: tr("avocat seul", "avocat alone"), at: alone },
+    { word: tr("après attention", "after attention"), at: mix },
   ];
   // A name that would run past the right edge is written to the left of its point.
   const placed = named.map((n) => {
@@ -45,7 +47,7 @@ export function SensePlane({ values, alone, mix, label }: {
       <line x1={x(0)} x2={x(0)} y1={y(0)} y2={y(reach)} stroke={LINE} />
       <line x1={x(0)} x2={x(reach)} y1={y(0)} y2={y(reach)} stroke={LINE} strokeDasharray="4 4" />
       <text x={x(reach)} y={height - 8} fontSize={12} textAnchor="end" fill={MUTED}>justice →</text>
-      <text x={x(0) + 6} y={top + 4} fontSize={12} fill={MUTED}>↑ cuisine</text>
+      <text x={x(0) + 6} y={top + 4} fontSize={12} fill={MUTED}>{tr("↑ cuisine", "↑ cooking")}</text>
       {points.map((v) => <circle key={v.word} cx={x(v.at[0])} cy={y(v.at[1])} r={5} fill={SKY} />)}
       <line x1={x(alone[0])} y1={y(alone[1])} x2={x(mix[0])} y2={y(mix[1])} stroke={CORAL} strokeWidth={1.5} />
       <circle cx={x(alone[0])} cy={y(alone[1])} r={6} fill={BG} stroke={CORAL} strokeWidth={2} />

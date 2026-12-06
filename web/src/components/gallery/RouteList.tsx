@@ -1,6 +1,6 @@
 import type { CSSProperties, JSX } from "react";
 import { Link } from "react-router-dom";
-import { FICHES, THEME_COLORS, THEMES, type Fiche } from "../../lib/catalog";
+import { FICHES, LEVEL_NAMES, THEME_COLORS, THEME_NAMES, THEMES, type Fiche } from "../../lib/catalog";
 import { altitude } from "../../lib/territory";
 import { Thumb } from "../Thumb";
 
@@ -15,7 +15,7 @@ function Stop({ fiche }: { fiche: Fiche }): JSX.Element {
       <span className="stop-text">
         <strong>{fiche.name}</strong>
         <span>{fiche.blurb}</span>
-        <span className="muted small-text">{fiche.level}</span>
+        <span className="muted small-text">{LEVEL_NAMES[fiche.level]}</span>
       </span>
     </>
   );
@@ -47,8 +47,8 @@ export function RouteList({ shown, headed = true }: { shown: Fiche[]; headed?: b
         const stops = FICHES.filter((f) => f.theme === theme && kept.has(f.name));
         if (stops.length === 0) return null;
         return (
-          <section key={theme} style={{ "--c": THEME_COLORS[theme] } as CSSProperties} aria-label={theme}>
-            {headed && <h2><Glyph />{theme}</h2>}
+          <section key={theme} style={{ "--c": THEME_COLORS[theme] } as CSSProperties} aria-label={THEME_NAMES[theme]}>
+            {headed && <h2><Glyph />{THEME_NAMES[theme]}</h2>}
             <ol>{stops.map((f) => <Stop key={f.name} fiche={f} />)}</ol>
           </section>
         );

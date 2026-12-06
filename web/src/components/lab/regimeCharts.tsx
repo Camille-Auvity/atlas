@@ -1,9 +1,13 @@
 import { useId, useRef, type JSX, type PointerEvent } from "react";
 import { density, longRun, type Params } from "../../lib/demos/regimes";
-import { fr } from "../../lib/format";
+import { num } from "../../lib/format";
+import { LOCALE, tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, TEXT } from "./view";
+
+/** A percentage as the language writes it: a space before the sign in French, none in English. */
+const pc = (v: number | string) => tr(`${v} %`, `${v}%`);
 
 const L = 52;
 const R = 16;
@@ -32,7 +36,7 @@ export function MixPlot({ returns, params, month, onMonth }: {
     onMonth?.(Math.round(Math.max(LOW, Math.min(HIGH, LOW + ((px - L) / (W - L - R)) * (HIGH - LOW))) * 10) / 10);
   };
   return (
-    <svg className={onMonth ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Répartition des rendements mensuels et les deux lois"
+    <svg className={onMonth ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Répartition des rendements mensuels et les deux lois", "Distribution of the monthly returns and the two laws")}
       {...(onMonth ? {
         onPointerDown: (e: PointerEvent<SVGSVGElement>) => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); place(e); },
         onPointerMove: (e: PointerEvent<SVGSVGElement>) => { if (dragging.current) place(e); },
@@ -41,10 +45,10 @@ export function MixPlot({ returns, params, month, onMonth }: {
       {[-20, -10, 0, 10, 20].map((r) => (
         <g key={r}>
           <line x1={x(r)} x2={x(r)} y1={T} y2={H - B} stroke={LINE} />
-          <text x={x(r)} y={H - 20} fill={MUTED} fontSize={12} textAnchor={r === HIGH ? "end" : "middle"}>{r} %</text>
+          <text x={x(r)} y={H - 20} fill={MUTED} fontSize={12} textAnchor={r === HIGH ? "end" : "middle"}>{pc(r)}</text>
         </g>
       ))}
-      <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">rendement du mois</text>
+      <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{tr("rendement du mois", "monthly return")}</text>
       {bins.map((v, i) => <rect key={i} x={x(LOW + i * STEP) + 1} y={y(v)} width={x(LOW + STEP) - x(LOW) - 2} height={H - B - y(v)} fill={MUTED} opacity={0.28} />)}
       <polyline points={curve((r) => part(0, r))} fill="none" stroke={MINT} strokeWidth={2.5} />
       <polyline points={curve((r) => part(1, r))} fill="none" stroke={CORAL} strokeWidth={2.5} />
@@ -52,7 +56,7 @@ export function MixPlot({ returns, params, month, onMonth }: {
       <line x1={x(month)} x2={x(month)} y1={T} y2={H - B} stroke={AMBER} strokeWidth={2.5} cursor={onMonth ? "ew-resize" : undefined} />
       <circle cx={x(month)} cy={y(part(0, month))} r={5.5} fill={MINT} stroke={BG} strokeWidth={1.5} />
       <circle cx={x(month)} cy={y(part(1, month))} r={5.5} fill={CORAL} stroke={BG} strokeWidth={1.5} />
-      <text x={x(month)} y={T + 12} dx={month > -2 ? -8 : 8} fill={AMBER} fontSize={13} textAnchor={month > -2 ? "end" : "start"} stroke={BG} strokeWidth={4} paintOrder="stroke">{fr(month, 1)} %</text>
+      <text x={x(month)} y={T + 12} dx={month > -2 ? -8 : 8} fill={AMBER} fontSize={13} textAnchor={month > -2 ? "end" : "start"} stroke={BG} strokeWidth={4} paintOrder="stroke">{pc(num(month, 1))}</text>
     </svg>
   );
 }
@@ -79,7 +83,7 @@ export function MonthsPlot({ returns, states, filtered, smoothed, from, size, cu
   const now = current - from;
   const upTo = (values: number[]) => join(values.slice(from, current + 1).map((p, i) => [x(i), yp(p)]));
   return (
-    <svg className={onPick && onDrag ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Rendements mois par mois et probabilité du régime agité"
+    <svg className={onPick && onDrag ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Rendements mois par mois et probabilité du régime agité", "Month-by-month returns and the probability of the turbulent regime")}
       {...(onPick && onDrag ? {
         onPointerDown: (e: PointerEvent<SVGSVGElement>) => {
           const [px, py] = svgPoint(e.currentTarget, e);
@@ -99,7 +103,7 @@ export function MonthsPlot({ returns, states, filtered, smoothed, from, size, cu
       {[-reach, 0, reach].map((r) => (
         <g key={r}>
           <line x1={L} x2={W - R} y1={yr(r)} y2={yr(r)} stroke={r === 0 ? MUTED : LINE} />
-          <text x={L - 8} y={yr(r) + 4} fill={MUTED} fontSize={12} textAnchor="end">{r} %</text>
+          <text x={L - 8} y={yr(r) + 4} fill={MUTED} fontSize={12} textAnchor="end">{pc(r)}</text>
         </g>
       ))}
       <g clipPath={`url(#${clip})`}>
@@ -109,10 +113,10 @@ export function MonthsPlot({ returns, states, filtered, smoothed, from, size, cu
       {[0, 0.5, 1].map((p) => (
         <g key={p}>
           <line x1={L} x2={W - R} y1={yp(p)} y2={yp(p)} stroke={p === 0.5 ? MUTED : LINE} strokeDasharray={p === 0.5 ? "3 5" : undefined} />
-          <text x={L - 8} y={yp(p) + 4} fill={MUTED} fontSize={12} textAnchor="end">{p * 100} %</text>
+          <text x={L - 8} y={yp(p) + 4} fill={MUTED} fontSize={12} textAnchor="end">{pc(p * 100)}</text>
         </g>
       ))}
-      <text x={L} y={LOWER.y - 10} fill={TEXT} fontSize={12}>probabilité du régime agité</text>
+      <text x={L} y={LOWER.y - 10} fill={TEXT} fontSize={12}>{tr("probabilité du régime agité", "probability of the turbulent regime")}</text>
       {smoothed && <polyline points={join(smoothed.slice(from, from + months.length).map((p, i) => [x(i), yp(p)]))} fill="none" stroke={SKY} strokeWidth={2} strokeDasharray="6 5" />}
       <polyline points={upTo(filtered)} fill="none" stroke={CORAL} strokeWidth={3} />
       {now >= 0 && now < months.length && (
@@ -122,7 +126,7 @@ export function MonthsPlot({ returns, states, filtered, smoothed, from, size, cu
         </>
       )}
       {months.map((_, i) => (from + i) % 12 === 0 && <text key={i} x={x(i)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{(from + i) / 12}</text>)}
-      <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">année de l'échantillon</text>
+      <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{tr("année de l'échantillon", "sample year")}</text>
     </svg>
   );
 }
@@ -142,15 +146,15 @@ export function WealthPlot({ series, count, firstYear }: { series: Wealth[]; cou
   const years = length / 12;
   const stride = years > 30 ? 10 : 1;
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Valeur d'un euro investi selon la stratégie">
+    <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Valeur d'un euro investi selon la stratégie", "Value of one euro invested, by strategy")}>
       {marks.map((v) => (
         <g key={v}>
           <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={v === 1 ? MUTED : LINE} />
-          <text x={L - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{String(v).replace(".", ",")}</text>
+          <text x={L - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{v.toLocaleString(LOCALE, { useGrouping: false })}</text>
         </g>
       ))}
       {Array.from({ length: Math.floor(years / stride) + 1 }, (_, i) => i * stride).map((n) => <text key={n} x={x(n * 12)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{firstYear + n}</text>)}
-      <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">année de l'échantillon</text>
+      <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{tr("année de l'échantillon", "sample year")}</text>
       {series.map((s) => <polyline key={s.name} points={join(s.values.slice(0, count + 1).map((v, i) => [x(i), y(v)]))} fill="none" stroke={s.color} strokeWidth={2.2} strokeDasharray={s.dashed ? "6 5" : undefined} />)}
     </svg>
   );

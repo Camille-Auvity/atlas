@@ -1,11 +1,12 @@
 import type { JSX } from "react";
+import { tr } from "../../lib/i18n";
 
 /** The parts of a manipulation, meant to be taken in order, one chart each. */
 export function Parts<T extends string>({ parts, value, onChange }: {
   parts: readonly { id: T; name: string }[]; value: T; onChange: (next: T) => void;
 }): JSX.Element {
   return (
-    <nav className="parts" aria-label="Parties">
+    <nav className="parts" aria-label={tr("Parties", "Parts")}>
       <ol>
         {parts.map((part, i) => (
           <li key={part.id}>

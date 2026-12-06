@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { createRng, gaussian } from "../rng";
 import { agreement, best, longGroups, manyStarts, randomStart, strayPoint, unequalGroups, type Cloud, type Pt } from "./kmeans";
 
@@ -195,9 +196,9 @@ export const mixedGroups = (seed: number): Cloud => ellipses(seed, [
 ]);
 
 export const SHAPES = {
-  mixed: { name: "trois groupes de formes différentes", make: mixedGroups, k: 3 },
-  long: { name: "deux bandes allongées", make: longGroups, k: 2 },
-  unequal: { name: "un grand groupe et un petit", make: unequalGroups, k: 2 },
+  mixed: { name: tr("trois groupes de formes différentes", "three groups of different shapes"), make: mixedGroups, k: 3 },
+  long: { name: tr("deux bandes allongées", "two elongated bands"), make: longGroups, k: 2 },
+  unequal: { name: tr("un grand groupe et un petit", "a large group and a small one"), make: unequalGroups, k: 2 },
 } as const;
 export type Shape = keyof typeof SHAPES;
 

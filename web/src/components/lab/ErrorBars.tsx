@@ -1,7 +1,8 @@
 import type { JSX } from "react";
-import { fr } from "../../lib/format";
+import { num } from "../../lib/format";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, CORAL, LINE, MUTED, SKY, TEXT } from "./view";
+import { tr } from "../../lib/i18n";
 
 const H = 150;
 const TOP = 20;
@@ -38,7 +39,7 @@ export function ErrorBars({ values, slots, current, mean, label, onSelect }: {
         <line x1={LEFT} y1={BASE - height(mean)} x2={W - LEFT} y2={BASE - height(mean)} stroke={TEXT} strokeDasharray="5 5" pointerEvents="none" />
       )}
       <text x={W - LEFT} y={13} fill={MUTED} fontSize={12} textAnchor="end">
-        moyenne {fr(mean)} (pointillés) · {isNarrow() ? "max" : "haut de l'échelle"} {fr(top)}
+        {tr("moyenne", "mean")} {num(mean)} {tr("(pointillés)", "(dashed)")} · {isNarrow() ? "max" : tr("haut de l'échelle", "top of the scale")} {num(top)}
       </text>
     </svg>
   );

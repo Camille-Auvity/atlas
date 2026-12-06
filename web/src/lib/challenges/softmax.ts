@@ -3,11 +3,12 @@ import {
   abstention, crossEntropy, errorRate, fitOneVsRest, probabilities, recall, threeClouds, trained, trainingPath,
   type Labelled, type Multi,
 } from "../demos/softmax";
-import { fr } from "../format";
+import { num, percentOf } from "../format";
+import { tr } from "../i18n";
 
 // The three classes of borrowers of the fiche, and the three ways it breaks a model of them.
 
-export const CLASSES = ["remboursé", "en retard", "défaut"];
+export const CLASSES = tr(["remboursé", "en retard", "défaut"], ["repaid", "late", "default"]);
 export const MAIN = { train: threeClouds(1, 150, 0.16), test: threeClouds(901, 1500, 0.16) };
 export const STEPS = [0, 1, 2, 5, 10, 20, 50, 100, 300];
 
@@ -39,7 +40,7 @@ const WRONG = 0.07;
 const ANSWERED = 0.65;
 const SURE = 0.99;
 
-const percent = (v: number, digits = 1) => `${fr(v * 100, digits)} %`;
+const percent = (v: number, digits = 1) => percentOf(v, digits);
 
 export type SoftmaxKnobs = { temperature: number; weight: number; threshold: number };
 export type SoftmaxId = "facade" | "middle" | "abstain";
@@ -87,59 +88,83 @@ export function softmaxRun(id: SoftmaxId, k: SoftmaxKnobs): SoftmaxRun {
 
 export const SOFTMAX_CHALLENGES: SoftmaxChallenge[] = [
   {
-    id: "facade", name: "Des certitudes de façade", offers: ["temperature"], broken: BASE,
-    goal: `Divisez les scores par une température qui ramène la perte sur de nouveaux clients à ${fr(LOSS, 2)} au plus.`,
+    id: "facade", name: tr("Des certitudes de façade", "Certainty for show"), offers: ["temperature"], broken: BASE,
+    goal: tr(`Divisez les scores par une température qui ramène la perte sur de nouveaux clients à ${num(LOSS, 2)} au plus.`, `Divide the scores by a temperature that brings the loss on new clients down to ${num(LOSS, 2)} at most.`),
     story: () => {
       const run = softmaxRun("facade", BASE);
-      return `Appris sur ${FEW.length} clients sans aucune retenue, le modèle annonce ${percent(run.sure, 0)} des nouveaux à plus de ${percent(SURE, 0)}, et se trompe sur ${percent(run.error)} d’entre eux.`;
+      return tr(
+        `Appris sur ${FEW.length} clients sans aucune retenue, le modèle annonce ${percent(run.sure, 0)} des nouveaux à plus de ${percent(SURE, 0)}, et se trompe sur ${percent(run.error)} d’entre eux.`,
+        `Trained on ${FEW.length} clients with no restraint, the model announces ${percent(run.sure, 0)} of the new ones at over ${percent(SURE, 0)}, and gets ${percent(run.error)} of them wrong.`,
+      );
     },
     judge: (k) => {
       const run = softmaxRun("facade", k);
       const met = run.loss <= LOSS;
       return {
-        measure: ["Perte sur de nouveaux clients", fr(run.loss, 3)],
-        figures: [["Erreur sur de nouveaux clients", percent(run.error)], [`Annoncés à plus de ${percent(SURE, 0).replace(/\s%$/, "\u00a0%")}`, percent(run.sure, 0)]],
+        measure: [tr("Perte sur de nouveaux clients", "Loss on new clients"), num(run.loss, 3)],
+        figures: [
+          [tr("Erreur sur de nouveaux clients", "Error on new clients"), percent(run.error)],
+          [tr(`Annoncés à plus de ${percent(SURE, 0).replace(/\s%$/, "\u00a0%")}`, `Announced at over ${percent(SURE, 0)}`), percent(run.sure, 0)],
+        ],
         repaired: met,
-        status: repaired(met, "les probabilités disent de nouveau le doute, et aucun classement n’a changé.",
-          k.temperature < 10 ? "le modèle reste trop sûr de lui : une erreur annoncée à coup sûr coûte très cher." : "température trop haute : tout redevient presque un tiers."),
+        status: repaired(met,
+          tr("les probabilités disent de nouveau le doute, et aucun classement n’a changé.", "the probabilities express doubt again, and no ranking has changed."),
+          k.temperature < 10
+            ? tr("le modèle reste trop sûr de lui : une erreur annoncée à coup sûr coûte très cher.", "the model is still too sure of itself: an error announced with certainty costs a great deal.")
+            : tr("température trop haute : tout redevient presque un tiers.", "temperature too high: everything drifts back to almost one third.")),
       };
     },
   },
   {
-    id: "middle", name: "La classe coincée au milieu", offers: ["weight"], broken: BASE,
-    goal: `Retrouvez au moins ${percent(FOUND, 0)} des clients en retard, sans dépasser ${percent(ERROR, 0)} d’erreur en tout.`,
+    id: "middle", name: tr("La classe coincée au milieu", "The class stuck in the middle"), offers: ["weight"], broken: BASE,
+    goal: tr(`Retrouvez au moins ${percent(FOUND, 0)} des clients en retard, sans dépasser ${percent(ERROR, 0)} d’erreur en tout.`, `Find at least ${percent(FOUND, 0)} of the late clients, without going over ${percent(ERROR, 0)} error overall.`),
     story: () => {
       const run = softmaxRun("middle", BASE);
-      return `Le modèle ne se trompe que sur ${percent(run.error)} des clients, mais ne retrouve que ${percent(run.found, 0)} des retards : rare et coincée entre les deux autres, leur classe n’a presque pas de région.`;
+      return tr(
+        `Le modèle ne se trompe que sur ${percent(run.error)} des clients, mais ne retrouve que ${percent(run.found, 0)} des retards : rare et coincée entre les deux autres, leur classe n’a presque pas de région.`,
+        `The model is wrong on only ${percent(run.error)} of the clients, but finds only ${percent(run.found, 0)} of the late ones: rare and wedged between the other two, their class has almost no region.`,
+      );
     },
     judge: (k) => {
       const run = softmaxRun("middle", k);
       const met = run.found >= FOUND && run.error <= ERROR;
       return {
-        measure: ["Retards retrouvés", percent(run.found, 0)],
-        figures: [["Erreur sur l’ensemble", percent(run.error)], ["Poids d’un client en retard", `× ${k.weight}`]],
+        measure: [tr("Retards retrouvés", "Late clients found"), percent(run.found, 0)],
+        figures: [[tr("Erreur sur l’ensemble", "Error overall"), percent(run.error)], [tr("Poids d’un client en retard", "Weight of a late client"), `× ${k.weight}`]],
         repaired: met,
-        status: repaired(met, "en comptant davantage les retards, leur classe reprend une région du plan.",
-          run.error > ERROR ? "trop d’erreurs ailleurs : les retards pèsent maintenant trop lourd." : "trop de retards passent encore : leur région reste trop petite."),
+        status: repaired(met,
+          tr("en comptant davantage les retards, leur classe reprend une région du plan.", "by counting late clients more, their class takes back a region of the plane."),
+          run.error > ERROR
+            ? tr("trop d’erreurs ailleurs : les retards pèsent maintenant trop lourd.", "too many errors elsewhere: late clients now weigh too much.")
+            : tr("trop de retards passent encore : leur région reste trop petite.", "too many late clients still slip through: their region is still too small.")),
       };
     },
   },
   {
-    id: "abstain", name: "Répondre à tout prix", offers: ["threshold"], broken: BASE,
-    goal: `Ne répondez que lorsque le modèle est assez sûr : au plus ${percent(WRONG, 0)} d’erreur parmi les réponses, en répondant à au moins ${percent(ANSWERED, 0)} des clients.`,
+    id: "abstain", name: tr("Répondre à tout prix", "Answering at any cost"), offers: ["threshold"], broken: BASE,
+    goal: tr(
+      `Ne répondez que lorsque le modèle est assez sûr : au plus ${percent(WRONG, 0)} d’erreur parmi les réponses, en répondant à au moins ${percent(ANSWERED, 0)} des clients.`,
+      `Answer only when the model is sure enough: at most ${percent(WRONG, 0)} error among the answers, while answering at least ${percent(ANSWERED, 0)} of the clients.`,
+    ),
     story: () => {
       const run = softmaxRun("abstain", BASE);
-      return `Le modèle tranche pour chaque client, même à un carrefour des trois classes : ${percent(run.wrong)} de ses réponses sont fausses.`;
+      return tr(
+        `Le modèle tranche pour chaque client, même à un carrefour des trois classes : ${percent(run.wrong)} de ses réponses sont fausses.`,
+        `The model decides for every client, even at a crossroads of the three classes: ${percent(run.wrong)} of its answers are wrong.`,
+      );
     },
     judge: (k) => {
       const run = softmaxRun("abstain", k);
       const met = run.wrong <= WRONG && run.answered >= ANSWERED;
       return {
-        measure: ["Erreur parmi les réponses données", percent(run.wrong)],
-        figures: [["Clients qui reçoivent une réponse", percent(run.answered, 0)], ["Seuil de confiance", percent(k.threshold, 0)]],
+        measure: [tr("Erreur parmi les réponses données", "Error among the answers given"), percent(run.wrong)],
+        figures: [[tr("Clients qui reçoivent une réponse", "Clients who get an answer"), percent(run.answered, 0)], [tr("Seuil de confiance", "Confidence threshold"), percent(k.threshold, 0)]],
         repaired: met,
-        status: repaired(met, "les cas douteux partent chez un humain, et les réponses données sont bien plus fiables.",
-          run.answered < ANSWERED ? "le modèle se tait trop souvent : abaissez le seuil." : "il répond encore à des clients pris entre deux classes."),
+        status: repaired(met,
+          tr("les cas douteux partent chez un humain, et les réponses données sont bien plus fiables.", "the doubtful cases go to a human, and the answers given are far more reliable."),
+          run.answered < ANSWERED
+            ? tr("le modèle se tait trop souvent : abaissez le seuil.", "the model stays silent too often: lower the threshold.")
+            : tr("il répond encore à des clients pris entre deux classes.", "it still answers clients caught between two classes.")),
       };
     },
   },

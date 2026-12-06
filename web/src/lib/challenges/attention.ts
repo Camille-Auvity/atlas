@@ -1,9 +1,10 @@
 import { repaired, type Challenge } from "../challenge";
 import {
   answered, attend, createModel, heldOut, idOf, look, meanLoss, nextWords, QUESTIONS, randomQuestions, said, train,
-  VOCABULARY, wellFormed, write, type Model, type Question, type Training,
+  shown, VOCABULARY, wellFormed, write, type Model, type Question, type Training,
 } from "../demos/attention";
-import { fr } from "../format";
+import { num, percentOf } from "../format";
+import { tr } from "../i18n";
 import { createRng } from "../rng";
 
 // The data of the three parts of the fiche, and the three ways it breaks attention.
@@ -47,6 +48,8 @@ export const LEXICON: Record<string, Entry> = {
   mange: { key: [2, 0], value: [0, 3] },
   salade: { key: [2.5, 0], value: [0, 3] },
 };
+/** The senses of the word as the reader is told them. */
+export const SENSE_NAMES: Record<string, string> = { indécis: tr("indécis", "undecided"), juriste: tr("juriste", "lawyer"), fruit: tr("fruit", "fruit") };
 /** Below this gap between the two senses, neither wins. */
 const GAP = 0.25;
 
@@ -169,7 +172,7 @@ const trials = memo((key): Trial => {
     const epoch = head.run.snapshots.length - 1;
     const rows = SPLIT.test.map((s) => {
       const found = best(answersTo(head, s, epoch).probs);
-      return { asked: `${s.slice(0, 5).join(" ")} — ${s[5]}`, found, right: found === s[6] };
+      return { asked: `${s.slice(0, 5).map(shown).join(" ")} — ${shown(s[5])}`, found: shown(found), right: found === s[6] };
     });
     return { ...EMPTY, rows, right: rows.filter((r) => r.right).length, total: rows.length, loss: head.run.losses[epoch] };
   }
@@ -178,7 +181,7 @@ const trials = memo((key): Trial => {
     const model = after(head);
     const rng = createRng(WRITE_SEED);
     const made = Array.from({ length: WRITTEN }, () => write(model, rng));
-    const rows = made.slice(0, SHOWN).map((s) => ({ asked: s.join(" "), found: "", right: wellFormed(s) }));
+    const rows = made.slice(0, SHOWN).map((s) => ({ asked: s.map(shown).join(" "), found: "", right: wellFormed(s) }));
     const causal = fix === "mask";
     return { ...EMPTY, rows, right: made.filter(wellFormed).length, total: WRITTEN, loss: meanLoss(model, nextWords(SPLIT.train), { causal }) };
   }
@@ -188,7 +191,7 @@ const trials = memo((key): Trial => {
 export const trialRun = (id: AttentionId, k: AttentionKnobs): Trial => trials(`${id} ${k[id]}`);
 export const rootShape = (fix: RootFix) => ROOT_RUNS[fix];
 
-const percent = (v: number) => `${fr(v * 100, 0)} %`;
+const percent = (v: number) => percentOf(v);
 const BROKEN: AttentionKnobs = { order: "none", future: "none", root: "none" };
 const ORDER_GOAL = UNSEEN - 1;
 const FUTURE_GOAL = 90;
@@ -196,59 +199,62 @@ const ROOT_GOAL = 0.5;
 
 export const ATTENTION_CHALLENGES: AttentionChallenge[] = [
   {
-    id: "order", name: "L’ordre perdu", offers: ["order"], broken: BROKEN,
-    goal: `Faites répondre juste à au moins ${ORDER_GOAL} des ${UNSEEN} phrases jamais vues.`,
+    id: "order", name: tr("L’ordre perdu", "The lost order"), offers: ["order"], broken: BROKEN,
+    goal: tr(`Faites répondre juste à au moins ${ORDER_GOAL} des ${UNSEEN} phrases jamais vues.`, `Make the model answer correctly on at least ${ORDER_GOAL} of the ${UNSEEN} sentences it has never seen.`),
     story: () => {
       const trial = trialRun("order", BROKEN);
-      return `Ce modèle ne reçoit pas la place des mots. « ${QUESTIONS.agit} » : pour lui, « une reine suit un roi » et « un roi suit une reine » sont le même sac de mots. Il répond juste à ${trial.right} phrases sur ${trial.total}.`;
+      return tr(`Ce modèle ne reçoit pas la place des mots. « ${QUESTIONS.agit} » : pour lui, « une reine suit un roi » et « un roi suit une reine » sont le même sac de mots. Il répond juste à ${trial.right} phrases sur ${trial.total}.`,
+        `This model is not given the place of the words. “${shown(QUESTIONS.agit)}”: to it, “a queen follows a king” and “a king follows a queen” are the same bag of words. It answers correctly on ${trial.right} sentences out of ${trial.total}.`);
     },
     judge: (k) => {
       const { right, total, loss } = trialRun("order", k);
       const met = right >= ORDER_GOAL;
       return {
-        measure: ["Réponses justes", `${right} sur ${total}`],
-        figures: [["Perte à l’entraînement", fr(loss, 3)]],
+        measure: [tr("Réponses justes", "Correct answers"), tr(`${right} sur ${total}`, `${right} out of ${total}`)],
+        figures: [[tr("Perte à l’entraînement", "Training loss"), num(loss, 3)]],
         repaired: met,
-        status: repaired(met, "avec la place de chaque mot, le premier et le second ne se confondent plus.",
-          "deux phrases faites des mêmes mots reçoivent exactement la même réponse."),
+        status: repaired(met, tr("avec la place de chaque mot, le premier et le second ne se confondent plus.", "with the place of each word, the first and the second are no longer confused."),
+          tr("deux phrases faites des mêmes mots reçoivent exactement la même réponse.", "two sentences made of the same words get exactly the same answer.")),
       };
     },
   },
   {
-    id: "future", name: "Lire l’avenir", offers: ["future"], broken: BROKEN,
-    goal: `Obtenez un modèle qui écrive au moins ${FUTURE_GOAL} phrases bien construites sur ${WRITTEN}.`,
+    id: "future", name: tr("Lire l’avenir", "Reading the future"), offers: ["future"], broken: BROKEN,
+    goal: tr(`Obtenez un modèle qui écrive au moins ${FUTURE_GOAL} phrases bien construites sur ${WRITTEN}.`, `Get a model that writes at least ${FUTURE_GOAL} well-formed sentences out of ${WRITTEN}.`),
     story: () => {
       const trial = trialRun("future", BROKEN);
-      return `Pendant l’entraînement, chaque mot pouvait regarder le mot qu’il devait deviner. La perte y tombe à ${fr(trial.loss, 3)}. Laissé seul pour écrire ${trial.total} phrases, le modèle n’en réussit que ${trial.right}.`;
+      return tr(`Pendant l’entraînement, chaque mot pouvait regarder le mot qu’il devait deviner. La perte y tombe à ${num(trial.loss, 3)}. Laissé seul pour écrire ${trial.total} phrases, le modèle n’en réussit que ${trial.right}.`,
+        `During training, each word could look at the word it had to guess. The loss falls to ${num(trial.loss, 3)} there. Left alone to write ${trial.total} sentences, the model gets only ${trial.right} right.`);
     },
     judge: (k) => {
       const { right, total, loss } = trialRun("future", k);
       const met = right >= FUTURE_GOAL;
       return {
-        measure: ["Phrases bien construites", `${right} sur ${total}`],
-        figures: [["Perte à l’entraînement", fr(loss, 3)]],
+        measure: [tr("Phrases bien construites", "Well-formed sentences"), tr(`${right} sur ${total}`, `${right} out of ${total}`)],
+        figures: [[tr("Perte à l’entraînement", "Training loss"), num(loss, 3)]],
         repaired: met,
-        status: repaired(met, "la perte est moins flatteuse, mais elle mesure enfin ce que le modèle saura faire.",
-          "le modèle a appris à recopier un mot qui, au moment d’écrire, n’existe pas encore."),
+        status: repaired(met, tr("la perte est moins flatteuse, mais elle mesure enfin ce que le modèle saura faire.", "the loss looks less flattering, but it finally measures what the model will be able to do."),
+          tr("le modèle a appris à recopier un mot qui, au moment d’écrire, n’existe pas encore.", "the model learned to copy a word that, at the moment of writing, does not exist yet.")),
       };
     },
   },
   {
-    id: "root", name: "Un seul mot rafle tout", offers: ["root"], broken: BROKEN,
-    goal: `Faites tomber sous ${percent(ROOT_GOAL)} le poids moyen du mot le plus regardé.`,
+    id: "root", name: tr("Un seul mot rafle tout", "One word takes all"), offers: ["root"], broken: BROKEN,
+    goal: tr(`Faites tomber sous ${percent(ROOT_GOAL)} le poids moyen du mot le plus regardé.`, `Bring the average weight of the most-attended word under ${percent(ROOT_GOAL)}.`),
     story: () => {
       const trial = trialRun("root", BROKEN);
-      return `Questions et clés tirées au hasard, de 64 nombres chacune, sans rien diviser. Avant d’avoir rien appris, le mot le plus regardé prend déjà ${percent(trial.top)} du poids en moyenne.`;
+      return tr(`Questions et clés tirées au hasard, de 64 nombres chacune, sans rien diviser. Avant d’avoir rien appris, le mot le plus regardé prend déjà ${percent(trial.top)} du poids en moyenne.`,
+        `Questions and keys drawn at random, 64 numbers each, with nothing divided. Before anything is learned, the most-attended word already takes ${percent(trial.top)} of the weight on average.`);
     },
     judge: (k) => {
       const { top, slope } = trialRun("root", k);
       const met = top <= ROOT_GOAL;
       return {
-        measure: ["Poids du mot le plus regardé", percent(top)],
-        figures: [["Pente moyenne du softmax", fr(slope, 2)]],
+        measure: [tr("Poids du mot le plus regardé", "Weight of the most-attended word"), percent(top)],
+        figures: [[tr("Pente moyenne du softmax", "Average softmax slope"), num(slope, 2)]],
         repaired: met,
-        status: repaired(met, "les scores restent du même ordre quelle que soit la taille des vecteurs, et la pente demeure.",
-          "les scores s’écartent avec la taille des vecteurs : le softmax sature et ne laisse presque plus de pente."),
+        status: repaired(met, tr("les scores restent du même ordre quelle que soit la taille des vecteurs, et la pente demeure.", "the scores stay of the same order whatever the size of the vectors, and the slope remains."),
+          tr("les scores s’écartent avec la taille des vecteurs : le softmax sature et ne laisse presque plus de pente.", "the scores spread out with the size of the vectors: the softmax saturates and leaves almost no slope.")),
       };
     },
   },

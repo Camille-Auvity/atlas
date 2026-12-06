@@ -16,7 +16,8 @@ import { untouched } from "../lib/challenge";
 import { LINE, LINE_CHALLENGES, lineRun, type LineChallenge, type LineKnobs } from "../lib/challenges/regression";
 import { descentPath, fitLine, lineAt, lineLoss, lineSample, type Line } from "../lib/demos/linear";
 import type { Point } from "../lib/demos/penalized";
-import { fr } from "../lib/format";
+import { num } from "../lib/format";
+import { tr } from "../lib/i18n";
 import { lineReading } from "../lib/readings";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -25,15 +26,17 @@ const RATE = 0.35;
 const STEPS = 40;
 const GUESS: Line = { a: -0.5, b: -0.4 };
 const HANDLES = [-0.7, 0.7];
-const PARTS = [{ id: "place", name: "Poser la droite" }, { id: "descent", name: "La descente" }] as const;
+const PARTS = [{ id: "place", name: tr("Poser la droite", "Place the line") }, { id: "descent", name: tr("La descente", "The descent") }] as const;
 type Part = (typeof PARTS)[number]["id"];
 const ASK: Record<Part, string> = {
-  place: "Tirez la droite par ses deux anneaux, ou réglez α et β. Plus la perte est basse, mieux elle colle aux points.",
-  descent: "Chaque endroit de la carte est une droite. Cliquez pour choisir un départ, puis appuyez sur Lecture.",
+  place: tr("Tirez la droite par ses deux anneaux, ou réglez α et β. Plus la perte est basse, mieux elle colle aux points.",
+    "Drag the line by its two rings, or set α and β. The lower the loss, the better it hugs the points."),
+  descent: tr("Chaque endroit de la carte est une droite. Cliquez pour choisir un départ, puis appuyez sur Lecture.",
+    "Every spot on the map is a line. Click to pick a start, then press Play."),
 };
 
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
-const near = (v: number) => (Math.abs(v) < 1e-9 ? "0" : fr(v));
+const near = (v: number) => (Math.abs(v) < 1e-9 ? "0" : num(v));
 
 /** The points, a line through them, and what each point misses by. */
 function Cloud({ points, line, squares, rival, axis, handlers, handles = false }: {
@@ -42,7 +45,7 @@ function Cloud({ points, line, squares, rival, axis, handlers, handles = false }
   const grab = handlers ? "grab" : undefined;
   return (
     <>
-      <Plot label="Points et droite de régression" handlers={handlers} xName={axis}>
+      <Plot label={tr("Points et droite de régression", "Points and regression line")} handlers={handlers} xName={axis}>
         {points.map((p, i) => {
           const top = Math.min(cy(p.y), cy(lineAt(line, p.x)));
           const side = Math.abs(cy(p.y) - cy(lineAt(line, p.x)));
@@ -56,10 +59,10 @@ function Cloud({ points, line, squares, rival, axis, handlers, handles = false }
         {handles && HANDLES.map((x) => <circle key={x} cx={cx(x)} cy={cy(lineAt(line, x))} r={10} fill={BG} stroke={CORAL} strokeWidth={3.5} cursor="grab" />)}
       </Plot>
       <div className="legend">
-        <span><i style={{ background: CORAL }} /><b>la droite</b></span>
-        {rival && <span><i style={{ background: MINT }} /><b>{handles ? "moindres carrés" : "sans le point aberrant"}</b></span>}
-        <span><i style={{ background: SKY }} /><b>observations</b></span>
-        <span><i style={{ background: squares ? CORAL : AMBER }} /><b>{squares ? "carrés des erreurs" : "erreurs"}</b></span>
+        <span><i style={{ background: CORAL }} /><b>{tr("la droite", "the line")}</b></span>
+        {rival && <span><i style={{ background: MINT }} /><b>{handles ? tr("moindres carrés", "least squares") : tr("sans le point aberrant", "without the outlier")}</b></span>}
+        <span><i style={{ background: SKY }} /><b>{tr("observations", "observations")}</b></span>
+        <span><i style={{ background: squares ? CORAL : AMBER }} /><b>{squares ? tr("carrés des erreurs", "squared errors") : tr("erreurs", "errors")}</b></span>
       </div>
     </>
   );
@@ -72,7 +75,7 @@ function Challenged({ challenge, knobs }: { challenge: LineChallenge; knobs: Lin
 }
 
 export default function LinearRegression(): JSX.Element {
-  useDocumentTitle("Atlas — Régression linéaire");
+  useDocumentTitle(tr("Atlas — Régression linéaire", "Atlas — Linear regression"));
 
   const [data, setData] = useState(() => ({ seed: LINE.seed, points: lineSample(LINE.seed, LINE.n) }));
   const [part, setPart] = useState<Part>("place");
@@ -154,54 +157,55 @@ export default function LinearRegression(): JSX.Element {
   const residuals = points.map((p) => p.y - lineAt(best, p.x));
 
   return (
-    <ThreeMoments to="/regression-lineaire" title="Régression linéaire"
-      lead="Posez la droite à la main, puis laissez les moindres carrés faire mieux : la meilleure droite est celle dont les carrés d'erreur couvrent le moins de surface."
+    <ThreeMoments to="/regression-lineaire" title={tr("Régression linéaire", "Linear regression")}
+      lead={tr("Posez la droite à la main, puis laissez les moindres carrés faire mieux : la meilleure droite est celle dont les carrés d'erreur couvrent le moins de surface.",
+        "Place the line by hand, then let least squares do better: the best line is the one whose squared errors cover the least area.")}
       manipulate={(toBreak) => (
         <Workbench parts={PARTS} part={part} onPart={open} onBreak={toBreak} ask={ASK[part]}
           result={
-            <ResultCard headline={["Perte de votre droite", fr(loss)]} reading={lineReading(loss, floor)}
+            <ResultCard headline={[tr("Perte de votre droite", "Loss of your line"), num(loss)]} reading={lineReading(loss, floor)}
               figures={[
-                ["Perte minimale", fr(floor), "train"],
-                ["Pente estimée β̂", fr(best.b)],
-                ["R²", fr(best.r2)],
-                ["Erreur type classique", fr(best.se)],
-                ["Erreur type de White", fr(best.seWhite)],
+                [tr("Perte minimale", "Minimum loss"), num(floor), "train"],
+                [tr("Pente estimée β̂", "Estimated slope β̂"), num(best.b)],
+                ["R²", num(best.r2)],
+                [tr("Erreur type classique", "Classical standard error"), num(best.se)],
+                [tr("Erreur type de White", "White standard error"), num(best.seWhite)],
               ]} />
           }
           controls={part === "place" ? (
             <>
-              <Slider question="Quelle hauteur en zéro (α) ?" value={line.a} output={fr(line.a, 2)} min={-2} max={2} step={0.01} ends={["−2", "2"]} onChange={(a) => restart({ ...line, a })} />
-              <Slider question="Quelle pente (β) ?" value={line.b} output={fr(line.b, 2)} min={-3} max={3} step={0.01} ends={["−3", "3"]} onChange={(b) => restart({ ...line, b })} />
+              <Slider question={tr("Quelle hauteur en zéro (α) ?", "How high at zero (α)?")} value={line.a} output={num(line.a, 2)} min={-2} max={2} step={0.01} ends={["−2", "2"]} onChange={(a) => restart({ ...line, a })} />
+              <Slider question={tr("Quelle pente (β) ?", "What slope (β)?")} value={line.b} output={num(line.b, 2)} min={-3} max={3} step={0.01} ends={["−3", "3"]} onChange={(b) => restart({ ...line, b })} />
               <div className="control-block row">
-                <button type="button" className="btn small" onClick={() => restart(best)}>Placer sur les moindres carrés</button>
-                <button type="button" className="btn small" aria-pressed={answer} onClick={() => setAnswer((v) => !v)}>{answer ? "Cacher la réponse" : "Montrer la réponse"}</button>
+                <button type="button" className="btn small" onClick={() => restart(best)}>{tr("Placer sur les moindres carrés", "Snap to least squares")}</button>
+                <button type="button" className="btn small" aria-pressed={answer} onClick={() => setAnswer((v) => !v)}>{answer ? tr("Cacher la réponse", "Hide the answer") : tr("Montrer la réponse", "Show the answer")}</button>
               </div>
               <details className="more">
-                <summary>Un autre réglage</summary>
+                <summary>{tr("Un autre réglage", "More settings")}</summary>
                 <div className="control-block row">
-                  <button type="button" className="btn small" onClick={() => setSquares((v) => !v)}>{squares ? "Voir de simples traits" : "Voir les carrés"}</button>
-                  <button type="button" className="btn small" onClick={() => { stepper.stop(); setData({ seed: data.seed + 1, points: lineSample(data.seed + 1, LINE.n) }); setStart(line); stepper.go(1); }}>Nouveau tirage</button>
-                  <button type="button" className="btn small" onClick={reset}>Réinitialiser</button>
+                  <button type="button" className="btn small" onClick={() => setSquares((v) => !v)}>{squares ? tr("Voir de simples traits", "Show plain lines") : tr("Voir les carrés", "Show the squares")}</button>
+                  <button type="button" className="btn small" onClick={() => { stepper.stop(); setData({ seed: data.seed + 1, points: lineSample(data.seed + 1, LINE.n) }); setStart(line); stepper.go(1); }}>{tr("Nouveau tirage", "New draw")}</button>
+                  <button type="button" className="btn small" onClick={reset}>{tr("Réinitialiser", "Reset")}</button>
                 </div>
               </details>
             </>
           ) : undefined}>
           {part === "place" ? (
             <>
-              <p className="hint">Double-clic pour ajouter ou retirer un point.</p>
+              <p className="hint">{tr("Double-clic pour ajouter ou retirer un point.", "Double-click to add or remove a point.")}</p>
               <Cloud points={points} line={line} squares={squares} rival={answer ? best : undefined} handlers={handlers} handles />
             </>
           ) : (
             <>
               <LossMap points={points} path={path} step={stepper.step} onStart={restart} />
               <div className="legend">
-                <span><i style={{ background: MINT }} /><b>lignes de même perte</b></span>
-                <span><i style={{ background: CORAL }} /><b>descente depuis votre droite</b></span>
+                <span><i style={{ background: MINT }} /><b>{tr("lignes de même perte", "lines of equal loss")}</b></span>
+                <span><i style={{ background: CORAL }} /><b>{tr("descente depuis votre droite", "descent from your line")}</b></span>
               </div>
               <PlayBar playing={stepper.running} onToggle={stepper.toggle} onBack={() => stepper.go(stepper.step - 1)}
                 onForward={() => stepper.go(stepper.step + 1)} onReset={reset} speed={stepper.speed} onSpeed={stepper.setSpeed}
-                label={`pas ${stepper.step - 1} / ${STEPS}`} />
-              <p className="muted small-text">À chaque pas, α et β bougent dans la direction qui réduit la perte le plus vite (descente de gradient).</p>
+                label={`${tr("pas", "step")} ${stepper.step - 1} / ${STEPS}`} />
+              <p className="muted small-text">{tr("À chaque pas, α et β bougent dans la direction qui réduit la perte le plus vite (descente de gradient).", "At each step, α and β move in the direction that cuts the loss fastest (gradient descent).")}</p>
             </>
           )}
         </Workbench>
@@ -212,65 +216,76 @@ export default function LinearRegression(): JSX.Element {
           controls={(challenge, knobs, set) => (
             <>
               {challenge.offers.includes("drop") && (
-                <Choice question="Que faire du point aberrant ?" value={knobs.drop} options={[[false, "le garder"], [true, "le retirer"]]} onChange={(drop) => set({ drop })} />
+                <Choice question={tr("Que faire du point aberrant ?", "What to do with the outlier?")} value={knobs.drop} options={[[false, tr("le garder", "keep it")], [true, tr("le retirer", "remove it")]]} onChange={(drop) => set({ drop })} />
               )}
               {challenge.offers.includes("height") && (
-                <Slider question="À quelle hauteur est-il (y) ?" value={knobs.height} output={fr(knobs.height, 1)} min={-1.9} max={1.9} step={0.1} ends={["très bas", "très haut"]} onChange={(height) => set({ height })} />
+                <Slider question={tr("À quelle hauteur est-il (y) ?", "How high is it (y)?")} value={knobs.height} output={num(knobs.height, 1)} min={-1.9} max={1.9} step={0.1} ends={[tr("très bas", "very low"), tr("très haut", "very high")]} onChange={(height) => set({ height })} />
               )}
               {challenge.offers.includes("square") && (
-                <Choice question="Expliquer y par quoi ?" value={knobs.square} options={[[false, "x"], [true, "x²"]]} onChange={(square) => set({ square })} />
+                <Choice question={tr("Expliquer y par quoi ?", "Explain y with what?")} value={knobs.square} options={[[false, "x"], [true, "x²"]]} onChange={(square) => set({ square })} />
               )}
               {challenge.offers.includes("changes") && (
-                <Choice question="Régresser sur quoi ?" value={knobs.changes} options={[[false, "les niveaux"], [true, "les variations"]]} onChange={(changes) => set({ changes })} />
+                <Choice question={tr("Régresser sur quoi ?", "Regress on what?")} value={knobs.changes} options={[[false, tr("les niveaux", "the levels")], [true, tr("les variations", "the changes")]]} onChange={(changes) => set({ changes })} />
               )}
               {challenge.offers.includes("robust") && (
-                <Choice question="Quelles erreurs types ?" value={knobs.robust} options={[[false, "classiques"], [true, "de White"]]} onChange={(robust) => set({ robust })} />
+                <Choice question={tr("Quelles erreurs types ?", "Which standard errors?")} value={knobs.robust} options={[[false, tr("classiques", "classical")], [true, tr("de White", "White’s")]]} onChange={(robust) => set({ robust })} />
               )}
             </>
           )} />
       )}
       course={() => (
         <CourseSheet
-          retain={[
+          retain={tr([
             "La meilleure droite minimise la moyenne des erreurs au carré : une formule exacte, sans tâtonner.",
             "À l’optimum, les résidus ont une somme nulle et ne sont plus corrélés avec x.",
             "R² mesure la part des variations de y que la droite reproduit, pas la qualité du modèle.",
             "Les erreurs sont rarement de variance constante : publiez des erreurs types robustes (White, Newey–West).",
-          ]}
-          source={<>Source : Introduction to Machine Learning, séance 2. Données simulées, calculs en JavaScript dans votre navigateur.{" "}
-            <Link to="/regression">Voir aussi la première fiche de régression</Link></>}>
+          ], [
+            "The best line minimizes the mean of the squared errors: an exact formula, no trial and error.",
+            "At the optimum, the residuals sum to zero and are no longer correlated with x.",
+            "R² measures the share of the variation in y that the line reproduces, not how good the model is.",
+            "Errors rarely have constant variance: report robust standard errors (White, Newey–West).",
+          ])}
+          source={tr(<>Source : Introduction to Machine Learning, séance 2. Données simulées, calculs en JavaScript dans votre navigateur.{" "}
+            <Link to="/regression">Voir aussi la première fiche de régression</Link></>,
+          <>Source: Introduction to Machine Learning, session 2. Simulated data, computed in JavaScript in your browser.{" "}
+            <Link to="/regression">See also the first regression entry</Link></>)}>
           <section>
-            <h2>L'idée en mots simples</h2>
-            <p>On cherche α et β qui rendent la moyenne des erreurs au carré la plus petite possible : c'est la minimisation du risque empirique avec une perte quadratique. Pour une droite, la solution a une formule exacte, sans tâtonner.</p>
-            <p>À l'optimum, les résidus ont une somme nulle et ne sont plus corrélés avec x. R² mesure la part des variations de y que la droite reproduit.</p>
-            <p>Le modèle est linéaire en ses coefficients : x², un logarithme ou une interaction restent permis. En finance, les erreurs sont rarement de variance constante et indépendantes ; la pratique est alors de publier des erreurs types robustes, Newey–West ou au moins White.</p>
+            <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
+            <p>{tr("On cherche α et β qui rendent la moyenne des erreurs au carré la plus petite possible : c'est la minimisation du risque empirique avec une perte quadratique. Pour une droite, la solution a une formule exacte, sans tâtonner.",
+              "We look for the α and β that make the mean of the squared errors as small as possible: this is empirical risk minimization with a squared loss. For a line, the solution has an exact formula, no trial and error.")}</p>
+            <p>{tr("À l'optimum, les résidus ont une somme nulle et ne sont plus corrélés avec x. R² mesure la part des variations de y que la droite reproduit.",
+              "At the optimum, the residuals sum to zero and are no longer correlated with x. R² measures the share of the variation in y that the line reproduces.")}</p>
+            <p>{tr("Le modèle est linéaire en ses coefficients : x², un logarithme ou une interaction restent permis. En finance, les erreurs sont rarement de variance constante et indépendantes ; la pratique est alors de publier des erreurs types robustes, Newey–West ou au moins White.",
+              "The model is linear in its coefficients: x², a logarithm or an interaction are still allowed. In finance, errors rarely have constant variance and are rarely independent; the usual practice is then to report robust standard errors, Newey–West or at least White.")}</p>
           </section>
           <section>
-            <h2>La formule, en direct</h2>
+            <h2>{tr("La formule, en direct", "The formula, live")}</h2>
             <div className="formula panel">
-              <Term expr={<>β̂ = Cov(x, y) / Var(x)</>} name="pente" value={fr(best.b)} color={CORAL} />
+              <Term expr={<>β̂ = Cov(x, y) / Var(x)</>} name={tr("pente", "slope")} value={num(best.b)} color={CORAL} />
               <span>,</span>
-              <Term expr={<>α̂ = ȳ − β̂ x̄</>} name="ordonnée à l'origine" value={fr(best.a)} color={MINT} />
+              <Term expr={<>α̂ = ȳ − β̂ x̄</>} name={tr("ordonnée à l'origine", "intercept")} value={num(best.a)} color={MINT} />
               <span>,</span>
-              <Term expr={<>(1/n) Σ (y<sub>i</sub> − α − βx<sub>i</sub>)²</>} name="perte de votre droite" value={fr(loss)} color={TEXT} />
+              <Term expr={<>(1/n) Σ (y<sub>i</sub> − α − βx<sub>i</sub>)²</>} name={tr("perte de votre droite", "loss of your line")} value={num(loss)} color={TEXT} />
             </div>
           </section>
           <section>
-            <h2>Refaire le calcul à la main</h2>
-            <p>Les moyennes valent x̄ = {fr(best.xMean)} et ȳ = {fr(best.yMean)}. Voici les 5 premières observations ; les sommes portent sur les {best.n}.</p>
+            <h2>{tr("Refaire le calcul à la main", "Redo the calculation by hand")}</h2>
+            <p>{tr(<>Les moyennes valent x̄ = {num(best.xMean)} et ȳ = {num(best.yMean)}. Voici les 5 premières observations ; les sommes portent sur les {best.n}.</>,
+              <>The means are x̄ = {num(best.xMean)} and ȳ = {num(best.yMean)}. Here are the first 5 observations; the sums run over all {best.n}.</>)}</p>
             <div className="panel hand">
               <table>
-                <thead><tr><th scope="col">x</th><th scope="col">y</th><th scope="col">(x − x̄)(y − ȳ)</th><th scope="col">(x − x̄)²</th><th scope="col">résidu</th></tr></thead>
+                <thead><tr><th scope="col">x</th><th scope="col">y</th><th scope="col">(x − x̄)(y − ȳ)</th><th scope="col">(x − x̄)²</th><th scope="col">{tr("résidu", "residual")}</th></tr></thead>
                 <tbody>
                   {rows.map((p, i) => (
                     <tr key={i}>
-                      <td>{fr(p.x)}</td><td>{fr(p.y)}</td><td>{fr((p.x - best.xMean) * (p.y - best.yMean))}</td><td>{fr((p.x - best.xMean) ** 2)}</td><td>{fr(residuals[i])}</td>
+                      <td>{num(p.x)}</td><td>{num(p.y)}</td><td>{num((p.x - best.xMean) * (p.y - best.yMean))}</td><td>{num((p.x - best.xMean) ** 2)}</td><td>{num(residuals[i])}</td>
                     </tr>
                   ))}
-                  <tr><th scope="row">Sommes</th><td /><td>{fr(best.sxy)}</td><td>{fr(best.sxx)}</td><td>{near(residuals.reduce((s, e) => s + e, 0))}</td></tr>
-                  <tr><th scope="row">Pente</th><td colSpan={4}>{fr(best.sxy)} / {fr(best.sxx)} = {fr(best.b)}</td></tr>
-                  <tr><th scope="row">Ordonnée</th><td colSpan={4}>{fr(best.yMean)} − {fr(best.b)} × {fr(best.xMean)} = {fr(best.a)}</td></tr>
-                  <tr><th scope="row">R²</th><td colSpan={4}>1 − {fr(best.ssr)} / {fr(best.sst)} = {fr(best.r2)}</td></tr>
+                  <tr><th scope="row">{tr("Sommes", "Sums")}</th><td /><td>{num(best.sxy)}</td><td>{num(best.sxx)}</td><td>{near(residuals.reduce((s, e) => s + e, 0))}</td></tr>
+                  <tr><th scope="row">{tr("Pente", "Slope")}</th><td colSpan={4}>{num(best.sxy)} / {num(best.sxx)} = {num(best.b)}</td></tr>
+                  <tr><th scope="row">{tr("Ordonnée", "Intercept")}</th><td colSpan={4}>{num(best.yMean)} − {num(best.b)} × {num(best.xMean)} = {num(best.a)}</td></tr>
+                  <tr><th scope="row">R²</th><td colSpan={4}>1 − {num(best.ssr)} / {num(best.sst)} = {num(best.r2)}</td></tr>
                 </tbody>
               </table>
             </div>

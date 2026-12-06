@@ -1,6 +1,7 @@
 import type { CSSProperties, JSX } from "react";
 import { Link } from "react-router-dom";
-import { FICHES, THEME_COLORS, type Fiche, type Theme } from "../../lib/catalog";
+import { FICHES, LEVEL_NAMES, THEME_COLORS, THEME_NAMES, type Fiche, type Theme } from "../../lib/catalog";
+import { tr } from "../../lib/i18n";
 import { altitude, contours, field, MAP, place, smooth, wrapName } from "../../lib/territory";
 
 /** One territory filling the frame: its fiches as named points, linked by the dashed route. */
@@ -13,7 +14,7 @@ export function TerritoryMap({ theme, shown, onFocus, onPoint, onLeave }: {
   const color = THEME_COLORS[theme];
 
   return (
-    <svg className="atlas-map arrive" viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="group" aria-label={`Carte du territoire ${theme}`}>
+    <svg className="atlas-map arrive" viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="group" aria-label={tr(`Carte du territoire ${THEME_NAMES[theme]}`, `Map of the ${THEME_NAMES[theme]} territory`)}>
       <g className="territory" style={{ "--c": color } as CSSProperties}>
         {contours(field(theme)).map((d, i) => <path key={d} d={d} className={i === 0 ? "coast" : "contour"} />)}
       </g>
@@ -46,7 +47,7 @@ export function TerritoryMap({ theme, shown, onFocus, onPoint, onLeave }: {
         return fiche.status === "bientot"
           ? <g key={fiche.name} {...props}>{content}</g>
           : (
-            <Link key={fiche.name} to={fiche.to} {...props} aria-label={`${fiche.name}, ${fiche.theme}, ${fiche.level}`}
+            <Link key={fiche.name} to={fiche.to} {...props} aria-label={`${fiche.name}, ${THEME_NAMES[fiche.theme]}, ${LEVEL_NAMES[fiche.level]}`}
               {...(on ? {} : { tabIndex: -1, "aria-hidden": true })}>
               {content}
             </Link>

@@ -8,6 +8,7 @@ import { parseCsv, CsvParseError } from "../lib/csv";
 import { datasetFromCsv, loadDiabetesDataset, type Dataset } from "../lib/dataset";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { HeaderBand, TickValue } from "../components/FicheHeader";
+import { tr } from "../lib/i18n";
 
 // Penalized objectives (Ridge / LASSO), pre-rendered to KaTeX's HTML once at
 // module load rather than on every component render — the LaTeX source
@@ -40,7 +41,7 @@ function MethodToggle({
 }): JSX.Element {
   return (
     <fieldset className="method-toggle">
-      <legend>Méthode</legend>
+      <legend>{tr("Méthode", "Method")}</legend>
       <div className="segmented">
         <label data-active={method === "ridge"}>
           <input type="radio" name="method" value="ridge" checked={method === "ridge"} onChange={() => onChange("ridge")} />
@@ -62,27 +63,41 @@ function MethodToggle({
 // rather than duplicated here.
 function CoursSection(): JSX.Element {
   return (
-    <section className="fiche-cours" aria-label="Cours">
-      <h2>Cours</h2>
+    <section className="fiche-cours" aria-label={tr("Cours", "Course")}>
+      <h2>{tr("Cours", "Course")}</h2>
       <p>
-        Ridge et LASSO ajoutent tous les deux une pénalité à l&apos;objectif des moindres carrés pour limiter la
-        taille des coefficients, mais avec des normes différentes :
+        {tr(
+          <>Ridge et LASSO ajoutent tous les deux une pénalité à l&apos;objectif des moindres carrés pour limiter la
+        taille des coefficients, mais avec des normes différentes :</>,
+          <>Ridge and LASSO both add a penalty to the least-squares objective to limit the size of the coefficients,
+        but with different norms:</>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: RIDGE_OBJECTIVE_HTML }} />
       <div dangerouslySetInnerHTML={{ __html: LASSO_OBJECTIVE_HTML }} />
       <p>
-        La pénalité L2 (Ridge) est différentiable partout, ce qui donne une solution fermée en une étape (résolution
+        {tr(
+          <>La pénalité L2 (Ridge) est différentiable partout, ce qui donne une solution fermée en une étape (résolution
         d&apos;un système linéaire). La pénalité L1 (LASSO) n&apos;est pas différentiable en zéro : il n&apos;existe
         pas de solution fermée pour l&apos;ensemble du vecteur, donc LASSO est résolu par descente de coordonnées
-        (une coordonnée à la fois, avec seuillage doux).
+        (une coordonnée à la fois, avec seuillage doux).</>,
+          <>The L2 penalty (Ridge) is differentiable everywhere, which gives a closed-form solution in one step (solving
+        a linear system). The L1 penalty (LASSO) is not differentiable at zero: there is no closed-form solution for
+        the whole vector, so LASSO is solved by coordinate descent (one coordinate at a time, with soft thresholding).</>,
+        )}
       </p>
       <p>
-        Attention : dans cette implémentation, les alpha de Ridge et de LASSO ne sont <em>pas</em> sur la même
+        {tr(
+          <>Attention : dans cette implémentation, les alpha de Ridge et de LASSO ne sont <em>pas</em> sur la même
         échelle — le terme d&apos;erreur de Ridge n&apos;est pas moyenné, alors que celui de LASSO l&apos;est (facteur
         1/(2n)) pour reproduire la convention de scikit-learn ; déplacer le curseur alpha d&apos;une méthode à
-        l&apos;autre ne compare donc pas la même pénalisation.
+        l&apos;autre ne compare donc pas la même pénalisation.</>,
+          <>Careful: in this implementation, the alphas of Ridge and LASSO are <em>not</em> on the same scale — Ridge’s
+        error term is not averaged, whereas LASSO’s is (factor 1/(2n)) to reproduce the scikit-learn convention; moving
+        the alpha slider from one method to the other therefore does not compare the same penalty.</>,
+        )}
       </p>
-      <p>Voir docs/METHODOLOGIE.md pour la dérivation complète et la source du cours.</p>
+      <p>{tr("Voir docs/METHODOLOGIE.md pour la dérivation complète et la source du cours.", "See docs/METHODOLOGIE.md for the full derivation and the source of the course.")}</p>
     </section>
   );
 }
@@ -151,7 +166,7 @@ const SYNTHETIC_DATASET: Dataset = {
 };
 
 export default function LassoRidge(): JSX.Element {
-  useDocumentTitle("Atlas — Régularisation : Ridge & LASSO");
+  useDocumentTitle(tr("Atlas — Régularisation : Ridge & LASSO", "Atlas — Regularization: Ridge & LASSO"));
 
   const [engineState, setEngineState] = useState<EngineState>({
     status: "loading",
@@ -311,9 +326,9 @@ export default function LassoRidge(): JSX.Element {
   if (engineState.status === "error") {
     return (
       <div className="fiche-page">
-        <HeaderBand title="Régularisation : Ridge & LASSO" session="Session 3" status="complete" />
+        <HeaderBand title={tr("Régularisation : Ridge & LASSO", "Regularization: Ridge & LASSO")} session="Session 3" status="complete" />
         <CoursSection />
-        <div role="alert">Le moteur de calcul a échoué : {engineState.message}</div>
+        <div role="alert">{tr("Le moteur de calcul a échoué :", "The calculation engine failed:")} {engineState.message}</div>
       </div>
     );
   }
@@ -321,9 +336,9 @@ export default function LassoRidge(): JSX.Element {
   if (engineState.status !== "ready") {
     return (
       <div className="fiche-page">
-        <HeaderBand title="Régularisation : Ridge & LASSO" session="Session 3" status="complete" />
+        <HeaderBand title={tr("Régularisation : Ridge & LASSO", "Regularization: Ridge & LASSO")} session="Session 3" status="complete" />
         <CoursSection />
-        <p>Chargement du moteur de calcul… {engineState.progress.step}</p>
+        <p>{tr("Chargement du moteur de calcul…", "Loading the calculation engine…")} {engineState.progress.step}</p>
       </div>
     );
   }
@@ -331,10 +346,10 @@ export default function LassoRidge(): JSX.Element {
   return (
     <div className="fiche-page">
       <HeaderBand
-        title="Régularisation : Ridge & LASSO"
+        title={tr("Régularisation : Ridge & LASSO", "Regularization: Ridge & LASSO")}
         session="Session 3"
         status="complete"
-        thesis="Comprendre en manipulant un vrai calcul, pas en lisant une explication."
+        thesis={tr("Comprendre en manipulant un vrai calcul, pas en lisant une explication.", "Understand by handling a real calculation, not by reading an explanation.")}
       />
 
       <CoursSection />
@@ -346,27 +361,27 @@ export default function LassoRidge(): JSX.Element {
       {pathResult && pathResult.coefs[alphaIndex] && pathResult.mse[alphaIndex] !== undefined && (
         <div className="stat-tiles">
           <div className="stat-tile">
-            <div className="lbl">Alpha sélectionné</div>
+            <div className="lbl">{tr("Alpha sélectionné", "Selected alpha")}</div>
             <div className="val">
               <TickValue>{formatAlpha(ALPHAS[alphaIndex])}</TickValue>
             </div>
-            <div className="cap">sur la grille de 21 valeurs</div>
+            <div className="cap">{tr("sur la grille de 21 valeurs", "on the 21-value grid")}</div>
           </div>
           <div className="stat-tile">
-            <div className="lbl">Coefficients non nuls</div>
+            <div className="lbl">{tr("Coefficients non nuls", "Nonzero coefficients")}</div>
             <div className="val">
               <TickValue>
                 {pathResult.coefs[alphaIndex].filter((c) => Math.abs(c) > 1e-6).length} / {dataset.featureNames.length}
               </TickValue>
             </div>
-            <div className="cap">{method === "lasso" ? "seuillage doux" : "Ridge ne force jamais un coefficient à zéro"}</div>
+            <div className="cap">{method === "lasso" ? tr("seuillage doux", "soft thresholding") : tr("Ridge ne force jamais un coefficient à zéro", "Ridge never forces a coefficient to zero")}</div>
           </div>
           <div className="stat-tile">
-            <div className="lbl">Erreur quadratique moyenne</div>
+            <div className="lbl">{tr("Erreur quadratique moyenne", "Mean squared error")}</div>
             <div className="val">
               <TickValue>{pathResult.mse[alphaIndex].toFixed(4)}</TickValue>
             </div>
-            <div className="cap">à l&apos;alpha sélectionné</div>
+            <div className="cap">{tr(<>à l&apos;alpha sélectionné</>, <>at the selected alpha</>)}</div>
           </div>
         </div>
       )}
@@ -376,7 +391,7 @@ export default function LassoRidge(): JSX.Element {
 
         <div className="scale-bar">
           <div className="scale-label">
-            <span>Échelle — alpha (grille)</span>
+            <span>{tr("Échelle — alpha (grille)", "Scale — alpha (grid)")}</span>
             <span className="value">
               <TickValue>{formatAlpha(ALPHAS[alphaIndex])}</TickValue>
             </span>
@@ -388,14 +403,14 @@ export default function LassoRidge(): JSX.Element {
             step={1}
             value={alphaIndex}
             onChange={(e) => setAlphaIndex(Number(e.target.value))}
-            aria-label="alpha (grille de 21 valeurs)"
+            aria-label={tr("alpha (grille de 21 valeurs)", "alpha (21-value grid)")}
           />
         </div>
       </div>
 
       <div className="data-panel">
         <fieldset>
-          <legend>Jeu de données</legend>
+          <legend>{tr("Jeu de données", "Dataset")}</legend>
           <label>
             <input
               type="radio"
@@ -404,7 +419,7 @@ export default function LassoRidge(): JSX.Element {
               checked={dataSource === "synthetic"}
               onChange={selectSynthetic}
             />
-            Synthétique
+            {tr("Synthétique", "Synthetic")}
           </label>
           <label>
             <input
@@ -414,16 +429,16 @@ export default function LassoRidge(): JSX.Element {
               checked={dataSource === "diabetes"}
               onChange={selectDiabetes}
             />
-            Diabetes (réel)
+            {tr("Diabetes (réel)", "Diabetes (real)")}
           </label>
           <label>
             <input type="radio" name="dataSource" value="csv" checked={dataSource === "csv"} readOnly />
-            CSV importé
+            {tr("CSV importé", "Imported CSV")}
           </label>
         </fieldset>
 
         <div>
-          <label htmlFor="csv-file-input">Importer un fichier CSV</label>
+          <label htmlFor="csv-file-input">{tr("Importer un fichier CSV", "Import a CSV file")}</label>
           <br />
           <input id="csv-file-input" type="file" accept=".csv,text/csv" onChange={handleCsvImport} />
         </div>
@@ -431,17 +446,17 @@ export default function LassoRidge(): JSX.Element {
 
       {csvError && <div role="alert">{csvError}</div>}
       {datasetError && <div role="alert">{datasetError}</div>}
-      {pathError && <div role="alert">Le calcul a échoué : {pathError}</div>}
+      {pathError && <div role="alert">{tr("Le calcul a échoué :", "The calculation failed:")} {pathError}</div>}
 
       <div className="visuals-grid">
         <div className="chart-plate">
-          <div className="plate-title">Fig. 1 — Région de contrainte</div>
+          <div className="plate-title">{tr("Fig. 1 — Région de contrainte", "Fig. 1 — Constraint region")}</div>
           <div className="plate-body">
             <ConstraintRegionDiagram method={method} />
           </div>
         </div>
         <div className="chart-plate" style={{ flex: "1 1 520px" }}>
-          <div className="plate-title">Fig. 2 — Chemin de régularisation</div>
+          <div className="plate-title">{tr("Fig. 2 — Chemin de régularisation", "Fig. 2 — Regularization path")}</div>
           <div className="plate-body">
             {pathResult ? (
               <RegularizationPathChart
@@ -454,24 +469,28 @@ export default function LassoRidge(): JSX.Element {
             ) : (
               // In-flight state (dataset/method just changed, result not back
               // yet): never leave this area blank with no feedback (Finding I3).
-              !pathError && <p>Calcul en cours…</p>
+              !pathError && <p>{tr("Calcul en cours…", "Calculating…")}</p>
             )}
           </div>
         </div>
       </div>
 
-      <section aria-label="Résultat du calcul en direct" className="live-result-panel">
-        <h2>Calcul en direct</h2>
+      <section aria-label={tr("Résultat du calcul en direct", "Live calculation result")} className="live-result-panel">
+        <h2>{tr("Calcul en direct", "Live calculation")}</h2>
         <p>
-          Contrairement au graphe ci-dessus (calculé une fois sur une grille de 21 valeurs d&apos;alpha), ce
+          {tr(
+            <>Contrairement au graphe ci-dessus (calculé une fois sur une grille de 21 valeurs d&apos;alpha), ce
           contrôle relance un vrai calcul ({method}) à chaque changement, pour n&apos;importe quelle valeur
-          d&apos;alpha.
+          d&apos;alpha.</>,
+            <>Unlike the chart above (computed once on a grid of 21 alpha values), this control reruns a real
+          calculation ({method}) at each change, for any alpha value.</>,
+          )}
         </p>
 
         <div className="scale-bar" style={{ marginTop: "14px" }}>
           <div className="scale-label">
             <span>
-              <label htmlFor="live-alpha-input">Alpha continu</label>
+              <label htmlFor="live-alpha-input">{tr("Alpha continu", "Continuous alpha")}</label>
             </span>
             <span className="value">
               <TickValue>{liveAlpha}</TickValue>
@@ -488,7 +507,7 @@ export default function LassoRidge(): JSX.Element {
           />
         </div>
 
-        {liveError && <div role="alert">Le calcul en direct a échoué : {liveError}</div>}
+        {liveError && <div role="alert">{tr("Le calcul en direct a échoué :", "The live calculation failed:")} {liveError}</div>}
 
         {liveResult ? (
           <div>
@@ -501,16 +520,16 @@ export default function LassoRidge(): JSX.Element {
               ))}
             </ul>
             <p className="intercept">
-              Intercept : <TickValue>{liveResult.intercept.toFixed(4)}</TickValue>
+              {tr("Intercept :", "Intercept:")} <TickValue>{liveResult.intercept.toFixed(4)}</TickValue>
             </p>
           </div>
         ) : (
-          !liveError && <p>Calcul en cours…</p>
+          !liveError && <p>{tr("Calcul en cours…", "Calculating…")}</p>
         )}
       </section>
 
       <p className="footnote">
-        Source : <em>docs/METHODOLOGIE.md</em>, Session 3.
+        {tr("Source :", "Source:")} <em>docs/METHODOLOGIE.md</em>, Session 3.
       </p>
     </div>
   );

@@ -1,4 +1,5 @@
 import { createRng, gaussian } from "../rng";
+import { tr } from "../i18n";
 
 // Writing a category as numbers before a model sees it (Session 1, step 3b: a sector with K
 // values becomes K binary columns; Sessions 4 and 5: categories one-hot encoded for the
@@ -6,7 +7,11 @@ import { createRng, gaussian } from "../rng";
 // simulated: a price in thousands of euros that depends only on the neighbourhood, so the
 // best any model can do is known, and equals the noise.
 
-export const CATEGORIES = ["Bord de mer", "Campagne", "Centre", "Gare", "Île", "Université"];
+// In English the names stay in alphabetical order too, as the fiche says: the numbers 0 to 5 follow it.
+export const CATEGORIES = tr(
+  ["Bord de mer", "Campagne", "Centre", "Gare", "Île", "Université"],
+  ["Beachfront", "Countryside", "Downtown", "Rail station", "River island", "University"],
+);
 /** The true mean price of a sale in each neighbourhood, in thousands of euros: not in the order of the names. */
 export const MEANS = [460, 170, 390, 250, 540, 310];
 /** What no model can remove: the spread of the prices inside one neighbourhood. */
@@ -100,10 +105,10 @@ export type Columns = { names: string[]; row: (cat: number) => number[] };
 /** How a neighbourhood becomes the columns of the model. */
 export function columnsOf(scheme: Scheme, order: Order = "alphabetical"): Columns {
   const unit = (cat: number, from: number) => CATEGORIES.slice(from).map((_, i) => (i + from === cat ? 1 : 0));
-  if (scheme === "codes") return { names: ["constante", "code du quartier"], row: (cat) => [1, codeOf(order, cat)] };
+  if (scheme === "codes") return { names: [tr("constante", "constant"), tr("code du quartier", "neighborhood code")], row: (cat) => [1, codeOf(order, cat)] };
   if (scheme === "onehot") return { names: [...CATEGORIES], row: (cat) => unit(cat, 0) };
-  if (scheme === "drop") return { names: ["constante", ...CATEGORIES.slice(1)], row: (cat) => [1, ...unit(cat, 1)] };
-  return { names: ["constante", ...CATEGORIES], row: (cat) => [1, ...unit(cat, 0)] };
+  if (scheme === "drop") return { names: [tr("constante", "constant"), ...CATEGORIES.slice(1)], row: (cat) => [1, ...unit(cat, 1)] };
+  return { names: [tr("constante", "constant"), ...CATEGORIES], row: (cat) => [1, ...unit(cat, 0)] };
 }
 
 export type Trial = {

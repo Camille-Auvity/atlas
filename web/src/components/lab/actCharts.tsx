@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import { EPOCHS, slope, SMOOTH, smoothed, value, type Fn } from "../../lib/demos/activations";
+import { tr } from "../../lib/i18n";
 import { Frame } from "./neuronCharts";
 import { AMBER, LINE, MINT, MUTED, TEXT } from "./view";
 
@@ -14,7 +15,7 @@ export function ShapePlot({ fn, z, onPick, label }: { fn: Fn; z: number; onPick:
   const ys: [number, number] = bounded ? [-1.2, 1.2] : [-1, 6];
   const yTicks = bounded ? [-1, -0.5, 0, 0.5, 1] : [0, 1, 2, 3, 4, 5, 6];
   return (
-    <Frame xs={SUMS} ys={ys} xTicks={[-6, -4, -2, 0, 2, 4, 6]} yTicks={yTicks} across="somme z" label={label} onPick={onPick}>
+    <Frame xs={SUMS} ys={ys} xTicks={[-6, -4, -2, 0, 2, 4, 6]} yTicks={yTicks} across={tr("somme z", "sum z")} label={label} onPick={onPick}>
       {(x, y) => {
         const line = (f: (v: number) => number) => along.map((v) => `${x(v)},${y(f(v))}`).join(" ");
         return (
@@ -41,11 +42,11 @@ export function LossRuns({ runs, constant, label }: {
 }): JSX.Element {
   const top = 0.8;
   return (
-    <Frame xs={[0, EPOCHS]} ys={[0, top]} xTicks={[0, 25, 50, 75, 100]} yTicks={[0, 0.2, 0.4, 0.6, 0.8]} across="époques" label={label}>
+    <Frame xs={[0, EPOCHS]} ys={[0, top]} xTicks={[0, 25, 50, 75, 100]} yTicks={[0, 0.2, 0.4, 0.6, 0.8]} across={tr("époques", "epochs")} label={label}>
       {(x, y) => (
         <>
           <line x1={x(0)} x2={x(EPOCHS)} y1={y(constant)} y2={y(constant)} stroke={TEXT} strokeWidth={1.4} strokeDasharray="3 4" />
-          <text x={x(EPOCHS)} y={y(constant) - 8} fill={MUTED} fontSize={12} textAnchor="end">répondre toujours pareil</text>
+          <text x={x(EPOCHS)} y={y(constant) - 8} fill={MUTED} fontSize={12} textAnchor="end">{tr("répondre toujours pareil", "always answering the same")}</text>
           {runs.map((r) => (
             <polyline key={r.name} fill="none" stroke={r.color} strokeWidth={2.5} strokeDasharray={r.dashed ? "7 5" : undefined}
               // A run that has blown up stops where its loss stops being a number.

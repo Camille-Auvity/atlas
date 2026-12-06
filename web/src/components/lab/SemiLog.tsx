@@ -2,6 +2,7 @@ import type { JSX, PointerEvent } from "react";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { AMBER, join, LINE, MUTED, noteStart, TEXT } from "./view";
+import { tr } from "../../lib/i18n";
 
 const H = 430;
 const L = 62;
@@ -41,7 +42,7 @@ export function SemiLog({ degrees, series, selected, marks = [], label, onSelect
         </g>
       ))}
       {degrees.map((d) => <text key={d} x={x(d)} y={H - 18} fill={d === selected ? TEXT : MUTED} fontSize={12} textAnchor="middle">{d}</text>)}
-      <text x={W - R} y={H - 3} fill={MUTED} fontSize={12} textAnchor="end">degré du polynôme</text>
+      <text x={W - R} y={H - 3} fill={MUTED} fontSize={12} textAnchor="end">{tr("degré du polynôme", "polynomial degree")}</text>
       <line x1={x(selected)} y1={T} x2={x(selected)} y2={H - B} stroke={TEXT} strokeWidth={2} strokeDasharray="4 5" />
       {series.map((s) => (
         <g key={s.name}>

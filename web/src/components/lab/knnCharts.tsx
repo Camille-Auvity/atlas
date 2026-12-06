@@ -1,7 +1,8 @@
 import type { JSX, PointerEvent } from "react";
 import type { Row } from "../../lib/demos/cart";
 import type { Neighbour } from "../../lib/demos/knn";
-import { fr } from "../../lib/format";
+import { num, percentOf } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { niceCeiling, PLANE_B, PLANE_T, TICKS, unitPlane } from "./unitPlane";
@@ -12,11 +13,11 @@ const R = 16;
 const T = 16;
 const B = 46;
 
-const decimal = (v: number) => String(v).replace(".", ",");
+const decimal = (v: number) => tr(String(v).replace(".", ","), String(v));
 const within = (v: number) => Math.max(0, Math.min(1, v));
 
 /** The borrowers on their two characteristics, what the vote answers everywhere, and the neighbours of a new client. */
-export function NeighbourChart({ rows, cells, client = null, neighbours = [], onSelect, label = "Les clients, la réponse du vote partout, et les voisins du nouveau client" }: {
+export function NeighbourChart({ rows, cells, client = null, neighbours = [], onSelect, label = tr("Les clients, la réponse du vote partout, et les voisins du nouveau client", "The clients, what the vote answers everywhere, and the neighbors of the new client") }: {
   rows: Row[]; cells: boolean[];
   client?: number[] | null; neighbours?: Neighbour[];
   onSelect?: (client: [number, number]) => void;
@@ -84,15 +85,15 @@ export function ErrorByK({ ks, train, validated, fresh, k, best, onSelect }: {
   };
 
   return (
-    <svg className="viz clickable" viewBox={`0 0 ${W} ${height}`} role="img" aria-label="L’erreur selon le nombre de voisins" onPointerDown={pick}>
+    <svg className="viz clickable" viewBox={`0 0 ${W} ${height}`} role="img" aria-label={tr("L’erreur selon le nombre de voisins", "The error by number of neighbors")} onPointerDown={pick}>
       {[0, 0.25, 0.5, 0.75, 1].map((v) => (
         <g key={v}>
           <line x1={L} y1={y(v * top)} x2={W - R} y2={y(v * top)} stroke={LINE} />
-          <text x={L - 8} y={y(v * top) + 4} fill={MUTED} fontSize={12} textAnchor="end">{fr(v * top * 100, 0)} %</text>
+          <text x={L - 8} y={y(v * top) + 4} fill={MUTED} fontSize={12} textAnchor="end">{percentOf(v * top)}</text>
         </g>
       ))}
       {K_MARKS.map((v) => <text key={v} x={x(v)} y={height - 24} fill={MUTED} fontSize={12} textAnchor="middle">{v}</text>)}
-      <text x={W - R} y={height - 6} fill={MUTED} fontSize={12} textAnchor="end">k, le nombre de voisins</text>
+      <text x={W - R} y={height - 6} fill={MUTED} fontSize={12} textAnchor="end">{tr("k, le nombre de voisins", "k, the number of neighbors")}</text>
       <line x1={x(best)} x2={x(best)} y1={T} y2={height - B} stroke={AMBER} strokeWidth={2} strokeDasharray="6 5" />
       <polyline points={line(train)} fill="none" stroke={SKY} strokeWidth={2.5} strokeLinejoin="round" />
       <polyline points={line(validated)} fill="none" stroke={AMBER} strokeWidth={2.5} strokeLinejoin="round" />
@@ -115,11 +116,11 @@ export function ByColumns({ label, counts, values, at, top, reference, reference
       {[0, 0.5, 1].map((v) => (
         <g key={v}>
           <line x1={L} y1={y(v * top)} x2={W - R} y2={y(v * top)} stroke={LINE} />
-          <text x={L - 8} y={y(v * top) + 4} fill={MUTED} fontSize={12} textAnchor="end">{fr(v * top * 100, 0)} %</text>
+          <text x={L - 8} y={y(v * top) + 4} fill={MUTED} fontSize={12} textAnchor="end">{percentOf(v * top)}</text>
         </g>
       ))}
       {counts.map((c, i) => <text key={c} x={x(i)} y={height - 24} fill={MUTED} fontSize={12} textAnchor="middle">{c}</text>)}
-      <text x={W - R} y={height - 6} fill={MUTED} fontSize={12} textAnchor="end">colonnes sans rapport ajoutées</text>
+      <text x={W - R} y={height - 6} fill={MUTED} fontSize={12} textAnchor="end">{tr("colonnes sans rapport ajoutées", "unrelated columns added")}</text>
       <line x1={L} x2={W - R} y1={y(reference)} y2={y(reference)} stroke={MUTED} strokeDasharray="6 6" />
       <text x={W - R} y={y(reference) + 16} fill={MUTED} fontSize={12} textAnchor="end">{referenceName}</text>
       <polyline points={join(values.map((v, i) => [x(i), y(v)]))} fill="none" stroke={CORAL} strokeWidth={3} strokeLinejoin="round" />
@@ -136,17 +137,17 @@ export function TimeChart({ actual, predicted }: { actual: number[]; predicted: 
   const x = (i: number) => L + (i / (actual.length - 1)) * (W - L - R);
   const y = (v: number) => T + (1 - v / top) * (height - T - B);
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${height}`} role="img" aria-label="L’indice mois après mois, et ses prédictions sur les mois de test">
+    <svg className="viz" viewBox={`0 0 ${W} ${height}`} role="img" aria-label={tr("L’indice mois après mois, et ses prédictions sur les mois de test", "The index month after month, and its predictions for the test months")}>
       {[0, 0.5, 1].map((v) => (
         <g key={v}>
           <line x1={L} y1={y(v * top)} x2={W - R} y2={y(v * top)} stroke={LINE} />
-          <text x={L - 8} y={y(v * top) + 4} fill={MUTED} fontSize={12} textAnchor="end">{fr(v * top, 0)}</text>
+          <text x={L - 8} y={y(v * top) + 4} fill={MUTED} fontSize={12} textAnchor="end">{num(v * top, 0)}</text>
         </g>
       ))}
       {Array.from({ length: Math.floor((actual.length - 1) / 120) + 1 }, (_, d) => (
         <text key={d} x={x(d * 120)} y={height - 24} fill={MUTED} fontSize={12} textAnchor="middle">{d * 10}</text>
       ))}
-      <text x={W - R} y={height - 6} fill={MUTED} fontSize={12} textAnchor="end">années</text>
+      <text x={W - R} y={height - 6} fill={MUTED} fontSize={12} textAnchor="end">{tr("années", "years")}</text>
       <polyline points={join(actual.map((v, i) => [x(i), y(v)]))} fill="none" stroke={MINT} strokeWidth={2} strokeLinejoin="round" />
       {predicted.map((v, i) => v !== null && <circle key={i} cx={x(i)} cy={y(v)} r={2.6} fill={CORAL} />)}
     </svg>

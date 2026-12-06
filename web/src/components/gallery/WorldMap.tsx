@@ -1,9 +1,10 @@
 import { useId, useState, type CSSProperties, type JSX, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { FICHES, THEME_COLORS, THEMES, territoryPath, type Theme } from "../../lib/catalog";
+import { FICHES, THEME_COLORS, THEME_NAMES, THEMES, territoryPath, type Theme } from "../../lib/catalog";
+import { tr } from "../../lib/i18n";
 import type { LevelChoice } from "../../lib/filters";
 import { altitude, contours, countAt, MAP, MARK, markScale, miniature, sized, smooth, WORLD } from "../../lib/territory";
-import { territoryLabel } from "./labels";
+import { fichesCount, territoryLabel } from "./labels";
 
 /** The dashed route from one territory to the next, in the order of the themes. */
 const ROUTE = smooth(THEMES.map((t) => WORLD[t].centre), false);
@@ -25,7 +26,7 @@ export function WorldMap({ level, suffix, onFocus, onPoint, onLeave, onEnter }: 
   const [near, setNear] = useState<Theme | null>(null);
 
   return (
-    <svg className="atlas-map" viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="group" aria-label="Carte des fiches, rangées par territoire">
+    <svg className="atlas-map" viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="group" aria-label={tr("Carte des fiches, rangées par territoire", "Map of the entries, sorted by territory")}>
       <defs>
         <mask id={`${id}-trace`}>
           <path d={ROUTE} className="trace" pathLength={1} fill="none" stroke="white" strokeWidth={10} />
@@ -51,7 +52,7 @@ export function WorldMap({ level, suffix, onFocus, onPoint, onLeave, onEnter }: 
             onFocus={() => { setNear(theme); onFocus(theme); }}
             onKeyDown={(event) => { if (event.key === "ArrowDown") onEnter(event); }}>
             {contours(shape).map((d, i) => <path key={d} d={d} className={i === 0 ? "coast" : "contour"} />)}
-            <text x={cx} y={cy - shape.ry - 10} textAnchor="middle" className="territory-name">{theme}</text>
+            <text x={cx} y={cy - shape.ry - 10} textAnchor="middle" className="territory-name">{THEME_NAMES[theme]}</text>
             {fiches.map((fiche, i) => {
               const [x, y] = points[i];
               const on = level === "Tous niveaux" || fiche.level === level;
@@ -64,7 +65,7 @@ export function WorldMap({ level, suffix, onFocus, onPoint, onLeave, onEnter }: 
                 </g>
               );
             })}
-            <text x={countX} y={countY} textAnchor="middle" className="territory-count">{kept} fiche{kept > 1 ? "s" : ""}</text>
+            <text x={countX} y={countY} textAnchor="middle" className="territory-count">{fichesCount(kept)}</text>
           </Link>
         );
       })}

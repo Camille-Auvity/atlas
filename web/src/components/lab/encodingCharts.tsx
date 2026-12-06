@@ -3,7 +3,9 @@ import {
   CATEGORIES, columnsOf, MEANS, RARE, shifted, TRAIN_ROWS,
   type Order, type Scheme, type Trial,
 } from "../../lib/demos/encoding";
-import { fr } from "../../lib/format";
+import { euros, hood } from "../../lib/challenges/encoding";
+import { num } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, CORAL, LINE, MINT, MUTED, SKY, TEXT } from "./view";
 
@@ -13,13 +15,15 @@ import { AMBER, CORAL, LINE, MINT, MUTED, SKY, TEXT } from "./view";
 const L = 44;
 const R = 14;
 
-const thousands = (v: number) => fr(v, 0);
+/** A column of the design table, named for the reader: a neighborhood, the intercept, or the code. */
+const column = (name: string): string =>
+  name === "constante" ? tr("constante", "intercept") : name === "code du quartier" ? tr("code du quartier", "neighborhood code") : hood(name);
 
 /** A sale's place across its neighbourhood's slot, from -0.5 to 0.5, spread without a random draw. */
 const spread = (i: number) => ((i * 37) % 100) / 100 - 0.5;
 
 /** The name of a neighbourhood, shortened on a phone where six names do not fit side by side. */
-const short = (name: string) => (isNarrow() ? name.split(" ")[0] : name);
+const short = (name: string) => (isNarrow() ? hood(name).split(" ")[0] : hood(name));
 
 /**
  * The training sales of each neighbourhood, the price the model gives it, and its true mean.
@@ -45,7 +49,7 @@ export function NeighbourhoodPrices({ result, scheme, order, label }: { result: 
           <text x={L - 6} y={price(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{v}</text>
         </g>
       ))}
-      <text x={L - 6} y={top - 2} fill={MUTED} fontSize={12} textAnchor="end">k€</text>
+      <text x={L - 6} y={top - 2} fill={MUTED} fontSize={12} textAnchor="end">{tr("k€", "€k")}</text>
       {TRAIN_ROWS.map((r, i) => (
         <circle key={i} cx={x(r.cat) + spread(i) * slot * 0.7} cy={price(r.price)} r={2.4} fill={SKY} opacity={0.55} />
       ))}
@@ -68,27 +72,27 @@ export function NeighbourhoodPrices({ result, scheme, order, label }: { result: 
 export function DesignTable({ result, scheme, order, move, label }: { result: Trial; scheme: Scheme; order: Order; move: number; label: string }): JSX.Element {
   const cols = columnsOf(scheme, order);
   const other = scheme === "trap" && move !== 0 ? shifted(result.beta, move) : null;
-  const coefficients = (values: number[]) => values.map((b, j) => <td key={j}>{fr(b, 0)}</td>);
+  const coefficients = (values: number[]) => values.map((b, j) => <td key={j}>{num(b, 0)}</td>);
   return (
     <div className="hand flat">
       <table className="fit design" aria-label={label}>
         <thead>
           <tr>
-            <th scope="col">Quartier</th>
-            {cols.names.map((name) => <th key={name} scope="col">{name}</th>)}
-            <th scope="col">prix donné</th>
+            <th scope="col">{tr("Quartier", "Neighborhood")}</th>
+            {cols.names.map((name) => <th key={name} scope="col">{column(name)}</th>)}
+            <th scope="col">{tr("prix donné", "price given")}</th>
           </tr>
         </thead>
         <tbody>
           {CATEGORIES.map((name, k) => (
             <tr key={name}>
-              <th scope="row">{name}</th>
+              <th scope="row">{hood(name)}</th>
               {cols.row(k).map((v, j) => <td key={j}>{v}</td>)}
-              <td>{thousands(result.predicted[k])} k€</td>
+              <td>{euros(result.predicted[k])}</td>
             </tr>
           ))}
           <tr className="coef"><th scope="row">coefficients</th>{coefficients(result.beta)}<td /></tr>
-          {other && <tr className="coef"><th scope="row">{`autres coefficients (constante + ${fr(move, 0)})`}</th>{coefficients(other)}<td /></tr>}
+          {other && <tr className="coef"><th scope="row">{tr(`autres coefficients (constante + ${num(move, 0)})`, `other coefficients (intercept + ${num(move, 0)})`)}</th>{coefficients(other)}<td /></tr>}
         </tbody>
       </table>
     </div>
@@ -108,7 +112,7 @@ export function RareStrip({ estimates, label }: { estimates: number[]; label: st
     <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       <line x1={L} y1={base} x2={W - R} y2={base} stroke={LINE} />
       <line x1={x(MEANS[RARE])} y1={12} x2={x(MEANS[RARE])} y2={base} stroke={MINT} strokeWidth={2} />
-      <text x={x(MEANS[RARE]) + 6} y={22} fill={TEXT} fontSize={12}>prix réel du quartier</text>
+      <text x={x(MEANS[RARE]) + 6} y={22} fill={TEXT} fontSize={12}>{tr("prix réel du quartier", "true price of the neighborhood")}</text>
       {estimates.map((v, i) => (
         <circle key={i} cx={x(Math.min(TO, Math.max(FROM, v)))} cy={base - 16 - ((i * 7) % 10) * 8} r={4} fill={SKY} opacity={0.75} />
       ))}
@@ -116,7 +120,7 @@ export function RareStrip({ estimates, label }: { estimates: number[]; label: st
       {[300, 400, 500, 600, 700].map((v) => (
         <text key={v} x={x(v)} y={H - 6} fill={MUTED} fontSize={12} textAnchor="middle">{v}</text>
       ))}
-      <text x={L - 6} y={H - 6} fill={MUTED} fontSize={12} textAnchor="end">k€</text>
+      <text x={L - 6} y={H - 6} fill={MUTED} fontSize={12} textAnchor="end">{tr("k€", "€k")}</text>
       <path d={`M${x(centre)} ${base - 8 * 10 - 16}V${base}`} stroke={AMBER} strokeDasharray="4 4" opacity={0.7} fill="none" />
     </svg>
   );

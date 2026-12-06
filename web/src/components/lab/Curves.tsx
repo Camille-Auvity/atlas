@@ -2,6 +2,7 @@ import type { JSX, PointerEvent } from "react";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, join, LINE, MUTED, noteStart, TEXT } from "./view";
+import { tr } from "../../lib/i18n";
 
 const H = 320;
 const L = 62;
@@ -47,7 +48,7 @@ export function Curves({ xs, lines, selected, xName, label, format, zero = true,
         </g>
       ))}
       {Number.isInteger(first) && labelled.map((v) => <text key={v} x={x(v)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{v}</text>)}
-      {!Number.isInteger(first) && [0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={x(v)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{String(v).replace(".", ",")}</text>)}
+      {!Number.isInteger(first) && [0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={x(v)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{tr(String(v).replace(".", ","), String(v))}</text>)}
       <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{xName}</text>
       {selected !== undefined && <line x1={x(selected)} x2={x(selected)} y1={T} y2={H - B} stroke={TEXT} strokeWidth={2} strokeDasharray="4 5" />}
       {marks.map((m, i) => (

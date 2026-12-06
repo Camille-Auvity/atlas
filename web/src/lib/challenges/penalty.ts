@@ -1,6 +1,7 @@
 import { repaired, type Challenge } from "../challenge";
 import { design, fit, makeCurveData, meanSquaredError, POWERS, type Design, type Method, type Point } from "../demos/penalized";
-import { fr } from "../format";
+import { num } from "../format";
+import { tr } from "../i18n";
 
 // The broken models of the three penalization fiches (Ridge, LASSO, Elastic Net), each on the data its fiche opens with.
 
@@ -62,7 +63,7 @@ function best(kind: PenaltyKind, exponents: [number, number], outlier: boolean) 
 const kept = (w: number[]) => w.map((v) => v !== 0);
 const keptText = (w: number[]) => {
   const powers = POWERS.filter((_, j) => w[j] !== 0);
-  return powers.length ? powers.map((k) => (k === 1 ? "x" : `x^${k}`)).join(", ") : "aucune";
+  return powers.length ? powers.map((k) => (k === 1 ? "x" : `x^${k}`)).join(", ") : tr("aucune", "none");
 };
 const sameSet = (a: number[], b: number[]) => kept(a).every((v, j) => v === kept(b)[j]);
 
@@ -72,54 +73,58 @@ export function penaltyChallenges(kind: PenaltyKind, exponents: [number, number]
 
   const lambdaChallenge = (id: "none" | "max", name: string, t: number, story: () => string): PenaltyChallenge => ({
     id, name, offers: ["t"], broken: { ...base, t },
-    goal: "Ramenez l’erreur test à moins de 15 % du meilleur réglage de λ.",
+    goal: tr("Ramenez l’erreur test à moins de 15 % du meilleur réglage de λ.", "Bring the test error to within 15% of the best setting of λ."),
     story,
     judge: (k) => {
       const now = run(id, k);
       const top = best(kind, exponents, false);
       const met = now.test <= top.test * TOLERANCE;
       return {
-        measure: ["Erreur test", fr(now.test)],
-        figures: [["Meilleure erreur test", fr(top.test)], ["Erreur entraînement", fr(now.train)], ["Coefficients nuls", `${now.zeros} / ${now.weights.length}`]],
+        measure: [tr("Erreur test", "Test error"), num(now.test)],
+        figures: [[tr("Meilleure erreur test", "Best test error"), num(top.test)], [tr("Erreur entraînement", "Training error"), num(now.train)], [tr("Coefficients nuls", "Zero coefficients"), `${now.zeros} / ${now.weights.length}`]],
         repaired: met,
-        status: repaired(met, "l’erreur test est à moins de 15 % de ce que la pénalité peut donner de mieux.",
-          k.t < top.at ? `l’erreur test vaut ${fr(now.test)} pour ${fr(now.train)} à l’entraînement : la pénalité est trop faible.`
-            : now.max === 0 ? "tous les coefficients sont nuls : le modèle prédit la moyenne quel que soit x."
-              : "les coefficients sont écrasés et la courbe s’aplatit : la pénalité est trop forte."),
+        status: repaired(met, tr("l’erreur test est à moins de 15 % de ce que la pénalité peut donner de mieux.", "the test error is within 15% of the best the penalty can give."),
+          k.t < top.at ? tr(`l’erreur test vaut ${num(now.test)} pour ${num(now.train)} à l’entraînement : la pénalité est trop faible.`, `the test error is ${num(now.test)} against ${num(now.train)} in training: the penalty is too weak.`)
+            : now.max === 0 ? tr("tous les coefficients sont nuls : le modèle prédit la moyenne quel que soit x.", "all the coefficients are zero: the model predicts the mean whatever x is.")
+              : tr("les coefficients sont écrasés et la courbe s’aplatit : la pénalité est trop forte.", "the coefficients are crushed and the curve flattens: the penalty is too strong.")),
       };
     },
   });
 
   const list: PenaltyChallenge[] = [
-    lambdaChallenge("none", "Retirer la pénalité", 0, () => {
+    lambdaChallenge("none", tr("Retirer la pénalité", "Remove the penalty"), 0, () => {
       const now = run("none", { ...base, t: 0 });
       const top = best(kind, exponents, false);
-      return `Sans pénalité, le plus grand coefficient vaut ${fr(now.max, 1)}. Erreur d’entraînement ${fr(now.train)}, erreur test ${fr(now.test)}, contre ${fr(top.test)} avec la meilleure pénalité.`;
+      return tr(`Sans pénalité, le plus grand coefficient vaut ${num(now.max, 1)}. Erreur d’entraînement ${num(now.train)}, erreur test ${num(now.test)}, contre ${num(top.test)} avec la meilleure pénalité.`,
+        `With no penalty, the largest coefficient is ${num(now.max, 1)}. Training error ${num(now.train)}, test error ${num(now.test)}, against ${num(top.test)} with the best penalty.`);
     }),
-    lambdaChallenge("max", "Pénaliser à fond", 100, () => {
+    lambdaChallenge("max", tr("Pénaliser à fond", "Penalize to the max"), 100, () => {
       const now = run("max", { ...base, t: 100 });
       const top = best(kind, exponents, false);
       return now.max === 0
-        ? `Tous les coefficients sont nuls : le modèle prédit la moyenne quel que soit x. Erreur test ${fr(now.test)}, contre ${fr(top.test)} avec la meilleure pénalité.`
-        : `Les coefficients sont écrasés (le plus grand vaut ${fr(now.max)}) et la courbe s’aplatit. Erreur test ${fr(now.test)}, contre ${fr(top.test)} avec la meilleure pénalité.`;
+        ? tr(`Tous les coefficients sont nuls : le modèle prédit la moyenne quel que soit x. Erreur test ${num(now.test)}, contre ${num(top.test)} avec la meilleure pénalité.`,
+          `All the coefficients are zero: the model predicts the mean whatever x is. Test error ${num(now.test)}, against ${num(top.test)} with the best penalty.`)
+        : tr(`Les coefficients sont écrasés (le plus grand vaut ${num(now.max)}) et la courbe s’aplatit. Erreur test ${num(now.test)}, contre ${num(top.test)} avec la meilleure pénalité.`,
+          `The coefficients are crushed (the largest is ${num(now.max)}) and the curve flattens. Test error ${num(now.test)}, against ${num(top.test)} with the best penalty.`);
     }),
     {
-      id: "outlier", name: "Un point aberrant", offers: ["t", "drop"], broken: base,
-      goal: "Revenez à moins de 15 % de l’erreur test du modèle sans le point aberrant.",
+      id: "outlier", name: tr("Un point aberrant", "An outlier"), offers: ["t", "drop"], broken: base,
+      goal: tr("Revenez à moins de 15 % de l’erreur test du modèle sans le point aberrant.", "Get back to within 15% of the test error of the model without the outlier."),
       story: () => {
         const [clean, dirty] = [best(kind, exponents, false), best(kind, exponents, true)];
-        return `Un point aberrant ajouté à x = 0,12 : la meilleure erreur test possible passe de ${fr(clean.test)} à ${fr(dirty.test)}. Aucun λ n’y change grand-chose : c’est la donnée qui est fausse.`;
+        return tr(`Un point aberrant ajouté à x = 0,12 : la meilleure erreur test possible passe de ${num(clean.test)} à ${num(dirty.test)}. Aucun λ n’y change grand-chose : c’est la donnée qui est fausse.`,
+          `An outlier added at x = 0.12: the best possible test error goes from ${num(clean.test)} to ${num(dirty.test)}. No λ changes much: it is the data that is wrong.`);
       },
       judge: (k) => {
         const now = run("outlier", k);
         const goal = best(kind, exponents, false).test * TOLERANCE;
         const met = now.test <= goal;
         return {
-          measure: ["Erreur test", fr(now.test)],
-          figures: [["Seuil visé", fr(goal)], ["Erreur entraînement", fr(now.train)]],
+          measure: [tr("Erreur test", "Test error"), num(now.test)],
+          figures: [[tr("Seuil visé", "Target threshold"), num(goal)], [tr("Erreur entraînement", "Training error"), num(now.train)]],
           repaired: met,
-          status: repaired(met, k.drop ? "sans le point aberrant, l’erreur test revient là où elle était." : "avec ce λ, le point aberrant ne gêne presque plus.",
-            k.drop ? "le point est retiré mais λ n’est pas bien réglé." : "le point aberrant tire encore la courbe : la pénalité seule ne le rattrape pas."),
+          status: repaired(met, k.drop ? tr("sans le point aberrant, l’erreur test revient là où elle était.", "without the outlier, the test error is back where it was.") : tr("avec ce λ, le point aberrant ne gêne presque plus.", "with this λ, the outlier hardly gets in the way any more."),
+            k.drop ? tr("le point est retiré mais λ n’est pas bien réglé.", "the point is removed but λ is not well set.") : tr("le point aberrant tire encore la courbe : la pénalité seule ne le rattrape pas.", "the outlier still pulls the curve: the penalty alone does not make up for it.")),
         };
       },
     },
@@ -127,21 +132,22 @@ export function penaltyChallenges(kind: PenaltyKind, exponents: [number, number]
 
   if (kind !== "ridge") {
     list.push({
-      id: "selection", name: "La sélection à l’épreuve", offers: ["t"], broken: { ...base, t: 40 },
-      goal: "Gardez exactement les mêmes variables sur les deux échantillons, et au moins une.",
+      id: "selection", name: tr("La sélection à l’épreuve", "Selection put to the test"), offers: ["t"], broken: { ...base, t: 40 },
+      goal: tr("Gardez exactement les mêmes variables sur les deux échantillons, et au moins une.", "Keep exactly the same features on both samples, and at least one."),
       story: () => {
         const k = { ...base, t: 40 };
-        return `Même relation, nouvel échantillon, même λ. Variables gardées sur le premier : ${keptText(run("selection", k).weights)}. Sur le second : ${keptText(otherRun(kind, exponents, k).weights)}.`;
+        return tr(`Même relation, nouvel échantillon, même λ. Variables gardées sur le premier : ${keptText(run("selection", k).weights)}. Sur le second : ${keptText(otherRun(kind, exponents, k).weights)}.`,
+          `Same relationship, new sample, same λ. Features kept on the first: ${keptText(run("selection", k).weights)}. On the second: ${keptText(otherRun(kind, exponents, k).weights)}.`);
       },
       judge: (k) => {
         const [one, two] = [run("selection", k), otherRun(kind, exponents, k)];
         const met = sameSet(one.weights, two.weights) && one.zeros < one.weights.length;
         return {
-          measure: ["Variables gardées, premier échantillon", `${one.weights.length - one.zeros} / ${one.weights.length}`],
-          figures: [["Second échantillon", `${two.weights.length - two.zeros} / ${two.weights.length}`], ["Mêmes variables", sameSet(one.weights, two.weights) ? "oui" : "non"]],
+          measure: [tr("Variables gardées, premier échantillon", "Features kept, first sample"), `${one.weights.length - one.zeros} / ${one.weights.length}`],
+          figures: [[tr("Second échantillon", "Second sample"), `${two.weights.length - two.zeros} / ${two.weights.length}`], [tr("Mêmes variables", "Same features"), sameSet(one.weights, two.weights) ? tr("oui", "yes") : tr("non", "no")]],
           repaired: met,
-          status: repaired(met, `les deux échantillons gardent ${keptText(one.weights)}.`,
-            one.zeros === one.weights.length ? "plus aucune variable n’est gardée." : "les deux échantillons ne gardent pas les mêmes variables."),
+          status: repaired(met, tr(`les deux échantillons gardent ${keptText(one.weights)}.`, `both samples keep ${keptText(one.weights)}.`),
+            one.zeros === one.weights.length ? tr("plus aucune variable n’est gardée.", "no feature is kept any more.") : tr("les deux échantillons ne gardent pas les mêmes variables.", "the two samples do not keep the same features.")),
         };
       },
     });

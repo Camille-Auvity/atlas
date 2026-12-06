@@ -1,7 +1,8 @@
 import type { JSX, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { LEVELS } from "../../lib/catalog";
+import { LEVEL_NAMES, LEVELS } from "../../lib/catalog";
 import { found, type LevelChoice } from "../../lib/filters";
+import { tr } from "../../lib/i18n";
 import type { Filters } from "../../lib/useFilters";
 
 const CHOICES: LevelChoice[] = ["Tous niveaux", ...LEVELS];
@@ -16,10 +17,10 @@ export function Toolbar({ filters, children }: { filters: Filters; children?: Re
     <div className="toolbar">
       <div className="filters">
         <input type="search" className="search" value={query} onChange={(e) => setQuery(e.target.value)}
-          placeholder="Chercher une méthode (ex. forêt)" aria-label="Chercher une méthode" />
-        <div className="chips" role="group" aria-label="Filtrer par niveau">
+          placeholder={tr("Chercher une méthode (ex. forêt)", "Search for a method (e.g. forest)")} aria-label={tr("Chercher une méthode", "Search for a method")} />
+        <div className="chips" role="group" aria-label={tr("Filtrer par niveau", "Filter by level")}>
           {CHOICES.map((choice) => (
-            <button key={choice} type="button" aria-pressed={choice === level} onClick={() => setLevel(choice)}>{choice}</button>
+            <button key={choice} type="button" aria-pressed={choice === level} onClick={() => setLevel(choice)}>{LEVEL_NAMES[choice]}</button>
           ))}
         </div>
       </div>
@@ -27,15 +28,15 @@ export function Toolbar({ filters, children }: { filters: Filters; children?: Re
         {searching && (
           <p className="count">
             {results.length === 0
-              ? "Aucune fiche ne correspond. Essayez un autre mot."
-              : `${results.length} fiche${results.length > 1 ? "s trouvées" : " trouvée"}`}
+              ? tr("Aucune fiche ne correspond. Essayez un autre mot.", "No entry matches. Try another word.")
+              : tr(`${results.length} fiche${results.length > 1 ? "s trouvées" : " trouvée"}`, `${results.length} ${results.length === 1 ? "entry" : "entries"} found`)}
           </p>
         )}
       </div>
       {results.length > 0 && (
-        <ul className="found" aria-label="Fiches trouvées">
+        <ul className="found" aria-label={tr("Fiches trouvées", "Entries found")}>
           {results.map((f) => f.status !== "bientot" && (
-            <li key={f.name}><Link to={f.to}>{f.name} · {f.level}</Link></li>
+            <li key={f.name}><Link to={f.to}>{f.name} · {LEVEL_NAMES[f.level]}</Link></li>
           ))}
         </ul>
       )}

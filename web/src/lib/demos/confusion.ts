@@ -1,6 +1,7 @@
 import type { Example, Image } from "./cnn";
 import type { Digits } from "./digits";
 import { clients, fitModel, POPULATION, scored, SEPARATION, type Cells, type Scored } from "./roc";
+import { tr } from "../i18n";
 
 // The confusion matrix: its two directions of reading (Session 5, part G), at ten
 // classes on the digits of MNIST, and group by group (the audit of Session 2).
@@ -183,8 +184,8 @@ export function groups(knows: boolean): Pair {
 
 /** The audit of the course (Session 2): error rates of its credit model at the threshold 0,22, in per cent. */
 export const COURSE_AUDIT = [
-  { model: "avec le sexe", falsePositive: { men: 16.2, women: 14.0 }, falseNegative: { men: 44.3, women: 50.6 } },
-  { model: "sans le sexe", falsePositive: { men: 13.8, women: 14.3 }, falseNegative: { men: 46.9, women: 50.2 } },
+  { model: tr("avec le sexe", "with sex"), falsePositive: { men: 16.2, women: 14.0 }, falseNegative: { men: 44.3, women: 50.6 } },
+  { model: tr("sans le sexe", "without sex"), falsePositive: { men: 13.8, women: 14.3 }, falseNegative: { men: 46.9, women: 50.2 } },
 ];
 
 /** The two thresholds of the course on the same test set of 10 000 clients (Session 2). */

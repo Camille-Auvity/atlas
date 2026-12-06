@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import type { Batch, Written } from "../../lib/demos/scaling";
+import { tr } from "../../lib/i18n";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, CORAL, LINE, MINT, MUTED, SKY, TEXT } from "./view";
 
@@ -37,7 +38,7 @@ export function ColumnStrip({ written, label, name }: { written: Written; label:
         <g>
           <line x1={x(far)} y1={base} x2={x(far)} y2={base - 40} stroke={CORAL} strokeWidth={2} />
           <circle cx={x(far)} cy={base - 44} r={5} fill={CORAL} />
-          <text x={x(far)} y={base - 56} fill={TEXT} fontSize={12} textAnchor={x(far) > W / 2 ? "end" : "start"}>client hors norme</text>
+          <text x={x(far)} y={base - 56} fill={TEXT} fontSize={12} textAnchor={x(far) > W / 2 ? "end" : "start"}>{tr("client hors norme", "outlier client")}</text>
         </g>
       )}
       <path d={`M${x(typical)} ${base + 3}l5 9h-10z`} fill={AMBER} />
@@ -57,7 +58,7 @@ export function SeenRatios({ batch, label }: { batch: Batch; label: string }): J
   const x = (v: number) => L + ((v - FROM) / (TO - FROM)) * (W - L - R);
   const bins = 40;
   const step = (W - L - R) / bins;
-  const rows: [string, number[], string][] = [["ceux de l’entraînement", batch.learnt, MUTED], ["les nouveaux, tels que le modèle les lit", batch.seen, AMBER]];
+  const rows: [string, number[], string][] = [[tr("ceux de l’entraînement", "those of the training set"), batch.learnt, MUTED], [tr("les nouveaux, tels que le modèle les lit", "the new ones, as the model reads them"), batch.seen, AMBER]];
   return (
     <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       {rows.map(([title, values, color], i) => {

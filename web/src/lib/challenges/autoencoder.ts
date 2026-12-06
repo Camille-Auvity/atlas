@@ -1,7 +1,8 @@
 import { repaired, type Challenge } from "../challenge";
 import { rebuildGap, rebuildOne, shapeCloud, trainAutoencoder, type Autoencoder } from "../demos/autoencoder";
 import { pca, rebuildError } from "../demos/pca";
-import { fr, tiny } from "../format";
+import { num, tiny } from "../format";
+import { tr } from "../i18n";
 
 // The broken autoencoders of the fiche, all on points that nearly follow a parabola.
 
@@ -54,11 +55,16 @@ const alarms = (net: Autoencoder, points: number[][]) => points.filter((p) => mi
 
 export const AUTO_CHALLENGES: AutoChallenge[] = [
   {
-    id: "straight", name: "Sans activation", offers: ["bend"], broken: BASE,
-    goal: "Sur de nouveaux points, faites deux fois moins d’erreur que la PCA.",
+    id: "straight", name: tr("Sans activation", "No activation"), offers: ["bend"], broken: BASE,
+    goal: tr("Sur de nouveaux points, faites deux fois moins d’erreur que la PCA.", "On new points, make half the error of PCA."),
     story: () => {
       const run = autoRun("straight", BASE);
-      return `Les points suivent une courbe, mais le réseau n’a aucune fonction d’activation. Son erreur sur de nouveaux points est de ${fr(rebuildGap(run.net, run.test), 3)}, celle de la PCA de ${fr(rebuildError(pca(run.train), run.test, 1), 3)} : il n’a rien fait de plus qu’une droite.`;
+      const mine = num(rebuildGap(run.net, run.test), 3);
+      const reference = num(rebuildError(pca(run.train), run.test, 1), 3);
+      return tr(
+        `Les points suivent une courbe, mais le réseau n’a aucune fonction d’activation. Son erreur sur de nouveaux points est de ${mine}, celle de la PCA de ${reference} : il n’a rien fait de plus qu’une droite.`,
+        `The points follow a curve, but the network has no activation function. Its error on new points is ${mine}, PCA’s is ${reference}: it has done nothing more than a straight line.`,
+      );
     },
     judge: (k) => {
       const run = autoRun("straight", k);
@@ -66,19 +72,24 @@ export const AUTO_CHALLENGES: AutoChallenge[] = [
       const reference = rebuildError(pca(run.train), run.test, 1);
       const met = error < GAIN * reference;
       return {
-        measure: ["Erreur sur de nouveaux points", fr(error, 3)],
-        figures: [["PCA, 1 composante", fr(reference, 3)], ["Sur l’entraînement", fr(rebuildGap(run.net, run.train), 3)], ["Activation", k.bend ? "tanh" : "aucune"]],
+        measure: [tr("Erreur sur de nouveaux points", "Error on new points"), num(error, 3)],
+        figures: [[tr("PCA, 1 composante", "PCA, 1 component"), num(reference, 3)], [tr("Sur l’entraînement", "On the training set"), num(rebuildGap(run.net, run.train), 3)], [tr("Activation", "Activation"), k.bend ? "tanh" : tr("aucune", "none")]],
         repaired: met,
-        status: repaired(met, "avec une activation, le réseau se courbe et suit les points.", "sans activation, le réseau reste une projection sur une droite, comme la PCA."),
+        status: repaired(met, tr("avec une activation, le réseau se courbe et suit les points.", "with an activation, the network bends and follows the points."), tr("sans activation, le réseau reste une projection sur une droite, comme la PCA.", "without an activation, the network stays a projection onto a line, like PCA.")),
       };
     },
   },
   {
-    id: "memorize", name: "Trop peu de points", offers: ["points"], broken: BASE,
-    goal: `L’erreur sur de nouveaux points ne doit pas dépasser ${fr(HONEST, 1)} fois celle d’entraînement.`,
+    id: "memorize", name: tr("Trop peu de points", "Too few points"), offers: ["points"], broken: BASE,
+    goal: tr(`L’erreur sur de nouveaux points ne doit pas dépasser ${num(HONEST, 1)} fois celle d’entraînement.`, `The error on new points must not exceed ${num(HONEST, 1)} times the training error.`),
     story: () => {
       const run = autoRun("memorize", BASE);
-      return `Avec ${BASE.points} points d’entraînement, l’erreur tombe à ${tiny(rebuildGap(run.net, run.train))} sur ces points, mais vaut ${fr(rebuildGap(run.net, run.test), 3)} sur de nouveaux : le réseau les a appris par cœur.`;
+      const seen = tiny(rebuildGap(run.net, run.train));
+      const fresh = num(rebuildGap(run.net, run.test), 3);
+      return tr(
+        `Avec ${BASE.points} points d’entraînement, l’erreur tombe à ${seen} sur ces points, mais vaut ${fresh} sur de nouveaux : le réseau les a appris par cœur.`,
+        `With ${BASE.points} training points, the error drops to ${seen} on those points but is ${fresh} on new ones: the network has memorized them.`,
+      );
     },
     judge: (k) => {
       const run = autoRun("memorize", k);
@@ -87,19 +98,23 @@ export const AUTO_CHALLENGES: AutoChallenge[] = [
       const ratio = test / Math.max(train, 1e-6);
       const met = ratio <= HONEST;
       return {
-        measure: ["Nouveaux points / entraînement", `× ${fr(ratio, 1)}`],
-        figures: [["Sur l’entraînement", tiny(train)], ["Sur de nouveaux points", fr(test, 3)], ["Points", String(k.points)]],
+        measure: [tr("Nouveaux points / entraînement", "New points / training"), `× ${num(ratio, 1)}`],
+        figures: [[tr("Sur l’entraînement", "On the training set"), tiny(train)], [tr("Sur de nouveaux points", "On new points"), num(test, 3)], [tr("Points", "Points"), String(k.points)]],
         repaired: met,
-        status: repaired(met, "avec assez de points, l’erreur d’entraînement ne ment plus.", "l’erreur d’entraînement promet bien mieux que ce que le réseau fait ensuite : ajoutez des points."),
+        status: repaired(met, tr("avec assez de points, l’erreur d’entraînement ne ment plus.", "with enough points, the training error no longer lies."), tr("l’erreur d’entraînement promet bien mieux que ce que le réseau fait ensuite : ajoutez des points.", "the training error promises far more than the network delivers afterward: add points.")),
       };
     },
   },
   {
-    id: "wide", name: "Un goulot trop large", offers: ["code"], broken: BASE,
-    goal: `Servez-vous de l’erreur de reconstruction pour repérer au moins ${FOUND} des ${ANOMALIES.length} points anormaux, sans fausse alerte.`,
+    id: "wide", name: tr("Un goulot trop large", "A bottleneck too wide"), offers: ["code"], broken: BASE,
+    goal: tr(`Servez-vous de l’erreur de reconstruction pour repérer au moins ${FOUND} des ${ANOMALIES.length} points anormaux, sans fausse alerte.`, `Use the reconstruction error to spot at least ${FOUND} of the ${ANOMALIES.length} abnormal points, with no false alarm.`),
     story: () => {
       const run = autoRun("wide", BASE);
-      return `Le goulot garde 2 nombres pour décrire des points qui en ont 2. Le réseau reconstruit presque tout, anomalies comprises : ${alarms(run.net, ANOMALIES)} sur ${ANOMALIES.length} déclenchent l’alerte.`;
+      const raised = alarms(run.net, ANOMALIES);
+      return tr(
+        `Le goulot garde 2 nombres pour décrire des points qui en ont 2. Le réseau reconstruit presque tout, anomalies comprises : ${raised} sur ${ANOMALIES.length} déclenchent l’alerte.`,
+        `The bottleneck keeps 2 numbers to describe points that have 2. The network rebuilds almost everything, anomalies included: ${raised} of ${ANOMALIES.length} set off the alarm.`,
+      );
     },
     judge: (k) => {
       const run = autoRun("wide", k);
@@ -107,10 +122,10 @@ export const AUTO_CHALLENGES: AutoChallenge[] = [
       const wrong = alarms(run.net, run.train);
       const met = found >= FOUND && wrong === 0;
       return {
-        measure: ["Anomalies repérées", `${found} sur ${ANOMALIES.length}`],
-        figures: [["Fausses alertes", `${wrong} sur ${run.train.length}`], ["Nombres gardés", String(k.code)], ["Seuil d’alerte", fr(ALARM, 2)]],
+        measure: [tr("Anomalies repérées", "Anomalies spotted"), tr(`${found} sur ${ANOMALIES.length}`, `${found} of ${ANOMALIES.length}`)],
+        figures: [[tr("Fausses alertes", "False alarms"), tr(`${wrong} sur ${run.train.length}`, `${wrong} of ${run.train.length}`)], [tr("Nombres gardés", "Numbers kept"), String(k.code)], [tr("Seuil d’alerte", "Alarm threshold"), num(ALARM, 2)]],
         repaired: met,
-        status: repaired(met, "forcé de résumer en un nombre, le réseau ne sait reconstruire que ce qui ressemble aux données.", "un réseau qui peut tout recopier ne voit rien d’anormal : resserrez le goulot."),
+        status: repaired(met, tr("forcé de résumer en un nombre, le réseau ne sait reconstruire que ce qui ressemble aux données.", "forced to sum up in one number, the network can only rebuild what looks like the data."), tr("un réseau qui peut tout recopier ne voit rien d’anormal : resserrez le goulot.", "a network that can copy everything sees nothing abnormal: narrow the bottleneck.")),
       };
     },
   },

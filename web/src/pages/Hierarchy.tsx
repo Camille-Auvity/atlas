@@ -18,20 +18,34 @@ import {
 } from "../lib/challenges/hierarchy";
 import { agglomerate, cutAt, cutInto, distances, found, LINKAGES, members, mergeColours, type Linkage, type Merge } from "../lib/demos/hierarchy";
 import { best, correlationSplit, manyStarts } from "../lib/demos/kmeans";
-import { fr } from "../lib/format";
+import { num, percentOf } from "../lib/format";
 import { linkReading, mergeReading, stockReading } from "../lib/readings";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { LOCALE, tr } from "../lib/i18n";
 
-const PARTS = [{ id: "merge", name: "Fusionner pas à pas" }, { id: "linkage", name: "Choisir le lien" }, { id: "stocks", name: "L’arbre des secteurs" }] as const;
+const PARTS = [
+  { id: "merge", name: tr("Fusionner pas à pas", "Merge step by step") },
+  { id: "linkage", name: tr("Choisir le lien", "Choose the linkage") },
+  { id: "stocks", name: tr("L’arbre des secteurs", "The tree of sectors") },
+] as const;
 type Part = (typeof PARTS)[number]["id"];
 const ASK: Record<Part, string> = {
-  merge: "Chaque point part seul. À chaque pas, les deux groupes les plus proches fusionnent, et l’arbre garde la trace.",
-  linkage: "La distance entre deux groupes peut se mesurer de plusieurs façons : c’est le «\u00a0lien\u00a0». Changez-en sur trois formes de nuages.",
-  stocks: "Douze titres simulés, deux ans de rendements. Deux titres sont proches quand ils montent et baissent ensemble.",
+  merge: tr(
+    "Chaque point part seul. À chaque pas, les deux groupes les plus proches fusionnent, et l’arbre garde la trace.",
+    "Every point starts alone. At each step, the two closest groups merge, and the tree keeps the trace.",
+  ),
+  linkage: tr(
+    "La distance entre deux groupes peut se mesurer de plusieurs façons : c’est le «\u00a0lien\u00a0». Changez-en sur trois formes de nuages.",
+    "The distance between two groups can be measured in several ways: that is the “linkage”. Try different ones on three shapes of clouds.",
+  ),
+  stocks: tr(
+    "Douze titres simulés, deux ans de rendements. Deux titres sont proches quand ils montent et baissent ensemble.",
+    "Twelve simulated stocks, two years of returns. Two stocks are close when they rise and fall together.",
+  ),
 };
-const LINK_OPTIONS: [Linkage, string][] = [["single", "Simple"], ["complete", "Complet"], ["average", "Moyen"], ["ward", "Ward"]];
-const LINK_QUESTION = "Comment mesurer la distance entre deux groupes ?";
-const SHAPE_OPTIONS: [Shape, string][] = [["round", "Ronds"], ["long", "Allongés"], ["unequal", "Inégaux"]];
+const LINK_OPTIONS: [Linkage, string][] = [["single", tr("Simple", "Single")], ["complete", tr("Complet", "Complete")], ["average", tr("Moyen", "Average")], ["ward", "Ward"]];
+const LINK_QUESTION = tr("Comment mesurer la distance entre deux groupes ?", "How should the distance between two groups be measured?");
+const SHAPE_OPTIONS: [Shape, string][] = [["round", tr("Ronds", "Round")], ["long", tr("Allongés", "Elongated")], ["unequal", tr("Inégaux", "Unequal")]];
 const SECTOR_COLORS = [SKY, AMBER, CORAL, MINT];
 const STEPS = MERGING.points.length;
 /** The tree of the stocks lies between these distances. */
@@ -52,11 +66,16 @@ const APART = {
   ward: Math.SQRT2 * ((HAND[2] + HAND[3]) / 2 - (HAND[0] + HAND[1]) / 2),
 };
 
-const percent = (v: number) => `${fr(v * 100, 0)} %`;
-const orDash = (v: number) => (Number.isFinite(v) ? fr(v, 2) : "—");
+const percent = (v: number) => percentOf(v);
+const orDash = (v: number) => (Number.isFinite(v) ? num(v, 2) : "—");
 /** A number of any size, written out in full with three significant figures. */
-const written = (v: number) => v.toLocaleString("fr-FR", { maximumSignificantDigits: 3 });
-const listed = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}` : names[0]);
+const written = (v: number) => v.toLocaleString(LOCALE, { maximumSignificantDigits: 3 });
+const listed = (names: string[]) => {
+  if (names.length < 2) return names[0];
+  const last = names[names.length - 1];
+  const head = names.slice(0, -1).join(", ");
+  return tr(`${head} et ${last}`, names.length > 2 ? `${head}, and ${last}` : `${head} and ${last}`);
+};
 const sizes = (labels: number[]) => Array.from({ length: Math.max(...labels) + 1 }, (_, g) => labels.filter((l) => l === g).length);
 const colourOf = (group: number) => GROUP_COLORS[group % GROUP_COLORS.length];
 
@@ -67,7 +86,7 @@ function secondMerges(): string {
     const together = listed(members(HAND_TREES[linkage], HAND.length + 1).sort((a, b) => a - b).map((i) => HAND_NAMES[i]));
     groups.set(together, [...(groups.get(together) ?? []), LINKAGE_NAMES[linkage]]);
   }
-  return [...groups].map(([together, links]) => `${together} avec le lien ${listed(links)}`).join(" ; ");
+  return [...groups].map(([together, links]) => tr(`${together} avec le lien ${listed(links)}`, `${together} with the ${listed(links)} linkage`)).join(tr(" ; ", "; "));
 }
 
 /** The two closest members of the two groups of each merge made. */
@@ -95,7 +114,7 @@ function PeriodTree({ period, title }: { period: Period; title: string }): JSX.E
     <>
       <p className="muted small-text">{title}</p>
       <SideTree merges={period.merges} names={period.returns.names} from={0.4} to={Math.max(1.4, highest)}
-        dots={period.returns.sector.map((s) => SECTOR_COLORS[s])} branch={(i) => (i < made ? TEXT : MUTED)} label={`L’arbre des titres, ${title}`} />
+        dots={period.returns.sector.map((s) => SECTOR_COLORS[s])} branch={(i) => (i < made ? TEXT : MUTED)} label={tr(`L’arbre des titres, ${title}`, `The tree of the stocks, ${title}`)} />
     </>
   );
 }
@@ -106,24 +125,24 @@ function Challenged({ challenge, knobs }: { challenge: HierarchyChallenge; knobs
     const run = shortRun(knobs.days);
     return (
       <>
-        <PeriodTree period={run.first} title={`première période de ${knobs.days} jours`} />
-        <PeriodTree period={run.second} title={`une autre période de ${knobs.days} jours`} />
+        <PeriodTree period={run.first} title={tr(`première période de ${knobs.days} jours`, `first period of ${knobs.days} days`)} />
+        <PeriodTree period={run.second} title={tr(`une autre période de ${knobs.days} jours`, `another period of ${knobs.days} days`)} />
         <SectorKey />
-        <p className="muted small-text">En clair, les fusions faites quand on garde quatre groupes. La pastille dit le vrai secteur, que l’arbre ne voit pas.</p>
+        <p className="muted small-text">{tr("En clair, les fusions faites quand on garde quatre groupes. La pastille dit le vrai secteur, que l’arbre ne voit pas.", "In dark ink, the merges made when four groups are kept. The dot shows the true sector, which the tree cannot see.")}</p>
       </>
     );
   }
   const run = challenge.id === "chain" ? chainRun(knobs.linkage) : strayRun(knobs.groups);
   return (
     <>
-      <GroupPlane points={run.cloud.points} colours={run.labels.map(colourOf)} label="Les observations, colorées selon les groupes de l’arbre coupé" />
-      <p className="muted small-text">Une couleur par groupe, une fois l’arbre coupé.{challenge.id === "stray" && " Le lien utilisé est le lien moyen."}</p>
+      <GroupPlane points={run.cloud.points} colours={run.labels.map(colourOf)} label={tr("Les observations, colorées selon les groupes de l’arbre coupé", "The observations, colored by the groups of the cut tree")} />
+      <p className="muted small-text">{tr("Une couleur par groupe, une fois l’arbre coupé.", "One color per group, once the tree is cut.")}{challenge.id === "stray" && tr(" Le lien utilisé est le lien moyen.", " The linkage used is average linkage.")}</p>
     </>
   );
 }
 
 export default function Hierarchy(): JSX.Element {
-  useDocumentTitle("Atlas — Classification hiérarchique");
+  useDocumentTitle(tr("Atlas — Classification hiérarchique", "Atlas — Hierarchical clustering"));
 
   const [part, setPart] = useState<Part>("merge");
   const [shape, setShape] = useState<Shape>("long");
@@ -151,33 +170,33 @@ export default function Hierarchy(): JSX.Element {
       const last = done > 0 ? merges[done - 1].height : null;
       const next = done < merges.length ? merges[done].height : null;
       return (
-        <ResultCard wide headline={["Groupes restants", String(STEPS - done)]}
+        <ResultCard wide headline={[tr("Groupes restants", "Groups left"), String(STEPS - done)]}
           reading={mergeReading({ done, groups: STEPS - done, last: last ?? 0, next })}
           figures={[
-            ["Fusions faites", String(done)],
-            ["Distance de la dernière fusion", last === null ? "—" : fr(last, 2)],
-            ["Distance de la prochaine", next === null ? "—" : fr(next, 2)],
+            [tr("Fusions faites", "Merges made"), String(done)],
+            [tr("Distance de la dernière fusion", "Distance of the last merge"), last === null ? "—" : num(last, 2)],
+            [tr("Distance de la prochaine", "Distance of the next one"), next === null ? "—" : num(next, 2)],
           ]} />
       );
     }
     if (part === "linkage") {
       return (
-        <ResultCard wide headline={["Points dans le bon groupe", percent(shaped.found)]} reading={linkReading({ linkage, found: shaped.found })}
+        <ResultCard wide headline={[tr("Points dans le bon groupe", "Points in the right group"), percent(shaped.found)]} reading={linkReading({ linkage, found: shaped.found })}
           figures={[
-            ["Groupes demandés", String(k)],
-            ["k-means, pour comparer", percent(found(best(manyStarts(shaped.cloud.points, k, 10)).labels, shaped.cloud.truth))],
-            ["Taille des groupes", sizes(shaped.labels).join(", ")],
+            [tr("Groupes demandés", "Groups requested"), String(k)],
+            [tr("k-means, pour comparer", "k-means, for comparison"), percent(found(best(manyStarts(shaped.cloud.points, k, 10)).labels, shaped.cloud.truth))],
+            [tr("Taille des groupes", "Size of the groups"), sizes(shaped.labels).join(", ")],
           ]} />
       );
     }
     const split = correlationSplit(returns.series, cut);
     return (
-      <ResultCard wide headline={["Nombre de groupes", String(left)]}
+      <ResultCard wide headline={[tr("Nombre de groupes", "Number of groups"), String(left)]}
         reading={stockReading({ groups: left, stocks: cut.length, sectors: left === returns.sectors.length && found(cut, returns.sector) === 1 })}
         figures={[
-          ["Corrélation qui correspond à la coupe", fr(1 - (height * height) / 2, 2)],
-          ["Corrélation moyenne dans un groupe", orDash(split.within)],
-          ["Corrélation moyenne entre les groupes", orDash(split.between)],
+          [tr("Corrélation qui correspond à la coupe", "Correlation that matches the cut"), num(1 - (height * height) / 2, 2)],
+          [tr("Corrélation moyenne dans un groupe", "Average correlation within a group"), orDash(split.within)],
+          [tr("Corrélation moyenne entre les groupes", "Average correlation between groups"), orDash(split.between)],
         ]} />
     );
   };
@@ -186,48 +205,57 @@ export default function Hierarchy(): JSX.Element {
     if (part === "merge") {
       return (
         <>
-          <GroupPlane points={points} names={names} colours={colours} links={madeLinks(done)} label="Les quatorze points et les groupes déjà formés" />
+          <GroupPlane points={points} names={names} colours={colours} links={madeLinks(done)} label={tr("Les quatorze points et les groupes déjà formés", "The fourteen points and the groups already formed")} />
           <PlayBar playing={player.running} onToggle={player.toggle} onBack={() => player.go(player.step - 1)}
             onForward={() => player.go(player.step + 1)} onReset={() => player.go(1)} speed={player.speed} onSpeed={player.setSpeed}
-            label={`${done} fusions sur ${merges.length}`} />
-          <Tree merges={merges} names={names} done={done} colour={(leaf) => colours[leaf]} label="L’arbre des fusions déjà faites" />
-          <p className="muted small-text">En bas, l’arbre : la hauteur d’une fusion est la distance entre les deux groupes réunis (lien moyen).</p>
+            label={tr(`${done} fusions sur ${merges.length}`, `${done} merges out of ${merges.length}`)} />
+          <Tree merges={merges} names={names} done={done} colour={(leaf) => colours[leaf]} label={tr("L’arbre des fusions déjà faites", "The tree of the merges already made")} />
+          <p className="muted small-text">{tr("En bas, l’arbre : la hauteur d’une fusion est la distance entre les deux groupes réunis (lien moyen).", "Below, the tree: the height of a merge is the distance between the two groups joined (average linkage).")}</p>
         </>
       );
     }
     if (part === "linkage") {
       return (
         <>
-          <GroupPlane points={shaped.cloud.points} colours={shaped.labels.map(colourOf)} label="Le nuage, coloré selon les groupes de l’arbre coupé" />
-          <p className="muted small-text">L’arbre est coupé en {k} groupes, le vrai nombre. {shaped.cloud.points.length} observations simulées ; k-means est lancé dix fois et on garde le meilleur essai.</p>
+          <GroupPlane points={shaped.cloud.points} colours={shaped.labels.map(colourOf)} label={tr("Le nuage, coloré selon les groupes de l’arbre coupé", "The cloud, colored by the groups of the cut tree")} />
+          <p className="muted small-text">{tr(
+            <>L’arbre est coupé en {k} groupes, le vrai nombre. {shaped.cloud.points.length} observations simulées ; k-means est lancé dix fois et on garde le meilleur essai.</>,
+            <>The tree is cut into {k} groups, the true number. {shaped.cloud.points.length} simulated observations; k-means is run ten times and the best attempt is kept.</>,
+          )}</p>
         </>
       );
     }
     return (
       <>
         <SideTree merges={tree} names={returns.names} from={FROM} to={TO} cut={height}
-          branch={(i) => (i < madeAtCut && grouped[cut[firstLeaf(i)]] > 1 ? colourOf(cut[firstLeaf(i)]) : MUTED)} label="L’arbre des douze titres et la hauteur de coupe" />
-        <p className="muted small-text">Distance entre deux titres : √(2 (1 − corrélation)), de 0 s’ils bougent exactement ensemble à 1,41 s’ils s’ignorent. Le trait pointillé coupe l’arbre ; chaque couleur est un groupe.</p>
+          branch={(i) => (i < madeAtCut && grouped[cut[firstLeaf(i)]] > 1 ? colourOf(cut[firstLeaf(i)]) : MUTED)} label={tr("L’arbre des douze titres et la hauteur de coupe", "The tree of the twelve stocks and the cut height")} />
+        <p className="muted small-text">{tr(
+          "Distance entre deux titres : √(2 (1 − corrélation)), de 0 s’ils bougent exactement ensemble à 1,41 s’ils s’ignorent. Le trait pointillé coupe l’arbre ; chaque couleur est un groupe.",
+          "Distance between two stocks: √(2 (1 − correlation)), from 0 if they move exactly together to 1.41 if they ignore each other. The dotted line cuts the tree; each color is a group.",
+        )}</p>
       </>
     );
   };
 
   return (
-    <ThreeMoments to="/classification-hierarchique" title="Classification hiérarchique"
-      lead="Partir de chaque observation seule et réunir, pas à pas, les deux groupes les plus proches. L’arbre obtenu donne ensuite autant de groupes qu’on veut."
+    <ThreeMoments to="/classification-hierarchique" title={tr("Classification hiérarchique", "Hierarchical clustering")}
+      lead={tr(
+        "Partir de chaque observation seule et réunir, pas à pas, les deux groupes les plus proches. L’arbre obtenu donne ensuite autant de groupes qu’on veut.",
+        "Start from each observation alone and join, step by step, the two closest groups. The resulting tree then gives as many groups as you want.",
+      )}
       manipulate={(toBreak) => (
         <Workbench parts={PARTS} part={part} onPart={setPart} onBreak={toBreak} ask={ASK[part]} result={result()}
           controls={part === "merge" ? (
-            <p className="muted small-text">Les lettres du plan sont les feuilles de l’arbre. À chaque fusion, un trait relie les deux points les plus proches des groupes réunis.</p>
+            <p className="muted small-text">{tr("Les lettres du plan sont les feuilles de l’arbre. À chaque fusion, un trait relie les deux points les plus proches des groupes réunis.", "The letters on the plane are the leaves of the tree. At each merge, a line joins the two closest points of the groups joined.")}</p>
           ) : part === "linkage" ? (
             <>
-              <Choice question="Quelle forme ont les groupes ?" value={shape} options={SHAPE_OPTIONS} onChange={setShape} />
+              <Choice question={tr("Quelle forme ont les groupes ?", "What shape are the groups?")} value={shape} options={SHAPE_OPTIONS} onChange={setShape} />
               <Choice question={LINK_QUESTION} value={linkage} options={LINK_OPTIONS} onChange={setLinkage} />
-              <p className="muted small-text">Simple : les deux points les plus proches. Complet : les deux plus éloignés. Moyen : la moyenne de toutes les paires. Ward : la fusion qui disperse le moins les groupes.</p>
+              <p className="muted small-text">{tr("Simple : les deux points les plus proches. Complet : les deux plus éloignés. Moyen : la moyenne de toutes les paires. Ward : la fusion qui disperse le moins les groupes.", "Single: the two closest points. Complete: the two farthest. Average: the mean of all pairs. Ward: the merge that spreads the groups least.")}</p>
             </>
           ) : (
-            <Slider question="À quelle distance couper l’arbre ?" value={height} output={fr(height, 2)} min={0.85} max={1.2} step={0.01}
-              ends={["bas : beaucoup de groupes", "haut : un seul"]} onChange={setHeight} />
+            <Slider question={tr("À quelle distance couper l’arbre ?", "At what distance should the tree be cut?")} value={height} output={num(height, 2)} min={0.85} max={1.2} step={0.01}
+              ends={tr(["bas : beaucoup de groupes", "haut : un seul"], ["low: many groups", "high: just one"])} onChange={setHeight} />
           )}>
           {chart()}
         </Workbench>
@@ -239,61 +267,70 @@ export default function Hierarchy(): JSX.Element {
             <>
               {challenge.offers.includes("linkage") && <Choice question={LINK_QUESTION} value={knobs.linkage} options={LINK_OPTIONS} onChange={(next) => set({ linkage: next })} />}
               {challenge.offers.includes("days") && (
-                <Slider question="Combien de jours de rendements observer ?" value={DAYS.indexOf(knobs.days)} output={`${knobs.days} jours`}
-                  min={0} max={DAYS.length - 1} ends={["quelques semaines", "quatre ans"]} onChange={(i) => set({ days: DAYS[i] })} />
+                <Slider question={tr("Combien de jours de rendements observer ?", "How many days of returns should you observe?")} value={DAYS.indexOf(knobs.days)} output={tr(`${knobs.days} jours`, `${knobs.days} days`)}
+                  min={0} max={DAYS.length - 1} ends={tr(["quelques semaines", "quatre ans"], ["a few weeks", "four years"])} onChange={(i) => set({ days: DAYS[i] })} />
               )}
               {challenge.offers.includes("groups") && (
-                <Slider question="En combien de groupes couper l’arbre ?" value={knobs.groups} min={GROUPS.min} max={GROUPS.max}
-                  ends={["peu", "beaucoup"]} onChange={(next) => set({ groups: next })} />
+                <Slider question={tr("En combien de groupes couper l’arbre ?", "Into how many groups should the tree be cut?")} value={knobs.groups} min={GROUPS.min} max={GROUPS.max}
+                  ends={tr(["peu", "beaucoup"], ["few", "many"])} onChange={(next) => set({ groups: next })} />
               )}
             </>
           )} />
       )}
       course={() => (
         <CourseSheet
-          retain={[
+          retain={tr([
             "On part d’un groupe par observation et on réunit toujours les deux plus proches : l’arbre garde chaque fusion et sa distance.",
             "Le nombre de groupes se choisit après coup, en coupant l’arbre ; un grand saut de distance signale une coupe naturelle.",
             "Le lien change tout : le simple suit les formes allongées mais s’enchaîne au moindre pont, Ward et le complet préfèrent des groupes compacts.",
             "Un arbre se dessine toujours, même sur du bruit : vérifiez que les groupes reviennent sur d’autres données.",
-          ]}
-          source={<>Au-delà des diapositives : la séance 6 d’Introduction to Machine Learning traite k-means, pas la classification hiérarchique ; elle mesure la même distance entre séries de rendements, qui ne dépend que de leur corrélation. Données simulées, calculs en JavaScript dans votre navigateur.{" "}
-            <Link to="/k-means">Voir aussi k-means</Link></>}>
+          ], [
+            "You start with one group per observation and always join the two closest: the tree keeps every merge and its distance.",
+            "The number of groups is chosen afterward, by cutting the tree; a big jump in distance signals a natural cut.",
+            "The linkage changes everything: single follows elongated shapes but chains together at the slightest bridge; Ward and complete prefer compact groups.",
+            "A tree can always be drawn, even on noise: check that the groups come back on other data.",
+          ])}
+          source={tr(
+            <>Au-delà des diapositives : la séance 6 d’Introduction to Machine Learning traite k-means, pas la classification hiérarchique ; elle mesure la même distance entre séries de rendements, qui ne dépend que de leur corrélation. Données simulées, calculs en JavaScript dans votre navigateur.{" "}
+              <Link to="/k-means">Voir aussi k-means</Link></>,
+            <>Beyond the slides: session 6 of Introduction to Machine Learning covers k-means, not hierarchical clustering; it measures the same distance between return series, which depends only on their correlation. Simulated data, computed in JavaScript in your browser.{" "}
+              <Link to="/k-means">See also k-means</Link></>,
+          )}>
           <section>
-            <h2>L'idée en mots simples</h2>
-            <p>C’est un arbre de famille des observations. Les plus ressemblantes se réunissent les premières, puis les familles se réunissent entre elles, jusqu’à n’en faire qu’une.</p>
-            <p>Contrairement à k-means, rien n’est tiré au hasard et on ne donne pas le nombre de groupes au départ.</p>
+            <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
+            <p>{tr("C’est un arbre de famille des observations. Les plus ressemblantes se réunissent les premières, puis les familles se réunissent entre elles, jusqu’à n’en faire qu’une.", "It is a family tree of the observations. The most alike are joined first, then the families join one another, until only one is left.")}</p>
+            <p>{tr("Contrairement à k-means, rien n’est tiré au hasard et on ne donne pas le nombre de groupes au départ.", "Unlike k-means, nothing is drawn at random and you do not give the number of groups at the start.")}</p>
           </section>
           <section>
-            <h2>La formule, en direct</h2>
-            <p>La distance entre les groupes G = {"{A, B}"} et H = {"{C, D}"} des quatre valeurs ci-dessous, selon le lien.</p>
+            <h2>{tr("La formule, en direct", "The formula, live")}</h2>
+            <p>{tr(<>La distance entre les groupes G = {"{A, B}"} et H = {"{C, D}"} des quatre valeurs ci-dessous, selon le lien.</>, <>The distance between the groups G = {"{A, B}"} and H = {"{C, D}"} of the four values below, by linkage.</>)}</p>
             <div className="formula panel">
-              <Term expr={<>min d(i, j)</>} name="lien simple : la paire la plus proche" value={written(APART.single)} color={SKY} />
+              <Term expr={<>min d(i, j)</>} name={tr("lien simple : la paire la plus proche", "single linkage: the closest pair")} value={written(APART.single)} color={SKY} />
               <span>,</span>
-              <Term expr={<>max d(i, j)</>} name="lien complet : la paire la plus éloignée" value={written(APART.complete)} color={AMBER} />
+              <Term expr={<>max d(i, j)</>} name={tr("lien complet : la paire la plus éloignée", "complete linkage: the farthest pair")} value={written(APART.complete)} color={AMBER} />
               <span>,</span>
-              <Term expr={<>moyenne d(i, j)</>} name="lien moyen : toutes les paires" value={written(APART.average)} color={MINT} />
+              <Term expr={<>{tr("moyenne", "mean")} d(i, j)</>} name={tr("lien moyen : toutes les paires", "average linkage: all the pairs")} value={written(APART.average)} color={MINT} />
               <span>,</span>
-              <Term expr={<>√(2 n<sub>G</sub> n<sub>H</sub> / (n<sub>G</sub> + n<sub>H</sub>)) ‖μ<sub>G</sub> − μ<sub>H</sub>‖</>} name="Ward : l’écart des centres, pesé par les effectifs" value={written(APART.ward)} color={CORAL} />
+              <Term expr={<>√(2 n<sub>G</sub> n<sub>H</sub> / (n<sub>G</sub> + n<sub>H</sub>)) ‖μ<sub>G</sub> − μ<sub>H</sub>‖</>} name={tr("Ward : l’écart des centres, pesé par les effectifs", "Ward: the gap between the centers, weighted by the sizes")} value={written(APART.ward)} color={CORAL} />
             </div>
           </section>
           <section>
-            <h2>Refaire le calcul à la main</h2>
-            <p>Quatre valeurs : {HAND_NAMES.map((name, i) => `${name} = ${written(HAND[i])}`).join(", ")}. Voici la distance de chacune des trois fusions.</p>
+            <h2>{tr("Refaire le calcul à la main", "Redoing the calculation by hand")}</h2>
+            <p>{tr("Quatre valeurs", "Four values")}{tr(" : ", ": ")}{HAND_NAMES.map((name, i) => `${name} = ${written(HAND[i])}`).join(", ")}. {tr("Voici la distance de chacune des trois fusions.", "Here is the distance of each of the three merges.")}</p>
             <div className="panel hand">
-              <table className="fit" aria-label="Le calcul à la main">
-                <thead><tr><th scope="col">lien</th><th scope="col">1re</th><th scope="col">2e</th><th scope="col">3e</th></tr></thead>
+              <table className="fit" aria-label={tr("Le calcul à la main", "The calculation by hand")}>
+                <thead><tr><th scope="col">{tr("lien", "linkage")}</th><th scope="col">{tr("1re", "1st")}</th><th scope="col">{tr("2e", "2nd")}</th><th scope="col">{tr("3e", "3rd")}</th></tr></thead>
                 <tbody>
                   {LINKAGES.map((l) => <tr key={l}><th scope="row">{LINKAGE_NAMES[l]}</th>{HAND_TREES[l].map((m, i) => <td key={i}>{written(m.height)}</td>)}</tr>)}
                 </tbody>
               </table>
             </div>
-            <p>La première fusion réunit toujours A et B. La deuxième sépare les liens : elle donne {secondMerges()}.</p>
+            <p>{tr("La première fusion réunit toujours A et B. La deuxième sépare les liens : elle donne ", "The first merge always joins A and B. The second tells the linkages apart: it gives ")}{secondMerges()}.</p>
           </section>
           <section>
-            <h2>Les pièges</h2>
-            <p>Une fusion n’est jamais défaite : une mauvaise réunion au début reste dans tout l’arbre. Et comme pour k-means, standardisez les variables, sinon l’unité la plus grande décide seule des distances.</p>
-            <p>Le calcul compare toutes les paires : confortable pour quelques milliers d’observations, trop lourd pour des millions.</p>
+            <h2>{tr("Les pièges", "Pitfalls")}</h2>
+            <p>{tr("Une fusion n’est jamais défaite : une mauvaise réunion au début reste dans tout l’arbre. Et comme pour k-means, standardisez les variables, sinon l’unité la plus grande décide seule des distances.", "A merge is never undone: a bad merge early on stays in the whole tree. And as with k-means, standardize the features, otherwise the largest unit alone decides the distances.")}</p>
+            <p>{tr("Le calcul compare toutes les paires : confortable pour quelques milliers d’observations, trop lourd pour des millions.", "The computation compares all pairs: comfortable for a few thousand observations, too heavy for millions.")}</p>
           </section>
         </CourseSheet>
       )} />

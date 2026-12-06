@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { createRng, gaussian } from "../rng";
 import { agreement } from "./kmeans";
 
@@ -107,7 +108,7 @@ export function correlationDistance(series: number[][]): number[][] {
 
 export type Returns = { names: string[]; sectors: string[]; sector: number[]; series: number[][] };
 
-const SECTORS = ["Banque", "Énergie", "Santé", "Techno"];
+const SECTORS = tr(["Banque", "Énergie", "Santé", "Techno"], ["Banking", "Energy", "Health", "Tech"]);
 /** Daily volatility of each stock, in per cent: it hides nothing from a correlation. */
 const VOLATILITY = [1.6, 2.1, 1.2, 1.9, 2.6, 1.4, 0.9, 1.1, 1.7, 2.2, 1.5, 2.8];
 

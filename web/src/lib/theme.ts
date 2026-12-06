@@ -1,14 +1,15 @@
 import { useLayoutEffect, useState } from "react";
+import { tr } from "./i18n";
 
 export type Appearance = "dark" | "light";
 
 /** The colour themes of the hidden menu. src/index.css paints each one in both appearances. */
 export const PALETTES = [
-  { value: "lagon", name: "Lagon", swatch: ["#06161a", "#163640", "#ff8a6b"] },
-  { value: "abysse", name: "Abysse", swatch: ["#080d1f", "#1b274b", "#ffd166"] },
-  { value: "sienne", name: "Sienne", swatch: ["#17100b", "#35261b", "#f2a65a"] },
+  { value: "lagon", name: tr("Lagon", "Lagoon"), swatch: ["#06161a", "#163640", "#ff8a6b"] },
+  { value: "abysse", name: tr("Abysse", "Abyss"), swatch: ["#080d1f", "#1b274b", "#ffd166"] },
+  { value: "sienne", name: tr("Sienne", "Sienna"), swatch: ["#17100b", "#35261b", "#f2a65a"] },
   { value: "graphite", name: "Graphite", swatch: ["#0e0f11", "#26292e", "#c8f169"] },
-  { value: "prune", name: "Prune", swatch: ["#150b1b", "#331f45", "#f59ac9"] },
+  { value: "prune", name: tr("Prune", "Plum"), swatch: ["#150b1b", "#331f45", "#f59ac9"] },
 ] as const;
 export type Palette = (typeof PALETTES)[number]["value"];
 

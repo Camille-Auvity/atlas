@@ -1,7 +1,8 @@
 import { type JSX } from "react";
 import { COURSE_NET, lossAt, moved, read, type Walk, type Weight } from "../../lib/demos/backprop";
 import type { Net } from "../../lib/demos/net";
-import { fr } from "../../lib/format";
+import { num } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { chartWidth as W } from "./frame";
 import { Frame } from "./neuronCharts";
 import { niceCeiling } from "./unitPlane";
@@ -77,13 +78,13 @@ export function AlongWeight({ name, shift, x: seen, y: wanted, slope, label }: {
   const height = loss(here);
   const xTicks = [-3, -1.5, 0, 1.5, 3].map((t) => centre + t);
   return (
-    <Frame xs={[centre - SPAN, centre + SPAN]} ys={[0, top]} xTicks={xTicks} yTicks={[0, top / 4, top / 2, (3 * top) / 4, top]} across="valeur du poids" label={label}>
+    <Frame xs={[centre - SPAN, centre + SPAN]} ys={[0, top]} xTicks={xTicks} yTicks={[0, top / 4, top / 2, (3 * top) / 4, top]} across={tr("valeur du poids", "weight value")} label={label}>
       {(x, y) => (
         <>
           <polyline fill="none" stroke={MINT} strokeWidth={2.8} points={along.map((v, i) => `${x(v)},${y(values[i])}`).join(" ")} />
           <line data-tangent x1={x(here - 1)} y1={y(height - slope)} x2={x(here + 1)} y2={y(height + slope)} stroke={AMBER} strokeWidth={2.4} strokeDasharray="7 4" />
           <circle cx={x(here)} cy={y(height)} r={6} fill={TEXT} />
-          <text x={x(here)} y={Math.max(40, y(height) - 14)} fill={MUTED} fontSize={12} textAnchor="middle">perte {fr(height)}</text>
+          <text x={x(here)} y={Math.max(40, y(height) - 14)} fill={MUTED} fontSize={12} textAnchor="middle">perte {num(height)}</text>
         </>
       )}
     </Frame>

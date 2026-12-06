@@ -1,7 +1,8 @@
 import { repaired, type Challenge } from "../challenge";
 import { adaBoost, adaErrors, boost, curvePoints, diskPoints, errorsByRound, leavesOf, type Ada, type Boosted, type Pair } from "../demos/boosting";
 import type { Row } from "../demos/cart";
-import { fr, tiny } from "../format";
+import { num, percentOf, tiny } from "../format";
+import { tr } from "../i18n";
 
 // The broken ensembles of the boosting fiche, on the points its fiche opens with.
 
@@ -14,7 +15,7 @@ export const FLIPPED = 0.2;
 export const DISKS = { n: 160, test: 1000 };
 const ERROR = 0.125; // mean squared error that counts as repaired; the noise alone costs 0.09
 const VOTE = 0.29; // share of new points misclassified that counts as repaired
-const percent = (v: number, digits = 1) => `${fr(v * 100, digits)} %`;
+const percent = (v: number, digits = 1) => percentOf(v, digits);
 
 export type BoostKnobs = { trees: number; gamma: number; lambda: number; rounds: number };
 export type BoostId = "many" | "cuts" | "labels";
@@ -80,59 +81,64 @@ const voting = (k: BoostKnobs) => boostRun("labels", k) as VoteRun;
 
 export const BOOST_CHALLENGES: BoostChallenge[] = [
   {
-    id: "many", name: "Trop d’arbres", offers: ["trees"], broken: BASE,
-    goal: `Ramenez l’erreur sur de nouveaux points sous ${fr(ERROR, 3)}, en changeant le nombre d’arbres.`,
+    id: "many", name: tr("Trop d’arbres", "Too many trees"), offers: ["trees"], broken: BASE,
+    goal: tr(`Ramenez l’erreur sur de nouveaux points sous ${num(ERROR, 3)}, en changeant le nombre d’arbres.`,
+      `Bring the error on new points under ${num(ERROR, 3)} by changing the number of trees.`),
     story: () => {
       const run = curve("many", BASE);
-      return `Après ${BASE.trees} arbres profonds, l’erreur d’entraînement tombe à ${tiny(run.train)}, mais celle sur de nouveaux points reste à ${fr(run.test, 3)} : les derniers arbres n’ont appris que le bruit.`;
+      return tr(`Après ${BASE.trees} arbres profonds, l’erreur d’entraînement tombe à ${tiny(run.train)}, mais celle sur de nouveaux points reste à ${num(run.test, 3)} : les derniers arbres n’ont appris que le bruit.`,
+        `After ${BASE.trees} deep trees, the training error falls to ${tiny(run.train)}, but the error on new points stays at ${num(run.test, 3)}: the last trees only learned the noise.`);
     },
     judge: (k) => {
       const run = curve("many", k);
       const met = run.test <= ERROR;
       return {
-        measure: ["Erreur sur de nouveaux points", fr(run.test, 3)],
-        figures: [["Sur l’entraînement", tiny(run.train)], ["Arbres", String(k.trees)]],
+        measure: [tr("Erreur sur de nouveaux points", "Error on new points"), num(run.test, 3)],
+        figures: [[tr("Sur l’entraînement", "On training"), tiny(run.train)], [tr("Arbres", "Trees"), String(k.trees)]],
         repaired: met,
-        status: repaired(met, "le boosting s’arrête avant d’apprendre le bruit : le nombre d’arbres se règle par validation.",
-          run.train > ERROR / 2 && k.trees < 5 ? "il reste de la structure dans les restes : ajoutez des arbres." : "le modèle suit encore le bruit : moins d’arbres."),
+        status: repaired(met, tr("le boosting s’arrête avant d’apprendre le bruit : le nombre d’arbres se règle par validation.", "boosting stops before learning the noise: the number of trees is set by validation."),
+          run.train > ERROR / 2 && k.trees < 5 ? tr("il reste de la structure dans les restes : ajoutez des arbres.", "there is structure left in the residuals: add trees.") : tr("le modèle suit encore le bruit : moins d’arbres.", "the model still follows the noise: fewer trees.")),
       };
     },
   },
   {
-    id: "cuts", name: "Des coupes pour rien", offers: ["gamma", "lambda"], broken: BASE,
-    goal: `Gardez les ${RETOUCH_TREES} arbres et ramenez l’erreur sur de nouveaux points sous ${fr(ERROR, 3)}.`,
+    id: "cuts", name: tr("Des coupes pour rien", "Splits for nothing"), offers: ["gamma", "lambda"], broken: BASE,
+    goal: tr(`Gardez les ${RETOUCH_TREES} arbres et ramenez l’erreur sur de nouveaux points sous ${num(ERROR, 3)}.`,
+      `Keep the ${RETOUCH_TREES} trees and bring the error on new points under ${num(ERROR, 3)}.`),
     story: () => {
       const run = curve("cuts", BASE);
-      return `Sans retouche, ${RETOUCH_TREES} arbres gardent ${run.leaves} feuilles et font ${fr(run.test, 3)} d’erreur sur de nouveaux points : la plupart des coupes ne servent qu’à suivre le bruit.`;
+      return tr(`Sans retouche, ${RETOUCH_TREES} arbres gardent ${run.leaves} feuilles et font ${num(run.test, 3)} d’erreur sur de nouveaux points : la plupart des coupes ne servent qu’à suivre le bruit.`,
+        `Left alone, ${RETOUCH_TREES} trees keep ${run.leaves} leaves and make an error of ${num(run.test, 3)} on new points: most splits only follow the noise.`);
     },
     judge: (k) => {
       const run = curve("cuts", k);
       const met = run.test <= ERROR;
       return {
-        measure: ["Erreur sur de nouveaux points", fr(run.test, 3)],
-        figures: [["Feuilles gardées", String(run.leaves)], ["γ", fr(k.gamma, 2)], ["λ", fr(k.lambda, 1)]],
+        measure: [tr("Erreur sur de nouveaux points", "Error on new points"), num(run.test, 3)],
+        figures: [[tr("Feuilles gardées", "Leaves kept"), String(run.leaves)], ["γ", num(k.gamma, 2)], ["λ", num(k.lambda, 1)]],
         repaired: met,
-        status: repaired(met, "les coupes qui ne rapportaient presque rien sont refusées.",
-          run.train > ERROR ? "trop sévère : des coupes utiles sont refusées elles aussi." : "trop de coupes survivent encore : refusez celles qui rapportent peu."),
+        status: repaired(met, tr("les coupes qui ne rapportaient presque rien sont refusées.", "the splits that gained almost nothing are refused."),
+          run.train > ERROR ? tr("trop sévère : des coupes utiles sont refusées elles aussi.", "too strict: useful splits are refused too.") : tr("trop de coupes survivent encore : refusez celles qui rapportent peu.", "too many splits still survive: refuse those that gain little.")),
       };
     },
   },
   {
-    id: "labels", name: "Des étiquettes fausses", offers: ["rounds"], broken: BASE,
-    goal: `Ramenez la part de nouveaux points mal classés sous ${percent(VOTE, 0)}.`,
+    id: "labels", name: tr("Des étiquettes fausses", "Wrong labels"), offers: ["rounds"], broken: BASE,
+    goal: tr(`Ramenez la part de nouveaux points mal classés sous ${percent(VOTE, 0)}.`, `Bring the share of new points misclassified under ${percent(VOTE, 0)}.`),
     story: () => {
       const run = voting(BASE);
-      return `Une étiquette sur cinq est fausse. Au bout de ${BASE.rounds} souches, AdaBoost se trompe sur ${percent(run.test)} des nouveaux points : il s’acharne sur les erreurs d’étiquette.`;
+      return tr(`Une étiquette sur cinq est fausse. Au bout de ${BASE.rounds} souches, AdaBoost se trompe sur ${percent(run.test)} des nouveaux points : il s’acharne sur les erreurs d’étiquette.`,
+        `One label in five is wrong. After ${BASE.rounds} stumps, AdaBoost gets ${percent(run.test)} of new points wrong: it keeps chasing the label errors.`);
     },
     judge: (k) => {
       const run = voting(k);
       const met = run.test <= VOTE;
       return {
-        measure: ["Nouveaux points mal classés", percent(run.test)],
-        figures: [["Sur l’entraînement", percent(run.train)], ["Poids des étiquettes fausses", percent(run.wrongWeight, 0)], ["Souches", String(run.count)]],
+        measure: [tr("Nouveaux points mal classés", "New points misclassified"), percent(run.test)],
+        figures: [[tr("Sur l’entraînement", "On training"), percent(run.train)], [tr("Poids des étiquettes fausses", "Weight of the wrong labels"), percent(run.wrongWeight, 0)], [tr("Souches", "Stumps"), String(run.count)]],
         repaired: met,
-        status: repaired(met, "arrêté à temps, le vote n’a pas encore appris les erreurs d’étiquette.",
-          run.count < 5 ? "une poignée de souches ne dessine pas encore le disque." : "le vote court après les points mal étiquetés : moins de souches."),
+        status: repaired(met, tr("arrêté à temps, le vote n’a pas encore appris les erreurs d’étiquette.", "stopped in time, the vote has not yet learned the label errors."),
+          run.count < 5 ? tr("une poignée de souches ne dessine pas encore le disque.", "a handful of stumps does not yet draw the disk.") : tr("le vote court après les points mal étiquetés : moins de souches.", "the vote chases the mislabeled points: fewer stumps.")),
       };
     },
   },

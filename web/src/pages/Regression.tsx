@@ -10,6 +10,8 @@ import {
   sigmoid,
   type RegressionDataset,
 } from "../lib/demos/regression";
+import { fixed, percentOf } from "../lib/format";
+import { tr } from "../lib/i18n";
 import { createRng, gaussian } from "../lib/rng";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { HeaderBand, TickValue } from "../components/FicheHeader";
@@ -19,7 +21,7 @@ import { HeaderBand, TickValue } from "../components/FicheHeader";
 // regression model"), pre-rendered to KaTeX's HTML once at module load — the
 // LaTeX source never changes across renders.
 const OLS_NORMAL_EQUATION_HTML = katex.renderToString(
-  String.raw`\hat\beta = (X^{\top}X)^{-1}X^{\top}y \qquad \text{(solution de } X^{\top}X\hat\beta = X^{\top}y\text{)}`,
+  String.raw`\hat\beta = (X^{\top}X)^{-1}X^{\top}y \qquad \text{(${tr("solution de", "solution of")} } X^{\top}X\hat\beta = X^{\top}y\text{)}`,
   { throwOnError: false, displayMode: true },
 );
 const SIGMOID_HTML = katex.renderToString(
@@ -90,15 +92,24 @@ function generateOverlappingLogisticDataset(
 /** The "cours" section: OLS, its assumptions, factor vs. predictive regressions, and logistic regression (S02_IML.pdf). */
 function CoursSection(): JSX.Element {
   return (
-    <section className="fiche-cours" aria-label="Cours">
-      <h2>Cours</h2>
+    <section className="fiche-cours" aria-label={tr("Cours", "Course")}>
+      <h2>{tr("Cours", "Course")}</h2>
       <p>
+        {tr(
+          <>
         Le modèle linéaire s&apos;écrit <code>y = Xβ + ε</code>, où <code>X</code> inclut une colonne de 1 (l&apos;
         intercept). Les moindres carrés ordinaires (OLS) choisissent le <code>β̂</code> qui minimise la somme des
         carrés des résidus ; la condition de premier ordre donne les équations normales :
+          </>,
+          <>
+            The linear model is written <code>y = Xβ + ε</code>, where <code>X</code> includes a column of 1s (the intercept). Ordinary least squares (OLS) chooses the <code>β̂</code> that minimizes the sum of squared residuals; the first-order condition gives the normal equations:
+          </>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: OLS_NORMAL_EQUATION_HTML }} />
       <p>
+        {tr(
+          <>
         Cette solution n&apos;a de sens — au sens statistique, pas seulement numérique — que sous plusieurs
         hypothèses : linéarité du modèle, échantillonnage i.i.d., absence de colinéarité parfaite (pour que{" "}
         <code>XᵗX</code> soit inversible), exogénéité stricte (<code>E[ε|X]=0</code>, qui donne l&apos;absence de
@@ -108,8 +119,15 @@ function CoursSection(): JSX.Element {
         rendements qui se chevauchent, séries non stationnaires (régression fallacieuse entre deux marches
         aléatoires indépendantes). Le remède usuel est d&apos;utiliser des écarts-types robustes (White,
         Newey-West) plutôt que de changer l&apos;estimateur <code>β̂</code> lui-même, qui reste identique.
+          </>,
+          <>
+            This solution makes sense (in the statistical sense, not only the numerical one) only under several assumptions: a linear model, i.i.d. sampling, no perfect collinearity (so that <code>XᵗX</code> is invertible), strict exogeneity (<code>E[ε|X]=0</code>, which makes <code>β̂</code> unbiased) and homoscedasticity (constant variance of the errors, which gives the usual standard errors). In finance, homoscedasticity and independence often fail: autocorrelated residuals, overlapping returns, nonstationary series (spurious regression between two independent random walks). The usual remedy is to use robust standard errors (White, Newey-West) rather than to change the estimator <code>β̂</code> itself, which stays the same.
+          </>,
+        )}
       </p>
       <p>
+        {tr(
+          <>
         Deux régressions se ressemblent mais répondent à des questions différentes. Un <strong>modèle à
         facteurs</strong> (ex. CAPM : <code>rᵢ = α + β·r_marché + ε</code>) explique le risque <em>contemporain</em>{" "}
         d&apos;un actif : les facteurs du mois <code>t</code> ne sont pas connus à <code>t-1</code>, ce n&apos;est
@@ -117,14 +135,28 @@ function CoursSection(): JSX.Element {
         <code>t+1</code> à partir du rendement du dividende connu à <code>t</code>) vise au contraire la prévision,
         et s&apos;évalue hors échantillon contre une référence simple (la moyenne historique) — une significativité
         en échantillon ne garantit pas un pouvoir prédictif hors échantillon.
+          </>,
+          <>
+            Two regressions look alike but answer different questions. A <strong>factor model</strong> (e.g. CAPM: <code>rᵢ = α + β·r_market + ε</code>) explains the <em>contemporaneous</em> risk of an asset: the factors of month <code>t</code> are not known at <code>t-1</code>, so this is not a forecast. A <strong>predictive regression</strong> (e.g. forecasting the market return at <code>t+1</code> from the dividend yield known at <code>t</code>) aims instead at forecasting, and is evaluated out of sample against a simple benchmark (the historical mean): significance in sample does not guarantee predictive power out of sample.
+          </>,
+        )}
       </p>
       <p>
+        {tr(
+          <>
         Pour une cible binaire (récession, défaut de crédit), une régression linéaire de <code>y</code> sur{" "}
         <code>x</code> peut prédire des probabilités hors de <code>[0, 1]</code>. La régression{" "}
         <strong>logistique</strong> contraint la prédiction à <code>[0, 1]</code> via la fonction sigmoïde :
+          </>,
+          <>
+            For a binary target (recession, credit default), a linear regression of <code>y</code> on <code>x</code> can predict probabilities outside <code>[0, 1]</code>. <strong>Logistic</strong> regression constrains the prediction to <code>[0, 1]</code> through the sigmoid function:
+          </>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: SIGMOID_HTML }} />
       <p>
+        {tr(
+          <>
         Les coefficients sont estimés en maximisant la log-vraisemblance (de façon équivalente, en minimisant
         l&apos;entropie croisée binaire) par descente de gradient, car il n&apos;existe pas de solution fermée. Le
         modèle suppose des observations indépendantes et une relation linéaire dans le <em>logit</em>, et il échoue
@@ -133,6 +165,11 @@ function CoursSection(): JSX.Element {
         mois), ou un défaut de crédit à partir du comportement de paiement d&apos;un client : le seuil de décision
         (souvent pas 0,5) est alors un choix d&apos;arbitrage entre faux positifs et faux négatifs, pas une
         convention mathématique.
+          </>,
+          <>
+            The coefficients are estimated by maximizing the log-likelihood (equivalently, by minimizing the binary cross-entropy) with gradient descent, because there is no closed-form solution. The model assumes independent observations and a linear relationship in the <em>logit</em>, and it fails if the classes are perfectly separable (the likelihood grows without bound, the coefficients blow up). In finance, it is used for example to forecast a recession from the interest rate spread (10 years − 3 months), or a credit default from a customer’s payment behavior: the decision threshold (often not 0.5) is then a trade-off between false positives and false negatives, not a mathematical convention.
+          </>,
+        )}
       </p>
     </section>
   );
@@ -162,10 +199,12 @@ function SigmoidDiagram(): JSX.Element {
       viewBox={`0 0 ${width} ${height}`}
       style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }}
       role="img"
-      aria-label={
+      aria-label={tr(
         "Courbe de la fonction sigmoïde : elle part de 0 pour les grandes valeurs négatives, vaut 0,5 en zéro, " +
-        "et tend vers 1 pour les grandes valeurs positives, ce qui contraint toute probabilité prédite à l'intervalle entre 0 et 1."
-      }
+        "et tend vers 1 pour les grandes valeurs positives, ce qui contraint toute probabilité prédite à l'intervalle entre 0 et 1.",
+        "Curve of the sigmoid function: it starts at 0 for large negative values, equals 0.5 at zero, " +
+        "and tends toward 1 for large positive values, which constrains every predicted probability to the interval between 0 and 1.",
+      )}
     >
       {/* Asymptotes at p=0 and p=1. */}
       <line x1={margin.left} y1={toPy(0)} x2={width - margin.right} y2={toPy(0)} stroke="currentColor" strokeOpacity={0.25} />
@@ -182,7 +221,7 @@ function SigmoidDiagram(): JSX.Element {
         p = 1
       </text>
       <text x={toPx(0) + 4} y={height - margin.bottom + 14} fontSize="10" fill="currentColor">
-        z = xᵗβ = 0 (p = 0,5)
+        {tr("z = xᵗβ = 0 (p = 0,5)", "z = xᵗβ = 0 (p = 0.5)")}
       </text>
     </svg>
   );
@@ -285,7 +324,7 @@ function LogisticChart({ x, classes, coefs }: LogisticChartProps): JSX.Element {
 }
 
 export default function Regression(): JSX.Element {
-  useDocumentTitle("Atlas — Régression linéaire & logistique");
+  useDocumentTitle(tr("Atlas — Régression linéaire & logistique", "Atlas — Linear & logistic regression"));
 
   const [noiseStd, setNoiseStd] = useState(DEFAULT_NOISE_STD);
   const [learningRate, setLearningRate] = useState(DEFAULT_LEARNING_RATE);
@@ -336,31 +375,39 @@ export default function Regression(): JSX.Element {
 
   return (
     <div className="fiche-page">
-      <HeaderBand title="Régression linéaire & logistique" session="Session 2" status="cours-leger" />
+      <HeaderBand title={tr("Régression linéaire & logistique", "Linear & logistic regression")} session="Session 2" status="cours-leger" />
 
       <CoursSection />
 
       <div className="chart-plate">
-        <div className="plate-title">Fig. 1 — La fonction sigmoïde</div>
+        <div className="plate-title">{tr("Fig. 1 — La fonction sigmoïde", "Fig. 1 — The sigmoid function")}</div>
         <div className="plate-body">
           <SigmoidDiagram />
         </div>
       </div>
 
-      <section aria-label="Exemple dynamique — régression linéaire (OLS)" className="fiche-demo">
-        <h2>Exemple dynamique — régression linéaire (OLS)</h2>
+      <section aria-label={tr("Exemple dynamique — régression linéaire (OLS)", "Live example: linear regression (OLS)")} className="fiche-demo">
+        <h2>{tr("Exemple dynamique — régression linéaire (OLS)", "Live example: linear regression (OLS)")}</h2>
         <p>
-          {LINEAR_N} points générés par <code>y = 1 + 2x + bruit</code>. Déplacez le curseur de bruit : le jeu de
-          données et l&apos;ajustement OLS (équations normales) sont recalculés à chaque changement, rien
-          n&apos;est préenregistré.
+          {tr(
+            <>
+              {LINEAR_N} points générés par <code>y = 1 + 2x + bruit</code>. Déplacez le curseur de bruit : le jeu de
+              données et l&apos;ajustement OLS (équations normales) sont recalculés à chaque changement, rien
+              n&apos;est préenregistré.
+            </>,
+            <>
+              {LINEAR_N} points generated by <code>y = 1 + 2x + noise</code>. Move the noise slider: the dataset
+              and the OLS fit (normal equations) are recomputed at every change, nothing is prerecorded.
+            </>,
+          )}
         </p>
 
         <div className="data-panel">
           <div className="scale-bar" style={{ flex: "1 1 240px" }}>
             <div className="scale-label">
-              <label htmlFor="ols-noise">Bruit (écart-type)</label>
+              <label htmlFor="ols-noise">{tr("Bruit (écart-type)", "Noise (standard deviation)")}</label>
               <span className="value">
-                <TickValue>{noiseStd.toFixed(2)}</TickValue>
+                <TickValue>{fixed(noiseStd, 2)}</TickValue>
               </span>
             </div>
             <input
@@ -376,7 +423,7 @@ export default function Regression(): JSX.Element {
         </div>
 
         <div className="chart-plate">
-          <div className="plate-title">Fig. 2 — Nuage de points et droite ajustée</div>
+          <div className="plate-title">{tr("Fig. 2 — Nuage de points et droite ajustée", "Fig. 2 — Scatter plot and fitted line")}</div>
           <div className="plate-body">
             <LinearChart x={linearX} y={linearDataset.y} coefs={olsCoefs} />
           </div>
@@ -384,37 +431,48 @@ export default function Regression(): JSX.Element {
 
         <div className="stat-tiles">
           <div className="stat-tile">
-            <div className="lbl">Intercept estimé (β̂₀)</div>
+            <div className="lbl">{tr("Intercept estimé (β̂₀)", "Estimated intercept (β̂₀)")}</div>
             <div className="val" data-testid="ols-intercept">
-              <TickValue>{olsCoefs[0].toFixed(4)}</TickValue>
+              <TickValue>{fixed(olsCoefs[0], 4)}</TickValue>
             </div>
           </div>
           <div className="stat-tile">
-            <div className="lbl">Pente estimée (β̂₁)</div>
+            <div className="lbl">{tr("Pente estimée (β̂₁)", "Estimated slope (β̂₁)")}</div>
             <div className="val" data-testid="ols-slope">
-              <TickValue>{olsCoefs[1].toFixed(4)}</TickValue>
+              <TickValue>{fixed(olsCoefs[1], 4)}</TickValue>
             </div>
           </div>
         </div>
       </section>
 
-      <section aria-label="Exemple dynamique — régression logistique" className="fiche-demo">
-        <h2>Exemple dynamique — régression logistique</h2>
+      <section aria-label={tr("Exemple dynamique — régression logistique", "Live example: logistic regression")} className="fiche-demo">
+        <h2>{tr("Exemple dynamique — régression logistique", "Live example: logistic regression")}</h2>
         <p>
-          {LOGISTIC_N} points d&apos;entraînement et {LOGISTIC_N} points de test, deux classes qui se
-          chevauchent nettement (la précision maximale atteignable est donc bien inférieure à 100&nbsp;%, même
-          pour le meilleur ajustement possible). Déplacez le curseur du taux d&apos;apprentissage : la descente de
-          gradient n&apos;est relancée que pour {LOGISTIC_ITERATIONS} itérations à chaque changement, si bien
-          qu&apos;un taux trop faible n&apos;a pas le temps de converger — les coefficients affichés et la précision,
-          réévaluée sur le jeu de test jamais vu pendant l&apos;entraînement, en dépendent donc visiblement.
+          {tr(
+            <>
+              {LOGISTIC_N} points d&apos;entraînement et {LOGISTIC_N} points de test, deux classes qui se
+              chevauchent nettement (la précision maximale atteignable est donc bien inférieure à 100&nbsp;%, même
+              pour le meilleur ajustement possible). Déplacez le curseur du taux d&apos;apprentissage : la descente de
+              gradient n&apos;est relancée que pour {LOGISTIC_ITERATIONS} itérations à chaque changement, si bien
+              qu&apos;un taux trop faible n&apos;a pas le temps de converger — les coefficients affichés et la précision,
+              réévaluée sur le jeu de test jamais vu pendant l&apos;entraînement, en dépendent donc visiblement.
+            </>,
+            <>
+              {LOGISTIC_N} training points and {LOGISTIC_N} test points, two classes that clearly overlap (the maximum
+              achievable accuracy is therefore well below 100%, even for the best possible fit). Move the learning rate
+              slider: gradient descent is rerun for only {LOGISTIC_ITERATIONS} iterations at each change, so a rate that
+              is too low does not have time to converge. The displayed coefficients and the accuracy, reevaluated on
+              the test set never seen during training, therefore visibly depend on it.
+            </>,
+          )}
         </p>
 
         <div className="data-panel">
           <div className="scale-bar" style={{ flex: "1 1 240px" }}>
             <div className="scale-label">
-              <label htmlFor="logistic-learning-rate">Taux d&apos;apprentissage</label>
+              <label htmlFor="logistic-learning-rate">{tr("Taux d'apprentissage", "Learning rate")}</label>
               <span className="value">
-                <TickValue>{learningRate.toFixed(2)}</TickValue>
+                <TickValue>{fixed(learningRate, 2)}</TickValue>
               </span>
             </div>
             <input
@@ -430,7 +488,7 @@ export default function Regression(): JSX.Element {
         </div>
 
         <div className="chart-plate">
-          <div className="plate-title">Fig. 3 — Frontière de décision et courbe sigmoïde ajustée</div>
+          <div className="plate-title">{tr("Fig. 3 — Frontière de décision et courbe sigmoïde ajustée", "Fig. 3 — Decision boundary and fitted sigmoid curve")}</div>
           <div className="plate-body">
             <LogisticChart x={logisticX} classes={logisticTrain.y} coefs={logisticCoefs} />
           </div>
@@ -438,28 +496,28 @@ export default function Regression(): JSX.Element {
 
         <div className="stat-tiles">
           <div className="stat-tile">
-            <div className="lbl">Précision sur le jeu de test</div>
+            <div className="lbl">{tr("Précision sur le jeu de test", "Accuracy on the test set")}</div>
             <div className="val" data-testid="logistic-accuracy">
-              <TickValue>{(accuracy * 100).toFixed(1)}%</TickValue>
+              <TickValue>{percentOf(accuracy, 1)}</TickValue>
             </div>
           </div>
           <div className="stat-tile">
-            <div className="lbl">Intercept estimé (β̂₀)</div>
+            <div className="lbl">{tr("Intercept estimé (β̂₀)", "Estimated intercept (β̂₀)")}</div>
             <div className="val" data-testid="logistic-intercept">
-              <TickValue>{logisticCoefs[0].toFixed(3)}</TickValue>
+              <TickValue>{fixed(logisticCoefs[0], 3)}</TickValue>
             </div>
           </div>
           <div className="stat-tile">
-            <div className="lbl">Pente estimée (β̂₁)</div>
+            <div className="lbl">{tr("Pente estimée (β̂₁)", "Estimated slope (β̂₁)")}</div>
             <div className="val" data-testid="logistic-slope">
-              <TickValue>{logisticCoefs[1].toFixed(3)}</TickValue>
+              <TickValue>{fixed(logisticCoefs[1], 3)}</TickValue>
             </div>
           </div>
         </div>
       </section>
 
       <p className="footnote">
-        Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 2.
+        {tr(<>Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 2.</>, <>To go further: <em>Introduction to Machine Learning</em>, Session 2.</>)}
       </p>
     </div>
   );

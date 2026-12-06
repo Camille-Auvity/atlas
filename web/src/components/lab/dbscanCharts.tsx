@@ -1,10 +1,11 @@
 import type { JSX, PointerEvent } from "react";
+import { LANG, tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { PLANE_B, PLANE_T, TICKS, unitPlane } from "./unitPlane";
 import { BG, LINE, MUTED, TEXT } from "./view";
 
-const decimal = (v: number) => String(v).replace(".", ",");
+const decimal = (v: number) => (LANG === "en" ? String(v) : String(v).replace(".", ","));
 
 /** A point at the core is full, one on the border is hollow, noise is a cross; a waiting one is not told yet. */
 export type Mark = "core" | "border" | "noise" | "waiting";
@@ -75,7 +76,7 @@ export function ReachChart({ values, eps, label }: { values: number[]; eps: numb
       ))}
       <polyline points={values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke="var(--sky)" strokeWidth={2.5} />
       <line x1={left} y1={y(eps)} x2={W - 10} y2={y(eps)} stroke={TEXT} strokeWidth={1.5} strokeDasharray="5 4" />
-      <text x={W - 10} y={REACH_H - 8} fill={MUTED} fontSize={12} textAnchor="end">les points, du mieux entouré au plus isolé</text>
+      <text x={W - 10} y={REACH_H - 8} fill={MUTED} fontSize={12} textAnchor="end">{tr("les points, du mieux entouré au plus isolé", "the points, from the best surrounded to the most isolated")}</text>
     </svg>
   );
 }

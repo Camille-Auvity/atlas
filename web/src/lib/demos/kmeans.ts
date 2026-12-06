@@ -3,6 +3,7 @@
 
 import { createRng, gaussian } from "../rng";
 import { covariance, symmetricEigen } from "./pca";
+import { tr } from "../i18n";
 
 export type Pt = number[];
 
@@ -85,11 +86,11 @@ export const best = (runs: Run[]): Run => runs.reduce((a, b) => (b.wcss < a.wcss
 
 /** What one start is worth beside the best of `runs` random starts, in a sentence. `wcss` is null until points are assigned. */
 export function startReading(wcss: number | null, finished: boolean, top: number, runs: number): string {
-  if (wcss === null) return "Les points ne sont pas encore répartis.";
-  if (!finished) return "En cours : l’algorithme n’a pas fini.";
-  if (Math.abs(wcss - top) <= 1e-6 * Math.max(1, top)) return `Aussi bien que le meilleur de ${runs} départs.`;
-  if (wcss > top) return `Moins bon que le meilleur de ${runs} départs : un autre départ ferait mieux.`;
-  return `Mieux que le meilleur de ${runs} départs tirés au hasard.`;
+  if (wcss === null) return tr("Les points ne sont pas encore répartis.", "The points are not yet assigned.");
+  if (!finished) return tr("En cours : l’algorithme n’a pas fini.", "In progress: the algorithm has not finished.");
+  if (Math.abs(wcss - top) <= 1e-6 * Math.max(1, top)) return tr(`Aussi bien que le meilleur de ${runs} départs.`, `As good as the best of ${runs} starts.`);
+  if (wcss > top) return tr(`Moins bon que le meilleur de ${runs} départs : un autre départ ferait mieux.`, `Worse than the best of ${runs} starts: another start would do better.`);
+  return tr(`Mieux que le meilleur de ${runs} départs tirés au hasard.`, `Better than the best of ${runs} random starts.`);
 }
 
 /**
@@ -170,12 +171,12 @@ export type Industries = {
 
 /** Size, loading on the market and on the family's own factor. */
 const FAMILIES = [
-  { name: "Divers", n: 30, market: 0.72, own: 0.3 },
-  { name: "Techno", n: 7, market: 0.72, own: 0.48 },
-  { name: "Conso. de base", n: 6, market: 0.64, own: 0.5 },
-  { name: "Santé", n: 3, market: 0.64, own: 0.53 },
-  { name: "Énergie", n: 2, market: 0.52, own: 0.7 },
-  { name: "Or", n: 1, market: 0.14, own: 0.3 },
+  { name: tr("Divers", "Misc"), n: 30, market: 0.72, own: 0.3 },
+  { name: tr("Techno", "Tech"), n: 7, market: 0.72, own: 0.48 },
+  { name: tr("Conso. de base", "Staples"), n: 6, market: 0.64, own: 0.5 },
+  { name: tr("Santé", "Health"), n: 3, market: 0.64, own: 0.53 },
+  { name: tr("Énergie", "Energy"), n: 2, market: 0.52, own: 0.7 },
+  { name: tr("Or", "Gold"), n: 1, market: 0.14, own: 0.3 },
 ];
 
 /** 49 simulated industries: a market factor, a factor per family and their own noise. */

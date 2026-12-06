@@ -1,9 +1,10 @@
 import { useId, useRef, type JSX, type PointerEvent } from "react";
 import { contour, parabola, TARGET, type Beta, type Design, type Eigen } from "../../lib/demos/descent";
-import { fr } from "../../lib/format";
+import { num } from "../../lib/format";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, TEXT } from "./view";
+import { tr } from "../../lib/i18n";
 
 const L = 46;
 const R = 16;
@@ -47,7 +48,7 @@ export function ParabolaPlot({ path, count, onStart }: { path: number[]; count: 
   const slope = 2 * (here - TARGET);
   const reach = 1.4 / Math.hypot(1, slope / 5);
   return (
-    <svg className={onStart ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="La perte selon b et les pas de la descente" {...(onStart ? handlers : {})}>
+    <svg className={onStart ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("La perte selon b et les pas de la descente", "The loss as a function of b, and the steps of the descent")} {...(onStart ? handlers : {})}>
       <defs><clipPath id={clip}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
       {[0, 5, 10, 15, 20, 25].map((v) => (
         <g key={v}>
@@ -67,8 +68,8 @@ export function ParabolaPlot({ path, count, onStart }: { path: number[]; count: 
         )}
         <circle cx={hold(x(here))} cy={hold(y(parabola(here)))} r={8} fill={CORAL} stroke={BG} strokeWidth={2} />
       </g>
-      <text x={W - R - 6} y={T + 14} fill={AMBER} fontSize={12} textAnchor="end">pente sous le point : {fr(slope, 2)}</text>
-      {(here < -2 || here > 8) && <text x={W / 2} y={T + 40} fill={CORAL} fontSize={14} textAnchor="middle">le point est sorti du graphique : b = {fr(here, 1)}</text>}
+      <text x={W - R - 6} y={T + 14} fill={AMBER} fontSize={12} textAnchor="end">{tr("pente sous le point :", "slope under the point:")} {num(slope, 2)}</text>
+      {(here < -2 || here > 8) && <text x={W / 2} y={T + 40} fill={CORAL} fontSize={14} textAnchor="middle">{tr("le point est sorti du graphique :", "the point has left the chart:")} b = {num(here, 1)}</text>}
     </svg>
   );
 }
@@ -102,7 +103,7 @@ export function BowlPlot({ design, axes, trails, onStart, top = B2.max }: {
     return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={1.5} strokeDasharray="3 6" opacity={0.8} />;
   };
   return (
-    <svg className={onStart ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="La perte selon les deux coefficients, vue de dessus" {...(onStart ? handlers : {})}>
+    <svg className={onStart ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("La perte selon les deux coefficients, vue de dessus", "The loss as a function of the two coefficients, seen from above")} {...(onStart ? handlers : {})}>
       <defs><clipPath id={clip}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
       {[-1, 0, 1, 2, 3].filter((b) => b <= top).map((b) => <text key={b} x={L - 8} y={y(b) + 4} fill={MUTED} fontSize={12} textAnchor="end">{b}</text>)}
       {[-3, -2, -1, 0, 1, 2, 3, 4].map((b) => <text key={b} x={x(b)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{b}</text>)}
@@ -127,8 +128,8 @@ export function BowlPlot({ design, axes, trails, onStart, top = B2.max }: {
       </g>
       {/* On a phone the two notes go to the empty lower corner, away from the path. */}
       <g stroke={BG} strokeWidth={5} paintOrder="stroke" fontSize={12} textAnchor={isNarrow() ? "start" : "end"}>
-        <text x={isNarrow() ? L + 6 : W - R - 6} y={isNarrow() ? H - B - 24 : T + 14} fill={AMBER}>{isNarrow() ? "ambre :" : "pointillés ambre : direction"} la plus raide, λ = {fr(axes.big, 2)}</text>
-        <text x={isNarrow() ? L + 6 : W - R - 6} y={isNarrow() ? H - B - 8 : T + 30} fill={TEXT}>{isNarrow() ? "l’autre :" : "autres pointillés : direction"} la plus plate, λ = {fr(axes.small, 2)}</text>
+        <text x={isNarrow() ? L + 6 : W - R - 6} y={isNarrow() ? H - B - 24 : T + 14} fill={AMBER}>{isNarrow() ? tr("ambre :", "amber:") : tr("pointillés ambre : direction", "amber dashes: direction")} {tr("la plus raide", "steepest")}, λ = {num(axes.big, 2)}</text>
+        <text x={isNarrow() ? L + 6 : W - R - 6} y={isNarrow() ? H - B - 8 : T + 30} fill={TEXT}>{isNarrow() ? tr("l’autre :", "the other:") : tr("autres pointillés : direction", "other dashes: direction")} {tr("la plus plate", "flattest")}, λ = {num(axes.small, 2)}</text>
       </g>
     </svg>
   );
@@ -172,7 +173,7 @@ export function LogLines({ series, count, xName, label, span, goal, ticks: named
           <text x={left - 8} y={y(10 ** e) + 4} fill={MUTED} fontSize={12} textAnchor="end">10<tspan dy={-5} fontSize={9}>{e}</tspan></text>
         </g>
       ))}
-      {(named ?? [0, 0.25, 0.5, 0.75, 1].map((t): [number, string] => [t * length, fr(t * span, Number.isInteger(t * span) ? 0 : 1)])).map(([i, name]) => (
+      {(named ?? [0, 0.25, 0.5, 0.75, 1].map((t): [number, string] => [t * length, num(t * span, Number.isInteger(t * span) ? 0 : 1)])).map(([i, name]) => (
         <text key={i} x={x(i)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{name}</text>
       ))}
       <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{xName}</text>
@@ -183,7 +184,7 @@ export function LogLines({ series, count, xName, label, span, goal, ticks: named
       {goal !== undefined && (
         <g>
           <line x1={left} x2={W - R} y1={y(goal)} y2={y(goal)} stroke={MINT} strokeWidth={2} />
-          <text x={W - R - 6} y={y(goal) - 8} textAnchor="end" fill={MINT} fontSize={12} stroke={BG} strokeWidth={5} paintOrder="stroke">objectif : sous {fr(goal, 2)}</text>
+          <text x={W - R - 6} y={y(goal) - 8} textAnchor="end" fill={MINT} fontSize={12} stroke={BG} strokeWidth={5} paintOrder="stroke">{tr("objectif : sous", "goal: under")} {num(goal, 2)}</text>
         </g>
       )}
     </svg>

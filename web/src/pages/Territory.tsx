@@ -5,8 +5,9 @@ import { MapKey } from "../components/gallery/MapKey";
 import { RouteList } from "../components/gallery/RouteList";
 import { TerritoryMap } from "../components/gallery/TerritoryMap";
 import { Toolbar } from "../components/gallery/Toolbar";
-import { FICHES, THEME_COLORS, territoryPath, themeOfSlug, type Fiche, type Theme } from "../lib/catalog";
+import { FICHES, THEME_COLORS, THEME_NAMES, territoryPath, themeOfSlug, type Fiche, type Theme } from "../lib/catalog";
 import { atLevel } from "../lib/filters";
+import { tr } from "../lib/i18n";
 import { neighbourThemes } from "../lib/territory";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useFilters } from "../lib/useFilters";
@@ -20,7 +21,7 @@ export default function Territory(): JSX.Element {
 }
 
 function Ground({ theme }: { theme: Theme }): JSX.Element {
-  useDocumentTitle(`Atlas — ${theme}`);
+  useDocumentTitle(`Atlas — ${THEME_NAMES[theme]}`);
   const filters = useFilters();
   const narrow = useNarrow();
   const all = FICHES.filter((f) => f.theme === theme);
@@ -38,22 +39,22 @@ function Ground({ theme }: { theme: Theme }): JSX.Element {
   return (
     <section className="gallery" style={{ "--c": THEME_COLORS[theme] } as CSSProperties}>
       <header className="ground-head">
-        <h1>{theme}</h1>
-        <nav aria-label="Autres territoires">
-          <Link to={`/fiches${filters.suffix}`}>← Tous les territoires</Link>
-          {before && <Link className="neighbour" to={territoryPath(before) + filters.suffix} aria-label={`Territoire précédent : ${before}`}>‹ {before}</Link>}
-          {after && <Link className="neighbour" to={territoryPath(after) + filters.suffix} aria-label={`Territoire suivant : ${after}`}>{after} ›</Link>}
+        <h1>{THEME_NAMES[theme]}</h1>
+        <nav aria-label={tr("Autres territoires", "Other territories")}>
+          <Link to={`/fiches${filters.suffix}`}>{tr("← Tous les territoires", "← All territories")}</Link>
+          {before && <Link className="neighbour" to={territoryPath(before) + filters.suffix} aria-label={tr(`Territoire précédent : ${THEME_NAMES[before]}`, `Previous territory: ${THEME_NAMES[before]}`)}>‹ {THEME_NAMES[before]}</Link>}
+          {after && <Link className="neighbour" to={territoryPath(after) + filters.suffix} aria-label={tr(`Territoire suivant : ${THEME_NAMES[after]}`, `Next territory: ${THEME_NAMES[after]}`)}>{THEME_NAMES[after]} ›</Link>}
         </nav>
       </header>
       <Toolbar filters={filters} />
-      <p className="count" aria-live="polite">{shown.length} fiche{shown.length > 1 ? "s" : ""} sur {all.length} dans ce territoire</p>
-      {shown.length === 0 && <p className="muted">Aucune fiche de ce niveau dans ce territoire.</p>}
+      <p className="count" aria-live="polite">{tr(`${shown.length} fiche${shown.length > 1 ? "s" : ""} sur ${all.length} dans ce territoire`, `${shown.length} of ${all.length} ${all.length === 1 ? "entry" : "entries"} in this territory`)}</p>
+      {shown.length === 0 && <p className="muted">{tr("Aucune fiche de ce niveau dans ce territoire.", "No entry of this level in this territory.")}</p>}
       {narrow ? <RouteList shown={shown} headed={false} /> : (
         <div className="atlas">
           <TerritoryMap key={theme} theme={theme} shown={shown} onFocus={show} onPoint={point} onLeave={leave} />
           <div className="atlas-foot">
             <FichePreview fiche={previewed && shown.some((f) => f.name === previewed.name) ? previewed : null} />
-            <MapKey route="Parcours conseillé, d’une fiche à la suivante" />
+            <MapKey route={tr("Parcours conseillé, d’une fiche à la suivante", "Suggested route, from one entry to the next")} />
           </div>
         </div>
       )}

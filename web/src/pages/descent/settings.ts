@@ -1,11 +1,12 @@
+import { tr } from "../../lib/i18n";
 import { START_B, START_BETA } from "../../lib/demos/descentChallenges";
 import type { Beta } from "../../lib/demos/descent";
 
 export const PARTS = [
-  { id: "walk", name: "Voir la descente" },
-  { id: "step", name: "Choisir le pas" },
-  { id: "plane", name: "Deux coefficients" },
-  { id: "batches", name: "Par paquets" },
+  { id: "walk", name: tr("Voir la descente", "Watch the descent") },
+  { id: "step", name: tr("Choisir le pas", "Choose the step") },
+  { id: "plane", name: tr("Deux coefficients", "Two coefficients") },
+  { id: "batches", name: tr("Par paquets", "In batches") },
 ] as const;
 export type Part = (typeof PARTS)[number]["id"];
 

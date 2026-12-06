@@ -3,12 +3,13 @@ import {
   correlation, pca, planePca, rateCloud, rebuild, rebuildError, scoreOf, standardizePlane, yieldChanges, yieldLevels,
   type Pca, type Point2,
 } from "../demos/pca";
-import { fr } from "../format";
+import { num, percentOf } from "../format";
+import { tr } from "../i18n";
 
 // The principal components fiche: what the page computes, and the broken analyses of its second moment.
 
-const percent = (v: number, digits = 1) => `${fr(v * 100, digits)} %`;
-const degrees = (v: number) => `${fr(v, 0)}°`;
+const percent = (v: number, digits = 1) => percentOf(v, digits);
+const degrees = (v: number) => `${num(v, 0)}°`;
 
 export const CRISIS: Point2 = [150, -150];
 export const CLOUD_SEED = 4;
@@ -107,91 +108,112 @@ export const dated = (rows: number[][], model: Pca) => {
 
 export const PCA_CHALLENGES: PcaChallenge[] = [
   {
-    id: "units", name: "Mélanger les unités", offers: ["mixed", "standard"], broken: { ...BASE, mixed: true },
-    goal: `Remettez PC1 sur la diagonale : un angle entre ${DIAGONAL[0]}° et ${DIAGONAL[1]}°.`,
+    id: "units", name: tr("Mélanger les unités", "Mixing units"), offers: ["mixed", "standard"], broken: { ...BASE, mixed: true },
+    goal: tr(`Remettez PC1 sur la diagonale : un angle entre ${DIAGONAL[0]}° et ${DIAGONAL[1]}°.`, `Put PC1 back on the diagonal: an angle between ${DIAGONAL[0]}° and ${DIAGONAL[1]}°.`),
     story: () => {
       const { plane } = cloudRun("units", { ...BASE, mixed: true });
       const fair = cloudRun("units", { ...BASE, mixed: true, standard: true }).plane;
-      return `Le taux à 2 ans passe en % : ses nombres deviennent 100 fois plus petits. PC1 se couche à ${degrees(plane.angle)}, sur le seul 10 ans, et « explique » ${percent(plane.share)}. Standardisées, les mêmes données donnent ${degrees(fair.angle)} et ${percent(fair.share)}.`;
+      return tr(
+        `Le taux à 2 ans passe en % : ses nombres deviennent 100 fois plus petits. PC1 se couche à ${degrees(plane.angle)}, sur le seul 10 ans, et « explique » ${percent(plane.share)}. Standardisées, les mêmes données donnent ${degrees(fair.angle)} et ${percent(fair.share)}.`,
+        `The 2-year rate switches to %: its numbers become 100 times smaller. PC1 lies down at ${degrees(plane.angle)}, along the 10-year rate alone, and “explains” ${percent(plane.share)}. Standardized, the same data give ${degrees(fair.angle)} and ${percent(fair.share)}.`,
+      );
     },
     judge: (k) => {
       const { plane } = cloudRun("units", k);
       const met = plane.angle >= DIAGONAL[0] && plane.angle <= DIAGONAL[1];
       return {
-        measure: ["Angle de PC1", degrees(plane.angle)],
-        figures: [["Part de PC1", percent(plane.share)], ["Données", `${k.mixed ? "2 ans en %" : "en pb"}, ${k.standard ? "standardisées" : "brutes"}`]],
+        measure: [tr("Angle de PC1", "PC1 angle"), degrees(plane.angle)],
+        figures: [
+          [tr("Part de PC1", "PC1 share"), percent(plane.share)],
+          [tr("Données", "Data"), `${k.mixed ? tr("2 ans en %", "2-year in %") : tr("en pb", "in bp")}, ${k.standard ? tr("standardisées", "standardized") : tr("brutes", "raw")}`],
+        ],
         repaired: met,
-        status: repaired(met, "les deux taux comptent à égalité dans la direction de plus grande variance.",
-          `PC1 est à ${degrees(plane.angle)} : l’unité décide à elle seule de la direction.`),
+        status: repaired(met, tr("les deux taux comptent à égalité dans la direction de plus grande variance.", "both rates count equally in the direction of greatest variance."),
+          tr(`PC1 est à ${degrees(plane.angle)} : l’unité décide à elle seule de la direction.`, `PC1 is at ${degrees(plane.angle)}: the unit alone decides the direction.`)),
       };
     },
   },
   {
-    id: "crisis", name: "Ajouter un mois de crise", offers: ["crisis"], broken: { ...BASE, crisis: true },
-    goal: `Ramenez la part de PC1 au-dessus de ${percent(CALM, 0)}.`,
+    id: "crisis", name: tr("Ajouter un mois de crise", "Adding a crisis month"), offers: ["crisis"], broken: { ...BASE, crisis: true },
+    goal: tr(`Ramenez la part de PC1 au-dessus de ${percent(CALM, 0)}.`, `Bring the PC1 share back above ${percent(CALM, 0)}.`),
     story: () => {
       const { plane, calm } = cloudRun("crisis", { ...BASE, crisis: true });
-      return `Un seul mois de crise ajouté aux ${rateCloud(CLOUD_SEED).length} (2 ans +150 pb, 10 ans −150 pb) : la variance le long de PC2 passe de ${fr(calm.small, 0)} à ${fr(plane.small, 0)} pb², et la part de PC1 tombe de ${percent(calm.share)} à ${percent(plane.share)}.`;
+      return tr(
+        `Un seul mois de crise ajouté aux ${rateCloud(CLOUD_SEED).length} (2 ans +150 pb, 10 ans −150 pb) : la variance le long de PC2 passe de ${num(calm.small, 0)} à ${num(plane.small, 0)} pb², et la part de PC1 tombe de ${percent(calm.share)} à ${percent(plane.share)}.`,
+        `A single crisis month added to the ${rateCloud(CLOUD_SEED).length} others (2-year +150 bp, 10-year −150 bp): the variance along PC2 goes from ${num(calm.small, 0)} to ${num(plane.small, 0)} bp², and the PC1 share drops from ${percent(calm.share)} to ${percent(plane.share)}.`,
+      );
     },
     judge: (k) => {
       const { plane, raw } = cloudRun("crisis", k);
       const met = plane.share > CALM;
       return {
-        measure: ["Part de PC1", percent(plane.share)],
-        figures: [["Mois analysés", String(raw.length)], ["Angle de PC1", degrees(plane.angle)]],
+        measure: [tr("Part de PC1", "PC1 share"), percent(plane.share)],
+        figures: [[tr("Mois analysés", "Months analyzed"), String(raw.length)], [tr("Angle de PC1", "PC1 angle"), degrees(plane.angle)]],
         repaired: met,
-        status: repaired(met, "sans ce mois, PC1 décrit de nouveau presque toute la variance.",
-          `la part de PC1 reste à ${percent(plane.share)} : un seul mois déplace PC2 et fait baisser PC1.`),
+        status: repaired(met, tr("sans ce mois, PC1 décrit de nouveau presque toute la variance.", "without that month, PC1 again describes almost all the variance."),
+          tr(`la part de PC1 reste à ${percent(plane.share)} : un seul mois déplace PC2 et fait baisser PC1.`, `the PC1 share stays at ${percent(plane.share)}: a single month shifts PC2 and pulls PC1 down.`)),
       };
     },
   },
   {
-    id: "single", name: "Garder une seule composante", offers: ["kept"], broken: { ...BASE, kept: 1 },
-    goal: `Gardez assez de composantes pour conserver ${percent(ENOUGH, 0)} de la variance.`,
+    id: "single", name: tr("Garder une seule composante", "Keeping a single component"), offers: ["kept"], broken: { ...BASE, kept: 1 },
+    goal: tr(`Gardez assez de composantes pour conserver ${percent(ENOUGH, 0)} de la variance.`, `Keep enough components to retain ${percent(ENOUGH, 0)} of the variance.`),
     story: () => {
       const { sets: s, month } = curveRun("single", { ...BASE, kept: 1 });
       const row = s.changes[month];
-      return `Mois ${month + 1} : avec le seul niveau, l’erreur moyenne vaut ${fr(monthError(row, rebuild(s.usual, row, 1)), 1)} pb ; avec le niveau, la pente et la courbure, ${fr(monthError(row, rebuild(s.usual, row, 3)), 1)} pb.`;
+      return tr(
+        `Mois ${month + 1} : avec le seul niveau, l’erreur moyenne vaut ${num(monthError(row, rebuild(s.usual, row, 1)), 1)} pb ; avec le niveau, la pente et la courbure, ${num(monthError(row, rebuild(s.usual, row, 3)), 1)} pb.`,
+        `Month ${month + 1}: with the level alone, the average error is ${num(monthError(row, rebuild(s.usual, row, 1)), 1)} bp; with level, slope and curvature, ${num(monthError(row, rebuild(s.usual, row, 3)), 1)} bp.`,
+      );
     },
     judge: (k) => {
       const { rows, model, kept } = curveRun("single", k);
       const share = sharesOn(model, rows).slice(0, kept).reduce((t, v) => t + v, 0);
       const met = share >= ENOUGH;
       return {
-        measure: ["Variance gardée", percent(share)],
-        figures: [["Composantes gardées", String(kept)], ["Erreur sur tous les mois (pb)", fr(rebuildError(model, rows, kept), 1)]],
+        measure: [tr("Variance gardée", "Variance kept"), percent(share)],
+        figures: [[tr("Composantes gardées", "Components kept"), String(kept)], [tr("Erreur sur tous les mois (pb)", "Error over all months (bp)"), num(rebuildError(model, rows, kept), 1)]],
         repaired: met,
-        status: repaired(met, `${kept} composantes suffisent à reconstruire la courbe presque sans perte.`,
-          `avec ${kept} composante${kept > 1 ? "s" : ""}, il manque encore ${percent(ENOUGH - share)} de variance à garder.`),
+        status: repaired(met, tr(`${kept} composantes suffisent à reconstruire la courbe presque sans perte.`, `${kept} component${kept === 1 ? " is" : "s are"} enough to rebuild the curve almost without loss.`),
+          tr(`avec ${kept} composante${kept > 1 ? "s" : ""}, il manque encore ${percent(ENOUGH - share)} de variance à garder.`, `with ${kept} component${kept === 1 ? "" : "s"}, there is still ${percent(ENOUGH - share)} of the variance to keep.`)),
       };
     },
   },
   {
-    id: "levels", name: "Analyser les niveaux", offers: ["data"], broken: { ...BASE, data: "levels" },
-    goal: `Faites que le score de PC1 ne suive plus la date : une corrélation sous ${fr(STILL, 1)} en valeur absolue.`,
+    id: "levels", name: tr("Analyser les niveaux", "Analyzing levels"), offers: ["data"], broken: { ...BASE, data: "levels" },
+    goal: tr(`Faites que le score de PC1 ne suive plus la date : une corrélation sous ${num(STILL, 1)} en valeur absolue.`, `Make the PC1 score stop following the date: a correlation under ${num(STILL, 1)} in absolute value.`),
     story: () => {
       const { sets: s, model, rows } = curveRun("levels", { ...BASE, data: "levels" });
-      return `Sur les niveaux, PC1 « explique » ${percent(model.shares[0])}, contre ${percent(s.usual.shares[0])} sur les variations. Son score a une corrélation de ${fr(dated(rows, model), 2)} avec la date : il décrit surtout la dérive des taux.`;
+      return tr(
+        `Sur les niveaux, PC1 « explique » ${percent(model.shares[0])}, contre ${percent(s.usual.shares[0])} sur les variations. Son score a une corrélation de ${num(dated(rows, model), 2)} avec la date : il décrit surtout la dérive des taux.`,
+        `On levels, PC1 “explains” ${percent(model.shares[0])}, against ${percent(s.usual.shares[0])} on changes. Its score has a correlation of ${num(dated(rows, model), 2)} with the date: it mostly describes the drift of rates.`,
+      );
     },
     judge: (k) => {
       const { rows, model } = curveRun("levels", k);
       const drift = dated(rows, model);
       const met = Math.abs(drift) < STILL;
       return {
-        measure: ["Score PC1 contre la date", fr(drift, 2)],
-        figures: [["Part de PC1", percent(model.shares[0])], ["Données", k.data === "levels" ? "niveaux" : "variations"]],
+        measure: [tr("Score PC1 contre la date", "PC1 score vs. date"), num(drift, 2)],
+        figures: [
+          [tr("Part de PC1", "PC1 share"), percent(model.shares[0])],
+          [tr("Données", "Data"), k.data === "levels" ? tr("niveaux", "levels") : tr("variations", "changes")],
+        ],
         repaired: met,
-        status: repaired(met, "PC1 ne décrit plus la dérive : c’est un mouvement de la courbe.",
-          `le score de PC1 a une corrélation de ${fr(drift, 2)} avec la date : il suit le passage du temps.`),
+        status: repaired(met, tr("PC1 ne décrit plus la dérive : c’est un mouvement de la courbe.", "PC1 no longer describes the drift: it is a movement of the curve."),
+          tr(`le score de PC1 a une corrélation de ${num(drift, 2)} avec la date : il suit le passage du temps.`, `the PC1 score has a correlation of ${num(drift, 2)} with the date: it follows the passage of time.`)),
       };
     },
   },
   {
-    id: "era", name: "Changer d’époque", offers: ["weights"], broken: { ...BASE, weights: "old" },
-    goal: `Reconstruisez la nouvelle époque avec une erreur moyenne sous ${fr(CLOSE, 1)} fois celle de poids réestimés.`,
+    id: "era", name: tr("Changer d’époque", "Changing era"), offers: ["weights"], broken: { ...BASE, weights: "old" },
+    goal: tr(`Reconstruisez la nouvelle époque avec une erreur moyenne sous ${num(CLOSE, 1)} fois celle de poids réestimés.`, `Rebuild the new era with an average error under ${num(CLOSE, 1)} times that of re-estimated weights.`),
     story: () => {
       const { sets: s, rows } = curveRun("era", BASE);
-      return `Les poids appris sur l’époque habituelle reconstruisent la nouvelle (taux courts bloqués, très long terme autonome) avec ${fr(rebuildError(s.usual, rows, 3), 1)} pb d’erreur moyenne, contre ${fr(rebuildError(pca(rows), rows, 3), 1)} pb avec des poids réestimés.`;
+      return tr(
+        `Les poids appris sur l’époque habituelle reconstruisent la nouvelle (taux courts bloqués, très long terme autonome) avec ${num(rebuildError(s.usual, rows, 3), 1)} pb d’erreur moyenne, contre ${num(rebuildError(pca(rows), rows, 3), 1)} pb avec des poids réestimés.`,
+        `The weights learned on the usual era rebuild the new one (short rates pinned, very long end moving on its own) with ${num(rebuildError(s.usual, rows, 3), 1)} bp of average error, against ${num(rebuildError(pca(rows), rows, 3), 1)} bp with re-estimated weights.`,
+      );
     },
     judge: (k) => {
       const { rows, model } = curveRun("era", k);
@@ -199,11 +221,14 @@ export const PCA_CHALLENGES: PcaChallenge[] = [
       const error = rebuildError(model, rows, 3);
       const met = error < CLOSE * own;
       return {
-        measure: ["Erreur sur tous les mois (pb)", fr(error, 1)],
-        figures: [["Poids réestimés (pb)", fr(own, 1)], ["Poids utilisés", k.weights === "old" ? "appris avant" : "réestimés"]],
+        measure: [tr("Erreur sur tous les mois (pb)", "Error over all months (bp)"), num(error, 1)],
+        figures: [
+          [tr("Poids réestimés (pb)", "Re-estimated weights (bp)"), num(own, 1)],
+          [tr("Poids utilisés", "Weights used"), k.weights === "old" ? tr("appris avant", "learned before") : tr("réestimés", "re-estimated")],
+        ],
         repaired: met,
-        status: repaired(met, "les poids décrivent la courbe de cette époque.",
-          `l’erreur vaut ${fr(error, 1)} pb contre ${fr(own, 1)} avec des poids réestimés : ces poids appartiennent à une autre époque.`),
+        status: repaired(met, tr("les poids décrivent la courbe de cette époque.", "the weights describe the curve of this era."),
+          tr(`l’erreur vaut ${num(error, 1)} pb contre ${num(own, 1)} avec des poids réestimés : ces poids appartiennent à une autre époque.`, `the error is ${num(error, 1)} bp against ${num(own, 1)} with re-estimated weights: these weights belong to another era.`)),
       };
     },
   },

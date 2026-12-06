@@ -1,6 +1,7 @@
 import type { CSSProperties, JSX } from "react";
 import { Link } from "react-router-dom";
-import { FICHES, THEME_COLORS, type Fiche } from "../../lib/catalog";
+import { FICHES, THEME_COLORS, THEME_NAMES, type Fiche } from "../../lib/catalog";
+import { tr } from "../../lib/i18n";
 import { altitude, contours, field, MAP, neighbours, place } from "../../lib/territory";
 
 /** Where a fiche stands: its territory in miniature, the fiches of its theme as points, and its neighbours on the route. */
@@ -9,9 +10,9 @@ export function TerritoryMark({ fiche }: { fiche: Fiche }): JSX.Element {
   const same = FICHES.filter((f) => f.theme === fiche.theme);
   const points = place(same.length); // the arrangement of the territory seen up close
   return (
-    <aside className="territory-mark" style={{ "--c": THEME_COLORS[fiche.theme] } as CSSProperties} aria-label={`Place de la fiche sur la carte, territoire ${fiche.theme}`}>
-      <nav aria-label={`Fiches du thème ${fiche.theme}`}>
-        <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="group" aria-label={`Territoire ${fiche.theme}`}>
+    <aside className="territory-mark" style={{ "--c": THEME_COLORS[fiche.theme] } as CSSProperties} aria-label={tr(`Place de la fiche sur la carte, territoire ${THEME_NAMES[fiche.theme]}`, `Place of the entry on the map, ${THEME_NAMES[fiche.theme]} territory`)}>
+      <nav aria-label={tr(`Fiches du thème ${THEME_NAMES[fiche.theme]}`, `Entries of the ${THEME_NAMES[fiche.theme]} theme`)}>
+        <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="group" aria-label={tr(`Territoire ${THEME_NAMES[fiche.theme]}`, `${THEME_NAMES[fiche.theme]} territory`)}>
           {contours(field(fiche.theme)).map((d, i) => <path key={d} d={d} className={i === 0 ? "coast" : "contour"} />)}
           {same.map((f, i) => {
             const [x, y] = points[i];
@@ -31,8 +32,8 @@ export function TerritoryMark({ fiche }: { fiche: Fiche }): JSX.Element {
         </svg>
       </nav>
       <p className="route-steps">
-        {before && before.status !== "bientot" && <Link to={before.to} rel="prev" aria-label={`Avant : ${before.name}`}>← {before.name}</Link>}
-        {after && after.status !== "bientot" && <Link to={after.to} rel="next" aria-label={`Après : ${after.name}`}>{after.name} →</Link>}
+        {before && before.status !== "bientot" && <Link to={before.to} rel="prev" aria-label={tr(`Avant : ${before.name}`, `Before: ${before.name}`)}>← {before.name}</Link>}
+        {after && after.status !== "bientot" && <Link to={after.to} rel="next" aria-label={tr(`Après : ${after.name}`, `After: ${after.name}`)}>{after.name} →</Link>}
       </p>
     </aside>
   );

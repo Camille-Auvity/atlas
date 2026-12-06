@@ -1,6 +1,7 @@
 import { useMemo, type JSX, type PointerEvent } from "react";
 import { countsAt, thin, totalCost, type RocPoint, type Scored } from "../../lib/demos/roc";
-import { fr } from "../../lib/format";
+import { num, powers } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth } from "./frame";
 import { niceCeiling, PLANE_H, PLANE_T, TICKS, unitPlane } from "./unitPlane";
@@ -22,19 +23,19 @@ export function RocChart({ main, others = [], dot = null, best = null }: {
   const line = (curve: RocPoint[]) => join(thin(curve).map((p) => [x(p.fpr), y(p.tpr)]));
 
   return (
-    <svg className="viz" viewBox={`0 0 ${chartWidth} ${PLANE_H}`} role="img" aria-label="Courbe ROC : défauts détectés selon les bons clients refusés">
+    <svg className="viz" viewBox={`0 0 ${chartWidth} ${PLANE_H}`} role="img" aria-label={tr("Courbe ROC : défauts détectés selon les bons clients refusés", "ROC curve: defaults caught by good clients turned away")}>
       {TICKS.map((v) => (
         <g key={v}>
           <line x1={x(0)} y1={y(v)} x2={x(1)} y2={y(v)} stroke={LINE} />
           <line x1={x(v)} y1={y(0)} x2={x(v)} y2={y(1)} stroke={LINE} />
-          <text x={x(0) - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{String(v).replace(".", ",")}</text>
-          <text x={x(v)} y={y(0) + 18} fill={MUTED} fontSize={12} textAnchor="middle">{String(v).replace(".", ",")}</text>
+          <text x={x(0) - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{powers(v)}</text>
+          <text x={x(v)} y={y(0) + 18} fill={MUTED} fontSize={12} textAnchor="middle">{powers(v)}</text>
         </g>
       ))}
-      <text x={x(1)} y={y(0) + 36} fill={MUTED} fontSize={12} textAnchor="end">bons clients refusés (taux de faux positifs)</text>
-      <text x={x(0) + 8} y={PLANE_T + 12} fill={MUTED} fontSize={12}>défauts détectés (rappel)</text>
+      <text x={x(1)} y={y(0) + 36} fill={MUTED} fontSize={12} textAnchor="end">{tr("bons clients refusés (taux de faux positifs)", "good clients turned away (false positive rate)")}</text>
+      <text x={x(0) + 8} y={PLANE_T + 12} fill={MUTED} fontSize={12}>{tr("défauts détectés (rappel)", "defaults caught (recall)")}</text>
       <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} stroke={MUTED} strokeDasharray="6 6" />
-      <text x={x(0.62)} y={y(0.55) + 4} fill={MUTED} fontSize={12} transform={`rotate(-45 ${x(0.62)} ${y(0.55) + 4})`} textAnchor="middle">au hasard</text>
+      <text x={x(0.62)} y={y(0.55) + 4} fill={MUTED} fontSize={12} transform={`rotate(-45 ${x(0.62)} ${y(0.55) + 4})`} textAnchor="middle">{tr("au hasard", "random guessing")}</text>
       {others.map((curve, i) => <polyline key={i} points={line(curve)} fill="none" stroke={AMBER} strokeWidth={1.5} opacity={0.45} />)}
       <polygon points={`${line(main)} ${x(1)},${y(0)}`} fill={CORAL} opacity={0.12} />
       <polyline points={line(main)} fill="none" stroke={CORAL} strokeWidth={3.5} strokeLinejoin="round" />
@@ -63,18 +64,18 @@ export function CostChart({ clients, missed, refused, threshold, rule, onSelect 
   };
 
   return (
-    <svg className="viz clickable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Coût total selon le seuil" onPointerDown={pick}>
+    <svg className="viz clickable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Coût total selon le seuil", "Total cost by threshold")} onPointerDown={pick}>
       {[0, 0.5, 1].map((v) => (
         <g key={v}>
           <line x1={L} y1={y(v * top)} x2={W - R} y2={y(v * top)} stroke={LINE} />
-          <text x={L - 8} y={y(v * top) + 4} fill={MUTED} fontSize={12} textAnchor="end">{fr(v * top, 0)}</text>
+          <text x={L - 8} y={y(v * top) + 4} fill={MUTED} fontSize={12} textAnchor="end">{num(v * top, 0)}</text>
         </g>
       ))}
-      {[0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => <text key={t} x={x(t)} y={H - 22} fill={MUTED} fontSize={12} textAnchor="middle">{String(t).replace(".", ",")}</text>)}
-      <text x={W - R} y={H - 5} fill={MUTED} fontSize={12} textAnchor="end">seuil : refuser le client si p̂ dépasse</text>
-      <text x={L + 6} y={T + 12} fill={MUTED} fontSize={12}>coût total</text>
+      {[0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => <text key={t} x={x(t)} y={H - 22} fill={MUTED} fontSize={12} textAnchor="middle">{powers(t)}</text>)}
+      <text x={W - R} y={H - 5} fill={MUTED} fontSize={12} textAnchor="end">{tr("seuil : refuser le client si p̂ dépasse", "threshold: turn the client away if p̂ exceeds")}</text>
+      <text x={L + 6} y={T + 12} fill={MUTED} fontSize={12}>{tr("coût total", "total cost")}</text>
       <line x1={L} x2={W - R} y1={y(nobody)} y2={y(nobody)} stroke={MUTED} strokeDasharray="6 6" />
-      <text x={W - R} y={y(nobody) - 6} fill={MUTED} fontSize={12} textAnchor="end">ne jamais refuser</text>
+      <text x={W - R} y={y(nobody) - 6} fill={MUTED} fontSize={12} textAnchor="end">{tr("ne jamais refuser", "never turn anyone away")}</text>
       <line x1={x(rule)} x2={x(rule)} y1={T} y2={H - B} stroke={MINT} strokeWidth={2} strokeDasharray="6 5" />
       <polyline points={join(CUTS.map((t, i) => [x(t), y(costs[i])]))} fill="none" stroke={CORAL} strokeWidth={3} strokeLinejoin="round" />
       <line x1={x(threshold)} x2={x(threshold)} y1={T} y2={H - B} stroke={TEXT} strokeWidth={2} strokeDasharray="4 5" />

@@ -1,5 +1,6 @@
 import { useRef, type JSX, type KeyboardEvent } from "react";
 import type { Theme } from "../../lib/catalog";
+import { tr } from "../../lib/i18n";
 import { atLevel, type LevelChoice } from "../../lib/filters";
 import { usePreviewed } from "../../lib/usePreviewed";
 import { MapKey } from "./MapKey";
@@ -25,7 +26,7 @@ export function WorldView({ level, suffix }: { level: LevelChoice; suffix: strin
       <WorldMap level={level} suffix={suffix} onFocus={show} onPoint={point} onLeave={stop} onEnter={enter} />
       <div className="atlas-foot">
         <ThemePreview ref={preview} theme={theme} fiches={atLevel(level).filter((f) => f.theme === theme)} onLeave={leave} />
-        <MapKey route="Parcours conseillé, d’un territoire au suivant" />
+        <MapKey route={tr("Parcours conseillé, d’un territoire au suivant", "Suggested route, from one territory to the next")} />
       </div>
     </div>
   );

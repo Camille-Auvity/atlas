@@ -2,6 +2,8 @@ import { useMemo, useState, type JSX } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { gradientDescentPath, lossValue, type LossSurface } from "../lib/demos/gradientDescent";
+import { LANG, tr } from "../lib/i18n";
+import { fixed } from "../lib/format";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { HeaderBand, TickValue } from "../components/FicheHeader";
 
@@ -45,22 +47,43 @@ const LOSS_FORMULA = `L(a, b) = (${formatQuadraticTerm("a", SURFACE.a0)})² + ${
 /** The "cours" section: the gradient, the update rule, the role of the learning rate, and training a network as repeated gradient descent (S05_IML.pdf). */
 function CoursSection(): JSX.Element {
   return (
-    <section className="fiche-cours" aria-label="Cours">
-      <h2>Cours</h2>
+    <section className="fiche-cours" aria-label={tr("Cours", "Course")}>
+      <h2>{tr("Cours", "Course")}</h2>
       <p>
+        {tr(
+          <>
         Les moindres carrés ont une formule fermée (<code>β̂ = (XᵗX)⁻¹Xᵗy</code>), mais ni la régression logistique,
         ni le LASSO, ni un réseau de neurones n&apos;en ont : leur minimum doit être trouvé pas à pas. Le{" "}
         <strong>gradient</strong> de la perte <code>L(β)</code> en <code>β</code> est le vecteur de ses dérivées
         partielles :
+          </>,
+          <>
+        Least squares has a closed form (<code>β̂ = (XᵗX)⁻¹Xᵗy</code>), but neither logistic regression, nor the LASSO,
+        nor a neural network has one: their minimum has to be found step by step. The{" "}
+        <strong>gradient</strong> of the loss <code>L(β)</code> at <code>β</code> is the vector of its partial
+        derivatives:
+          </>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: GRADIENT_HTML }} />
       <p>
+        {tr(
+          <>
         Il pointe dans la direction où <code>L</code> augmente le plus vite ; <code>−∇L</code> pointe donc vers la
         descente la plus raide. La <strong>descente de gradient</strong> part d&apos;un <code>β₀</code> arbitraire et
         répète :
+          </>,
+          <>
+        It points in the direction where <code>L</code> increases fastest; <code>−∇L</code> therefore points down the
+        steepest descent. <strong>Gradient descent</strong> starts from an arbitrary <code>β₀</code> and
+        repeats:
+          </>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: UPDATE_RULE_HTML }} />
       <p>
+        {tr(
+          <>
         <code>η &gt; 0</code> (le <strong>taux d&apos;apprentissage</strong>) est la taille du pas — l&apos;image est
         celle d&apos;une marche dans le brouillard : on ne voit que la pente sous ses pieds, on avance d&apos;un pas
         dans cette direction, et on recommence. Un pas trop petit converge, mais lentement ; un pas plus grand peut
@@ -70,13 +93,36 @@ function CoursSection(): JSX.Element {
         (la plus grande valeur propre de la courbure) impose le pas maximal admissible, tandis que la direction la
         plus plate fixe la vitesse réelle de convergence — un bol très allongé (directions de courbures très
         différentes) converge donc lentement, même avec le plus grand pas stable.
+          </>,
+          <>
+        <code>η &gt; 0</code> (the <strong>learning rate</strong>) is the size of the step — the picture is that
+        of a walk in the fog: you only see the slope under your feet, you take a step in that direction, and you
+        start again. A step that is too small converges, but slowly; a larger step can overshoot the minimum at
+        every iteration while still getting closer to it (convergent oscillation); beyond a certain threshold,
+        each step lands farther away than the previous one and the loss blows up. For a loss that is a
+        multi-dimensional bowl, this threshold depends on the direction: the steepest direction (the largest
+        eigenvalue of the curvature) sets the maximum admissible step, while the flattest direction sets the
+        real speed of convergence — a very elongated bowl (directions with very different curvatures)
+        therefore converges slowly, even with the largest stable step.
+          </>,
+        )}
       </p>
       <p>
+        {tr(
+          <>
         Un <strong>réseau de neurones</strong> empile des couches de neurones : chacun calcule une somme pondérée de
         ses entrées puis lui applique une fonction d&apos;activation <code>g</code> (ReLU, sigmoïde) :
+          </>,
+          <>
+        A <strong>neural network</strong> stacks layers of neurons: each computes a weighted sum of its inputs and
+        then applies an activation function <code>g</code> (ReLU, sigmoid) to it:
+          </>,
+        )}
       </p>
       <div dangerouslySetInnerHTML={{ __html: NEURON_HTML }} />
       <p>
+        {tr(
+          <>
         Sans <code>g</code>, empiler des couches resterait un unique modèle linéaire ; avec une activation non
         linéaire comme ReLU, chaque neurone ajoute un coude à la fonction apprise, et suffisamment de neurones
         approchent n&apos;importe quelle fonction lisse. <strong>Entraîner</strong> ce réseau, c&apos;est minimiser sa
@@ -86,6 +132,18 @@ function CoursSection(): JSX.Element {
         l&apos;erreur de sortie est propagée couche par couche vers les entrées. La perte d&apos;un réseau n&apos;est
         plus un bol unique mais une surface à nombreuses vallées : les poids de départ étant tirés au hasard, deux
         entraînements identiques par ailleurs produisent deux réseaux différents.
+          </>,
+          <>
+        Without <code>g</code>, stacking layers would remain a single linear model; with a nonlinear activation
+        such as ReLU, each neuron adds a bend to the learned function, and enough neurons approximate any smooth
+        function. <strong>Training</strong> this network means minimizing its loss over <em>all</em> the weights
+        and biases at once, by gradient descent — in practice on randomly drawn mini-batches (stochastic gradient
+        descent). <strong>Backpropagation</strong> computes the gradient with respect to each weight in a single
+        backward pass, through the chain rule: the output error is propagated layer by layer toward the inputs.
+        The loss of a network is no longer a single bowl but a surface with many valleys: since the starting
+        weights are drawn at random, two trainings that are otherwise identical produce two different networks.
+          </>,
+        )}
       </p>
     </section>
   );
@@ -140,12 +198,16 @@ function NetworkDiagram(): JSX.Element {
       viewBox={`0 0 ${width} ${height}`}
       style={{ width: "100%", maxWidth: `${width}px`, height: "auto" }}
       role="img"
-      aria-label={
+      aria-label={tr(
         "Réseau à deux entrées, une couche cachée de deux neurones ReLU et une sortie. Chaque neurone calcule " +
-        "une somme pondérée de ses entrées plus un biais, puis applique ReLU (zéro si négatif, la valeur sinon). " +
-        "Le neurone 1 a les poids 0,5 et -1 et le biais 1 ; le neurone 2 a les poids 1 et 0,5 et le biais -1. " +
-        "La sortie est 0,5 plus une fois la sortie du neurone 1 plus deux fois la sortie du neurone 2."
-      }
+          "une somme pondérée de ses entrées plus un biais, puis applique ReLU (zéro si négatif, la valeur sinon). " +
+          "Le neurone 1 a les poids 0,5 et -1 et le biais 1 ; le neurone 2 a les poids 1 et 0,5 et le biais -1. " +
+          "La sortie est 0,5 plus une fois la sortie du neurone 1 plus deux fois la sortie du neurone 2.",
+        "Network with two inputs, a hidden layer of two ReLU neurons and one output. Each neuron computes " +
+          "a weighted sum of its inputs plus a bias, then applies ReLU (zero if negative, the value otherwise). " +
+          "Neuron 1 has weights 0.5 and -1 and bias 1; neuron 2 has weights 1 and 0.5 and bias -1. " +
+          "The output is 0.5 plus one times the output of neuron 1 plus two times the output of neuron 2.",
+      )}
     >
       {edge(inputX + r, x1y, hiddenX - r, h1y, `${NEURON_WEIGHTS.w11}`)}
       {edge(inputX + r, x1y, hiddenX - r, h2y, `${NEURON_WEIGHTS.w21}`)}
@@ -241,12 +303,12 @@ function GradientDescentChart({ surface, path }: GradientDescentChartProps): JSX
 function formatLoss(value: number): string {
   if (!Number.isFinite(value)) return "∞";
   const abs = Math.abs(value);
-  if (abs !== 0 && (abs < 1e-3 || abs >= 1e4)) return value.toExponential(2);
-  return value.toFixed(4);
+  if (abs !== 0 && (abs < 1e-3 || abs >= 1e4)) return LANG === "en" ? value.toExponential(2) : value.toExponential(2).replace(".", ",");
+  return fixed(value, 4);
 }
 
 export default function GradientDescent(): JSX.Element {
-  useDocumentTitle("Atlas — Descente de gradient & réseaux de neurones");
+  useDocumentTitle(tr("Atlas — Descente de gradient & réseaux de neurones", "Atlas — Gradient descent & neural networks"));
 
   const [learningRate, setLearningRate] = useState(DEFAULT_LEARNING_RATE);
 
@@ -259,32 +321,42 @@ export default function GradientDescent(): JSX.Element {
 
   return (
     <div className="fiche-page">
-      <HeaderBand title="Descente de gradient & réseaux de neurones" session="Session 5" status="cours-leger" />
+      <HeaderBand title={tr("Descente de gradient & réseaux de neurones", "Gradient descent & neural networks")} session="Session 5" status="cours-leger" />
 
       <CoursSection />
 
       <div className="chart-plate">
-        <div className="plate-title">Fig. 1 — Passe avant d&apos;un petit réseau</div>
+        <div className="plate-title">{tr(<>Fig. 1 — Passe avant d&apos;un petit réseau</>, <>Fig. 1 — Forward pass of a small network</>)}</div>
         <div className="plate-body">
           <NetworkDiagram />
         </div>
       </div>
 
-      <section aria-label="Exemple dynamique" className="fiche-demo">
-        <h2>Exemple dynamique — descente de gradient sur un bol quadratique</h2>
+      <section aria-label={tr("Exemple dynamique", "Live example")} className="fiche-demo">
+        <h2>{tr("Exemple dynamique — descente de gradient sur un bol quadratique", "Live example — gradient descent on a quadratic bowl")}</h2>
         <p>
-          La perte <code>{LOSS_FORMULA}</code> est un bol quadratique, plus raide selon{" "}
+          {tr(
+            <>
+              La perte <code>{LOSS_FORMULA}</code> est un bol quadratique, plus raide selon{" "}
           <code>b</code> que selon <code>a</code>. Partant de <code>(a, b) = ({START[0]}, {START[1]})</code>,{" "}
           {STEPS} pas de descente de gradient sont recalculés en direct à chaque changement du taux
           d&apos;apprentissage — rien n&apos;est préenregistré.
+            </>,
+            <>
+              The loss <code>{LOSS_FORMULA}</code> is a quadratic bowl, steeper along{" "}
+              <code>b</code> than along <code>a</code>. Starting from <code>(a, b) = ({START[0]}, {START[1]})</code>,{" "}
+              {STEPS} gradient descent steps are recomputed live each time the learning rate changes
+              — nothing is prerecorded.
+            </>,
+          )}
         </p>
 
         <div className="data-panel">
           <div className="scale-bar" style={{ flex: "1 1 240px" }}>
             <div className="scale-label">
-              <label htmlFor="gd-learning-rate">Taux d&apos;apprentissage (η)</label>
+              <label htmlFor="gd-learning-rate">{tr(<>Taux d&apos;apprentissage (η)</>, <>Learning rate (η)</>)}</label>
               <span className="value">
-                <TickValue>{learningRate.toFixed(2)}</TickValue>
+                <TickValue>{fixed(learningRate, 2)}</TickValue>
               </span>
             </div>
             <input
@@ -300,7 +372,7 @@ export default function GradientDescent(): JSX.Element {
         </div>
 
         <div className="chart-plate">
-          <div className="plate-title">Fig. 2 — Contours de la perte et chemin de descente (η = {learningRate.toFixed(2)})</div>
+          <div className="plate-title">{tr("Fig. 2 — Contours de la perte et chemin de descente", "Fig. 2 — Loss contours and descent path")} (η = {fixed(learningRate, 2)})</div>
           <div className="plate-body">
             <GradientDescentChart surface={SURFACE} path={path} />
           </div>
@@ -308,13 +380,13 @@ export default function GradientDescent(): JSX.Element {
 
         <div className="stat-tiles">
           <div className="stat-tile">
-            <div className="lbl">Perte au départ</div>
+            <div className="lbl">{tr("Perte au départ", "Loss at the start")}</div>
             <div className="val" data-testid="gd-initial-loss">
               <TickValue>{formatLoss(initialLoss)}</TickValue>
             </div>
           </div>
           <div className="stat-tile">
-            <div className="lbl">Perte après {STEPS} pas</div>
+            <div className="lbl">{tr(`Perte après ${STEPS} pas`, `Loss after ${STEPS} steps`)}</div>
             <div className="val" data-testid="gd-final-loss">
               <TickValue>{formatLoss(finalLoss)}</TickValue>
             </div>
@@ -323,7 +395,7 @@ export default function GradientDescent(): JSX.Element {
       </section>
 
       <p className="footnote">
-        Pour aller plus loin : <em>Introduction to Machine Learning</em>, Session 5.
+        {tr("Pour aller plus loin : ", "To go further: ")}<em>Introduction to Machine Learning</em>, Session 5.
       </p>
     </div>
   );

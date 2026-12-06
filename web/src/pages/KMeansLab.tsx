@@ -21,25 +21,40 @@ import {
   agreement, best, correlationSplit, lloyd, manyStarts, nearest, randomStart, roundGroups, startReading,
   type Cloud, type Pt,
 } from "../lib/demos/kmeans";
-import { fr } from "../lib/format";
+import { num } from "../lib/format";
+import { tr } from "../lib/i18n";
 import { industryReading } from "../lib/readings";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 const PARTS = [
-  { id: "steps", name: "Pas à pas" },
-  { id: "shapes", name: "Des formes difficiles" },
-  { id: "industries", name: "Les industries" },
-  { id: "choose", name: "Choisir k et les départs" },
+  { id: "steps", name: tr("Pas à pas", "Step by step") },
+  { id: "shapes", name: tr("Des formes difficiles", "Difficult shapes") },
+  { id: "industries", name: tr("Les industries", "The industries") },
+  { id: "choose", name: tr("Choisir k et les départs", "Choosing k and the starts") },
 ] as const;
 type Part = (typeof PARTS)[number]["id"];
 
 const END = Number.MAX_SAFE_INTEGER;
+/** The first family of industries is the catch-all one ("Divers"): its members are left unnamed on the map. */
+const MISC = 0;
 const LINE_POINTS = [1, 2, 3, 8, 10];
 const ASK: Record<Part, string> = {
-  steps: "Appuyez sur Lecture : chaque point rejoint le centre le plus proche, puis chaque centre va au milieu des siens. Glissez les carrés numérotés pour changer le départ.",
-  shapes: "k-means suppose des groupes ronds, de tailles voisines, sans point isolé. Choisissez une forme et regardez où il se trompe.",
-  industries: "49 industries simulées, 687 mois chacune. Cliquez deux industries pour comparer leur distance.",
-  choose: "Le critère baisse toujours quand k grandit : il ne choisit pas k. Un seul départ non plus ne suffit pas : cliquez un lancement pour voir ses groupes.",
+  steps: tr(
+    "Appuyez sur Lecture : chaque point rejoint le centre le plus proche, puis chaque centre va au milieu des siens. Glissez les carrés numérotés pour changer le départ.",
+    "Press Play: each point joins the nearest center, then each center moves to the middle of its points. Drag the numbered squares to change the start.",
+  ),
+  shapes: tr(
+    "k-means suppose des groupes ronds, de tailles voisines, sans point isolé. Choisissez une forme et regardez où il se trompe.",
+    "k-means assumes round groups of similar sizes, with no stray point. Pick a shape and see where it goes wrong.",
+  ),
+  industries: tr(
+    "49 industries simulées, 687 mois chacune. Cliquez deux industries pour comparer leur distance.",
+    "49 simulated industries, 687 months each. Click two industries to compare their distance.",
+  ),
+  choose: tr(
+    "Le critère baisse toujours quand k grandit : il ne choisit pas k. Un seul départ non plus ne suffit pas : cliquez un lancement pour voir ses groupes.",
+    "The criterion always goes down as k grows: it does not choose k. A single start is not enough either: click a run to see its groups.",
+  ),
 };
 
 type Steps = { shape: Shape; cloud: Cloud; start: Pt[]; k: number; seed: number };
@@ -54,8 +69,8 @@ function Challenged({ challenge, knobs }: { challenge: KMeansChallenge; knobs: K
         <GroupPlot points={cloud.points} labels={run.labels} centres={run.centres.map((c) => shown(c, knobs.stretched))} trails={[]}
           claim={(x, y) => nearest(scaled([x, y], knobs.stretched), run.centres)} />
         <div className="legend">
-          <span><b>carrés numérotés : les centres à l’arrêt de l’algorithme</b></span>
-          <span><b>fond : la région la plus proche de chaque centre</b></span>
+          <span><b>{tr("carrés numérotés : les centres à l’arrêt de l’algorithme", "numbered squares: the centers when the algorithm stops")}</b></span>
+          <span><b>{tr("fond : la région la plus proche de chaque centre", "background: the region closest to each center")}</b></span>
         </div>
       </>
     );
@@ -67,15 +82,15 @@ function Challenged({ challenge, knobs }: { challenge: KMeansChallenge; knobs: K
     const target = best(runs).wcss;
     return (
       <>
-        <h3>Un seul départ : 20 lancements avec k = 6</h3>
-        <Curves xs={SEEDS} selected={knobs.starts === "single" ? ends.indexOf(Math.max(...ends)) + 1 : undefined} xName="lancement" label="Critère selon le lancement" zero={false} format={whole}
+        <h3>{tr("Un seul départ : 20 lancements avec k = 6", "A single start: 20 runs with k = 6")}</h3>
+        <Curves xs={SEEDS} selected={knobs.starts === "single" ? ends.indexOf(Math.max(...ends)) + 1 : undefined} xName={tr("lancement", "run")} label={tr("Critère selon le lancement", "Criterion by run")} zero={false} format={whole}
           lines={[
-            { name: "un départ", color: SKY, dots: true, values: ends },
-            { name: "meilleur", color: AMBER, dashed: true, values: SEEDS.map(() => target) },
+            { name: tr("un départ", "one start"), color: SKY, dots: true, values: ends },
+            { name: tr("meilleur", "best"), color: AMBER, dashed: true, values: SEEDS.map(() => target) },
           ]} />
         <div className="legend">
-          <span><i style={{ background: SKY }} /><b>un seul départ</b></span>
-          <span><i style={{ background: AMBER }} /><b>meilleur de 100 départs</b></span>
+          <span><i style={{ background: SKY }} /><b>{tr("un seul départ", "a single start")}</b></span>
+          <span><i style={{ background: AMBER }} /><b>{tr("meilleur de 100 départs", "best of 100 starts")}</b></span>
         </div>
       </>
     );
@@ -83,16 +98,16 @@ function Challenged({ challenge, knobs }: { challenge: KMeansChallenge; knobs: K
   const found = best(grid[knobs.k - 2]);
   return (
     <>
-      <IndustryMap coords={coords} labels={renumbered(found.labels)} names={data.names} />
-      <h3>Choisir k : le critère baisse toujours</h3>
-      <Curves xs={KS} selected={knobs.k} xName="nombre de groupes k" label="Meilleur critère selon k" zero={false} format={whole}
-        lines={[{ name: "meilleur", color: CORAL, dots: true, values: grid.map((r) => best(r).wcss) }]} />
+      <IndustryMap coords={coords} labels={renumbered(found.labels)} names={data.names} quiet={data.truth.map((f) => f === MISC)} />
+      <h3>{tr("Choisir k : le critère baisse toujours", "Choosing k: the criterion always goes down")}</h3>
+      <Curves xs={KS} selected={knobs.k} xName={tr("nombre de groupes k", "number of groups k")} label={tr("Meilleur critère selon k", "Best criterion by k")} zero={false} format={whole}
+        lines={[{ name: tr("meilleur", "best"), color: CORAL, dots: true, values: grid.map((r) => best(r).wcss) }]} />
     </>
   );
 }
 
 export default function KMeansLab(): JSX.Element {
-  useDocumentTitle("Atlas — k-means");
+  useDocumentTitle(tr("Atlas — k-means", "Atlas — k-means"));
 
   const [part, setPart] = useState<Part>("steps");
   const [s, setS] = useState<Steps>(fresh);
@@ -160,66 +175,79 @@ export default function KMeansLab(): JSX.Element {
     const size = (g: number) => run.labels.filter((l) => l === g).length;
     const last = run.labels[run.labels.length - 1];
     const good = percent(agreement(run.labels, s.cloud.truth));
-    if (s.shape === "long") return `Deux bandes allongées : ${good} des points sont bien classés. La frontière passe à mi-chemin des centres et coupe les bandes en travers.`;
-    if (s.shape === "unequal") return `15 points serrés à côté de 150 points étalés : le groupe du petit amas reçoit ${size(last)} points. La frontière à mi-chemin des centres mord sur le grand groupe.`;
-    return `Une seule observation lointaine prend un centre pour elle (groupe de ${size(last)}) : ${good} des points sont bien classés, les deux vrais groupes sont fusionnés.`;
+    if (s.shape === "long") return tr(
+      `Deux bandes allongées : ${good} des points sont bien classés. La frontière passe à mi-chemin des centres et coupe les bandes en travers.`,
+      `Two elongated bands: ${good} of the points are correctly classified. The boundary runs halfway between the centers and cuts the bands across.`,
+    );
+    if (s.shape === "unequal") return tr(
+      `15 points serrés à côté de 150 points étalés : le groupe du petit amas reçoit ${size(last)} points. La frontière à mi-chemin des centres mord sur le grand groupe.`,
+      `15 tight points next to 150 spread-out points: the small cluster’s group receives ${size(last)} points. The boundary halfway between the centers bites into the large group.`,
+    );
+    return tr(
+      `Une seule observation lointaine prend un centre pour elle (groupe de ${size(last)}) : ${good} des points sont bien classés, les deux vrais groupes sont fusionnés.`,
+      `A single distant observation takes a center for itself (group of ${size(last)}): ${good} of the points are correctly classified, and the two true groups are merged.`,
+    );
   };
 
   const groupSums = frame.labels
     ? frame.centres.map((c, g) => points.reduce((t, p, i) => (frame.labels![i] === g ? t + p.reduce((u, v, j) => u + (v - c[j]) ** 2, 0) : t), 0))
     : [];
-  const phase = frame.phase === "start" ? "départ" : `tour ${frame.round} : ${frame.phase === "assign" ? "affecter chaque point" : "déplacer les centres"}`;
+  const phase = frame.phase === "start"
+    ? tr("départ", "start")
+    : tr(`tour ${frame.round} : ${frame.phase === "assign" ? "affecter chaque point" : "déplacer les centres"}`, `round ${frame.round}: ${frame.phase === "assign" ? "assign each point" : "move the centers"}`);
   const lineFrames = line.frames.slice(1);
 
   const kSlider = onGroups ? (
-    <Slider question="Combien de groupes ?" value={s.k} min={2} max={8} ends={["2", "8"]} onChange={(n) => change({ k: n, start: randomStart(s.cloud.points, n, s.seed) })} />
+    <Slider question={tr("Combien de groupes ?", "How many groups?")} value={s.k} min={2} max={8} ends={["2", "8"]} onChange={(n) => change({ k: n, start: randomStart(s.cloud.points, n, s.seed) })} />
   ) : (
-    <Slider question="Combien de groupes ?" value={k} min={2} max={12} ends={["2", "12"]} onChange={(n) => { setSingle(null); setK(n); }} />
+    <Slider question={tr("Combien de groupes ?", "How many groups?")} value={k} min={2} max={12} ends={["2", "12"]} onChange={(n) => { setSingle(null); setK(n); }} />
   );
 
   return (
     <ThreeMoments to="/k-means" title="k-means"
-      lead="Aucune cible : on cherche des groupes dans les données. Chaque point rejoint le centre le plus proche, chaque centre se déplace au milieu des siens, et on recommence."
+      lead={tr("Aucune cible : on cherche des groupes dans les données. Chaque point rejoint le centre le plus proche, chaque centre se déplace au milieu des siens, et on recommence.",
+        "No target: you look for groups in the data. Each point joins the nearest center, each center moves to the middle of its points, and you start again.")}
       manipulate={(toBreak) => (
         <Workbench parts={PARTS} part={part} onPart={open} onBreak={toBreak} ask={ASK[part]}
           controls={
             <>
               {part === "shapes" && (
-                <Choice question="Quelle forme ?" value={s.shape} options={(Object.keys(SHAPES) as Shape[]).filter((shape) => shape !== "round").map((shape) => [shape, SHAPES[shape].name])} onChange={reshape} />
+                <Choice question={tr("Quelle forme ?", "Which shape?")} value={s.shape} options={(Object.keys(SHAPES) as Shape[]).filter((shape) => shape !== "round").map((shape) => [shape, SHAPES[shape].name])} onChange={reshape} />
               )}
               {kSlider}
               {!onGroups && (
-                <Choice question="Quels groupes afficher ?" value={single === null} options={[[true, "meilleur de 100"], [false, single === null ? "un seul départ" : `lancement ${single}`]]}
+                <Choice question={tr("Quels groupes afficher ?", "Which groups to show?")} value={single === null}
+                  options={[[true, tr("meilleur de 100", "best of 100")], [false, single === null ? tr("un seul départ", "a single start") : tr(`lancement ${single}`, `run ${single}`)]]}
                   onChange={(all) => setSingle(all ? null : single === null ? 1 : (single % SEEDS.length) + 1)} />
               )}
               {onGroups && (
                 <details className="more">
-                  <summary>Un autre réglage</summary>
-                  <button type="button" className="btn small control-block" onClick={() => change({ seed: s.seed + 1, start: randomStart(s.cloud.points, s.k, s.seed + 1) })}>Nouveau départ au hasard</button>
+                  <summary>{tr("Un autre réglage", "Another setting")}</summary>
+                  <button type="button" className="btn small control-block" onClick={() => change({ seed: s.seed + 1, start: randomStart(s.cloud.points, s.k, s.seed + 1) })}>{tr("Nouveau départ au hasard", "New random start")}</button>
                 </details>
               )}
             </>
           }
           result={onGroups ? (
-            <ResultCard headline={["Critère WCSS", frame.wcss === null ? "–" : fr(frame.wcss, 2)]}
+            <ResultCard headline={[tr("Critère WCSS", "WCSS criterion"), frame.wcss === null ? "–" : num(frame.wcss, 2)]}
               reading={part === "shapes" && s.shape !== "round" && stepper.step >= run.frames.length ? shapeReading() : startReading(frame.wcss, stepper.step >= run.frames.length, top.wcss, RUNS)}
               figures={[
-                [`Meilleur de ${RUNS} départs`, fr(top.wcss, 2)],
-                ["Tours jusqu'à l'arrêt", run.rounds],
-                ["Bien classés (vrais groupes)", frame.labels ? percent(agreement(frame.labels, s.cloud.truth)) : "–"],
+                [tr(`Meilleur de ${RUNS} départs`, `Best of ${RUNS} starts`), num(top.wcss, 2)],
+                [tr("Tours jusqu'à l'arrêt", "Rounds until it stops"), run.rounds],
+                [tr("Bien classés (vrais groupes)", "Correctly classified (true groups)"), frame.labels ? percent(agreement(frame.labels, s.cloud.truth)) : "–"],
               ]} />
           ) : (
-            <ResultCard wide headline={["Critère affiché", whole(grouping.wcss)]} reading={industryReading(single, grouping.wcss, champion.wcss, split.within, split.between)}
+            <ResultCard wide headline={[tr("Critère affiché", "Criterion shown"), whole(grouping.wcss)]} reading={industryReading(single, grouping.wcss, champion.wcss, split.within, split.between)}
               figures={[
-                ["Meilleur de 100 départs", whole(champion.wcss), "train"],
-                ["Départs sur 100 au meilleur", runs.filter((r) => r.wcss < champion.wcss + 1e-6).length],
-                ["Corrélation dans un groupe", fr(split.within, 2)],
-                ["Corrélation entre groupes", fr(split.between, 2)],
+                [tr("Meilleur de 100 départs", "Best of 100 starts"), whole(champion.wcss), "train"],
+                [tr("Départs sur 100 au meilleur", "Starts out of 100 at the best"), runs.filter((r) => r.wcss < champion.wcss + 1e-6).length],
+                [tr("Corrélation dans un groupe", "Correlation within a group"), num(split.within, 2)],
+                [tr("Corrélation entre groupes", "Correlation between groups"), num(split.between, 2)],
               ]} />
           )}>
           {onGroups && (
             <>
-              <p className="hint">Double-clic : ajouter ou retirer un point.</p>
+              <p className="hint">{tr("Double-clic : ajouter ou retirer un point.", "Double-click: add or remove a point.")}</p>
               <GroupPlot points={s.cloud.points} labels={frame.labels} centres={centres} trails={trails}
                 claim={(x, y) => nearest([x, y], frame.centres)}
                 onCentre={(index, x, y) => change({ start: s.start.map((c, i) => (i === index ? [x, y] : c)) })}
@@ -233,35 +261,36 @@ export default function KMeansLab(): JSX.Element {
                   }
                 }} />
               <div className="legend">
-                <span><b>carrés numérotés : les centres, avec leur trajet en pointillés</b></span>
-                <span><b>fond : la région la plus proche de chaque centre</b></span>
+                <span><b>{tr("carrés numérotés : les centres, avec leur trajet en pointillés", "numbered squares: the centers, with their path dotted")}</b></span>
+                <span><b>{tr("fond : la région la plus proche de chaque centre", "background: the region closest to each center")}</b></span>
               </div>
               <PlayBar playing={stepper.running} onToggle={stepper.toggle}
                 onBack={() => stepper.go(stepper.step - 1)} onForward={() => stepper.go(stepper.step + 1)}
                 onReset={reset} speed={stepper.speed} onSpeed={stepper.setSpeed} label={phase} />
-              <h3>Le critère, demi-tour après demi-tour</h3>
-              <Curves xs={run.frames.slice(1).map((_, i) => i + 1)} selected={stepper.step > 1 ? stepper.step - 1 : undefined} xName="demi-tour" label="Critère à chaque demi-tour"
-                format={(v) => fr(v, v >= 10 ? 0 : 1)} onSelect={(i) => stepper.go(i + 1)}
+              <h3>{tr("Le critère, demi-tour après demi-tour", "The criterion, half-step by half-step")}</h3>
+              <Curves xs={run.frames.slice(1).map((_, i) => i + 1)} selected={stepper.step > 1 ? stepper.step - 1 : undefined} xName={tr("demi-tour", "half-step")} label={tr("Critère à chaque demi-tour", "Criterion at each half-step")}
+                format={(v) => num(v, v >= 10 ? 0 : 1)} onSelect={(i) => stepper.go(i + 1)}
                 lines={[{ name: "WCSS", color: CORAL, dots: true, values: run.frames.slice(1).map((f) => f.wcss!) }]} />
             </>
           )}
           {part === "industries" && (
             <>
-              <IndustryMap coords={coords} labels={colours} names={data.names} picked={picked}
+              <IndustryMap coords={coords} labels={colours} names={data.names} quiet={data.truth.map((f) => f === MISC)} picked={picked}
                 onPick={(i) => setPicked(([, b]) => [b, i])} />
               <div className="panel hand">
-                <table aria-label="Les groupes trouvés">
-                  <thead><tr><th scope="col">Groupe</th><th scope="col">taille</th><th scope="col">industries</th></tr></thead>
+                <table aria-label={tr("Les groupes trouvés", "The groups found")}>
+                  <thead><tr><th scope="col">{tr("Groupe", "Group")}</th><th scope="col">{tr("taille", "size")}</th><th scope="col">{tr("industries", "industries")}</th></tr></thead>
                   <tbody>
                     {Array.from({ length: k }, (_, g) => {
-                      const members = data.names.filter((_, i) => colours[i] === g);
-                      const plain = members.filter((n) => n.startsWith("Divers")).length;
-                      const others = members.filter((n) => !n.startsWith("Divers"));
+                      const inside = data.names.map((_, i) => i).filter((i) => colours[i] === g);
+                      const members = inside.map((i) => data.names[i]);
+                      const plain = inside.filter((i) => data.truth[i] === MISC).length;
+                      const others = inside.filter((i) => data.truth[i] !== MISC).map((i) => data.names[i]);
                       return (
                         <tr key={g}>
                           <th scope="row"><span className="swatch" style={{ background: GROUP_COLORS[g] }} />{g + 1}</th>
                           <td>{members.length}</td>
-                          <td>{[...others, ...(plain ? [`${plain} ${plain > 1 ? "industries diverses" : "industrie diverse"}`] : [])].join(", ")}</td>
+                          <td>{[...others, ...(plain ? [tr(`${plain} ${plain > 1 ? "industries diverses" : "industrie diverse"}`, `${plain} miscellaneous ${plain > 1 ? "industries" : "industry"}`)] : [])].join(", ")}</td>
                         </tr>
                       );
                     })}
@@ -272,22 +301,22 @@ export default function KMeansLab(): JSX.Element {
           )}
           {part === "choose" && (
             <>
-              <h3>Choisir k : le critère baisse toujours</h3>
-              <Curves xs={KS} selected={k} xName="nombre de groupes k" label="Meilleur critère selon k" zero={false} format={whole}
+              <h3>{tr("Choisir k : le critère baisse toujours", "Choosing k: the criterion always goes down")}</h3>
+              <Curves xs={KS} selected={k} xName={tr("nombre de groupes k", "number of groups k")} label={tr("Meilleur critère selon k", "Best criterion by k")} zero={false} format={whole}
                 onSelect={(n) => { setSingle(null); setK(n); }}
-                lines={[{ name: "meilleur", color: CORAL, dots: true, values: grid.map((r) => best(r).wcss) }]} />
-              <h3>Un seul départ : 20 lancements avec k = {k}</h3>
-              <Curves xs={SEEDS} selected={single ?? undefined} xName="lancement" label="Critère selon le lancement" zero={false} format={whole}
+                lines={[{ name: tr("meilleur", "best"), color: CORAL, dots: true, values: grid.map((r) => best(r).wcss) }]} />
+              <h3>{tr(`Un seul départ : 20 lancements avec k = ${k}`, `A single start: 20 runs with k = ${k}`)}</h3>
+              <Curves xs={SEEDS} selected={single ?? undefined} xName={tr("lancement", "run")} label={tr("Critère selon le lancement", "Criterion by run")} zero={false} format={whole}
                 onSelect={(seed) => setSingle(seed)}
                 lines={[
-                  { name: "un départ", color: SKY, dots: true, values: runs.slice(0, SEEDS.length).map((r) => r.wcss) },
-                  { name: "meilleur", color: AMBER, dashed: true, values: SEEDS.map(() => champion.wcss) },
+                  { name: tr("un départ", "one start"), color: SKY, dots: true, values: runs.slice(0, SEEDS.length).map((r) => r.wcss) },
+                  { name: tr("meilleur", "best"), color: AMBER, dashed: true, values: SEEDS.map(() => champion.wcss) },
                 ]} />
               <div className="legend">
-                <span><i style={{ background: SKY }} /><b>un seul départ (cliquez pour voir ses groupes)</b></span>
-                <span><i style={{ background: AMBER }} /><b>meilleur de 100 départs</b></span>
+                <span><i style={{ background: SKY }} /><b>{tr("un seul départ (cliquez pour voir ses groupes)", "a single start (click to see its groups)")}</b></span>
+                <span><i style={{ background: AMBER }} /><b>{tr("meilleur de 100 départs", "best of 100 starts")}</b></span>
               </div>
-              <button type="button" className="btn control-block" onClick={reset}>Réinitialiser</button>
+              <button type="button" className="btn control-block" onClick={reset}>{tr("Réinitialiser", "Reset")}</button>
             </>
           )}
         </Workbench>
@@ -298,82 +327,96 @@ export default function KMeansLab(): JSX.Element {
           controls={(challenge, knobs, set) => (
             <>
               {challenge.offers.includes("start") && (
-                <Choice question="Quel départ ?" value={knobs.start} options={[["trap", "ce départ-là"], ["best", "le meilleur de 40 départs"]]} onChange={(start) => set({ start })} />
+                <Choice question={tr("Quel départ ?", "Which start?")} value={knobs.start} options={[["trap", tr("ce départ-là", "this start")], ["best", tr("le meilleur de 40 départs", "the best of 40 starts")]]} onChange={(start) => set({ start })} />
               )}
               {challenge.offers.includes("stretched") && (
-                <Choice question="Quelle unité pour x₂ ?" value={knobs.stretched} options={[[false, "comme x₁"], [true, "10 fois plus fine"]]} onChange={(stretched) => set({ stretched })} />
+                <Choice question={tr("Quelle unité pour x₂ ?", "Which unit for x₂?")} value={knobs.stretched} options={[[false, tr("comme x₁", "same as x₁")], [true, tr("10 fois plus fine", "10 times finer")]]} onChange={(stretched) => set({ stretched })} />
               )}
               {challenge.offers.includes("k") && (
-                <Slider question="Combien de groupes ?" value={knobs.k} min={2} max={12} ends={["2", "12"]} onChange={(n) => set({ k: n })} />
+                <Slider question={tr("Combien de groupes ?", "How many groups?")} value={knobs.k} min={2} max={12} ends={["2", "12"]} onChange={(n) => set({ k: n })} />
               )}
               {challenge.offers.includes("starts") && (
-                <Choice question="Combien de départs ?" value={knobs.starts} options={[["single", "un seul"], ["best", "le meilleur de 100"]]} onChange={(starts) => set({ starts })} />
+                <Choice question={tr("Combien de départs ?", "How many starts?")} value={knobs.starts} options={[["single", tr("un seul", "a single one")], ["best", tr("le meilleur de 100", "the best of 100")]]} onChange={(starts) => set({ starts })} />
               )}
             </>
           )} />
       )}
       course={() => (
         <CourseSheet
-          retain={[
+          retain={tr([
             "Chaque point rejoint le centre le plus proche, chaque centre va à la moyenne des siens : le critère baisse à chaque demi-tour.",
             "L’algorithme s’arrête toujours, mais sur un minimum local : lancez beaucoup de départs et gardez le meilleur.",
             "k-means suppose des groupes ronds, de tailles voisines, dans une même unité : standardisez d’abord.",
             "Le critère baisse toujours avec k : il ne choisit pas k. Cherchez un coude, et des groupes qui se racontent.",
-          ]}
-          source={<>Source : Introduction to Machine Learning, séance 6. Données simulées, calculs en JavaScript dans votre navigateur.{" "}
-            <Link to="/detection-de-regimes">Fiche suivante : la détection de régimes</Link></>}>
+          ], [
+            "Each point joins the nearest center, each center moves to the mean of its points: the criterion goes down at every half-step.",
+            "The algorithm always stops, but at a local minimum: run many starts and keep the best.",
+            "k-means assumes round groups of similar sizes, in the same unit: standardize first.",
+            "The criterion always goes down with k: it does not choose k. Look for an elbow, and for groups you can describe in words.",
+          ])}
+          source={tr(
+            <>Source : Introduction to Machine Learning, séance 6. Données simulées, calculs en JavaScript dans votre navigateur.{" "}
+              <Link to="/detection-de-regimes">Fiche suivante : la détection de régimes</Link></>,
+            <>Source: Introduction to Machine Learning, session 6. Simulated data, computed in JavaScript in your browser.{" "}
+              <Link to="/detection-de-regimes">Next entry: regime detection</Link></>,
+          )}>
         <section>
-          <h2>L'idée en mots simples</h2>
-          <p>On choisit k, on pose k centres au hasard, puis on alterne deux gestes : chaque point rejoint le centre le plus proche ; chaque centre va à la moyenne de ses points. On s'arrête quand plus rien ne change.</p>
-          <p>Chaque geste fait baisser le critère, donc l'algorithme s'arrête toujours. Mais il s'arrête à un minimum local, qui dépend du départ : on le lance de nombreuses fois et on garde le meilleur.</p>
-          <p>k-means suppose des groupes ronds, de tailles voisines, mesurés dans la même unité, et force chaque point dans un seul groupe. Pour des industries, des groupes évitent de croire qu'on diversifie en achetant dix titres qui bougent ensemble.</p>
+          <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
+          <p>{tr("On choisit k, on pose k centres au hasard, puis on alterne deux gestes : chaque point rejoint le centre le plus proche ; chaque centre va à la moyenne de ses points. On s'arrête quand plus rien ne change.",
+            "You choose k, place k centers at random, then alternate two moves: each point joins the nearest center; each center moves to the mean of its points. You stop when nothing changes any more.")}</p>
+          <p>{tr("Chaque geste fait baisser le critère, donc l'algorithme s'arrête toujours. Mais il s'arrête à un minimum local, qui dépend du départ : on le lance de nombreuses fois et on garde le meilleur.",
+            "Each move lowers the criterion, so the algorithm always stops. But it stops at a local minimum, which depends on the start: you run it many times and keep the best.")}</p>
+          <p>{tr("k-means suppose des groupes ronds, de tailles voisines, mesurés dans la même unité, et force chaque point dans un seul groupe. Pour des industries, des groupes évitent de croire qu'on diversifie en achetant dix titres qui bougent ensemble.",
+            "k-means assumes round groups of similar sizes, measured in the same unit, and forces each point into a single group. For industries, groups keep you from believing you are diversifying by buying ten stocks that move together.")}</p>
         </section>
         <section>
-          <h2>La formule, en direct</h2>
+          <h2>{tr("La formule, en direct", "The formula, live")}</h2>
           {onGroups ? (
             <>
               <div className="formula panel">
-                <Term expr={<>WCSS</>} name="somme des carrés dans les groupes" value={frame.wcss === null ? "–" : fr(frame.wcss, 2)} color={CORAL} />
+                <Term expr={<>WCSS</>} name={tr("somme des carrés dans les groupes", "sum of squares within the groups")} value={frame.wcss === null ? "–" : num(frame.wcss, 2)} color={CORAL} />
                 <span>=</span>
                 {frame.labels
-                  ? groupSums.map((v, g) => <Term key={g} expr={<>Σ ‖x − µ<sub>{g + 1}</sub>‖²</>} name={`${g ? "+ " : ""}groupe ${g + 1}`} value={fr(v, 2)} color={GROUP_COLORS[g]} />)
-                  : <span>les points ne sont pas encore affectés</span>}
+                  ? groupSums.map((v, g) => <Term key={g} expr={<>Σ ‖x − µ<sub>{g + 1}</sub>‖²</>} name={`${g ? "+ " : ""}${tr("groupe", "group")} ${g + 1}`} value={num(v, 2)} color={GROUP_COLORS[g]} />)
+                  : <span>{tr("les points ne sont pas encore affectés", "the points are not assigned yet")}</span>}
               </div>
-              <p className="muted small-text">Le centre µ d'un groupe est la moyenne de ses points : c'est le point dont la somme des carrés des distances aux autres est la plus petite.</p>
+              <p className="muted small-text">{tr("Le centre µ d'un groupe est la moyenne de ses points : c'est le point dont la somme des carrés des distances aux autres est la plus petite.",
+                "The center µ of a group is the mean of its points: it is the point whose sum of squared distances to the others is smallest.")}</p>
             </>
           ) : (
             <>
               <div className="formula panel">
-                <Term expr={<>d<sup>2</sup></>} name={`${data.names[picked[0]]} et ${data.names[picked[1]]}`} value={fr(pair.distance, 0)} color={CORAL} />
+                <Term expr={<>d<sup>2</sup></>} name={tr(`${data.names[picked[0]]} et ${data.names[picked[1]]}`, `${data.names[picked[0]]} and ${data.names[picked[1]]}`)} value={num(pair.distance, 0)} color={CORAL} />
                 <span>=</span>
-                <Term expr={<>2 (T − 1)</>} name={`${pair.months} mois`} value={String(2 * (pair.months - 1))} color={TEXT} />
+                <Term expr={<>2 (T − 1)</>} name={tr(`${pair.months} mois`, `${pair.months} months`)} value={String(2 * (pair.months - 1))} color={TEXT} />
                 <span>×</span>
-                <Term expr={<>(1 − ρ)</>} name="1 moins leur corrélation" value={fr(1 - pair.rho, 3)} color={AMBER} />
+                <Term expr={<>(1 − ρ)</>} name={tr("1 moins leur corrélation", "1 minus their correlation")} value={num(1 - pair.rho, 3)} color={AMBER} />
               </div>
-              <p className="muted small-text">Entre deux séries standardisées, la distance ne dépend que de leur corrélation : deux industries sont proches quand elles bougent ensemble.</p>
+              <p className="muted small-text">{tr("Entre deux séries standardisées, la distance ne dépend que de leur corrélation : deux industries sont proches quand elles bougent ensemble.",
+                "Between two standardized series, the distance depends only on their correlation: two industries are close when they move together.")}</p>
             </>
           )}
         </section>
         <section>
-          <h2>Refaire le calcul à la main</h2>
-          <p>Cinq nombres, 1, 2, 3, 8 et 10, et deux centres de départ à placer vous-même.</p>
+          <h2>{tr("Refaire le calcul à la main", "Redoing the calculation by hand")}</h2>
+          <p>{tr("Cinq nombres, 1, 2, 3, 8 et 10, et deux centres de départ à placer vous-même.", "Five numbers, 1, 2, 3, 8 and 10, and two starting centers for you to place.")}</p>
           {([0, 1] as const).map((i) => (
             <label key={i} className="slider control-block">
-              <span className="slider-label"><span>Centre de départ {i + 1}</span><output>{hand[i]}</output></span>
-              <input type="range" min={0} max={12} step={1} value={hand[i]} aria-label={`Centre de départ ${i + 1}`} onChange={(e) => setHand((h) => (i === 0 ? [Number(e.target.value), h[1]] : [h[0], Number(e.target.value)]))} />
+              <span className="slider-label"><span>{tr("Centre de départ", "Starting center")} {i + 1}</span><output>{hand[i]}</output></span>
+              <input type="range" min={0} max={12} step={1} value={hand[i]} aria-label={tr(`Centre de départ ${i + 1}`, `Starting center ${i + 1}`)} onChange={(e) => setHand((h) => (i === 0 ? [Number(e.target.value), h[1]] : [h[0], Number(e.target.value)]))} />
             </label>
           ))}
           <NumberLine values={LINE_POINTS} labels={line.labels} centres={line.centres.map((c) => c[0])} />
           <div className="panel hand">
-            <table aria-label="k-means à la main">
-              <thead><tr><th scope="col">Étape</th><th scope="col">groupe 1</th><th scope="col">groupe 2</th><th scope="col">centres</th><th scope="col">critère</th></tr></thead>
+            <table aria-label={tr("k-means à la main", "k-means by hand")}>
+              <thead><tr><th scope="col">{tr("Étape", "Step")}</th><th scope="col">{tr("groupe 1", "group 1")}</th><th scope="col">{tr("groupe 2", "group 2")}</th><th scope="col">{tr("centres", "centers")}</th><th scope="col">{tr("critère", "criterion")}</th></tr></thead>
               <tbody>
                 {lineFrames.map((f, i) => (
                   <tr key={i}>
-                    <th scope="row">{f.round} · {f.phase === "assign" ? "affecter" : "déplacer"}</th>
-                    {[0, 1].map((g) => <td key={g}>{LINE_POINTS.filter((_, n) => f.labels![n] === g).join(", ") || "vide"}</td>)}
-                    <td>{f.centres.map((c) => fr(c[0], 2)).join(" ; ")}</td>
-                    <td>{fr(f.wcss!, 2)}</td>
+                    <th scope="row">{f.round} · {f.phase === "assign" ? tr("affecter", "assign") : tr("déplacer", "move")}</th>
+                    {[0, 1].map((g) => <td key={g}>{LINE_POINTS.filter((_, n) => f.labels![n] === g).join(", ") || tr("vide", "empty")}</td>)}
+                    <td>{f.centres.map((c) => num(c[0], 2)).join(" ; ")}</td>
+                    <td>{num(f.wcss!, 2)}</td>
                   </tr>
                 ))}
               </tbody>

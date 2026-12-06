@@ -1,8 +1,10 @@
 import { type JSX } from "react";
+import { percentOf } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { chartWidth } from "./frame";
 import { AMBER, LINE, MINT, MUTED, SKY, TEXT } from "./view";
 
-const percent = (v: number) => `${Math.round(v * 100)} %`;
+const percent = (v: number) => percentOf(v);
 
 /** The probability of each class, the largest one in full colour. */
 export function ClassBars({ names, probabilities, label }: { names: string[]; probabilities: number[]; label: string }): JSX.Element {
@@ -43,9 +45,9 @@ export function AccuracyPlot({ accuracy, epoch, label }: { accuracy: number[]; e
         </g>
       ))}
       <line x1={left} x2={width - right} y1={y(1 / 3)} y2={y(1 / 3)} stroke={MUTED} strokeDasharray="4 4" />
-      <text x={width - right} y={y(1 / 3) - 5} fontSize={12} textAnchor="end" fill={MUTED}>au hasard : une fois sur trois</text>
+      <text x={width - right} y={y(1 / 3) - 5} fontSize={12} textAnchor="end" fill={MUTED}>{tr("au hasard : une fois sur trois", "chance: one time in three")}</text>
       {[0, last / 2, last].map((i) => <text key={i} x={x(i)} y={height - 18} fontSize={12} textAnchor="middle" fill={MUTED}>{i}</text>)}
-      <text x={(left + width - right) / 2} y={height - 3} fontSize={12} textAnchor="middle" fill={MUTED}>passages sur les exemples</text>
+      <text x={(left + width - right) / 2} y={height - 3} fontSize={12} textAnchor="middle" fill={MUTED}>{tr("passages sur les exemples", "passes over the examples")}</text>
       <polyline points={accuracy.slice(0, epoch + 1).map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke={SKY} strokeWidth={2.6} />
       <circle cx={x(epoch)} cy={y(accuracy[epoch])} r={5} fill={AMBER} />
     </svg>

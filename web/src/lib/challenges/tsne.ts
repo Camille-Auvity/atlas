@@ -1,7 +1,8 @@
 import { repaired, type Challenge } from "../challenge";
 import { dbscan } from "../demos/dbscan";
 import { ballInShell, chainedGroups, neighboursKept, orderKept, pcaMap, spaceGroups, tsne, unevenPlane, type Cloud } from "../demos/tsne";
-import { fr } from "../format";
+import { num, percentOf } from "../format";
+import { tr } from "../i18n";
 
 // The data of the three parts of the fiche, and the three ways it breaks a t-SNE map.
 
@@ -108,54 +109,57 @@ const BROKEN: Record<TsneId, TsneKnobs> = {
   order: { perplexity: 5, iterations: ITERATIONS, seed: 3 },
 };
 
-const percent = (v: number) => `${fr(v * 100, 0)} %`;
+const percent = (v: number) => percentOf(v);
 
 export const TSNE_CHALLENGES: TsneChallenge[] = [
   {
-    id: "pieces", name: "Des morceaux qui n’existent pas", offers: ["perplexity"], broken: BROKEN.pieces,
-    goal: "Réglez la perplexité pour que la carte montre les trois groupes, sans les briser.",
-    story: () => `Trois groupes de points décrits par dix variables. Avec une perplexité de ${BROKEN.pieces.perplexity}, la carte en montre ${trialRun("pieces", BROKEN.pieces).pieces} paquets.`,
+    id: "pieces", name: tr("Des morceaux qui n’existent pas", "Pieces that do not exist"), offers: ["perplexity"], broken: BROKEN.pieces,
+    goal: tr("Réglez la perplexité pour que la carte montre les trois groupes, sans les briser.", "Set the perplexity so that the map shows the three groups, without breaking them up."),
+    story: () => tr(`Trois groupes de points décrits par dix variables. Avec une perplexité de ${BROKEN.pieces.perplexity}, la carte en montre ${trialRun("pieces", BROKEN.pieces).pieces} paquets.`,
+      `Three groups of points described by ten features. With a perplexity of ${BROKEN.pieces.perplexity}, the map shows ${trialRun("pieces", BROKEN.pieces).pieces} clumps.`),
     judge: (k) => {
       const { pieces, apart } = trialRun("pieces", k);
       const met = pieces === GROUPS && apart <= APART;
       return {
-        measure: ["Paquets visibles sur la carte", String(pieces)],
-        figures: [["Groupes réels", String(GROUPS)], ["Points à l’écart des paquets", String(apart)]],
+        measure: [tr("Paquets visibles sur la carte", "Clumps visible on the map"), String(pieces)],
+        figures: [[tr("Groupes réels", "Real groups"), String(GROUPS)], [tr("Points à l’écart des paquets", "Points apart from the clumps"), String(apart)]],
         repaired: met,
-        status: repaired(met, "les trois groupes se lisent d’un coup d’œil.",
-          pieces > GROUPS ? "chaque point écoute trop peu de voisins, et les groupes se brisent en morceaux." : "des points restent éparpillés entre les paquets."),
+        status: repaired(met, tr("les trois groupes se lisent d’un coup d’œil.", "the three groups can be read at a glance."),
+          pieces > GROUPS ? tr("chaque point écoute trop peu de voisins, et les groupes se brisent en morceaux.", "each point listens to too few neighbors, and the groups break into pieces.") : tr("des points restent éparpillés entre les paquets.", "points are still scattered between the clumps.")),
       };
     },
   },
   {
-    id: "early", name: "Arrêtée trop tôt", offers: ["iterations"], broken: BROKEN.early,
-    goal: `Laissez la carte se déplier : au moins ${percent(KEPT)} des ${NEAR} plus proches voisins gardés.`,
-    story: () => `Cinq groupes décrits par dix variables. Arrêtée après ${BROKEN.early.iterations} itérations, la carte ne garde que ${percent(trialRun("early", BROKEN.early).kept)} des ${NEAR} plus proches voisins de chaque point.`,
+    id: "early", name: tr("Arrêtée trop tôt", "Stopped too early"), offers: ["iterations"], broken: BROKEN.early,
+    goal: tr(`Laissez la carte se déplier : au moins ${percent(KEPT)} des ${NEAR} plus proches voisins gardés.`, `Let the map unfold: at least ${percent(KEPT)} of the ${NEAR} nearest neighbors kept.`),
+    story: () => tr(`Cinq groupes décrits par dix variables. Arrêtée après ${BROKEN.early.iterations} itérations, la carte ne garde que ${percent(trialRun("early", BROKEN.early).kept)} des ${NEAR} plus proches voisins de chaque point.`,
+      `Five groups described by ten features. Stopped after ${BROKEN.early.iterations} iterations, the map keeps only ${percent(trialRun("early", BROKEN.early).kept)} of the ${NEAR} nearest neighbors of each point.`),
     judge: (k) => {
       const { kept, kl } = trialRun("early", k);
       const met = kept >= KEPT;
       return {
-        measure: [`Voisins gardés (sur ${NEAR})`, percent(kept)],
-        figures: [["Écart restant (KL)", fr(kl, 2)], ["Itérations", String(k.iterations)]],
+        measure: [tr(`Voisins gardés (sur ${NEAR})`, `Neighbors kept (out of ${NEAR})`), percent(kept)],
+        figures: [[tr("Écart restant (KL)", "Remaining gap (KL)"), num(kl, 2)], [tr("Itérations", "Iterations"), String(k.iterations)]],
         repaired: met,
-        status: repaired(met, "la carte s’est dépliée, et chaque point retrouve la plupart de ses voisins.",
-          k.iterations <= 100 ? "la descente s’arrête pendant l’exagération, où les voisinages sont encore tassés." : "l’exagération vient d’être levée, et la carte n’a pas fini de se déplier."),
+        status: repaired(met, tr("la carte s’est dépliée, et chaque point retrouve la plupart de ses voisins.", "the map has unfolded, and each point finds most of its neighbors again."),
+          k.iterations <= 100 ? tr("la descente s’arrête pendant l’exagération, où les voisinages sont encore tassés.", "the descent stops during the exaggeration, when neighborhoods are still packed together.") : tr("l’exagération vient d’être levée, et la carte n’a pas fini de se déplier.", "the exaggeration has just been lifted, and the map has not finished unfolding.")),
       };
     },
   },
   {
-    id: "order", name: "L’ordre perdu", offers: ["perplexity", "seed"], broken: BROKEN.order,
-    goal: `Réglez la carte pour qu’elle respecte les distances entre les groupes : au moins ${fr(ORDERED, 2)}.`,
-    story: () => `Cinq groupes alignés, du premier au cinquième. Avec une perplexité de ${BROKEN.order.perplexity}, l’ordre de leurs distances tombe à ${fr(trialRun("order", BROKEN.order).order, 2)}, où 1 serait parfait et 0 le hasard.`,
+    id: "order", name: tr("L’ordre perdu", "The lost order"), offers: ["perplexity", "seed"], broken: BROKEN.order,
+    goal: tr(`Réglez la carte pour qu’elle respecte les distances entre les groupes : au moins ${num(ORDERED, 2)}.`, `Set the map so that it respects the distances between the groups: at least ${num(ORDERED, 2)}.`),
+    story: () => tr(`Cinq groupes alignés, du premier au cinquième. Avec une perplexité de ${BROKEN.order.perplexity}, l’ordre de leurs distances tombe à ${num(trialRun("order", BROKEN.order).order, 2)}, où 1 serait parfait et 0 le hasard.`,
+      `Five groups in a line, from the first to the fifth. With a perplexity of ${BROKEN.order.perplexity}, the order of their distances drops to ${num(trialRun("order", BROKEN.order).order, 2)}, where 1 would be perfect and 0 chance.`),
     judge: (k) => {
       const { order } = trialRun("order", k);
       const met = order >= ORDERED;
       return {
-        measure: ["Ordre entre les groupes", fr(order, 2)],
-        figures: [["Perplexité", String(k.perplexity)], ["Tirage", String(k.seed)]],
+        measure: [tr("Ordre entre les groupes", "Order between the groups"), num(order, 2)],
+        figures: [[tr("Perplexité", "Perplexity"), String(k.perplexity)], [tr("Tirage", "Draw"), String(k.seed)]],
         repaired: met,
-        status: repaired(met, "les groupes les plus éloignés au départ sont les plus éloignés sur la carte.",
-          order < 0.5 ? "la carte range les groupes presque au hasard." : "certains groupes ne sont pas encore à leur place."),
+        status: repaired(met, tr("les groupes les plus éloignés au départ sont les plus éloignés sur la carte.", "the groups farthest apart at the start are the farthest apart on the map."),
+          order < 0.5 ? tr("la carte range les groupes presque au hasard.", "the map arranges the groups almost at random.") : tr("certains groupes ne sont pas encore à leur place.", "some groups are not in their place yet.")),
       };
     },
   },

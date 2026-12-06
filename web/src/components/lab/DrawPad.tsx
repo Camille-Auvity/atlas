@@ -1,5 +1,6 @@
 import { useRef, type JSX, type PointerEvent } from "react";
 import type { Point, Stroke } from "../../lib/demos/digits";
+import { tr } from "../../lib/i18n";
 
 // A square to trace a digit on, with the mouse, a finger or a pen. The strokes are kept as points,
 // their coordinates between 0 and 1: the image the network reads is computed from them.
@@ -46,7 +47,7 @@ export function DrawPad({ strokes, onStart, onTrace, label }: {
         onTrace(to);
       }}
       onPointerUp={lift} onPointerCancel={lift}>
-      {strokes.length === 0 && <text x={50} y={52} textAnchor="middle" fontSize={7}>Tracez ici</text>}
+      {strokes.length === 0 && <text x={50} y={52} textAnchor="middle" fontSize={7}>{tr("Tracez ici", "Draw here")}</text>}
       {strokes.map((stroke, i) => <path key={i} d={path(stroke)} strokeWidth={WIDTH} />)}
     </svg>
   );

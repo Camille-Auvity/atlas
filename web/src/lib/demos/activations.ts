@@ -1,4 +1,5 @@
 import { createRng } from "../rng";
+import { tr } from "../i18n";
 
 // The function a neuron applies to its sum, and what it does to a deep network.
 // Session 5 gives the sigmoid, the ReLU and its derivative, and a neuron that is
@@ -255,7 +256,7 @@ export function smoothed(values: number[], span: number): number[] {
 export const GOAL = 0.8;
 /** The usual size of the starting weights of each function. */
 export const USUAL: Record<Fn, number> = { sigmoid: 1, tanh: 1, relu: Math.SQRT2, leaky: Math.SQRT2 };
-export const NAMES: Record<Fn, string> = { sigmoid: "sigmoïde", tanh: "tanh", relu: "ReLU", leaky: "ReLU à fuite" };
+export const NAMES: Record<Fn, string> = { sigmoid: tr("sigmoïde", "sigmoid"), tanh: "tanh", relu: "ReLU", leaky: tr("ReLU à fuite", "leaky ReLU") };
 export const FNS: Fn[] = ["sigmoid", "tanh", "relu", "leaky"];
 
 export const DATA = disc();

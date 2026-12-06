@@ -1,6 +1,7 @@
 import { useId, type JSX, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { Point } from "../../lib/demos/penalized";
 import { cx, cy, INNER_H, innerW, LINE, MUTED, VIEW } from "./view";
+import { tr } from "../../lib/i18n";
 
 export type SvgHandlers = {
   onPointerDown?: (e: PointerEvent<SVGSVGElement>) => void;
@@ -31,9 +32,9 @@ export function Plot({ label, handlers, xName, children }: {
         </g>
       ))}
       {[-1, -0.5, 0, 0.5, 1].map((x) => (
-        <text key={x} x={cx(x)} y={VIEW.h - 12} fill={MUTED} fontSize={12} textAnchor="middle">{String(x).replace(".", ",")}</text>
+        <text key={x} x={cx(x)} y={VIEW.h - 12} fill={MUTED} fontSize={12} textAnchor="middle">{tr(String(x).replace(".", ","), String(x))}</text>
       ))}
-      {xName && <text x={VIEW.w - VIEW.r - 6} y={VIEW.t + INNER_H - 8} fill={MUTED} fontSize={12} textAnchor="end">axe x : le {xName}</text>}
+      {xName && <text x={VIEW.w - VIEW.r - 6} y={VIEW.t + INNER_H - 8} fill={MUTED} fontSize={12} textAnchor="end">{tr("axe x : le", "x axis:")} {xName}</text>}
       <g clipPath={`url(#${clip})`}>{children}</g>
     </svg>
   );

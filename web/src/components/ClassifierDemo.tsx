@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type JSX, type PointerEvent } from "react";
+import { percentOf } from "../lib/format";
 import { accuracy, descend, probability, startCloud, START_WEIGHTS, type Labelled, type Weights } from "../lib/demos/classifier";
+import { tr } from "../lib/i18n";
 import { svgPoint } from "../lib/svg";
 
 const SKY = "var(--sky)";
@@ -64,7 +66,7 @@ export function ClassifierDemo(): JSX.Element {
   return (
     <div className="hero-demo panel">
       <svg className="viz clickable" viewBox={`0 0 ${W} ${H}`} onPointerDown={add} role="img"
-        aria-label="Classifieur logistique : cliquez pour ajouter un point, la frontière se recalcule">
+        aria-label={tr("Classifieur logistique : cliquez pour ajouter un point, la frontière se recalcule", "Logistic classifier: click to add a point, the boundary is recomputed")}>
         {cells}
         {line && <polyline points={line.map((p) => p.join(",")).join(" ")} fill="none" stroke={CORAL} strokeWidth={4} />}
         {points.map((p, i) =>
@@ -76,13 +78,13 @@ export function ClassifierDemo(): JSX.Element {
         )}
       </svg>
       <div className="demo-bar">
-        <span>Cliquez pour ajouter un point</span>
-        <div className="seg" role="group" aria-label="Classe du prochain point">
-          <button type="button" aria-pressed={cls === 0} onClick={() => setCls(0)}><i className="dot" />Classe A</button>
-          <button type="button" aria-pressed={cls === 1} onClick={() => setCls(1)}><i className="tri" />Classe B</button>
+        <span>{tr("Cliquez pour ajouter un point", "Click to add a point")}</span>
+        <div className="seg" role="group" aria-label={tr("Classe du prochain point", "Class of the next point")}>
+          <button type="button" aria-pressed={cls === 0} onClick={() => setCls(0)}><i className="dot" />{tr("Classe A", "Class A")}</button>
+          <button type="button" aria-pressed={cls === 1} onClick={() => setCls(1)}><i className="tri" />{tr("Classe B", "Class B")}</button>
         </div>
-        <span className="mono">Exactitude <b>{Math.round(100 * accuracy(weights, points))} %</b></span>
-        <button type="button" className="btn small push" onClick={reset}>Réinitialiser</button>
+        <span className="mono">{tr("Exactitude", "Accuracy")} <b>{percentOf(accuracy(weights, points))}</b></span>
+        <button type="button" className="btn small push" onClick={reset}>{tr("Réinitialiser", "Reset")}</button>
       </div>
     </div>
   );

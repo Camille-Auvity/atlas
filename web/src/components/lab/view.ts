@@ -1,5 +1,6 @@
 import type { Point } from "../../lib/demos/penalized";
 import { chartWidth } from "./frame";
+import { tr } from "../../lib/i18n";
 
 // Colours, scales and hit-testing shared by the lab's charts.
 export const CORAL = "var(--coral)";
@@ -17,7 +18,7 @@ export const GROUP_COLORS = [...SERIES, "var(--violet)", "var(--sand)", "var(--l
 /** The first three principal components. */
 export const LOADING_COLORS = [CORAL, MINT, AMBER];
 export const CURVE_LEGEND: [string, string][] = [
-  [CORAL, "modèle ajusté"], [MINT, "vraie relation"], [SKY, "points d'entraînement"], [AMBER, "points de test"],
+  [CORAL, tr("modèle ajusté", "fitted model")], [MINT, tr("vraie relation", "true relationship")], [SKY, tr("points d'entraînement", "training points")], [AMBER, tr("points de test", "test points")],
 ];
 
 export const VIEW = { get w() { return chartWidth; }, h: 430, l: 46, r: 16, t: 16, b: 34 };

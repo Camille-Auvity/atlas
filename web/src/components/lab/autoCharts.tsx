@@ -1,5 +1,6 @@
 import { useId, type JSX } from "react";
-import { fr } from "../../lib/format";
+import { num } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, TEXT } from "./view";
 
@@ -36,15 +37,15 @@ export function RebuildPlot({ points, rebuilt, path = null, line = null, odd = [
   const tie = (from: number[], to: number[], key: number, color: string) => <line key={key} x1={x(from[0])} y1={y(from[1])} x2={x(to[0])} y2={y(to[1])} stroke={color} opacity={0.55} />;
 
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Les points et leur reconstruction par l’autoencodeur">
+    <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Les points et leur reconstruction par l’autoencodeur", "The points and their reconstruction by the autoencoder")}>
       <defs><clipPath id={clip}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
       {steps(MIDDLE - high, MIDDLE + high).map((v) => (
         <g key={v}>
           <line x1={L} y1={y(v)} x2={W - R} y2={y(v)} stroke={LINE} />
-          <text x={L - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{fr(v, 1)}</text>
+          <text x={L - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{num(v, 1)}</text>
         </g>
       ))}
-      {xs.map((v) => <text key={v} x={x(v)} y={H - 12} fill={MUTED} fontSize={12} textAnchor="middle">{fr(v, 1)}</text>)}
+      {xs.map((v) => <text key={v} x={x(v)} y={H - 12} fill={MUTED} fontSize={12} textAnchor="middle">{num(v, 1)}</text>)}
       <g clipPath={`url(#${clip})`}>
         {line && (
           <line x1={x(line.through[0] - 5 * line.along[0])} y1={y(line.through[1] - 5 * line.along[1])}
@@ -74,16 +75,16 @@ export function RatePlot({ real, pca, autoencoder, reach }: { real: number[]; pc
   const y = (v: number) => T + ((reach - v) / (2 * reach)) * (H - T - B - 12);
   const trace = (values: number[]) => join(values.map((v, j) => [x(j + 1), y(v)]));
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Un nouveau mois : les 30 variations de taux et leurs deux reconstructions">
+    <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Un nouveau mois : les 30 variations de taux et leurs deux reconstructions", "A new month: the 30 yield changes and their two reconstructions")}>
       {[-1, -0.5, 0, 0.5, 1].map((share) => (
         <g key={share}>
           <line x1={L} y1={y(share * reach)} x2={W - R} y2={y(share * reach)} stroke={share === 0 ? MUTED : LINE} />
-          <text x={L - 8} y={y(share * reach) + 4} fill={MUTED} fontSize={12} textAnchor="end">{fr(share * reach, 0)}</text>
+          <text x={L - 8} y={y(share * reach) + 4} fill={MUTED} fontSize={12} textAnchor="end">{num(share * reach, 0)}</text>
         </g>
       ))}
-      <text x={L + 6} y={T + 10} fill={MUTED} fontSize={12}>variation du mois (points de base)</text>
+      <text x={L + 6} y={T + 10} fill={MUTED} fontSize={12}>{tr("variation du mois (points de base)", "change over the month (basis points)")}</text>
       {[1, 5, 10, 15, 20, 25, 30].map((m) => <text key={m} x={x(m)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{m}</text>)}
-      <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">maturité (années)</text>
+      <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{tr("maturité (années)", "maturity (years)")}</text>
       <polyline points={trace(pca)} fill="none" stroke={MINT} strokeWidth={2.5} strokeDasharray="7 5" />
       <polyline points={trace(autoencoder)} fill="none" stroke={CORAL} strokeWidth={2.5} />
       {real.map((v, j) => <circle key={j} cx={x(j + 1)} cy={y(v)} r={4} fill={SKY} stroke={BG} strokeWidth={1.2} />)}

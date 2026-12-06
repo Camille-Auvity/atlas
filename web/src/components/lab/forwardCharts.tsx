@@ -1,12 +1,16 @@
 import { type JSX } from "react";
 import { GRID } from "../../lib/demos/forward";
+import { LANG, tr } from "../../lib/i18n";
 import type { Sample } from "../../lib/demos/net";
 import { chartWidth as W } from "./frame";
 import { Frame } from "./neuronCharts";
 import { PLANE_B, PLANE_T, unitPlane } from "./unitPlane";
 import { AMBER, BG, CORAL, LINE, MINT, MUTED, SKY, SURFACE, TEXT } from "./view";
 
-const decimal = (v: number) => String(Math.round(v * 100) / 100).replace(".", ",").replace("-", "−");
+const decimal = (v: number) => {
+  const text = String(Math.round(v * 100) / 100);
+  return (LANG === "en" ? text : text.replace(".", ",")).replace("-", "−");
+};
 
 const H = 300;
 const R = 27;
@@ -45,8 +49,8 @@ export function NetDiagram({ x, hidden, output, step, weights, biases, label }: 
           <text x={n.x} y={n.y + 13} fill={n.known && n.on ? TEXT : MUTED} fontSize={15} fontWeight={600} textAnchor="middle">{n.known ? n.value : "?"}</text>
         </g>
       ))}
-      {middle.map((n, j) => <text key={j} x={n.x} y={n.y + R + 18} fill={MUTED} fontSize={12} textAnchor="middle">biais {decimal(biases[0][j])}</text>)}
-      <text x={end.x} y={end.y + R + 18} fill={MUTED} fontSize={12} textAnchor="middle">biais {decimal(biases[1][0])}</text>
+      {middle.map((n, j) => <text key={j} x={n.x} y={n.y + R + 18} fill={MUTED} fontSize={12} textAnchor="middle">{tr("biais", "bias")} {decimal(biases[0][j])}</text>)}
+      <text x={end.x} y={end.y + R + 18} fill={MUTED} fontSize={12} textAnchor="middle">{tr("biais", "bias")} {decimal(biases[1][0])}</text>
     </svg>
   );
 }
@@ -129,7 +133,7 @@ export function PiecesPlane({ value, piece, label }: { value: number[]; piece: n
 export function VeePlot({ data, answer, label }: { data: Sample[]; answer: (x: number[]) => number; label: string }): JSX.Element {
   const inputs = Array.from({ length: 241 }, (_, i) => -1.5 + (3 * i) / 240);
   return (
-    <Frame xs={[-1.5, 1.5]} ys={[-0.7, 1.2]} xTicks={[-1.5, -0.75, 0, 0.75, 1.5]} yTicks={[-0.5, 0, 0.5, 1]} across="entrée x" label={label}>
+    <Frame xs={[-1.5, 1.5]} ys={[-0.7, 1.2]} xTicks={[-1.5, -0.75, 0, 0.75, 1.5]} yTicks={[-0.5, 0, 0.5, 1]} across={tr("entrée x", "input x")} label={label}>
       {(x, y) => (
         <>
           {data.map(({ x: [v], y: t }, i) => <circle key={i} cx={x(v)} cy={y(t)} r={4} fill={CORAL} />)}

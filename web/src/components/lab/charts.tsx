@@ -5,6 +5,7 @@ import {
 } from "../../lib/demos/penalized";
 import { AMBER, BG, CORAL, cx, cy, INNER_H, join, LINE, MINT, MUTED, SERIES, SKY, symlog, TEXT, tx, VIEW, curve } from "./view";
 import { Plot, type SvgHandlers } from "./Plot";
+import { tr } from "../../lib/i18n";
 
 export function CurveChart({ train, test, model, weights, label, handlers }: {
   train: Point[]; test: Point[]; model: Design; weights: number[]; label: string; handlers: SvgHandlers;
@@ -104,14 +105,14 @@ export function GeometryChart({ train, lambda, method, name }: {
 
   return (
     <>
-      <svg className="viz" viewBox="0 0 300 260" role="img" aria-label="Zone autorisée par la pénalité et ellipses d'erreur">
+      <svg className="viz" viewBox="0 0 300 260" role="img" aria-label={tr("Zone autorisée par la pénalité et ellipses d'erreur", "Region allowed by the penalty, and error ellipses")}>
         <line x1={0} y1={oy} x2={300} y2={oy} stroke={LINE} />
         <line x1={ox} y1={0} x2={ox} y2={260} stroke={LINE} />
         <polygon points={join(region.map(([u, v]) => at(u || 0, v || 0)))} fill={CORAL} fillOpacity={0.16} stroke={CORAL} strokeWidth={2} />
         {[0.15, 0.7, 2.2].map((k) => <polyline key={k} points={ellipse(base * k)} fill="none" stroke={AMBER} opacity={0.35} />)}
         {level > 1e-6 && <polyline points={ellipse(level)} fill="none" stroke={AMBER} strokeWidth={2.2} />}
         <circle cx={ax} cy={ay} r={5} fill={AMBER} />
-        {Math.hypot(ax - wx, ay - wy) > 18 && <text x={ax} y={below ? ay + 18 : ay - 10} fill={MUTED} fontSize={12} textAnchor="middle">sans pénalité</text>}
+        {Math.hypot(ax - wx, ay - wy) > 18 && <text x={ax} y={below ? ay + 18 : ay - 10} fill={MUTED} fontSize={12} textAnchor="middle">{tr("sans pénalité", "no penalty")}</text>}
         <circle cx={wx} cy={wy} r={6} fill={CORAL} stroke={TEXT} strokeWidth={2} />
         <text x={wx} y={below ? wy - 12 : wy + 20} fill={MUTED} fontSize={12} textAnchor="middle">{name}</text>
         <text x={296} y={oy - 6} fill={MUTED} fontSize={12} textAnchor="end">w(x)</text>
@@ -120,10 +121,10 @@ export function GeometryChart({ train, lambda, method, name }: {
       {alpha > 0 && (
         <p className="muted small-text" aria-live="polite">
           {w[0] === 0 && w[1] === 0
-            ? "La pénalité est si forte que les deux coefficients sont nuls."
+            ? tr("La pénalité est si forte que les deux coefficients sont nuls.", "The penalty is so strong that both coefficients are zero.")
             : w[0] === 0 || w[1] === 0
-              ? `Le contact tombe sur un coin : le coefficient de ${w[0] === 0 ? "x" : "x³"} vaut exactement zéro.`
-              : "Le contact est sur un côté : les deux coefficients sont non nuls."}
+              ? tr(`Le contact tombe sur un coin : le coefficient de ${w[0] === 0 ? "x" : "x³"} vaut exactement zéro.`, `The contact lands on a corner: the coefficient of ${w[0] === 0 ? "x" : "x³"} is exactly zero.`)
+              : tr("Le contact est sur un côté : les deux coefficients sont non nuls.", "The contact is on a side: both coefficients are nonzero.")}
         </p>
       )}
     </>

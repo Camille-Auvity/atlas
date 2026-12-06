@@ -9,7 +9,6 @@ const open = (path = "/") => render(<MemoryRouter initialEntries={[path]}><App /
 const menu = () => screen.getByRole("navigation", { name: /navigation principale/i });
 const territory = (name: string) => within(menu()).getByRole("button", { name });
 const panel = (name: string) => screen.queryByRole("group", { name: `Fiches du territoire ${name}` });
-const pin = () => within(menu()).getByRole("button", { name: "Épingler le menu" });
 const title = (name: RegExp) => screen.findByRole("heading", { level: 1, name });
 const hrefs = (root: HTMLElement) => within(root).queryAllByRole("link").map((a) => a.getAttribute("href"));
 const opened = FICHES.flatMap((f) => (f.status === "bientot" ? [] : [f]));
@@ -129,67 +128,37 @@ describe("the rail", () => {
   });
 });
 
-describe("the pinned menu", () => {
-  test("pinning lists every fiche under its territory, with nothing to unfold", async () => {
+describe("the rail cannot be pinned open", () => {
+  test("there is no pin to press, and an old choice kept from before is ignored", async () => {
+    localStorage.setItem("atlas-menu", "pinned");
     open("/");
     await title(/à manipuler/i);
-    const user = userEvent.setup();
-    expect(pin()).toHaveAttribute("aria-pressed", "false");
-    await user.click(pin());
-    expect(pin()).toHaveAttribute("aria-pressed", "true");
-    const listed = hrefs(menu());
-    for (const f of opened) expect(listed, f.name).toContain(f.to);
-    for (const theme of THEMES) expect(within(menu()).getByRole("link", { name: theme })).toHaveAttribute("href", territoryPath(theme));
-    expect(within(menu()).queryAllByRole("button", { expanded: false })).toHaveLength(0);
-  });
-
-  test("the open fiche and its theme are marked, and a theme title leads to its territory", async () => {
-    open("/lasso");
-    await title(/lasso/i);
-    const user = userEvent.setup();
-    await user.click(pin());
-    expect(within(menu()).getByRole("link", { name: /lasso/i })).toHaveAttribute("aria-current", "page");
-    expect(within(menu()).getByRole("link", { name: "Pénalisation" })).toHaveAttribute("data-current");
-    await user.click(within(menu()).getByRole("link", { name: "Arbres" }));
-    expect(await title(/^Arbres$/)).toBeInTheDocument();
-    expect(within(menu()).getByRole("link", { name: "Arbres" })).toHaveAttribute("aria-current", "page");
-  });
-
-  test("the choice is kept for the next visit, and pressed again it gives the rail back", async () => {
-    const first = open("/");
-    await title(/à manipuler/i);
-    const user = userEvent.setup();
-    await user.click(pin());
-    first.unmount();
-
-    open("/");
-    await title(/à manipuler/i);
-    expect(pin()).toHaveAttribute("aria-pressed", "true");
-    await user.click(pin());
+    expect(screen.queryByRole("button", { name: /épingler/i })).toBeNull();
     expect(territory("Arbres")).toHaveAttribute("aria-expanded", "false");
-    expect(localStorage.getItem("atlas-menu")).toBe("rail");
-  });
-
-  test("a browser that refuses storage still pins, for as long as the page lasts", async () => {
-    const refuse = () => { throw new DOMException("denied", "SecurityError"); };
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(refuse);
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(refuse);
-    open("/");
-    await title(/à manipuler/i);
-    await userEvent.setup().click(pin());
-    expect(pin()).toHaveAttribute("aria-pressed", "true");
-    vi.restoreAllMocks();
+    expect(within(menu()).queryAllByRole("link", { name: "Lasso" })).toHaveLength(0);
   });
 });
 
 describe("the drawer of a phone", () => {
   beforeEach(phone);
 
-  test("the whole list is there, with no rail to unfold and no pin", async () => {
+  test("the whole list is there under each territory, with no rail to unfold", async () => {
     open("/");
     await title(/à manipuler/i);
     for (const f of opened) expect(hrefs(menu()), f.name).toContain(f.to);
-    expect(within(menu()).queryByRole("button", { name: "Épingler le menu" })).toBeNull();
+    for (const theme of THEMES) expect(within(menu()).getByRole("link", { name: theme })).toHaveAttribute("href", territoryPath(theme));
+    expect(within(menu()).queryAllByRole("button", { expanded: false })).toHaveLength(0);
+    expect(within(menu()).queryByRole("button", { name: /épingler/i })).toBeNull();
+  });
+
+  test("the open fiche and its theme are marked, and a theme title leads to its territory", async () => {
+    open("/lasso");
+    await title(/lasso/i);
+    expect(within(menu()).getByRole("link", { name: /lasso/i })).toHaveAttribute("aria-current", "page");
+    expect(within(menu()).getByRole("link", { name: "Pénalisation" })).toHaveAttribute("data-current");
+    await userEvent.setup().click(within(menu()).getByRole("link", { name: "Arbres" }));
+    expect(await title(/^Arbres$/)).toBeInTheDocument();
+    expect(within(menu()).getByRole("link", { name: "Arbres" })).toHaveAttribute("aria-current", "page");
   });
 
   test("it opens on the page being read", async () => {

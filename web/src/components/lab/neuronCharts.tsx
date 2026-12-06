@@ -4,6 +4,7 @@ import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { niceCeiling } from "./unitPlane";
 import { AMBER, CORAL, LINE, MINT, MUTED, SKY, TEXT } from "./view";
+import { tr } from "../../lib/i18n";
 
 const H = 300;
 const L = 48;
@@ -11,7 +12,7 @@ const R = 16;
 const T = 26;
 const B = 40;
 const STEPS = 240;
-const decimal = (v: number) => String(Math.round(v * 100) / 100).replace(".", ",").replace("-", "−");
+const decimal = (v: number) => tr(String(Math.round(v * 100) / 100).replace(".", ","), String(Math.round(v * 100) / 100)).replace("-", "−");
 
 type Range = [number, number];
 
@@ -69,7 +70,7 @@ export function OutputCurve({ neuron, g, probe, label }: { neuron: Neuron; g: Ac
   const yTicks = g === "sigmoid" ? [0, 0.5, 1] : [-reach, -reach / 2, 0, reach / 2, reach];
   const zero = neuron.w[0] === 0 ? undefined : -neuron.b / neuron.w[0];
   return (
-    <Frame xs={INPUTS} ys={ys} xTicks={[-3, -2, -1, 0, 1, 2, 3]} yTicks={yTicks} across="entrée x" label={label}>
+    <Frame xs={INPUTS} ys={ys} xTicks={[-3, -2, -1, 0, 1, 2, 3]} yTicks={yTicks} across={tr("entrée x", "input x")} label={label}>
       {(x, y) => (
         <>
           {zero !== undefined && Math.abs(zero) <= 3 && <line data-zero x1={x(zero)} x2={x(zero)} y1={T} y2={H - B} stroke={AMBER} strokeWidth={1.4} strokeDasharray="5 4" />}
@@ -90,7 +91,7 @@ export function LossCurve({ loss, g, target, z, delta, label }: { loss: Loss; g:
   const top = niceCeiling(Math.max(...along(SUMS).map(f)));
   const here = f(z);
   return (
-    <Frame xs={SUMS} ys={[-top * 0.04, top]} xTicks={[-8, -4, 0, 4, 8]} yTicks={[0, top / 2, top]} across="somme z" label={label}>
+    <Frame xs={SUMS} ys={[-top * 0.04, top]} xTicks={[-8, -4, 0, 4, 8]} yTicks={[0, top / 2, top]} across={tr("somme z", "sum z")} label={label}>
       {(x, y) => (
         <>
           <polyline points={path(along(SUMS), f, x, y)} fill="none" stroke={SKY} strokeWidth={2.6} />
@@ -107,11 +108,11 @@ export function LossTrace({ losses, floor, at, label }: { losses: number[]; floo
   const top = niceCeiling(Math.max(...losses));
   const last = losses.length - 1;
   return (
-    <Frame xs={[0, last]} ys={[0, top]} xTicks={[0, last / 2, last]} yTicks={[0, top / 2, top]} across="passages sur les observations" label={label}>
+    <Frame xs={[0, last]} ys={[0, top]} xTicks={[0, last / 2, last]} yTicks={[0, top / 2, top]} across={tr("passages sur les observations", "passes over the observations")} label={label}>
       {(x, y) => (
         <>
           <line x1={x(0)} x2={x(last)} y1={y(floor)} y2={y(floor)} stroke={MINT} strokeWidth={1.8} strokeDasharray="6 4" />
-          <text x={x(last)} y={y(floor) + 16} fill={MINT} fontSize={12} textAnchor="end">le minimum</text>
+          <text x={x(last)} y={y(floor) + 16} fill={MINT} fontSize={12} textAnchor="end">{tr("le minimum", "the minimum")}</text>
           <polyline points={losses.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke={TEXT} strokeWidth={2} />
           <line x1={x(at)} x2={x(at)} y1={T} y2={H - B} stroke={AMBER} strokeWidth={1.4} />
           <circle cx={x(at)} cy={y(losses[at])} r={5} fill={TEXT} />
@@ -126,7 +127,7 @@ export function BentFit({ data, neuron, start, label }: { data: Sample[]; neuron
   const xs: Range = [-1, 1];
   const answer = (n: Neuron) => (v: number) => activate("relu", total(n, [v]));
   return (
-    <Frame xs={xs} ys={[-0.2, 2]} xTicks={[-1, -0.5, 0, 0.5, 1]} yTicks={[0, 0.5, 1, 1.5, 2]} across="entrée x" label={label}>
+    <Frame xs={xs} ys={[-0.2, 2]} xTicks={[-1, -0.5, 0, 0.5, 1]} yTicks={[0, 0.5, 1, 1.5, 2]} across={tr("entrée x", "input x")} label={label}>
       {(x, y) => (
         <>
           {data.map(({ x: [v], y: t }, i) => <circle key={i} cx={x(v)} cy={y(t)} r={4} fill={CORAL} />)}

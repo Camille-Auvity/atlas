@@ -1,4 +1,5 @@
 import { createRng, gaussian } from "../rng";
+import { tr } from "../i18n";
 
 // Gradient descent as taught in Session 5: one variable, then least squares on
 // two predictors, where the eigenvalues of XᵀX/n set the largest step and the
@@ -16,11 +17,11 @@ export function parabolaPath(start: number, eta: number, steps: number): number[
 }
 
 /** Each step multiplies the distance to the minimum by 1 − 2η. */
-export function regime(factor: number): "direct" | "régulière" | "oscillante" | "bloquée" | "explosive" {
-  if (Math.abs(factor) < 1e-9) return "direct";
-  if (Math.abs(Math.abs(factor) - 1) < 1e-9) return "bloquée";
-  if (Math.abs(factor) > 1) return "explosive";
-  return factor > 0 ? "régulière" : "oscillante";
+export function regime(factor: number): string {
+  if (Math.abs(factor) < 1e-9) return tr("direct", "direct");
+  if (Math.abs(Math.abs(factor) - 1) < 1e-9) return tr("bloquée", "stuck");
+  if (Math.abs(factor) > 1) return tr("explosive", "exploding");
+  return factor > 0 ? tr("régulière", "smooth") : tr("oscillante", "oscillating");
 }
 
 // ---- Two predictors: L(β) = (1/n)‖y − Xβ‖² ----

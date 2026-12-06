@@ -1,6 +1,7 @@
 import { createRng, gaussian } from "../rng";
 import type { Row } from "./cart";
 import type { Scored } from "./roc";
+import { tr } from "../i18n";
 
 // Naive Bayes: Bayes' rule, with the columns taken to be independent inside
 // each class. The probability of a class is its prior times one factor per
@@ -11,7 +12,10 @@ const logit = (p: number) => Math.log(p / (1 - p));
 
 // Words in headlines
 
-export const VOCABULARY = ["record", "contrat", "dividende", "hausse", "trimestre", "groupe", "recul", "perte", "dette", "avertissement", "enquête", "grève"] as const;
+export const VOCABULARY = tr(
+  ["record", "contrat", "dividende", "hausse", "trimestre", "groupe", "recul", "perte", "dette", "avertissement", "enquête", "grève"],
+  ["record", "contract", "dividend", "rise", "quarter", "group", "decline", "loss", "debt", "warning", "inquiry", "strike"],
+) as readonly string[];
 export const BAD_SHARE = 0.4;
 export const WORDS_PER_HEADLINE = 4;
 /** How often each word is used, in good news and in bad news; each list sums to 1. */

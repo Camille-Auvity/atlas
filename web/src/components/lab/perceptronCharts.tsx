@@ -3,10 +3,11 @@ import type { Labelled, Line } from "../../lib/demos/perceptron";
 import { chartWidth as W } from "./frame";
 import { niceCeiling, PLANE_B, PLANE_T, unitPlane } from "./unitPlane";
 import { AMBER, BG, CORAL, LINE, MINT, MUTED, SKY, TEXT } from "./view";
+import { tr } from "../../lib/i18n";
 
 const TICKS = [-1, -0.5, 0, 0.5, 1];
 const CELLS = 48;
-const decimal = (v: number) => String(v).replace(".", ",").replace("-", "−");
+const decimal = (v: number) => tr(String(v).replace(".", ","), String(v)).replace("-", "−");
 
 export type Drawn = { line: Line; colour: string; dashed?: boolean; faint?: boolean };
 
@@ -94,15 +95,15 @@ export function PassTrace({ errors, best, at, label }: { errors: number[]; best:
           <text x={L - 8} y={y(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{decimal(v)}</text>
         </g>
       ))}
-      <text x={L} y={14} fill={TEXT} fontSize={12}>droite du moment</text>
-      <text x={W - R} y={14} fill={MINT} fontSize={12} textAnchor="end">en poche</text>
+      <text x={L} y={14} fill={TEXT} fontSize={12}>{tr("droite du moment", "current line")}</text>
+      <text x={W - R} y={14} fill={MINT} fontSize={12} textAnchor="end">{tr("en poche", "in the pocket")}</text>
       <polyline points={path(errors)} fill="none" stroke={TEXT} strokeWidth={1.8} />
       <polyline points={path(best)} fill="none" stroke={MINT} strokeWidth={2.2} strokeDasharray="6 4" />
       <line x1={x(at - 1)} x2={x(at - 1)} y1={T} y2={H - B} stroke={AMBER} strokeWidth={1.4} />
       <circle cx={x(at - 1)} cy={y(errors[at - 1])} r={4.5} fill={TEXT} />
       <text x={x(0)} y={H - B + 18} fill={MUTED} fontSize={12} textAnchor="middle">1</text>
       <text x={x(errors.length - 1)} y={H - B + 18} fill={MUTED} fontSize={12} textAnchor="end">{errors.length}</text>
-      <text x={(L + W - R) / 2} y={H - 6} fill={MUTED} fontSize={12} textAnchor="middle">passages sur les observations</text>
+      <text x={(L + W - R) / 2} y={H - 6} fill={MUTED} fontSize={12} textAnchor="middle">{tr("passages sur les observations", "passes over the observations")}</text>
     </svg>
   );
 }

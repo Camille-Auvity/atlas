@@ -3,7 +3,8 @@ import { fitLine, lineAt, type Line } from "../demos/linear";
 import { fitBoundary, fitRobust, follow, probabilitySlope, wrongSide, type BoundaryLoss, type ProbabilityLoss, type RegressionLoss } from "../demos/losses";
 import { activate } from "../demos/neuron";
 import type { Point } from "../demos/penalized";
-import { fr } from "../format";
+import { num, percentOf } from "../format";
+import { tr } from "../i18n";
 
 // The points of the three parts of the fiche, set by hand, and the three ways a loss goes wrong.
 
@@ -99,71 +100,75 @@ const BROKEN: LossKnobs = { line: "squared", delta: 1, boundary: "squared", lear
 /** The point of the first challenge: a wrong answer at the right end of the cloud. */
 export const LONE: Point = { x: 0.85, y: -1.8 };
 const CLOSE = 0.1;
-const percent = (p: number) => `${fr(p * 100, p < 0.01 ? 3 : 1)} %`;
+const percent = (p: number) => percentOf(p, p < 0.01 ? 3 : 1);
 
 export const LOSS_CHALLENGES: LossChallenge[] = [
   {
-    id: "lone", name: "Un seul point emporte la droite", broken: BROKEN,
-    goal: `Retrouvez à ${fr(CLOSE, 1)} près la pente que suivent les ${OTHERS.length} autres points (${fr(OTHERS_LINE.b, 2)}), sans retirer le point.`,
+    id: "lone", name: tr("Un seul point emporte la droite", "One point drags the line away"), broken: BROKEN,
+    goal: tr(`Retrouvez à ${num(CLOSE, 1)} près la pente que suivent les ${OTHERS.length} autres points (${num(OTHERS_LINE.b, 2)}), sans retirer le point.`,
+      `Get the slope that the other ${OTHERS.length} points follow (${num(OTHERS_LINE.b, 2)}) to within ${num(CLOSE, 1)}, without removing the point.`),
     story: () => {
       const { lines, others } = lineRun(LONE, BROKEN.delta);
-      return `Une seule réponse est fausse parmi ${OTHERS.length + 1}. La droite des moindres carrés prend une pente de ${fr(lines.squared.b, 2)} au lieu de ${fr(others.b, 2)}.`;
+      return tr(`Une seule réponse est fausse parmi ${OTHERS.length + 1}. La droite des moindres carrés prend une pente de ${num(lines.squared.b, 2)} au lieu de ${num(others.b, 2)}.`,
+        `Just one answer in ${OTHERS.length + 1} is wrong. The least-squares line takes a slope of ${num(lines.squared.b, 2)} instead of ${num(others.b, 2)}.`);
     },
     judge: (k) => {
       const { lines, others, shift } = lineRun(LONE, k.delta);
       const met = shift[k.line] <= CLOSE;
       return {
-        measure: ["Pente de la droite", fr(lines[k.line].b, 2)],
-        figures: [["Pente des autres points", fr(others.b, 2)], ["Écart de pente", fr(shift[k.line], 2)]],
+        measure: [tr("Pente de la droite", "Slope of the line"), num(lines[k.line].b, 2)],
+        figures: [[tr("Pente des autres points", "Slope of the other points"), num(others.b, 2)], [tr("Écart de pente", "Slope gap"), num(shift[k.line], 2)]],
         repaired: met,
-        status: repaired(met, "le point à l’écart ne tire plus qu’avec une force limitée.",
+        status: repaired(met, tr("le point à l’écart ne tire plus qu’avec une force limitée.", "the stray point now pulls with limited force only."),
           k.line === "huber"
-            ? "le seuil de Huber est si haut que le point tire encore fort."
-            : "l’écart étant élevé au carré, plus ce point est loin, plus il tire, sans limite."),
+            ? tr("le seuil de Huber est si haut que le point tire encore fort.", "the Huber threshold is so high that the point still pulls hard.")
+            : tr("l’écart étant élevé au carré, plus ce point est loin, plus il tire, sans limite.", "since the gap is squared, the farther this point is, the harder it pulls, without limit.")),
       };
     },
   },
   {
-    id: "far", name: "Trop bien classés", broken: BROKEN,
-    goal: `Revenez à ${boundaryRun("squared", false).wrong.length} erreurs au plus, en gardant le groupe de droite.`,
+    id: "far", name: tr("Trop bien classés", "Too well classified"), broken: BROKEN,
+    goal: tr(`Revenez à ${boundaryRun("squared", false).wrong.length} erreurs au plus, en gardant le groupe de droite.`, `Get back to ${boundaryRun("squared", false).wrong.length} errors at most, keeping the group on the right.`),
     story: () => {
       const before = boundaryRun("squared", false);
       const after = boundaryRun("squared", true);
-      return `Dix points de la classe bleue rejoignent les données, bien classés et très loin de la frontière. La frontière au carré glisse de ${fr(before.threshold, 2)} à ${fr(after.threshold, 2)}, et les erreurs passent de ${before.wrong.length} sur ${before.data.length} à ${after.wrong.length} sur ${after.data.length}.`;
+      return tr(`Dix points de la classe bleue rejoignent les données, bien classés et très loin de la frontière. La frontière au carré glisse de ${num(before.threshold, 2)} à ${num(after.threshold, 2)}, et les erreurs passent de ${before.wrong.length} sur ${before.data.length} à ${after.wrong.length} sur ${after.data.length}.`,
+        `Ten points of the blue class join the data, well classified and very far from the boundary. The squared-loss boundary slides from ${num(before.threshold, 2)} to ${num(after.threshold, 2)}, and the errors go from ${before.wrong.length} out of ${before.data.length} to ${after.wrong.length} out of ${after.data.length}.`);
     },
     judge: (k) => {
       const { wrong, data, threshold } = boundaryRun(k.boundary, true);
       const allowed = boundaryRun("squared", false).wrong.length;
       const met = wrong.length <= allowed;
       return {
-        measure: ["Points mal classés", `${wrong.length} sur ${data.length}`],
-        figures: [["Frontière en x =", fr(threshold, 2)], ["Sans le groupe, au carré", fr(boundaryRun("squared", false).threshold, 2)]],
+        measure: [tr("Points mal classés", "Points misclassified"), tr(`${wrong.length} sur ${data.length}`, `${wrong.length} of ${data.length}`)],
+        figures: [[tr("Frontière en x =", "Boundary at x ="), num(threshold, 2)], [tr("Sans le groupe, au carré", "Without the group, squared"), num(boundaryRun("squared", false).threshold, 2)]],
         repaired: met,
-        status: repaired(met, "cette perte ne demande presque rien aux points bien classés et loin de la frontière.",
+        status: repaired(met, tr("cette perte ne demande presque rien aux points bien classés et loin de la frontière.", "this loss asks almost nothing of points that are well classified and far from the boundary."),
           k.boundary === "absolute"
-            ? "la valeur absolue punit elle aussi un score trop grand, et résister aux valeurs aberrantes ne suffit pas."
-            : "au carré, un score de 3 pour la classe +1 coûte autant qu’un score de −1, et la droite se couche pour l’éviter."),
+            ? tr("la valeur absolue punit elle aussi un score trop grand, et résister aux valeurs aberrantes ne suffit pas.", "the absolute value also punishes a score that is too large, and resisting outliers is not enough.")
+            : tr("au carré, un score de 3 pour la classe +1 coûte autant qu’un score de −1, et la droite se couche pour l’éviter.", "squared, a score of 3 for class +1 costs as much as a score of −1, and the line tilts to avoid it.")),
       };
     },
   },
   {
-    id: "stuck", name: "Faux, et presque immobile", broken: BROKEN,
-    goal: `Faites passer la probabilité de la bonne réponse au-dessus de 50 % en ${STEPS} pas au plus.`,
+    id: "stuck", name: tr("Faux, et presque immobile", "Wrong, and barely moving"), broken: BROKEN,
+    goal: tr(`Faites passer la probabilité de la bonne réponse au-dessus de 50 % en ${STEPS} pas au plus.`, `Get the probability of the right answer above 50% in ${STEPS} steps at most.`),
     story: () => {
       const { probabilities } = stepsRun(BROKEN.learn, BROKEN.rate);
-      return `La bonne réponse est oui, et le modèle ne lui donne presque aucune chance. Après ${STEPS} pas de descente sur l’erreur au carré, sa probabilité est passée de ${percent(probabilities[0])} à ${percent(probabilities[STEPS])}.`;
+      return tr(`La bonne réponse est oui, et le modèle ne lui donne presque aucune chance. Après ${STEPS} pas de descente sur l’erreur au carré, sa probabilité est passée de ${percent(probabilities[0])} à ${percent(probabilities[STEPS])}.`,
+        `The right answer is yes, and the model gives it almost no chance. After ${STEPS} descent steps on the squared error, its probability went from ${percent(probabilities[0])} to ${percent(probabilities[STEPS])}.`);
     },
     judge: (k) => {
       const { probabilities, crossed, push } = stepsRun(k.learn, k.rate);
       const met = crossed !== null;
       return {
-        measure: [`Probabilité après ${STEPS} pas`, percent(probabilities[STEPS])],
-        figures: [["Dépasse 50 % au pas", crossed === null ? "jamais" : String(crossed)], ["Pente au départ", fr(push, 4)]],
+        measure: [tr(`Probabilité après ${STEPS} pas`, `Probability after ${STEPS} steps`), percent(probabilities[STEPS])],
+        figures: [[tr("Dépasse 50 % au pas", "Passes 50% at step"), crossed === null ? tr("jamais", "never") : String(crossed)], [tr("Pente au départ", "Slope at the start"), num(push, 4)]],
         repaired: met,
-        status: repaired(met, "avec l’entropie croisée, la pente reste d’au moins 0,5 tant que le modèle se trompe.",
+        status: repaired(met, tr(`avec l’entropie croisée, la pente reste d’au moins ${num(0.5, 1)} tant que le modèle se trompe.`, `with cross-entropy, the slope stays at ${num(0.5, 1)} or more as long as the model is wrong.`),
           k.learn === "cross"
-            ? "la pente est là, mais le pas est trop petit pour y arriver à temps."
-            : "à cet endroit la sigmoïde est plate et l’erreur au carré en hérite, si bien que chaque pas ne déplace presque rien."),
+            ? tr("la pente est là, mais le pas est trop petit pour y arriver à temps.", "the slope is there, but the step is too small to get there in time.")
+            : tr("à cet endroit la sigmoïde est plate et l’erreur au carré en hérite, si bien que chaque pas ne déplace presque rien.", "here the sigmoid is flat and the squared error inherits that, so each step hardly moves anything.")),
       };
     },
   },

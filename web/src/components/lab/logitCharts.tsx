@@ -1,10 +1,13 @@
 import type { JSX, PointerEvent } from "react";
 import { confusion, probability, type Logit, type Obs } from "../../lib/demos/logit";
+import { LANG, tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { B, H, height, HIGH, L, LOW, py, R, sx, T, W } from "./logitView";
 import type { SvgHandlers } from "./Plot";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, TEXT } from "./view";
 
+/** A number written with the decimal mark of the language. */
+const point = (text: string) => (LANG === "en" ? text : text.replace(".", ","));
 const SPREADS = Array.from({ length: 201 }, (_, i) => LOW + ((HIGH - LOW) * i) / 200);
 const trace = (f: (s: number) => number) => join(SPREADS.map((s) => [sx(s), Math.max(-999, Math.min(999, py(f(s))))]));
 
@@ -18,18 +21,18 @@ export function LogitChart({ obs, model, threshold, truth, straight, handlers }:
   const alarm = model.b1 < 0 ? { x: sx(LOW), width: edge - sx(LOW) } : { x: edge, width: sx(HIGH) - edge };
 
   return (
-    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Récessions observées et probabilité estimée selon l'écart de taux"
+    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Récessions observées et probabilité estimée selon l'écart de taux", "Observed recessions and estimated probability by rate spread")}
       {...handlers} onPointerCancel={handlers.onPointerUp}>
       <defs><clipPath id="logit-area"><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
       {Number.isFinite(cut) && <rect x={alarm.x} y={T} width={Math.max(0, alarm.width)} height={H - T - B} fill={AMBER} opacity={0.07} />}
       {[0, 0.25, 0.5, 0.75, 1].map((p) => (
         <g key={p}>
           <line x1={L} y1={py(p)} x2={W - R} y2={py(p)} stroke={LINE} />
-          <text x={L - 8} y={py(p) + 4} fill={MUTED} fontSize={12} textAnchor="end">{String(p).replace(".", ",")}</text>
+          <text x={L - 8} y={py(p) + 4} fill={MUTED} fontSize={12} textAnchor="end">{point(String(p))}</text>
         </g>
       ))}
       {[-2, -1, 0, 1, 2, 3, 4].map((s) => <text key={s} x={sx(s)} y={H - 22} fill={MUTED} fontSize={12} textAnchor="middle">{s}</text>)}
-      <text x={W - R} y={H - 5} fill={MUTED} fontSize={12} textAnchor="end">écart de taux 10 ans − 3 mois, en points</text>
+      <text x={W - R} y={H - 5} fill={MUTED} fontSize={12} textAnchor="end">{tr("écart de taux 10 ans − 3 mois, en points", "10-year minus 3-month rate spread, in points")}</text>
       <g clipPath="url(#logit-area)">
         <line x1={L} x2={W - R} y1={py(threshold)} y2={py(threshold)} stroke={TEXT} strokeDasharray="3 6" />
         {Number.isFinite(cut) && <line x1={sx(cut)} x2={sx(cut)} y1={T} y2={H - B} stroke={TEXT} strokeDasharray="3 6" />}
@@ -46,7 +49,7 @@ export function LogitChart({ obs, model, threshold, truth, straight, handlers }:
             : <circle key={i} cx={x} cy={y} r={6} fill={SKY} stroke={stroke} strokeWidth={2} cursor="grab" />;
         })}
       </g>
-      <text x={L + 6} y={T + 12} fill={MUTED} fontSize={12}>probabilité de récession dans 12 mois</text>
+      <text x={L + 6} y={T + 12} fill={MUTED} fontSize={12}>{tr("probabilité de récession dans 12 mois", "probability of a recession within 12 months")}</text>
     </svg>
   );
 }
@@ -71,15 +74,15 @@ export function RatesChart({ obs, model, threshold, onSelect }: {
   };
 
   return (
-    <svg className="viz clickable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Taux d'erreur et exactitude selon le seuil d'alerte" onPointerDown={pick}>
+    <svg className="viz clickable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Taux d'erreur et exactitude selon le seuil d'alerte", "Error rates and accuracy by alert threshold")} onPointerDown={pick}>
       {[0, 0.25, 0.5, 0.75, 1].map((v) => (
         <g key={v}>
           <line x1={L} y1={ry(v)} x2={W - R} y2={ry(v)} stroke={LINE} />
           <text x={L - 8} y={ry(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{v * 100}</text>
         </g>
       ))}
-      {[0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => <text key={t} x={tx(t)} y={H - 22} fill={MUTED} fontSize={12} textAnchor="middle">{String(t).replace(".", ",")}</text>)}
-      <text x={W - R} y={H - 5} fill={MUTED} fontSize={12} textAnchor="end">seuil d'alerte</text>
+      {[0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => <text key={t} x={tx(t)} y={H - 22} fill={MUTED} fontSize={12} textAnchor="middle">{point(String(t))}</text>)}
+      <text x={W - R} y={H - 5} fill={MUTED} fontSize={12} textAnchor="end">{tr("seuil d'alerte", "alert threshold")}</text>
       <line x1={L} x2={W - R} y1={ry(results[0].baseline)} y2={ry(results[0].baseline)} stroke={MUTED} strokeDasharray="6 6" />
       {series.map(([color, values]) => (
         <polyline key={color} points={join(CUTS.map((t, i) => [tx(t), ry(values[i])]))} fill="none" stroke={color} strokeWidth={2.5} />

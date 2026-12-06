@@ -4,6 +4,7 @@ import { FB, fh, FL, FR, FT, FW, fx, fy } from "./featureView";
 import { isNarrow } from "./frame";
 import type { SvgHandlers } from "./Plot";
 import { AMBER, BG, LINE, MUTED, SKY, TEXT } from "./view";
+import { tr } from "../../lib/i18n";
 
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
 
@@ -29,8 +30,8 @@ export function FeaturePlane({ label, rows, background, children, margin, handle
       <defs><clipPath id={clip}><rect x={FL} y={FT} width={FW - FL - FR} height={FH - FT - FB} /></clipPath></defs>
       {!bare && TICKS.map((v) => (
         <g key={v}>
-          <text x={FL - 8} y={fy(v) + 4} fill={MUTED} fontSize={13} textAnchor="end">{String(v).replace(".", ",")}</text>
-          <text x={fx(v)} y={FH - 20} fill={MUTED} fontSize={13} textAnchor="middle">{String(v).replace(".", ",")}</text>
+          <text x={FL - 8} y={fy(v) + 4} fill={MUTED} fontSize={13} textAnchor="end">{tr(String(v).replace(".", ","), String(v))}</text>
+          <text x={fx(v)} y={FH - 20} fill={MUTED} fontSize={13} textAnchor="middle">{tr(String(v).replace(".", ","), String(v))}</text>
         </g>
       ))}
       {!bare && <text x={FW - FR} y={FH - 4} fill={MUTED} fontSize={13} textAnchor="end">{axes[0]}</text>}

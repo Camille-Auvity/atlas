@@ -1,11 +1,12 @@
 import type { JSX } from "react";
 import { density, type Bell, type Bin, type Verdict } from "../../lib/demos/bayes";
-import { fr } from "../../lib/format";
+import { num, percentOf } from "../../lib/format";
+import { LOCALE, tr } from "../../lib/i18n";
 import { chartWidth as W, isNarrow } from "./frame";
 import { PLANE_B, PLANE_T, TICKS, unitPlane } from "./unitPlane";
 import { AMBER, BG, CORAL, join, LINE, MUTED, SKY, TEXT } from "./view";
 
-const decimal = (v: number) => String(v).replace(".", ",");
+const decimal = (v: number) => v.toLocaleString(LOCALE);
 /** The log-odds shown at each side of the evidence chart; anything beyond sits on the edge. */
 const EDGE = 6;
 const MARKS = [0.01, 0.1, 0.5, 0.9, 0.99];
@@ -26,19 +27,19 @@ export function EvidenceChart({ words, verdict }: { words: string[]; verdict: Ve
   );
 
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${height}`} role="img" aria-label="Le poids de chaque mot, de l’a priori au verdict">
-      <text x={L} y={13} fill={SKY} fontSize={12}>{isNarrow() ? "← bonne" : "← bonne nouvelle"}</text>
-      <text x={W - R} y={13} fill={CORAL} fontSize={12} textAnchor="end">{isNarrow() ? "mauvaise →" : "mauvaise nouvelle →"}</text>
+    <svg className="viz" viewBox={`0 0 ${W} ${height}`} role="img" aria-label={tr("Le poids de chaque mot, de l’a priori au verdict", "The weight of each word, from the prior to the verdict")}>
+      <text x={L} y={13} fill={SKY} fontSize={12}>{isNarrow() ? tr("← bonne", "← good") : tr("← bonne nouvelle", "← good news")}</text>
+      <text x={W - R} y={13} fill={CORAL} fontSize={12} textAnchor="end">{isNarrow() ? tr("mauvaise →", "bad →") : tr("mauvaise nouvelle →", "bad news →")}</text>
       {MARKS.map((p) => {
         const at = x(Math.log(p / (1 - p)));
         return (
           <g key={p}>
             <line x1={at} x2={at} y1={T} y2={height - 30} stroke={p === 0.5 ? MUTED : LINE} strokeDasharray={p === 0.5 ? "5 5" : undefined} />
-            <text x={at} y={height - 12} fill={MUTED} fontSize={12} textAnchor="middle">{fr(p * 100, 0)} %</text>
+            <text x={at} y={height - 12} fill={MUTED} fontSize={12} textAnchor="middle">{percentOf(p)}</text>
           </g>
         );
       })}
-      {name(0, "a priori")}
+      {name(0, tr("a priori", "prior"))}
       <circle cx={x(verdict.prior)} cy={row(0)} r={6} fill={AMBER} stroke={BG} strokeWidth={1.5} />
       {words.map((word, i) => {
         const from = after[i];
@@ -58,16 +59,16 @@ export function EvidenceChart({ words, verdict }: { words: string[]; verdict: Ve
               <>
                 <rect x={left} y={row(i + 1) - 9} width={wide} height={18} rx={3} fill={rises ? CORAL : SKY} />
                 <text x={room ? left + wide + 6 : left - 6} y={row(i + 1) + 4} fill={TEXT} fontSize={12} textAnchor={room ? "start" : "end"}>
-                  {weight < 0 ? "÷" : "×"} {Number.isFinite(factor) ? fr(factor, 1) : "∞"}
+                  {weight < 0 ? "÷" : "×"} {Number.isFinite(factor) ? num(factor, 1) : "∞"}
                 </text>
               </>
-            ) : <text x={x(0)} y={row(i + 1) + 4} fill={MUTED} fontSize={12} textAnchor="middle">indécidable</text>}
+            ) : <text x={x(0)} y={row(i + 1) + 4} fill={MUTED} fontSize={12} textAnchor="middle">{tr("indécidable", "undecidable")}</text>}
           </g>
         );
       })}
-      {name(words.length + 1, "verdict", true)}
+      {name(words.length + 1, tr("verdict", "verdict"), true)}
       {Number.isNaN(verdict.p)
-        ? <text x={x(0)} y={row(words.length + 1) + 4} fill={TEXT} fontSize={13} textAnchor="middle">aucune classe possible</text>
+        ? <text x={x(0)} y={row(words.length + 1) + 4} fill={TEXT} fontSize={13} textAnchor="middle">{tr("aucune classe possible", "no class possible")}</text>
         : <path d={`M${x(verdict.total)} ${row(words.length + 1) - 10}l10 10l-10 10l-10 -10z`} fill={verdict.p > 0.5 ? CORAL : SKY} stroke={TEXT} strokeWidth={1.5} />}
     </svg>
   );
@@ -86,7 +87,7 @@ export function BellChart({ feature, bells, value }: { feature: string; bells: [
   const x = (v: number) => L + v * (W - L - R);
   const y = (v: number) => T + (1 - v / top) * (height - T - B);
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${height}`} role="img" aria-label={`Les deux cloches de ${feature}, et la valeur du nouveau client`}>
+    <svg className="viz" viewBox={`0 0 ${W} ${height}`} role="img" aria-label={tr(`Les deux cloches de ${feature}, et la valeur du nouveau client`, `The two bell curves of ${feature}, and the new client’s value`)}>
       <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} stroke={MUTED} />
       {[0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={x(v)} y={height - 9} fill={MUTED} fontSize={12} textAnchor="middle">{decimal(v)}</text>)}
       <text x={L + 2} y={T + 10} fill={MUTED} fontSize={12}>{feature}</text>
@@ -111,7 +112,7 @@ export function ReliabilityChart({ bins }: { bins: Bin[] }): JSX.Element {
   const { side, x, y } = unitPlane();
   const total = bins.reduce((t, b) => t + b.n, 0);
   return (
-    <svg className="viz" viewBox={`0 0 ${W} ${PLANE_T + side + PLANE_B}`} role="img" aria-label="Part observée de défauts selon la probabilité annoncée">
+    <svg className="viz" viewBox={`0 0 ${W} ${PLANE_T + side + PLANE_B}`} role="img" aria-label={tr("Part observée de défauts selon la probabilité annoncée", "Observed share of defaults by announced probability")}>
       {TICKS.map((v) => (
         <g key={v}>
           <line x1={x(0)} y1={y(v)} x2={x(1)} y2={y(v)} stroke={LINE} />
@@ -120,8 +121,8 @@ export function ReliabilityChart({ bins }: { bins: Bin[] }): JSX.Element {
           <text x={x(v)} y={y(0) + 18} fill={MUTED} fontSize={12} textAnchor="middle">{decimal(v)}</text>
         </g>
       ))}
-      <text x={x(1)} y={y(0) + 36} fill={MUTED} fontSize={12} textAnchor="end">probabilité annoncée</text>
-      <text x={x(0) + 8} y={y(1) + 16} fill={MUTED} fontSize={12}>part observée de défauts</text>
+      <text x={x(1)} y={y(0) + 36} fill={MUTED} fontSize={12} textAnchor="end">{tr("probabilité annoncée", "announced probability")}</text>
+      <text x={x(0) + 8} y={y(1) + 16} fill={MUTED} fontSize={12}>{tr("part observée de défauts", "observed share of defaults")}</text>
       <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} stroke={MUTED} strokeDasharray="6 6" />
       {bins.map((b, i) => <line key={`gap${i}`} x1={x(b.mean)} x2={x(b.mean)} y1={y(b.mean)} y2={y(b.share)} stroke={AMBER} strokeWidth={2} />)}
       <polyline points={join(bins.map((b) => [x(b.mean), y(b.share)]))} fill="none" stroke={CORAL} strokeWidth={2} />

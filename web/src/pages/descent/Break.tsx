@@ -5,6 +5,7 @@ import { PlayBar } from "../../components/lab/PlayBar";
 import { useStepper } from "../../components/lab/useStepper";
 import { CORAL, MUTED } from "../../components/lab/view";
 import type { Broken } from "../../lib/challenge";
+import { tr } from "../../lib/i18n";
 import {
   bowlRun, CHALLENGES, EPOCHS, gapRun, parabolaRun, QUIET_GAP, STEPS, type Challenge, type Knobs,
 } from "../../lib/demos/descentChallenges";
@@ -12,9 +13,9 @@ import { BatchChoice, DecayChoice, EtaSlider, OrderChoice, RhoSlider, ScaleChoic
 
 const END = Number.MAX_SAFE_INTEGER;
 const VIEW = {
-  parabola: { length: STEPS.parabola, period: 450, unit: "pas" },
-  bowl: { length: STEPS.bowl, period: 160, unit: "pas" },
-  gaps: { length: EPOCHS, period: 400, unit: "époque" },
+  parabola: { length: STEPS.parabola, period: 450, unit: tr("pas", "step") },
+  bowl: { length: STEPS.bowl, period: 160, unit: tr("pas", "step") },
+  gaps: { length: EPOCHS, period: 400, unit: tr("époque", "epoch") },
 };
 
 /** The chart of a challenge, replayed step by step. */
@@ -37,18 +38,18 @@ function Replay({ challenge, knobs }: { challenge: Challenge; knobs: Knobs }): J
       {challenge.view === "parabola" && <ParabolaPlot path={line} count={frame} />}
       {bowl && (
         <BowlPlot design={bowl.now.design} axes={bowl.now.axes}
-          trails={[{ name: "descente", points: bowl.now.path.slice(0, frame + 1), color: CORAL, dots: true }]} />
+          trails={[{ name: tr("descente", "descent"), points: bowl.now.path.slice(0, frame + 1), color: CORAL, dots: true }]} />
       )}
       {gaps && (
         <>
-          <LogLines label="Écart au minimum selon l'époque" xName="époque" span={EPOCHS} count={frame} goal={QUIET_GAP}
+          <LogLines label={tr("Écart au minimum selon l'époque", "Gap to the minimum by epoch")} xName={tr("époque", "epoch")} span={EPOCHS} count={frame} goal={QUIET_GAP}
             series={[
-              { name: "au départ", color: MUTED, values: gaps.before, dashed: true },
-              { name: "vos réglages", color: CORAL, values: gaps.now },
+              { name: tr("au départ", "at the start"), color: MUTED, values: gaps.before, dashed: true },
+              { name: tr("vos réglages", "your settings"), color: CORAL, values: gaps.now },
             ]} />
           <div className="legend">
-            <span><i style={{ background: CORAL }} /><b>avec vos réglages</b></span>
-            <span><i style={{ background: MUTED }} /><b>au départ du défi</b></span>
+            <span><i style={{ background: CORAL }} /><b>{tr("avec vos réglages", "with your settings")}</b></span>
+            <span><i style={{ background: MUTED }} /><b>{tr("au départ du défi", "at the start of the challenge")}</b></span>
           </div>
         </>
       )}

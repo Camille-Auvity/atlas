@@ -231,13 +231,9 @@ sub, sup { font-size: 0.7em; line-height: 0; }
 .themes-menu ul .side-link { font-size: 0.85rem; padding-block: 0.22rem; border-radius: 10px; }
 .appearance { flex: none; margin-top: auto; }
 .appearance button { flex: 1; justify-content: center; }
+.language { flex: none; margin-top: 0.5rem; }
+.language button { flex: 1; justify-content: center; padding-inline: 0.45rem; }
 .themes-menu { margin-bottom: 1rem; }
-.side-link.pin { width: 100%; font-family: var(--body); text-align: left; background: transparent; border: 0; cursor: pointer; }
-.side-link.pin:hover { background: color-mix(in srgb, var(--raised) 60%, transparent); }
-.side-link.pin { margin-top: auto; }
-.side-link.pin[aria-pressed="true"] { color: var(--text); background: var(--raised); }
-.side-link.pin[aria-pressed="true"] svg { fill: currentColor; }
-.pin + .appearance { margin-top: 0.35rem; }
 
 /* --- The rail: the eight territories, and a list of fiches that opens beside it over the page --- */
 .shell.with-rail { grid-template-columns: 146px minmax(0, 1fr); }

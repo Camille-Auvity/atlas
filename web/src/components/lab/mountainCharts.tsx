@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, type JSX, type PointerEvent } from "react";
 import { contour, joined } from "../../lib/contour";
 import { altitude, FLAT, gradient, steepness, type Point, type Relief } from "../../lib/demos/mountain";
+import { tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { FeaturePlane } from "./FeaturePlane";
 import { fh, FL, FR, FT, FB, FW, fx, fy, unitX, unitY } from "./featureView";
@@ -146,8 +147,8 @@ export function MountainMap({ relief, label, walker, onWalker, here, path, bumps
 
 export const MountainLegend = ({ bumps = false, path = false }: { bumps?: boolean; path?: boolean }): JSX.Element => (
   <Legend entries={[
-    [AMBER, "sol haut (sommets)"], [SKY, "sol bas (creux)"], [MUTED, "courbes de niveau"],
-    [CORAL, path ? "la descente" : "la bille et sa pente"],
-    ...(bumps ? [[TEXT, "croix : point le plus bas"] as [string, string]] : []),
+    [AMBER, tr("sol haut (sommets)", "high ground (peaks)")], [SKY, tr("sol bas (creux)", "low ground (hollows)")], [MUTED, tr("courbes de niveau", "contour lines")],
+    [CORAL, path ? tr("la descente", "the descent") : tr("la bille et sa pente", "the ball and its slope")],
+    ...(bumps ? [[TEXT, tr("croix : point le plus bas", "cross: lowest point")] as [string, string]] : []),
   ]} />
 );

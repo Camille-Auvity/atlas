@@ -1,4 +1,5 @@
 import { useMemo, type JSX } from "react";
+import { tr } from "../../lib/i18n";
 import { errorMap, SLOPE_RANGE, START_RANGE, type Line, type Model } from "../../lib/demos/model";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, CORAL, LINE, MINT, MUTED, SKY, TEXT, join } from "./view";
@@ -39,9 +40,9 @@ export function RentPlot({ homes, fresh = [], rules, shade, at, marks = [], x = 
           <text x={L - 6} y={py(v) + 4} fill={MUTED} fontSize={12} textAnchor="end">{v}</text>
         </g>
       ))}
-      <text x={4} y={T - 12} fill={MUTED} fontSize={12}>€ par mois</text>
+      <text x={4} y={T - 12} fill={MUTED} fontSize={12}>{tr("€ par mois", "€ per month")}</text>
       {ticks.map((v) => <text key={v} x={px(v)} y={H - 16} fill={MUTED} fontSize={12} textAnchor="middle">{v}</text>)}
-      <text x={W - R} y={H - 3} fill={MUTED} fontSize={12} textAnchor="end">surface (m²)</text>
+      <text x={W - R} y={H - 3} fill={MUTED} fontSize={12} textAnchor="end">{tr("surface (m²)", "area (m²)")}</text>
       {shade && <rect x={px(shade[0])} y={T} width={px(shade[1]) - px(shade[0])} height={base - T} fill={MINT} opacity={0.1} />}
       {fresh.map((p, i) => <circle key={i} cx={px(p.x)} cy={py(p.y)} r={2} fill={AMBER} opacity={0.3} />)}
       {homes.map((p, i) => <circle key={i} cx={px(p.x)} cy={py(p.y)} r={4.2} fill={SKY} stroke="var(--bg)" strokeWidth={1} />)}
@@ -55,7 +56,7 @@ export function RentPlot({ homes, fresh = [], rules, shade, at, marks = [], x = 
         return (
           <g key={i}>
             <circle cx={px(m.x)} cy={pinned(m.y)} r={6} fill={m.color} stroke={TEXT} strokeWidth={2} />
-            {off && <text x={px(m.x) + (px(m.x) > W / 2 ? -10 : 10)} y={pinned(m.y) + (m.y > top ? 14 : -8)} fill={TEXT} fontSize={12} textAnchor={px(m.x) > W / 2 ? "end" : "start"}>hors du graphique</text>}
+            {off && <text x={px(m.x) + (px(m.x) > W / 2 ? -10 : 10)} y={pinned(m.y) + (m.y > top ? 14 : -8)} fill={TEXT} fontSize={12} textAnchor={px(m.x) > W / 2 ? "end" : "start"}>{tr("hors du graphique", "off the chart")}</text>}
           </g>
         );
       })}
@@ -84,9 +85,9 @@ export function ErrorMap({ line, best, noise, label }: { line: Line; best?: Line
         return <rect key={`${r}-${c}`} x={L + c * w} y={base - (r + 1) * h} width={w + 0.5} height={h + 0.5} fill={CORAL} opacity={0.08 + 0.82 * t} />;
       }))}
       {[0, 5, 10, 15, 20].map((v) => <text key={v} x={px(v)} y={H - 16} fill={MUTED} fontSize={12} textAnchor={v === 0 ? "start" : v === 20 ? "end" : "middle"}>{v}</text>)}
-      <text x={W - R} y={H - 3} fill={MUTED} fontSize={12} textAnchor="end">pente (€ par m²)</text>
+      <text x={W - R} y={H - 3} fill={MUTED} fontSize={12} textAnchor="end">{tr("pente (€ par m²)", "slope (€ per m²)")}</text>
       {[0, 500, 1000].map((v) => <text key={v} x={L - 6} y={py(v) + (v === 1000 ? 10 : 0)} fill={MUTED} fontSize={12} textAnchor="end">{v}</text>)}
-      <text x={4} y={T - 12} fill={MUTED} fontSize={12}>départ (€)</text>
+      <text x={4} y={T - 12} fill={MUTED} fontSize={12}>{tr("départ (€)", "intercept (€)")}</text>
       <rect x={L} y={T} width={W - L - R} height={base - T} fill="none" stroke={LINE} />
       {best && (
         <g transform={`translate(${px(best.slope)} ${py(best.start)})`}>

@@ -1,6 +1,8 @@
 import { repaired, type Challenge } from "../challenge";
 import { accuracy, answerOf, init, look, train, type Cnn, type Example, type Image } from "../demos/cnn";
 import { contrasted, inverted, moved, recentred, SHAPE, thickened, type Course } from "../demos/digits";
+import { percentOf } from "../format";
+import { LOCALE, tr } from "../i18n";
 
 // The three ways the fiche of the handwritten digits breaks its network, once it has learnt.
 
@@ -33,7 +35,7 @@ export type Trial = {
   shown: { image: Image; label: number; answer: number }[];
 };
 
-const percent = (v: number) => `${Math.round(v * 100)} %`;
+const percent = (v: number) => percentOf(Math.round(v * 100) / 100);
 
 function tried(net: Cnn, images: Example[]): Pick<Trial, "share" | "shown"> {
   return {
@@ -80,11 +82,11 @@ function challenges(learnt: Course): DigitChallenge[] {
     const trial = digitTrial(learnt, id, knobs);
     const met = trial.share >= GOAL;
     const beside: [string, string] = id === "few"
-      ? ["Sur les images apprises", percent(trial.learntShare!)]
-      : ["Sur les images d’origine", percent(whole())];
-    const other: [string, string] = id === "few" ? ["Images apprises", trial.learnt!.toLocaleString("fr-FR")] : ["Réussite demandée", percent(GOAL)];
+      ? [tr("Sur les images apprises", "On the images it learnt"), percent(trial.learntShare!)]
+      : [tr("Sur les images d’origine", "On the original images"), percent(whole())];
+    const other: [string, string] = id === "few" ? [tr("Images apprises", "Images learnt"), trial.learnt!.toLocaleString(LOCALE)] : [tr("Réussite demandée", "Target success rate"), percent(GOAL)];
     return {
-      measure: [`Réussite sur ${TRIED} images jamais vues`, percent(trial.share)] as [string, string],
+      measure: [tr(`Réussite sur ${TRIED} images jamais vues`, `Success rate on ${TRIED} images never seen`), percent(trial.share)] as [string, string],
       figures: [beside, other],
       repaired: met,
       status: repaired(met, done, notYet),
@@ -92,25 +94,34 @@ function challenges(learnt: Course): DigitChallenge[] {
   };
   return [
     {
-      id: "shift", name: "Le chiffre dans un coin", broken: BROKEN,
-      goal: `retrouver au moins ${percent(GOAL)} de réussite sur des chiffres décalés.`,
-      story: () => `Les mêmes chiffres, poussés de ${PUSH} cases vers le bas et la droite : la réussite tombe de ${percent(whole())} à ${percent(digitTrial(learnt, "shift", BROKEN).share)}.`,
-      judge: judge("shift", "remis au centre, le chiffre est de nouveau là où le réseau l’a toujours vu.", "le réseau cherche encore chaque trait à son ancienne place."),
+      id: "shift", name: tr("Le chiffre dans un coin", "The digit in a corner"), broken: BROKEN,
+      goal: tr(`retrouver au moins ${percent(GOAL)} de réussite sur des chiffres décalés.`, `get back to at least ${percent(GOAL)} success on shifted digits.`),
+      story: () => tr(
+        `Les mêmes chiffres, poussés de ${PUSH} cases vers le bas et la droite : la réussite tombe de ${percent(whole())} à ${percent(digitTrial(learnt, "shift", BROKEN).share)}.`,
+        `The same digits, pushed ${PUSH} cells down and to the right: success drops from ${percent(whole())} to ${percent(digitTrial(learnt, "shift", BROKEN).share)}.`,
+      ),
+      judge: judge("shift", tr("remis au centre, le chiffre est de nouveau là où le réseau l’a toujours vu.", "back in the center, the digit is again where the network has always seen it."), tr("le réseau cherche encore chaque trait à son ancienne place.", "the network still looks for each stroke where it used to be.")),
     },
     {
-      id: "invert", name: "Noir sur blanc", broken: BROKEN,
-      goal: `retrouver au moins ${percent(GOAL)} de réussite sur des chiffres noirs sur fond blanc.`,
-      story: () => `Les mêmes chiffres, écrits en noir sur blanc comme sur une feuille : la réussite tombe de ${percent(whole())} à ${percent(digitTrial(learnt, "invert", BROKEN).share)}.`,
-      judge: judge("invert", "l’encre vaut de nouveau 1 et le papier 0, comme dans les images apprises.", "le réseau prend encore le papier pour de l’encre."),
+      id: "invert", name: tr("Noir sur blanc", "Black on white"), broken: BROKEN,
+      goal: tr(`retrouver au moins ${percent(GOAL)} de réussite sur des chiffres noirs sur fond blanc.`, `get back to at least ${percent(GOAL)} success on black digits on a white background.`),
+      story: () => tr(
+        `Les mêmes chiffres, écrits en noir sur blanc comme sur une feuille : la réussite tombe de ${percent(whole())} à ${percent(digitTrial(learnt, "invert", BROKEN).share)}.`,
+        `The same digits, written in black on white like on a sheet of paper: success drops from ${percent(whole())} to ${percent(digitTrial(learnt, "invert", BROKEN).share)}.`,
+      ),
+      judge: judge("invert", tr("l’encre vaut de nouveau 1 et le papier 0, comme dans les images apprises.", "ink is 1 again and paper 0, as in the images it learnt."), tr("le réseau prend encore le papier pour de l’encre.", "the network still takes the paper for ink.")),
     },
     {
-      id: "few", name: "Cent images seulement", broken: BROKEN,
-      goal: `atteindre ${percent(GOAL)} de réussite sur des images jamais vues.`,
+      id: "few", name: tr("Cent images seulement", "Only a hundred images"), broken: BROKEN,
+      goal: tr(`atteindre ${percent(GOAL)} de réussite sur des images jamais vues.`, `reach ${percent(GOAL)} success on images never seen.`),
       story: () => {
         const trial = digitTrial(learnt, "few", BROKEN);
-        return `Avec ${EACH} images de chaque chiffre, le réseau en nomme ${percent(trial.learntShare!)} parmi celles qu’il a apprises, mais ${percent(trial.share)} seulement des autres.`;
+        return tr(
+          `Avec ${EACH} images de chaque chiffre, le réseau en nomme ${percent(trial.learntShare!)} parmi celles qu’il a apprises, mais ${percent(trial.share)} seulement des autres.`,
+          `With ${EACH} images of each digit, the network names ${percent(trial.learntShare!)} of those it learnt, but only ${percent(trial.share)} of the others.`,
+        );
       },
-      judge: judge("few", "avec cinquante fois plus d’exemples, ce qui est appris vaut aussi pour les images nouvelles.", "il connaît ses cent images par cœur, et cela ne suffit pas pour les autres."),
+      judge: judge("few", tr("avec cinquante fois plus d’exemples, ce qui est appris vaut aussi pour les images nouvelles.", "with fifty times more examples, what is learnt holds for new images too."), tr("il connaît ses cent images par cœur, et cela ne suffit pas pour les autres.", "it knows its hundred images by heart, and that is not enough for the others.")),
     },
   ];
 }

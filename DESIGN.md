@@ -188,13 +188,13 @@ Lagon (above) is the default. Abysse (indigo, action `#ffd166`), Sienne (brown, 
 - **Data** (IBM Plex Mono, `tabular-nums`): chart text, `output` values, hand-calculation tables.
 
 ### Named Rules
-**The Plain Sentence Rule.** A result is told in a short French sentence computed from the figures, set in body type above or beside the figure. A bare number is not a result.
+**The Plain Sentence Rule.** A result is told in a short sentence (French or English, as the page is) computed from the figures, set in body type above or beside the figure. A bare number is not a result.
 
 **The Measure Rule.** Paragraphs stop at `68ch`. A wide column holds a chart or a map, not a line of text.
 
 ## Layout
 
-A two-column shell: a rounded, sticky menu (dark in both appearances, detached from the edges by 14px) that is a 132px rail by default and 254px wide when pinned open, and a main column up to 1240px with `clamp(1rem, 3vw, 2.5rem)` of side padding and 5rem under the content. The main column is a **size container**: layouts follow the width left beside the menu, not the width of the window.
+A two-column shell: a rounded, sticky menu (dark in both appearances, detached from the edges by 14px) that is a 146px rail on a computer (it cannot be pinned open) and a drawer on a phone, and a main column up to 1240px with `clamp(1rem, 3vw, 2.5rem)` of side padding and 5rem under the content. The main column is a **size container**: layouts follow the width left beside the menu, not the width of the window.
 
 A fiche is its header, three moments (Manipuler, Casser, Cours) as an underlined tab row, and the moment's panel. Manipuler holds a chart stage on the left and a column of cards on the right (a controls panel of one or two settings, then the result card). Under 900px of container the two columns stack; under 560px the lead and the territory mark are hidden so that the chart comes first, and the stage's chart is capped at `max(250px, 36vh)`.
 
@@ -234,8 +234,8 @@ The recurring silhouette is **the territory**: a closed, slightly irregular outl
 - **Slider:** each carries its question as a label, with the live value in the accent beside it; the track is 10px, the thumb a 26px disc with a 7px coral ring. Settings beyond the first two live behind a "Les autres réglages" disclosure.
 
 ### Navigation
-- **Menu, as a rail:** by default the menu is narrow. From the top: the mark and the name, "Accueil", "Toutes les fiches", then the eight territories, each a colour dot and its name; at the foot, "Épingler" and a dark/light switch. A territory is a button: it opens, beside the rail and over the page, a list of its fiches (name and a two-line description, the open one filled coral) headed by the territory's name, which is a link to its map. One list at a time; it closes on Escape (the keyboard goes back to the territory), on a click on the page, on leaving it with Tab and on any new page. The territory of the open page is marked in the rail. The list's rows are 14px round, muted description, coral when current.
-- **Menu, pinned:** "Épingler" (a toggle, remembered) brings back the whole menu: nothing folds, every fiche is listed under its territory, whose title is a link to the territory and stays stuck at the top while its fiches scroll under it. Rows are tight under a mouse (10px radius, muted at rest, filled coral when current). On each new page the menu scrolls itself, never the page, until the current line shows.
+- **Menu, as a rail:** by default the menu is narrow. From the top: the mark and the name, "Accueil", "Toutes les fiches", then the eight territories, each a colour dot and its name; at the foot, a dark/light switch and a language switch (Français / English). A territory is a button: it opens, beside the rail and over the page, a list of its fiches (name and a two-line description, the open one filled coral) headed by the territory's name, which is a link to its map. One list at a time; it closes on Escape (the keyboard goes back to the territory), on a click on the page, on leaving it with Tab and on any new page. The territory of the open page is marked in the rail. The list's rows are 14px round, muted description, coral when current.
+- **Menu, in the drawer:** on a phone the menu is a drawer with the whole list: nothing folds, every fiche is listed under its territory, whose title is a link to the territory and stays stuck at the top while its fiches scroll under it. Rows are tight under a mouse (10px radius, muted at rest, filled coral when current). On each new page the menu scrolls itself, never the page, until the current line shows.
 - **Menu, on a phone:** under 961px the same whole menu is a drawer behind a "Menu" button, opened on the current line, with finger-sized rows; there is no pin.
 - **Moments:** three tabs in a bottom-ruled row; the selected one gets a 3px coral underline.
 - **Parts:** pills with a numbered disc; the current part has an accent border and wash, its number turns coral.
@@ -260,7 +260,7 @@ The map has two levels, so that it stays legible as fiches are added.
 - **Do** let the result card take the opposite appearance of the page.
 - **Do** use the map's vocabulary consistently: a territory is a theme, a point is a fiche, a ring is a level, a dash is the suggested route.
 - **Do** keep the data colours and the theme colours as one set, and deepen them on the light ground.
-- **Do** write French, address the visitor as "vous", and draw nothing a computation did not produce.
+- **Do** write every text in both languages (`tr(fr, en)`, see `docs/i18n.md`), address the visitor as "vous" in French and "you" in English, and draw nothing a computation did not produce.
 
 ### Don't:
 - **Don't** add a shadow or a harder corner to a panel; use a tonal step and a 1px line.

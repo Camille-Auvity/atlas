@@ -1,3 +1,5 @@
+import { tr } from "./i18n";
+
 // A broken model the reader repairs. Whether it is repaired is always computed.
 
 export type Judgement = {
@@ -26,4 +28,5 @@ export const untouched = <K>(challenges: readonly Challenge<K>[]): Broken<K> => 
   knobs: Object.fromEntries(challenges.map((c) => [c.id, c.broken])),
 });
 
-export const repaired = (met: boolean, done: string, notYet: string) => (met ? `Réparé : ${done}` : `Pas encore : ${notYet}`);
+export const repaired = (met: boolean, done: string, notYet: string) =>
+  met ? tr(`Réparé : ${done}`, `Fixed: ${done}`) : tr(`Pas encore : ${notYet}`, `Not yet: ${notYet}`);

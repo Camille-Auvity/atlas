@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { tr } from "../../lib/i18n";
 import { Parts } from "./Parts";
 
 /** The manipulation of a fiche, in parts taken in order: one chart and few settings at a time. */
@@ -20,8 +21,8 @@ export function Workbench<T extends string>({ parts, part, onPart, onBreak, ask,
     <>
       <Parts parts={parts} value={part} onChange={onPart} />
       <div className="lab">
-        <section className="stage panel" aria-label="Graphique">{children}</section>
-        <aside className="controls side-stack" aria-label="Réglages">
+        <section className="stage panel" aria-label={tr("Graphique", "Chart")}>{children}</section>
+        <aside className="controls side-stack" aria-label={tr("Réglages", "Settings")}>
           <div className="panel">
             <h2 className="panel-title">{parts[index].name}</h2>
             <p className="ask">{ask}</p>
@@ -29,7 +30,7 @@ export function Workbench<T extends string>({ parts, part, onPart, onBreak, ask,
           </div>
           {result}
           <button type="button" className="btn next" onClick={following ? () => onPart(following.id) : onBreak}>
-            {following ? `Partie suivante : ${following.name}` : "Passer au moment « Casser »"}
+            {following ? tr(`Partie suivante : ${following.name}`, `Next part: ${following.name}`) : tr("Passer au moment « Casser »", "Go to the “Break” moment")}
           </button>
         </aside>
       </div>

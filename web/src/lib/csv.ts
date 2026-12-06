@@ -1,3 +1,5 @@
+import { tr } from "./i18n";
+
 export class CsvParseError extends Error {}
 
 export interface ParsedCsv {
@@ -35,7 +37,10 @@ export function parseCsv(text: string): ParsedCsv {
       // otherwise silently become 0 instead of erroring. Reject it explicitly.
       if (cell.trim() === "") {
         throw new CsvParseError(
-          `Cellule vide ou non numérique à la ligne ${rowNumber}, colonne "${headers[columnIndex]}"`,
+          tr(
+            `Cellule vide ou non numérique à la ligne ${rowNumber}, colonne "${headers[columnIndex]}"`,
+            `Empty or non-numeric cell at line ${rowNumber}, column "${headers[columnIndex]}"`,
+          ),
         );
       }
       const value = Number(cell);
@@ -45,7 +50,10 @@ export function parseCsv(text: string): ParsedCsv {
       // the Python engine, with a confusing error.
       if (!Number.isFinite(value)) {
         throw new CsvParseError(
-          `Cellule vide ou non numérique à la ligne ${rowNumber}, colonne "${headers[columnIndex]}": "${cell}"`,
+          tr(
+            `Cellule vide ou non numérique à la ligne ${rowNumber}, colonne "${headers[columnIndex]}": "${cell}"`,
+            `Empty or non-numeric cell at line ${rowNumber}, column "${headers[columnIndex]}": "${cell}"`,
+          ),
         );
       }
       return value;

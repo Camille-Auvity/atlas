@@ -1,7 +1,8 @@
 import { repaired, type Challenge } from "../challenge";
 import { neighboursKept, orderKept, spaceGroups, type Cloud } from "../demos/tsne";
 import { components, fuzzyGraph, umap } from "../demos/umap";
-import { fr } from "../format";
+import { num, percentOf } from "../format";
+import { tr } from "../i18n";
 import { mapPieces, NEAR, PLANE, SHAPES, UNFOLD, versusRun, type Shape } from "./tsne";
 
 // The data of the three parts of the fiche, and the three ways it breaks a UMAP map.
@@ -126,57 +127,82 @@ const BROKEN: Record<UmapId, UmapKnobs> = {
   order: { neighbours: 20, minDist: 0.1 },
 };
 
-const percent = (v: number) => `${fr(v * 100, 0)} %`;
+const percent = (v: number) => percentOf(v);
 
 export const UMAP_CHALLENGES: UmapChallenge[] = [
   {
-    id: "crumbs", name: "Un graphe en miettes", offers: ["neighbours"], broken: BROKEN.crumbs,
-    goal: "Demandez assez de voisins pour que la carte montre les cinq groupes, sans les émietter.",
+    id: "crumbs", name: tr("Un graphe en miettes", "A graph in crumbs"), offers: ["neighbours"], broken: BROKEN.crumbs,
+    goal: tr("Demandez assez de voisins pour que la carte montre les cinq groupes, sans les émietter.", "Ask for enough neighbors that the map shows the five groups, without crumbling them."),
     story: () => {
       const { graphPieces, pieces } = trialRun("crumbs", BROKEN.crumbs);
-      return `Cinq groupes décrits par dix variables. Avec ${BROKEN.crumbs.neighbours} voisins, le graphe tombe en ${graphPieces} morceaux et la carte montre ${pieces} paquets.`;
+      return tr(
+        `Cinq groupes décrits par dix variables. Avec ${BROKEN.crumbs.neighbours} voisins, le graphe tombe en ${graphPieces} morceaux et la carte montre ${pieces} paquets.`,
+        `Five groups described by ten features. With ${BROKEN.crumbs.neighbours} neighbors, the graph falls into ${graphPieces} pieces and the map shows ${pieces} clumps.`,
+      );
     },
     judge: (k) => {
       const { graphPieces, pieces, apart } = trialRun("crumbs", k);
       const met = pieces === GROUPS && apart <= APART;
       return {
-        measure: ["Paquets visibles sur la carte", String(pieces)],
-        figures: [["Groupes réels", String(GROUPS)], ["Morceaux du graphe", String(graphPieces)]],
+        measure: [tr("Paquets visibles sur la carte", "Clumps visible on the map"), String(pieces)],
+        figures: [[tr("Groupes réels", "Real groups"), String(GROUPS)], [tr("Morceaux du graphe", "Pieces of the graph"), String(graphPieces)]],
         repaired: met,
-        status: repaired(met, "chaque groupe tient ensemble, et la carte le montre d’un seul bloc.",
-          pieces > GROUPS ? "le graphe est trop pauvre pour relier les points d’un même groupe." : "les groupes ne se lisent pas encore séparément."),
+        status: repaired(met,
+          tr("chaque groupe tient ensemble, et la carte le montre d’un seul bloc.", "each group holds together, and the map shows it as a single block."),
+          pieces > GROUPS
+            ? tr("le graphe est trop pauvre pour relier les points d’un même groupe.", "the graph is too sparse to link the points of one group.")
+            : tr("les groupes ne se lisent pas encore séparément.", "the groups cannot be read separately yet.")),
       };
     },
   },
   {
-    id: "piled", name: "Des paquets tassés", offers: ["minDist"], broken: BROKEN.piled,
-    goal: `Donnez de la place aux points : un paquet doit atteindre un rayon de ${fr(ROOMY, 2)}, en unités de la carte.`,
-    story: () => `Les mêmes cinq groupes, avec une distance minimale nulle : un paquet tient dans un rayon de ${fr(trialRun("piled", BROKEN.piled).radius, 2)}, et ses points se recouvrent.`,
+    id: "piled", name: tr("Des paquets tassés", "Clumps packed tight"), offers: ["minDist"], broken: BROKEN.piled,
+    goal: tr(`Donnez de la place aux points : un paquet doit atteindre un rayon de ${num(ROOMY, 2)}, en unités de la carte.`, `Give the points room: a clump must reach a radius of ${num(ROOMY, 2)}, in map units.`),
+    story: () => {
+      const radius = num(trialRun("piled", BROKEN.piled).radius, 2);
+      return tr(
+        `Les mêmes cinq groupes, avec une distance minimale nulle : un paquet tient dans un rayon de ${radius}, et ses points se recouvrent.`,
+        `The same five groups, with a minimum distance of zero: a clump fits in a radius of ${radius}, and its points overlap.`,
+      );
+    },
     judge: (k) => {
       const trial = trialRun("piled", k);
       const met = trial.radius >= ROOMY;
       return {
-        measure: ["Rayon typique d’un paquet", fr(trial.radius, 2)],
-        figures: [[`Voisins gardés (sur ${NEAR})`, percent(trial.kept)], ["Distance minimale", fr(k.minDist, 2)]],
+        measure: [tr("Rayon typique d’un paquet", "Typical radius of a clump"), num(trial.radius, 2)],
+        figures: [[tr(`Voisins gardés (sur ${NEAR})`, `Neighbors kept (out of ${NEAR})`), percent(trial.kept)], [tr("Distance minimale", "Minimum distance"), num(k.minDist, 2)]],
         repaired: met,
-        status: repaired(met, "les points d’un paquet ont de la place, sans que les voisinages en souffrent.",
-          "la carte laisse les points se serrer au cœur de chaque paquet."),
+        status: repaired(met,
+          tr("les points d’un paquet ont de la place, sans que les voisinages en souffrent.", "the points of a clump have room, without the neighborhoods suffering."),
+          tr("la carte laisse les points se serrer au cœur de chaque paquet.", "the map lets the points squeeze together at the heart of each clump.")),
       };
     },
   },
   {
-    id: "order", name: "Des groupes mal rangés", offers: ["neighbours"], broken: BROKEN.order,
-    goal: `Réglez le nombre de voisins pour que la carte respecte les distances entre les groupes : au moins ${fr(ORDERED, 2)} sur le tirage médian de trois.`,
-    story: () => `Cinq groupes alignés, du premier au cinquième. Avec ${BROKEN.order.neighbours} voisins, l’ordre de leurs distances ne vaut que ${fr(trialRun("order", BROKEN.order).order, 2)}, où 1 serait parfait et 0 le hasard.`,
+    id: "order", name: tr("Des groupes mal rangés", "Groups out of order"), offers: ["neighbours"], broken: BROKEN.order,
+    goal: tr(
+      `Réglez le nombre de voisins pour que la carte respecte les distances entre les groupes : au moins ${num(ORDERED, 2)} sur le tirage médian de trois.`,
+      `Set the number of neighbors so the map respects the distances between the groups: at least ${num(ORDERED, 2)} on the median of three draws.`,
+    ),
+    story: () => {
+      const order = num(trialRun("order", BROKEN.order).order, 2);
+      return tr(
+        `Cinq groupes alignés, du premier au cinquième. Avec ${BROKEN.order.neighbours} voisins, l’ordre de leurs distances ne vaut que ${order}, où 1 serait parfait et 0 le hasard.`,
+        `Five groups lined up, from the first to the fifth. With ${BROKEN.order.neighbours} neighbors, the order of their distances scores only ${order}, where 1 would be perfect and 0 chance.`,
+      );
+    },
     judge: (k) => {
       const { order, draws, graphPieces } = trialRun("order", k);
       const met = order >= ORDERED;
       return {
-        measure: ["Ordre entre les groupes", fr(order, 2)],
-        figures: [["Tirage le plus bas", fr(Math.min(...draws), 2)], ["Tirage le plus haut", fr(Math.max(...draws), 2)]],
+        measure: [tr("Ordre entre les groupes", "Order between the groups"), num(order, 2)],
+        figures: [[tr("Tirage le plus bas", "Lowest draw"), num(Math.min(...draws), 2)], [tr("Tirage le plus haut", "Highest draw"), num(Math.max(...draws), 2)]],
         repaired: met,
-        status: repaired(met, "chaque point voit assez loin pour que la chaîne se dessine.",
-          graphPieces > 1 ? "des morceaux du graphe ne sont reliés à rien, et leur place est arbitraire." : "le graphe ne voit pas encore assez loin pour ranger tous les groupes."),
+        status: repaired(met,
+          tr("chaque point voit assez loin pour que la chaîne se dessine.", "each point sees far enough that the chain takes shape."),
+          graphPieces > 1
+            ? tr("des morceaux du graphe ne sont reliés à rien, et leur place est arbitraire.", "pieces of the graph are linked to nothing, and their place is arbitrary.")
+            : tr("le graphe ne voit pas encore assez loin pour ranger tous les groupes.", "the graph does not see far enough yet to put all the groups in order.")),
       };
     },
   },

@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import * as echarts from "echarts";
 import type { EChartsOption } from "echarts";
 import { resolveColours } from "../lib/colours";
+import { tr } from "../lib/i18n";
 
 // ECharts renders to <canvas>, which cannot resolve CSS custom properties:
 // `resolveColours` turns these into the current theme's values before drawing.
@@ -128,7 +129,7 @@ export function buildPathChartOption(data: PathChartData): PathChartOption {
       ...series[0],
       markLine: {
         symbol: "none",
-        label: { formatter: "alpha sélectionné", color: CHART_MARK, fontFamily: CHART_FONT_DATA },
+        label: { formatter: tr("alpha sélectionné", "selected alpha"), color: CHART_MARK, fontFamily: CHART_FONT_DATA },
         lineStyle: { color: CHART_MARK, width: 2 },
         data: [{ xAxis: activeAlpha }],
       },
@@ -184,7 +185,7 @@ export function buildErrorChartOption(data: {
       areaStyle: { color: CHART_LINES[1], opacity: 0.08 },
       markLine: {
         symbol: "none",
-        label: { formatter: "alpha sélectionné", color: CHART_MARK, fontFamily: CHART_FONT_DATA },
+        label: { formatter: tr("alpha sélectionné", "selected alpha"), color: CHART_MARK, fontFamily: CHART_FONT_DATA },
         lineStyle: { color: CHART_MARK, width: 2 },
         data: [{ xAxis: activeAlpha }],
       },
@@ -282,7 +283,7 @@ export function RegularizationPathChart(props: PathChartData) {
         <div
           ref={errorRef}
           role="img"
-          aria-label="Erreur quadratique moyenne en fonction de alpha"
+          aria-label={tr("Erreur quadratique moyenne en fonction de alpha", "Mean squared error as a function of alpha")}
           style={{ width: "460px", height: "300px" }}
         />
       )}

@@ -7,7 +7,8 @@ import { Workbench } from "../../components/lab/Workbench";
 import { AMBER, CORAL, MINT, MUTED } from "../../components/lab/view";
 import { descend, distance, eigen, makeDesign, parabola, parabolaPath, regime, stepsToShrink, stochastic, TARGET } from "../../lib/demos/descent";
 import { EPOCHS, STEPS } from "../../lib/demos/descentChallenges";
-import { fr } from "../../lib/format";
+import { num } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { batchReading, parabolaReading, planeReading, walkReading } from "../../lib/readings";
 import { BatchChoice, DecayChoice, EtaSlider, OrderChoice, RhoSlider, ScaleChoice } from "./controls";
 import { GENTLE, PARTS, START, type Part, type Settings } from "./settings";
@@ -17,14 +18,14 @@ const FRAMES = 100;
 const PERIOD: Record<Part, number> = { walk: 450, step: 450, plane: 160, batches: 90 };
 const LENGTH: Record<Part, number> = { walk: STEPS.parabola, step: STEPS.parabola, plane: STEPS.bowl, batches: FRAMES };
 const ASK: Record<Part, string> = {
-  walk: "Appuyez sur Lecture, ou avancez pas à pas. Le trait ambre montre la pente : le point part toujours à l’opposé.",
-  step: "Un seul réglage : le pas. Cherchez celui qui arrive le plus vite, puis celui qui n’arrive jamais.",
-  plane: "Deux coefficients : la perte devient une vallée, vue de dessus. Changez la corrélation et regardez le chemin.",
-  batches: "La pente est estimée sur quelques observations. Comparez le chemin corail, par paquets, au gris, sur les 400.",
+  walk: tr("Appuyez sur Lecture, ou avancez pas à pas. Le trait ambre montre la pente : le point part toujours à l’opposé.", "Press Play, or move forward one step at a time. The amber line shows the slope: the point always heads the opposite way."),
+  step: tr("Un seul réglage : le pas. Cherchez celui qui arrive le plus vite, puis celui qui n’arrive jamais.", "A single setting: the step. Look for the one that arrives fastest, then the one that never arrives."),
+  plane: tr("Deux coefficients : la perte devient une vallée, vue de dessus. Changez la corrélation et regardez le chemin.", "Two coefficients: the loss becomes a valley, seen from above. Change the correlation and watch the path."),
+  batches: tr("La pente est estimée sur quelques observations. Comparez le chemin corail, par paquets, au gris, sur les 400.", "The slope is estimated on a few observations. Compare the coral path, in batches, with the gray one, on all 400."),
 };
 
-const size = (v: number) => (Number.isFinite(v) && v < 1e6 ? fr(v) : "explose");
-const steps = (n: number) => (Number.isFinite(n) ? `${n} pas` : "jamais");
+const size = (v: number) => (Number.isFinite(v) && v < 1e6 ? num(v) : tr("explose", "blows up"));
+const steps = (n: number) => (Number.isFinite(n) ? tr(`${n} pas`, `${n} ${n === 1 ? "step" : "steps"}`) : tr("jamais", "never"));
 
 /** The manipulation, in four parts: one chart and one or two settings at a time. */
 export function Manipulate({ settings, onSettings, onBreak }: {
@@ -88,7 +89,7 @@ export function Manipulate({ settings, onSettings, onBreak }: {
                 <EtaSlider value={eta} onChange={setEta} />
                 <RhoSlider value={rho} onChange={(v) => change({ rho: v })} />
                 <details className="more">
-                  <summary>Un autre réglage</summary>
+                  <summary>{tr("Un autre réglage", "Another setting")}</summary>
                   <ScaleChoice value={scale} onChange={(v) => change({ scale: v })} />
                 </details>
               </>
@@ -98,7 +99,7 @@ export function Manipulate({ settings, onSettings, onBreak }: {
                 <BatchChoice value={batch} onChange={(v) => change({ batch: v })} />
                 <DecayChoice value={decay} onChange={(v) => change({ decay: v })} />
                 <details className="more">
-                  <summary>Les autres réglages</summary>
+                  <summary>{tr("Les autres réglages", "The other settings")}</summary>
                   <div className="control-block"><EtaSlider value={eta} onChange={setEta} /></div>
                   <RhoSlider value={rho} onChange={(v) => change({ rho: v })} />
                   <ScaleChoice value={scale} onChange={(v) => change({ scale: v })} />
@@ -111,49 +112,49 @@ export function Manipulate({ settings, onSettings, onBreak }: {
       result={
         <>
           {part === "walk" && (
-            <ResultCard headline={[`b après ${frame} pas`, fr(b, 3)]} reading={walkReading(frame, b, eta)}
+            <ResultCard headline={[tr(`b après ${frame} pas`, `b after ${frame} ${frame === 1 ? "step" : "steps"}`), num(b, 3)]} reading={walkReading(frame, b, eta)}
               figures={[
-                ["Pente en ce point", fr(2 * (b - TARGET), 2)],
-                ["Prochain pas", fr(-eta * 2 * (b - TARGET), 2)],
-                ["Perte (b − 3)²", fr(parabola(b)), "train"],
+                [tr("Pente en ce point", "Slope at this point"), num(2 * (b - TARGET), 2)],
+                [tr("Prochain pas", "Next step"), num(-eta * 2 * (b - TARGET), 2)],
+                [tr("Perte (b − 3)²", "Loss (b − 3)²"), num(parabola(b)), "train"],
               ]} />
           )}
           {part === "step" && (
-            <ResultCard headline={[`b après ${frame} pas`, fr(b, 3)]} reading={parabolaReading(b, factor)}
+            <ResultCard headline={[tr(`b après ${frame} pas`, `b after ${frame} ${frame === 1 ? "step" : "steps"}`), num(b, 3)]} reading={parabolaReading(b, factor)}
               figures={[
-                ["Perte (b − 3)²", fr(parabola(b)), "train"],
-                ["Facteur 1 − 2η", fr(factor)],
-                ["Descente", regime(factor)],
+                [tr("Perte (b − 3)²", "Loss (b − 3)²"), num(parabola(b)), "train"],
+                [tr("Facteur 1 − 2η", "Factor 1 − 2η"), num(factor)],
+                [tr("Descente", "Descent"), regime(factor)],
               ]} />
           )}
           {part === "plane" && (
-            <ResultCard wide headline={["Distance à la solution", size(distance(beta, design.best))]}
+            <ResultCard wide headline={[tr("Distance à la solution", "Distance to the solution"), size(distance(beta, design.best))]}
               reading={planeReading(eta, 1 / axes.big, distance(beta, design.best), distance(start2, design.best))}
               figures={[
-                ["Pas maximal 1/λmax", fr(1 / axes.big)],
-                ["Conditionnement κ", fr(axes.big / axes.small, 1)],
-                ["Pour être 1 000 fois plus près", steps(stepsToShrink(eta, axes)), "test"],
+                [tr("Pas maximal 1/λmax", "Maximum step 1/λmax"), num(1 / axes.big)],
+                [tr("Conditionnement κ", "Condition number κ"), num(axes.big / axes.small, 1)],
+                [tr("Pour être 1 000 fois plus près", "To get 1,000 times closer"), steps(stepsToShrink(eta, axes)), "test"],
               ]} />
           )}
           {part === "batches" && (
-            <ResultCard headline={["Écart au minimum, par paquets", size(noisy.gaps[wholeEpoch])]}
+            <ResultCard headline={[tr("Écart au minimum, par paquets", "Gap to the minimum, in batches"), size(noisy.gaps[wholeEpoch])]}
               reading={batchReading(wholeEpoch, batch, noisy.gaps[wholeEpoch], full.gaps[wholeEpoch])}
               figures={[
-                ["Écart, sur les 400", size(full.gaps[wholeEpoch])],
-                ["Pas par époque", noisy.perEpoch],
-                ["Pas maximal, sur les 400", fr(1 / axes.big)],
+                [tr("Écart, sur les 400", "Gap, on all 400"), size(full.gaps[wholeEpoch])],
+                [tr("Pas par époque", "Steps per epoch"), noisy.perEpoch],
+                [tr("Pas maximal, sur les 400", "Maximum step, on all 400"), num(1 / axes.big)],
               ]} />
           )}
         </>
       }>
           <div className="stage-top">
             <p className="hint">
-              {flat ? "Cliquez ou glissez pour changer le point de départ." : "Cliquez ou glissez pour déplacer le départ. L’étoile est la solution."}
+              {flat ? tr("Cliquez ou glissez pour changer le point de départ.", "Click or drag to change the starting point.") : tr("Cliquez ou glissez pour déplacer le départ. L’étoile est la solution.", "Click or drag to move the start. The star is the solution.")}
             </p>
             {!flat && (
-              <div className="seg" role="group" aria-label="Quel graphique ?">
-                <button type="button" aria-pressed={!curve} onClick={() => setCurve(false)}>Le chemin</button>
-                <button type="button" aria-pressed={curve} onClick={() => setCurve(true)}>{part === "plane" ? "La distance" : "L’écart"}</button>
+              <div className="seg" role="group" aria-label={tr("Quel graphique ?", "Which chart?")}>
+                <button type="button" aria-pressed={!curve} onClick={() => setCurve(false)}>{tr("Le chemin", "The path")}</button>
+                <button type="button" aria-pressed={curve} onClick={() => setCurve(true)}>{part === "plane" ? tr("La distance", "The distance") : tr("L’écart", "The gap")}</button>
               </div>
             )}
           </div>
@@ -162,37 +163,37 @@ export function Manipulate({ settings, onSettings, onBreak }: {
             <>
               <ParabolaPlot path={line} count={frame} onStart={(value) => change({ start1: value })} />
               <div className="legend">
-                <span><i style={{ background: MINT }} /><b>perte (b − 3)²</b></span>
-                <span><i style={{ background: CORAL }} /><b>pas successifs</b></span>
-                <span><i style={{ background: AMBER }} /><b>pente sous le point</b></span>
+                <span><i style={{ background: MINT }} /><b>{tr("perte (b − 3)²", "loss (b − 3)²")}</b></span>
+                <span><i style={{ background: CORAL }} /><b>{tr("pas successifs", "successive steps")}</b></span>
+                <span><i style={{ background: AMBER }} /><b>{tr("pente sous le point", "slope under the point")}</b></span>
               </div>
             </>
           )}
           {part === "plane" && !curve && (
             <BowlPlot design={design} axes={axes} onStart={(value) => change({ start2: value })}
-              trails={[{ name: "descente", points: plane.slice(0, frame + 1), color: CORAL, dots: true }]} />
+              trails={[{ name: tr("descente", "descent"), points: plane.slice(0, frame + 1), color: CORAL, dots: true }]} />
           )}
           {part === "plane" && curve && (
-            <LogLines label="Distance à la solution selon le pas" xName="pas" span={STEPS.bowl} count={frame}
-              series={[{ name: "distance", color: CORAL, values: plane.map((p) => distance(p, design.best)) }]} />
+            <LogLines label={tr("Distance à la solution selon le pas", "Distance to the solution by step")} xName={tr("pas", "step")} span={STEPS.bowl} count={frame}
+              series={[{ name: tr("distance", "distance"), color: CORAL, values: plane.map((p) => distance(p, design.best)) }]} />
           )}
           {part === "batches" && !curve && (
             <BowlPlot design={design} axes={axes} onStart={(value) => change({ start2: value })}
               trails={[
-                { name: "complète", points: full.path.slice(0, wholeEpoch + 1), color: MUTED, width: 3, dots: true },
-                { name: "paquets", points: noisy.path.slice(0, taken + 1), color: CORAL, width: batch === 1 ? 1 : 2 },
+                { name: tr("complète", "full"), points: full.path.slice(0, wholeEpoch + 1), color: MUTED, width: 3, dots: true },
+                { name: tr("paquets", "batches"), points: noisy.path.slice(0, taken + 1), color: CORAL, width: batch === 1 ? 1 : 2 },
               ]} />
           )}
           {part === "batches" && curve && (
             <>
-              <LogLines label="Écart au minimum selon l'époque" xName="époque" span={EPOCHS} count={wholeEpoch}
+              <LogLines label={tr("Écart au minimum selon l'époque", "Gap to the minimum by epoch")} xName={tr("époque", "epoch")} span={EPOCHS} count={wholeEpoch}
                 series={[
-                  { name: "paquets", color: CORAL, values: noisy.gaps },
-                  { name: "complète", color: MUTED, values: full.gaps, dashed: true },
+                  { name: tr("paquets", "batches"), color: CORAL, values: noisy.gaps },
+                  { name: tr("complète", "full"), color: MUTED, values: full.gaps, dashed: true },
                 ]} />
               <div className="legend">
-                <span><i style={{ background: CORAL }} /><b>par paquets</b></span>
-                <span><i style={{ background: MUTED }} /><b>sur les 400</b></span>
+                <span><i style={{ background: CORAL }} /><b>{tr("par paquets", "in batches")}</b></span>
+                <span><i style={{ background: MUTED }} /><b>{tr("sur les 400", "on all 400")}</b></span>
               </div>
             </>
           )}
@@ -200,7 +201,7 @@ export function Manipulate({ settings, onSettings, onBreak }: {
           <PlayBar playing={stepper.running} onToggle={stepper.toggle}
             onBack={() => stepper.go(stepper.step - 1)} onForward={() => stepper.go(stepper.step + 1)}
             onReset={reset} speed={stepper.speed} onSpeed={stepper.setSpeed}
-            label={part === "batches" ? `époque ${fr(epoch, 1)} / ${EPOCHS}` : `pas ${frame} / ${LENGTH[part]}`} />
+            label={part === "batches" ? tr(`époque ${num(epoch, 1)} / ${EPOCHS}`, `epoch ${num(epoch, 1)} / ${EPOCHS}`) : tr(`pas ${frame} / ${LENGTH[part]}`, `step ${frame} / ${LENGTH[part]}`)} />
     </Workbench>
   );
 }

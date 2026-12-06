@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { tr } from "../../lib/i18n";
 import { isNarrow } from "./frame";
 import { AMBER, SKY, TEXT } from "./view";
 
@@ -11,7 +12,7 @@ export function VoteGrid({ votes, size, onSelect }: { votes: { p: number; unseen
   const CELL = isNarrow() ? 36 : 38;
   return (
     <svg className="viz clickable" viewBox={`0 0 ${COLUMNS * CELL} ${Math.ceil(votes.length / COLUMNS) * ROW}`} role="img"
-      aria-label={`Votes des ${votes.length} arbres pour le point choisi`}>
+      aria-label={tr(`Votes des ${votes.length} arbres pour le point choisi`, `Votes of the ${votes.length} trees for the chosen point`)}>
       {votes.map((vote, b) => {
         const color = vote.p > 0.5 ? AMBER : SKY;
         return (

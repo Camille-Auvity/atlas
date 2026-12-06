@@ -1,7 +1,8 @@
 import { repaired, type Challenge } from "../challenge";
 import { apply, corners, cutAt, linearPieces, randomDeep, vee, VEE_NET, wrongOn, type Final } from "../demos/forward";
 import { forward, parameterCount, train, type Activation, type Net, type Sample } from "../demos/net";
-import { fr } from "../format";
+import { fixed, num } from "../format";
+import { tr } from "../i18n";
 
 // The data of the three parts of the fiche, and the three ways it breaks a forward pass.
 
@@ -103,62 +104,75 @@ const BROKEN: ForwardKnobs = { flat: "none", units: "raw", final: "relu" };
 
 export const FORWARD_CHALLENGES: ForwardChallenge[] = [
   {
-    id: "flat", name: "Des couches pour rien", offers: ["flat"], broken: BROKEN,
-    goal: `Changez le réseau pour qu’il se trompe sur ${FEW} observation au plus.`,
+    id: "flat", name: tr("Des couches pour rien", "Layers for nothing"), offers: ["flat"], broken: BROKEN,
+    goal: tr(`Changez le réseau pour qu’il se trompe sur ${FEW} observation au plus.`, `Change the network so that it gets at most ${FEW} observation wrong.`),
     story: () => {
       const { wrong, data } = trialRun("flat", BROKEN);
-      return `Un réseau à une couche cachée, sans fonction entre les couches. Après ${FLAT_EPOCHS} passages d’entraînement, il se trompe sur ${wrong.length} observations sur ${data.length}.`;
+      return tr(`Un réseau à une couche cachée, sans fonction entre les couches. Après ${FLAT_EPOCHS} passages d’entraînement, il se trompe sur ${wrong.length} observations sur ${data.length}.`,
+        `A network with one hidden layer, and no function between the layers. After ${FLAT_EPOCHS} training passes, it gets ${wrong.length} of ${data.length} observations wrong.`);
     },
     judge: (k) => {
       const { wrong, data, loss } = trialRun("flat", k);
       const met = wrong.length <= FEW;
       const { hidden, activation } = FLAT_RUNS[k.flat];
       return {
-        measure: ["Observations mal classées", `${wrong.length} sur ${data.length}`],
-        figures: [["Neurones cachés", hidden.join(" puis ")], ["Fonction", activation === "relu" ? "ReLU" : "aucune"], ["Perte d’entraînement", fr(loss, 3)]],
+        measure: [tr("Observations mal classées", "Observations misclassified"), tr(`${wrong.length} sur ${data.length}`, `${wrong.length} of ${data.length}`)],
+        figures: [
+          [tr("Neurones cachés", "Hidden neurons"), hidden.join(tr(" puis ", " then "))],
+          [tr("Fonction", "Function"), activation === "relu" ? "ReLU" : tr("aucune", "none")],
+          [tr("Perte d’entraînement", "Training loss"), num(loss, 3)],
+        ],
         repaired: met,
-        status: repaired(met, "avec une ReLU, la couche cachée plie le plan et sépare les quatre coins.",
-          "sans fonction, les couches se résument à une seule droite."),
+        status: repaired(met,
+          tr("avec une ReLU, la couche cachée plie le plan et sépare les quatre coins.", "with a ReLU, the hidden layer folds the plane and separates the four corners."),
+          tr("sans fonction, les couches se résument à une seule droite.", "with no function, the layers boil down to a single line.")),
       };
     },
   },
   {
-    id: "units", name: "L’échelle oubliée", offers: ["units"], broken: BROKEN,
-    goal: "Préparez les nouvelles observations pour que le réseau, déjà entraîné, les classe sans erreur.",
+    id: "units", name: tr("L’échelle oubliée", "The forgotten scale"), offers: ["units"], broken: BROKEN,
+    goal: tr("Préparez les nouvelles observations pour que le réseau, déjà entraîné, les classe sans erreur.", "Prepare the new observations so that the already trained network classifies them without error."),
     story: () => {
       const { wrong, data } = trialRun("units", BROKEN);
-      return `Les nouvelles observations arrivent dans leurs unités d’origine, vers ${fr(TRAINED_ON[0].mean, 0)}, alors que le réseau a appris sur des entrées centrées et réduites. Il en manque ${wrong.length} sur ${data.length}.`;
+      return tr(`Les nouvelles observations arrivent dans leurs unités d’origine, vers ${num(TRAINED_ON[0].mean, 0)}, alors que le réseau a appris sur des entrées centrées et réduites. Il en manque ${wrong.length} sur ${data.length}.`,
+        `The new observations arrive in their original units, around ${num(TRAINED_ON[0].mean, 0)}, while the network learned on centered and scaled inputs. It misses ${wrong.length} of ${data.length}.`);
     },
     judge: (k) => {
       const { wrong, data } = trialRun("units", k);
       const met = wrong.length === 0;
       const used = k.units === "train" ? TRAINED_ON : k.units === "own" ? BATCH_SPREAD : null;
       return {
-        measure: ["Observations mal classées", `${wrong.length} sur ${data.length}`],
-        figures: [["Moyenne retirée à x₁", used ? fr(used[0].mean, 1) : "aucune"], ["Écart-type divisant x₁", used ? fr(used[0].sd, 1) : "aucun"]],
+        measure: [tr("Observations mal classées", "Observations misclassified"), tr(`${wrong.length} sur ${data.length}`, `${wrong.length} of ${data.length}`)],
+        figures: [
+          [tr("Moyenne retirée à x₁", "Mean subtracted from x₁"), used ? num(used[0].mean, 1) : tr("aucune", "none")],
+          [tr("Écart-type divisant x₁", "Standard deviation dividing x₁"), used ? num(used[0].sd, 1) : tr("aucun", "none")],
+        ],
         repaired: met,
-        status: repaired(met, "les mêmes nombres qu’à l’entraînement remettent chaque observation à sa place.",
-          "le réseau n’a de sens que sur des entrées préparées comme celles qu’il a vues."),
+        status: repaired(met,
+          tr("les mêmes nombres qu’à l’entraînement remettent chaque observation à sa place.", "the same numbers as in training put every observation back where it belongs."),
+          tr("le réseau n’a de sens que sur des entrées préparées comme celles qu’il a vues.", "the network only makes sense on inputs prepared like the ones it has seen.")),
       };
     },
   },
   {
-    id: "final", name: "La sortie écrasée", offers: ["final"], broken: BROKEN,
-    goal: `Choisissez la fonction de sortie pour que l’erreur quadratique moyenne passe sous ${fr(CLOSE, 3)}.`,
+    id: "final", name: tr("La sortie écrasée", "The squashed output"), offers: ["final"], broken: BROKEN,
+    goal: tr(`Choisissez la fonction de sortie pour que l’erreur quadratique moyenne passe sous ${num(CLOSE, 3)}.`, `Choose the output function so that the mean squared error falls below ${num(CLOSE, 3)}.`),
     story: () => {
       const { loss } = trialRun("final", BROKEN);
-      return `Les poids sont justes, mais une ReLU a été laissée à la sortie : toutes les réponses négatives deviennent 0, et l’erreur quadratique moyenne vaut ${fr(loss, 4)}.`;
+      return tr(`Les poids sont justes, mais une ReLU a été laissée à la sortie : toutes les réponses négatives deviennent 0, et l’erreur quadratique moyenne vaut ${num(loss, 4)}.`,
+        `The weights are right, but a ReLU was left at the output: every negative answer becomes 0, and the mean squared error is ${num(loss, 4)}.`);
     },
     judge: (k) => {
       const { loss, data, answer } = trialRun("final", k);
       const met = loss <= CLOSE;
       const answers = data.map((d) => answer(d.x));
       return {
-        measure: ["Erreur quadratique moyenne", loss.toFixed(4).replace(".", ",")],
-        figures: [["Plus petite réponse", fr(Math.min(...answers), 2)], ["Plus grande réponse", fr(Math.max(...answers), 2)]],
+        measure: [tr("Erreur quadratique moyenne", "Mean squared error"), fixed(loss, 4)],
+        figures: [[tr("Plus petite réponse", "Smallest answer"), num(Math.min(...answers), 2)], [tr("Plus grande réponse", "Largest answer"), num(Math.max(...answers), 2)]],
         repaired: met,
-        status: repaired(met, "une sortie laissée telle quelle peut prendre toutes les valeurs.",
-          "la fonction de sortie interdit des valeurs que la cible prend."),
+        status: repaired(met,
+          tr("une sortie laissée telle quelle peut prendre toutes les valeurs.", "an output left as it is can take any value."),
+          tr("la fonction de sortie interdit des valeurs que la cible prend.", "the output function rules out values the target takes.")),
       };
     },
   },

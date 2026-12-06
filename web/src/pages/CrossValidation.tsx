@@ -20,19 +20,20 @@ import {
 } from "../lib/challenges/foundations";
 import { fitPolynomial, makeSample, meanLoss, oneStandardError } from "../lib/demos/foundations";
 import { truth, type Point } from "../lib/demos/penalized";
-import { fr } from "../lib/format";
+import { num } from "../lib/format";
+import { tr } from "../lib/i18n";
 import { foldsReading } from "../lib/readings";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 const { seed: SEED, n: N, noise: NOISE } = FOLDS;
-const PARTS = [{ id: "folds", name: "Bloc après bloc" }, { id: "degree", name: "Choisir le degré" }] as const;
+const PARTS = [{ id: "folds", name: tr("Bloc après bloc", "Fold after fold") }, { id: "degree", name: tr("Choisir le degré", "Choose the degree") }] as const;
 type Part = (typeof PARTS)[number]["id"];
 const ASK: Record<Part, string> = {
-  folds: "Appuyez sur Lecture : chaque bloc passe en examen pendant que le modèle apprend sur les autres.",
-  degree: "Une erreur de validation par degré. Cherchez le plus simple dont le score reste proche du meilleur.",
+  folds: tr("Appuyez sur Lecture : chaque bloc passe en examen pendant que le modèle apprend sur les autres.", "Press Play: each fold takes its turn as the exam while the model learns on the others."),
+  degree: tr("Une erreur de validation par degré. Cherchez le plus simple dont le score reste proche du meilleur.", "One validation error per degree. Look for the simplest one whose score stays close to the best."),
 };
-const MODES: [FoldChoice, string][] = [["shuffled", "Mélangés"], ["blocked", "Contigus"], ["expanding", "Fenêtre croissante"]];
+const MODES: [FoldChoice, string][] = [["shuffled", tr("Mélangés", "Shuffled")], ["blocked", tr("Contigus", "Contiguous")], ["expanding", tr("Fenêtre croissante", "Growing window")]];
 
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 type Fold = ReturnType<typeof score>["folds"][number];
@@ -46,7 +47,7 @@ function Folding({ points, fold, mode, degree, handlers, timeline }: {
   const grab = handlers ? "grab" : undefined;
   return (
     <>
-      <Plot label="Bloc de validation et modèle appris sur les autres blocs" handlers={handlers} xName={mode === "shuffled" ? undefined : "temps"}>
+      <Plot label={tr("Bloc de validation et modèle appris sur les autres blocs", "Validation fold and model learned on the other folds")} handlers={handlers} xName={mode === "shuffled" ? undefined : tr("temps", "time")}>
         <polyline points={curve(truth)} fill="none" stroke={MINT} strokeWidth={2} strokeDasharray="6 6" opacity={0.8} />
         {fold.model && roles.filter((r) => r.role === "valid").map(({ p, i }) => (
           <line key={i} x1={cx(p.x)} x2={cx(p.x)} y1={cy(p.y)} y2={Math.max(-999, Math.min(999, cy(fold.model!(p.x))))} stroke={AMBER} strokeWidth={1.5} />
@@ -58,16 +59,16 @@ function Folding({ points, fold, mode, degree, handlers, timeline }: {
         )}
       </Plot>
       <div className="legend">
-        <span><i style={{ background: SKY }} /><b>apprend (ronds pleins)</b></span>
-        <span><i style={{ background: AMBER }} /><b>validation (losanges)</b></span>
-        {mode === "expanding" && <span><i style={{ background: MUTED }} /><b>pas encore utilisé (ronds vides)</b></span>}
-        <span><i style={{ background: CORAL }} /><b>modèle de ce tour</b></span>
+        <span><i style={{ background: SKY }} /><b>{tr("apprend (ronds pleins)", "learns (filled circles)")}</b></span>
+        <span><i style={{ background: AMBER }} /><b>{tr("validation (losanges)", "validation (diamonds)")}</b></span>
+        {mode === "expanding" && <span><i style={{ background: MUTED }} /><b>{tr("pas encore utilisé (ronds vides)", "not yet used (empty circles)")}</b></span>}
+        <span><i style={{ background: CORAL }} /><b>{tr("modèle de ce tour", "model of this round")}</b></span>
       </div>
-      {!fold.model && <p className="verdict">Pas assez de points d'entraînement ({fold.train.length}) pour un degré {degree} : ce bloc ne compte pas.</p>}
+      {!fold.model && <p className="verdict">{tr(`Pas assez de points d'entraînement (${fold.train.length}) pour un degré ${degree} : ce bloc ne compte pas.`, `Not enough training points (${fold.train.length}) for degree ${degree}: this fold does not count.`)}</p>}
       {timeline && (
         <>
-          <h3>Le rôle de chaque observation, rangées selon x</h3>
-          <div className="timeline" role="img" aria-label={`${fold.valid.length} observations en validation, ${fold.train.length} en apprentissage`}>
+          <h3>{tr("Le rôle de chaque observation, rangées selon x", "The role of each observation, ordered by x")}</h3>
+          <div className="timeline" role="img" aria-label={tr(`${fold.valid.length} observations en validation, ${fold.train.length} en apprentissage`, `${fold.valid.length} observations in validation, ${fold.train.length} in training`)}>
             {ordered.map(({ i, role }) => <i key={i} className={role} />)}
           </div>
         </>
@@ -86,9 +87,9 @@ function Replay({ knobs }: { knobs: FoldKnobs }): JSX.Element {
     <>
       <Folding points={run.points} fold={run.folds[stepper.step - 1]} mode={knobs.mode} degree={knobs.degree} timeline />
       <PlayBar playing={stepper.running} onToggle={stepper.toggle} onBack={() => stepper.go(stepper.step - 1)} onForward={() => stepper.go(stepper.step + 1)}
-        speed={stepper.speed} onSpeed={stepper.setSpeed} label={`tour ${stepper.step} / ${count}`} />
+        speed={stepper.speed} onSpeed={stepper.setSpeed} label={tr(`tour ${stepper.step} / ${count}`, `round ${stepper.step} / ${count}`)} />
       <ErrorBars slots={count} current={stepper.step - 1} mean={seen.length ? seen.reduce((s, v) => s + v, 0) / seen.length : Number.NaN}
-        label="Erreur de validation de chaque bloc" values={run.folds.map((f, i) => (i < stepper.step ? f.error : null))} onSelect={(i) => stepper.go(i + 1)} />
+        label={tr("Erreur de validation de chaque bloc", "Validation error of each fold")} values={run.folds.map((f, i) => (i < stepper.step ? f.error : null))} onSelect={(i) => stepper.go(i + 1)} />
     </>
   );
 }
@@ -99,15 +100,15 @@ function Challenged({ challenge, knobs }: { challenge: FoldChallenge; knobs: Fol
     const byDegree = foldCurve();
     return (
       <>
-        <p className="hint">Les barres verticales valent ± une erreur type.</p>
-        <SemiLog degrees={DEGREES} selected={knobs.degree} label="Erreur de validation croisée selon le degré"
+        <p className="hint">{tr("Les barres verticales valent ± une erreur type.", "The vertical bars are ± one standard error.")}</p>
+        <SemiLog degrees={DEGREES} selected={knobs.degree} label={tr("Erreur de validation croisée selon le degré", "Cross-validation error by degree")}
           series={[
-            { name: "validation croisée", color: CORAL, values: byDegree.map((r) => r.mean), whiskers: byDegree.map((r) => r.se) },
-            { name: "entraînement", color: MINT, values: byDegree.map((r) => r.training) },
+            { name: tr("validation croisée", "cross-validation"), color: CORAL, values: byDegree.map((r) => r.mean), whiskers: byDegree.map((r) => r.se) },
+            { name: tr("entraînement", "training"), color: MINT, values: byDegree.map((r) => r.training) },
           ]} />
         <div className="legend">
-          <span><i style={{ background: CORAL }} /><b>erreur de validation croisée</b></span>
-          <span><i style={{ background: MINT }} /><b>erreur d'entraînement</b></span>
+          <span><i style={{ background: CORAL }} /><b>{tr("erreur de validation croisée", "cross-validation error")}</b></span>
+          <span><i style={{ background: MINT }} /><b>{tr("erreur d'entraînement", "training error")}</b></span>
         </div>
       </>
     );
@@ -116,8 +117,8 @@ function Challenged({ challenge, knobs }: { challenge: FoldChallenge; knobs: Fol
     const means = everyMixing(knobs.k, knobs.degree);
     return (
       <>
-        <p className="hint">Une barre par mélange : le score obtenu avec {knobs.k} blocs.</p>
-        <ErrorBars slots={MIXINGS} values={means} current={-1} mean={means.reduce((s, v) => s + v, 0) / MIXINGS} label="Score de chaque mélange des blocs" />
+        <p className="hint">{tr(`Une barre par mélange : le score obtenu avec ${knobs.k} blocs.`, `One bar per shuffle: the score obtained with ${knobs.k} folds.`)}</p>
+        <ErrorBars slots={MIXINGS} values={means} current={-1} mean={means.reduce((s, v) => s + v, 0) / MIXINGS} label={tr("Score de chaque mélange des blocs", "Score of each shuffle of the folds")} />
       </>
     );
   }
@@ -125,7 +126,7 @@ function Challenged({ challenge, knobs }: { challenge: FoldChallenge; knobs: Fol
 }
 
 export default function CrossValidation(): JSX.Element {
-  useDocumentTitle("Atlas — Validation croisée");
+  useDocumentTitle(tr("Atlas — Validation croisée", "Atlas — Cross-validation"));
 
   const [data, setData] = useState(() => ({ seed: SEED, points: makeSample(SEED, N, NOISE) }));
   const [part, setPart] = useState<Part>("folds");
@@ -192,27 +193,27 @@ export default function CrossValidation(): JSX.Element {
   const skipped = count - m;
 
   const kSlider = (
-    <Slider question="En combien de blocs ?" value={k} min={2} max={N} ends={["2", "un par point"]} onChange={(v) => change(() => setK(v), true)} />
+    <Slider question={tr("En combien de blocs ?", "How many folds?")} value={k} min={2} max={N} ends={tr(["2", "un par point"], ["2", "one per point"])} onChange={(v) => change(() => setK(v), true)} />
   );
   const degreeSlider = (
-    <Slider question="Quel degré pour la courbe ?" value={degree} min={1} max={10} ends={["rigide", "souple"]} onChange={(v) => change(() => setDegree(v))} />
+    <Slider question={tr("Quel degré pour la courbe ?", "What degree for the curve?")} value={degree} min={1} max={10} ends={tr(["rigide", "souple"], ["rigid", "flexible"])} onChange={(v) => change(() => setDegree(v))} />
   );
   const modeChoice = (
-    <Choice question="Quels blocs ?" value={mode} options={MODES} onChange={(v) => change(() => setMode(v), true)} />
+    <Choice question={tr("Quels blocs ?", "Which folds?")} value={mode} options={MODES} onChange={(v) => change(() => setMode(v), true)} />
   );
   const goTo = (step: number) => stepper.go(step);
 
   return (
-    <ThreeMoments to="/validation-croisee" title="Validation croisée"
-      lead="Chaque bloc passe à son tour en examen pendant que le modèle apprend sur les autres. La note finale est la moyenne."
+    <ThreeMoments to="/validation-croisee" title={tr("Validation croisée", "Cross-validation")}
+      lead={tr("Chaque bloc passe à son tour en examen pendant que le modèle apprend sur les autres. La note finale est la moyenne.", "Each fold takes its turn as the exam while the model learns on the others. The final score is the average.")}
       manipulate={(toBreak) => (
         <Workbench parts={PARTS} part={part} onPart={open} onBreak={toBreak} ask={ASK[part]}
           result={
-            <ResultCard headline={[`Score sur ${m} bloc${m > 1 ? "s" : ""}`, fr(result.mean)]} reading={foldsReading(degree, byDegree)}
+            <ResultCard headline={[tr(`Score sur ${m} bloc${m > 1 ? "s" : ""}`, `Score over ${m} ${m === 1 ? "fold" : "folds"}`), num(result.mean)]} reading={foldsReading(degree, byDegree)}
               figures={[
-                ["Erreur de ce bloc", current.error === null ? "–" : fr(current.error), "test"],
-                ["Erreur type", fr(result.se)],
-                ["Erreur entraînement", fr(training), "train"],
+                [tr("Erreur de ce bloc", "Error of this fold"), current.error === null ? "–" : num(current.error), "test"],
+                [tr("Erreur type", "Standard error"), num(result.se)],
+                [tr("Erreur entraînement", "Training error"), num(training), "train"],
               ]} />
           }
           controls={part === "folds" ? (
@@ -220,12 +221,12 @@ export default function CrossValidation(): JSX.Element {
               {kSlider}
               {modeChoice}
               <details className="more">
-                <summary>Un autre réglage</summary>
+                <summary>{tr("Un autre réglage", "Another setting")}</summary>
                 <div className="control-block">{degreeSlider}</div>
                 <div className="row control-block">
                   <button type="button" className="btn small"
-                    onClick={() => change(() => setData({ seed: data.seed + 1, points: makeSample(data.seed + 1, N, NOISE) }))}>Nouveau tirage</button>
-                  {mode === "shuffled" && <button type="button" className="btn small" onClick={() => change(() => setMixing(mixing + 1))}>Remélanger les blocs</button>}
+                    onClick={() => change(() => setData({ seed: data.seed + 1, points: makeSample(data.seed + 1, N, NOISE) }))}>{tr("Nouveau tirage", "New draw")}</button>
+                  {mode === "shuffled" && <button type="button" className="btn small" onClick={() => change(() => setMixing(mixing + 1))}>{tr("Remélanger les blocs", "Reshuffle the folds")}</button>}
                 </div>
               </details>
             </>
@@ -233,7 +234,7 @@ export default function CrossValidation(): JSX.Element {
             <>
               {degreeSlider}
               <details className="more">
-                <summary>Un autre réglage</summary>
+                <summary>{tr("Un autre réglage", "Another setting")}</summary>
                 <div className="control-block">{kSlider}</div>
                 {modeChoice}
               </details>
@@ -242,35 +243,35 @@ export default function CrossValidation(): JSX.Element {
           {part === "folds" ? (
             <>
               <div className="stage-top">
-                <p className="hint">{showErrors ? "Elles apparaissent au fil des tours. Cliquez une barre pour revoir son bloc." : "Glissez un point pour le déplacer."}</p>
-                <div className="seg" role="group" aria-label="Quel graphique ?">
-                  <button type="button" aria-pressed={!showErrors} onClick={() => setShowErrors(false)}>Les points</button>
-                  <button type="button" aria-pressed={showErrors} onClick={() => setShowErrors(true)}>Les erreurs</button>
+                <p className="hint">{showErrors ? tr("Elles apparaissent au fil des tours. Cliquez une barre pour revoir son bloc.", "They appear round after round. Click a bar to see its fold again.") : tr("Glissez un point pour le déplacer.", "Drag a point to move it.")}</p>
+                <div className="seg" role="group" aria-label={tr("Quel graphique ?", "Which chart?")}>
+                  <button type="button" aria-pressed={!showErrors} onClick={() => setShowErrors(false)}>{tr("Les points", "The points")}</button>
+                  <button type="button" aria-pressed={showErrors} onClick={() => setShowErrors(true)}>{tr("Les erreurs", "The errors")}</button>
                 </div>
               </div>
               {showErrors ? (
-                <ErrorBars slots={count} current={stepper.step - 1} mean={running} label="Erreur de validation de chaque bloc"
+                <ErrorBars slots={count} current={stepper.step - 1} mean={running} label={tr("Erreur de validation de chaque bloc", "Validation error of each fold")}
                   values={result.folds.map((f, i) => (i < stepper.step ? f.error : null))} onSelect={(i) => goTo(i + 1)} />
               ) : (
                 <Folding points={points} fold={current} mode={mode} degree={degree} handlers={handlers} timeline />
               )}
               <PlayBar playing={stepper.running} onToggle={stepper.toggle} onBack={() => goTo(stepper.step - 1)} onForward={() => goTo(stepper.step + 1)}
-                onReset={reset} speed={stepper.speed} onSpeed={stepper.setSpeed} label={`tour ${stepper.step} / ${count}`} />
+                onReset={reset} speed={stepper.speed} onSpeed={stepper.setSpeed} label={tr(`tour ${stepper.step} / ${count}`, `round ${stepper.step} / ${count}`)} />
             </>
           ) : (
             <>
-              <p className="hint">Cliquez pour choisir un degré. Les barres verticales valent ± une erreur type.</p>
-              <SemiLog degrees={DEGREES} selected={degree} label="Erreur de validation croisée selon le degré" onSelect={(d) => change(() => setDegree(d))}
+              <p className="hint">{tr("Cliquez pour choisir un degré. Les barres verticales valent ± une erreur type.", "Click to choose a degree. The vertical bars are ± one standard error.")}</p>
+              <SemiLog degrees={DEGREES} selected={degree} label={tr("Erreur de validation croisée selon le degré", "Cross-validation error by degree")} onSelect={(d) => change(() => setDegree(d))}
                 marks={choice.best === choice.simplest
-                  ? [{ degree: choice.best, text: "minimum et règle 1 e.t." }]
-                  : [{ degree: choice.best, text: "minimum" }, { degree: choice.simplest, text: "règle d'une erreur type" }]}
+                  ? [{ degree: choice.best, text: tr("minimum et règle 1 e.t.", "minimum and 1-s.e. rule") }]
+                  : [{ degree: choice.best, text: tr("minimum", "minimum") }, { degree: choice.simplest, text: tr("règle d'une erreur type", "one-standard-error rule") }]}
                 series={[
-                  { name: "validation croisée", color: CORAL, values: byDegree.map((r) => r.mean), whiskers: byDegree.map((r) => r.se) },
-                  { name: "entraînement", color: MINT, values: byDegree.map((r) => r.training) },
+                  { name: tr("validation croisée", "cross-validation"), color: CORAL, values: byDegree.map((r) => r.mean), whiskers: byDegree.map((r) => r.se) },
+                  { name: tr("entraînement", "training"), color: MINT, values: byDegree.map((r) => r.training) },
                 ]} />
               <div className="legend">
-                <span><i style={{ background: CORAL }} /><b>erreur de validation croisée</b></span>
-                <span><i style={{ background: MINT }} /><b>erreur d'entraînement</b></span>
+                <span><i style={{ background: CORAL }} /><b>{tr("erreur de validation croisée", "cross-validation error")}</b></span>
+                <span><i style={{ background: MINT }} /><b>{tr("erreur d'entraînement", "training error")}</b></span>
               </div>
             </>
           )}
@@ -282,59 +283,64 @@ export default function CrossValidation(): JSX.Element {
           controls={(challenge, knobs, set) => (
             <>
               {challenge.offers.includes("k") && (
-                <Slider question="En combien de blocs ?" value={knobs.k} min={2} max={N} ends={["2", "un par point"]} onChange={(v) => set({ k: v })} />
+                <Slider question={tr("En combien de blocs ?", "How many folds?")} value={knobs.k} min={2} max={N} ends={tr(["2", "un par point"], ["2", "one per point"])} onChange={(v) => set({ k: v })} />
               )}
               {challenge.offers.includes("degree") && (
-                <Slider question="Quel degré pour la courbe ?" value={knobs.degree} min={1} max={10} ends={["rigide", "souple"]} onChange={(v) => set({ degree: v })} />
+                <Slider question={tr("Quel degré pour la courbe ?", "What degree for the curve?")} value={knobs.degree} min={1} max={10} ends={tr(["rigide", "souple"], ["rigid", "flexible"])} onChange={(v) => set({ degree: v })} />
               )}
               {challenge.offers.includes("mode") && (
-                <Choice question="Quels blocs ?" value={knobs.mode} options={MODES} onChange={(v) => set({ mode: v })} />
+                <Choice question={tr("Quels blocs ?", "Which folds?")} value={knobs.mode} options={MODES} onChange={(v) => set({ mode: v })} />
               )}
             </>
           )} />
       )}
       course={() => (
         <CourseSheet
-          retain={[
+          retain={tr([
             "Chaque bloc sert une fois d’examen à un modèle ajusté sur les autres : aucune observation n’est gaspillée.",
             "La note est la moyenne des blocs, avec une erreur type : une différence plus petite qu’elle est du bruit.",
             "Règle d’une erreur type : le modèle le plus simple dont le score reste proche du meilleur.",
             "Sur une série temporelle, jamais de blocs mélangés : des blocs contigus, ou une fenêtre qui grandit.",
-          ]}
-          source={<>Source : Introduction to Machine Learning, séances 1 et 3. Données simulées, calculs en JavaScript dans votre navigateur.{" "}
-            <Link to="/ridge">La même méthode sert à choisir λ en pénalisation</Link></>}>
+          ], [
+            "Each fold serves once as the exam for a model fitted on the others: no observation is wasted.",
+            "The score is the average over the folds, with a standard error: a difference smaller than it is noise.",
+            "One-standard-error rule: the simplest model whose score stays close to the best.",
+            "On a time series, never shuffled folds: contiguous folds, or a growing window.",
+          ])}
+          source={<>{tr("Source : Introduction to Machine Learning, séances 1 et 3. Données simulées, calculs en JavaScript dans votre navigateur.", "Source: Introduction to Machine Learning, sessions 1 and 3. Simulated data, computed in JavaScript in your browser.")}{" "}
+            <Link to="/ridge">{tr("La même méthode sert à choisir λ en pénalisation", "The same method is used to choose λ in regularization")}</Link></>}>
           <section>
-            <h2>L'idée en mots simples</h2>
-            <p>Un seul jeu de validation donne une note qui dépend beaucoup des points tirés. On découpe donc l'échantillon d'entraînement en K blocs : chacun sert une fois d'examen à un modèle ajusté sur les autres. Aucune observation n'est gaspillée.</p>
-            <p>La courbe de score est bruitée et souvent plate près de son minimum. La règle d'une erreur type retient le modèle le plus simple dont le score ne dépasse pas le meilleur de plus d'une erreur type.</p>
-            <p>Mélanger les blocs suppose des observations indépendantes. Sur une série temporelle, on garde des blocs contigus ou une fenêtre qui grandit avec le temps. Le jeu de test, lui, reste à part et ne sert qu'à la fin.</p>
+            <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
+            <p>{tr("Un seul jeu de validation donne une note qui dépend beaucoup des points tirés. On découpe donc l'échantillon d'entraînement en K blocs : chacun sert une fois d'examen à un modèle ajusté sur les autres. Aucune observation n'est gaspillée.", "A single validation set gives a score that depends heavily on the points drawn. So you split the training sample into K folds: each serves once as the exam for a model fitted on the others. No observation is wasted.")}</p>
+            <p>{tr("La courbe de score est bruitée et souvent plate près de son minimum. La règle d'une erreur type retient le modèle le plus simple dont le score ne dépasse pas le meilleur de plus d'une erreur type.", "The score curve is noisy and often flat near its minimum. The one-standard-error rule keeps the simplest model whose score is no more than one standard error above the best.")}</p>
+            <p>{tr("Mélanger les blocs suppose des observations indépendantes. Sur une série temporelle, on garde des blocs contigus ou une fenêtre qui grandit avec le temps. Le jeu de test, lui, reste à part et ne sert qu'à la fin.", "Shuffling the folds assumes independent observations. On a time series, you keep contiguous folds or a window that grows with time. The test set stays apart and is used only at the end.")}</p>
           </section>
           <section>
-            <h2>La formule, en direct</h2>
+            <h2>{tr("La formule, en direct", "The formula, live")}</h2>
             <div className="formula panel">
-              <Term expr={<>CV = (1/K) Σ MSE<sub>k</sub></>} name={`score, K = ${m}`} value={fr(result.mean)} color={CORAL} />
+              <Term expr={<>CV = (1/K) Σ MSE<sub>k</sub></>} name={tr(`score, K = ${m}`, `score, K = ${m}`)} value={num(result.mean)} color={CORAL} />
               <span>,</span>
-              <Term expr={<>SE = sd(MSE<sub>k</sub>) / √K</>} name="erreur type" value={fr(result.se)} color={TEXT} />
+              <Term expr={<>SE = sd(MSE<sub>k</sub>) / √K</>} name={tr("erreur type", "standard error")} value={num(result.se)} color={TEXT} />
             </div>
             <p className="muted small-text">
-              Après {stepper.step} tour{stepper.step > 1 ? "s" : ""}, la moyenne provisoire vaut {fr(running)}.
-              {skipped > 0 && ` ${skipped} bloc${skipped > 1 ? "s" : ""} sans assez de points ${skipped > 1 ? "sont écartés" : "est écarté"} du calcul.`}
+              {tr(`Après ${stepper.step} tour${stepper.step > 1 ? "s" : ""}, la moyenne provisoire vaut ${num(running)}.`, `After ${stepper.step} ${stepper.step === 1 ? "round" : "rounds"}, the running average is ${num(running)}.`)}
+              {skipped > 0 && tr(` ${skipped} bloc${skipped > 1 ? "s" : ""} sans assez de points ${skipped > 1 ? "sont écartés" : "est écarté"} du calcul.`, ` ${skipped} ${skipped === 1 ? "fold" : "folds"} without enough points ${skipped === 1 ? "is" : "are"} left out of the calculation.`)}
             </p>
           </section>
           <section>
-            <h2>Refaire le calcul à la main</h2>
-            <p>Les erreurs des blocs, puis leur moyenne et son incertitude.</p>
+            <h2>{tr("Refaire le calcul à la main", "Redoing the calculation by hand")}</h2>
+            <p>{tr("Les erreurs des blocs, puis leur moyenne et son incertitude.", "The errors of the folds, then their average and its uncertainty.")}</p>
             <div className="panel hand">
               <table>
-                <thead><tr><th scope="col">Bloc</th><th scope="col">points appris</th><th scope="col">points testés</th><th scope="col">MSE<sub>k</sub></th></tr></thead>
+                <thead><tr><th scope="col">{tr("Bloc", "Fold")}</th><th scope="col">{tr("points appris", "points learned")}</th><th scope="col">{tr("points testés", "points tested")}</th><th scope="col">MSE<sub>k</sub></th></tr></thead>
                 <tbody>
                   {rows.map((f) => (
-                    <tr key={f.fold}><th scope="row">{f.fold + 1}</th><td>{f.train.length}</td><td>{f.valid.length}</td><td>{f.error === null ? "écarté" : fr(f.error)}</td></tr>
+                    <tr key={f.fold}><th scope="row">{f.fold + 1}</th><td>{f.train.length}</td><td>{f.valid.length}</td><td>{f.error === null ? tr("écarté", "left out") : num(f.error)}</td></tr>
                   ))}
-                  {count > rows.length && <tr><td colSpan={4}>… et {count - rows.length} autres blocs</td></tr>}
-                  <tr><th scope="row">Score</th><td colSpan={3}>somme des {m} erreurs / {m} = {fr(result.mean)}</td></tr>
-                  <tr><th scope="row">Erreur type</th><td colSpan={3}>écart type des {m} erreurs / √{m} = {fr(result.se)}</td></tr>
-                  <tr><th scope="row">Seuil de la règle</th><td colSpan={3}>meilleur score + son erreur type = {fr(byDegree[choice.best - 1].mean + (byDegree[choice.best - 1].se || 0))} → degré {choice.simplest}</td></tr>
+                  {count > rows.length && <tr><td colSpan={4}>{tr(`… et ${count - rows.length} autres blocs`, `… and ${count - rows.length} more folds`)}</td></tr>}
+                  <tr><th scope="row">{tr("Score", "Score")}</th><td colSpan={3}>{tr(`somme des ${m} erreurs / ${m} = ${num(result.mean)}`, `sum of the ${m} errors / ${m} = ${num(result.mean)}`)}</td></tr>
+                  <tr><th scope="row">{tr("Erreur type", "Standard error")}</th><td colSpan={3}>{tr(`écart type des ${m} erreurs / √${m} = ${num(result.se)}`, `standard deviation of the ${m} errors / √${m} = ${num(result.se)}`)}</td></tr>
+                  <tr><th scope="row">{tr("Seuil de la règle", "Rule threshold")}</th><td colSpan={3}>{tr(`meilleur score + son erreur type = ${num(byDegree[choice.best - 1].mean + (byDegree[choice.best - 1].se || 0))} → degré ${choice.simplest}`, `best score + its standard error = ${num(byDegree[choice.best - 1].mean + (byDegree[choice.best - 1].se || 0))} → degree ${choice.simplest}`)}</td></tr>
                 </tbody>
               </table>
             </div>

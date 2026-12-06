@@ -1,4 +1,4 @@
-import { FICHES, LEVELS, plain, type Fiche, type Level } from "./catalog";
+import { FICHES, LEVELS, plain, THEME_NAMES, type Fiche, type Level } from "./catalog";
 
 export type LevelChoice = Level | "Tous niveaux";
 
@@ -10,5 +10,5 @@ export const atLevel = (level: LevelChoice): Fiche[] => (level === "Tous niveaux
 /** The fiches a search names, whatever their theme and level. Nothing typed, nothing listed. */
 export function found(query: string): Fiche[] {
   const wanted = plain(query.trim());
-  return wanted ? FICHES.filter((f) => plain(`${f.name} ${f.blurb} ${f.theme}`).includes(wanted)) : [];
+  return wanted ? FICHES.filter((f) => plain(`${f.name} ${f.blurb} ${THEME_NAMES[f.theme]}`).includes(wanted)) : [];
 }

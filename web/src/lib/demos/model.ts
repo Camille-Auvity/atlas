@@ -1,6 +1,7 @@
 import { createRng, gaussian } from "../rng";
 import { fitPolynomial, type Model } from "./foundations";
 import type { Point } from "./penalized";
+import { tr } from "../i18n";
 
 // What a model is: a rule with knobs (here a line, a parabola, a curve) whose knobs are found by
 // making the rule's error on known cases as small as it can be. The cases are rents of flats, a
@@ -32,7 +33,7 @@ export function makeHomes(seed: number, n: number, noise: number): Home[] {
 }
 
 export type Input = "size" | "street";
-export const INPUT_NAMES: Record<Input, string> = { size: "la surface", street: "le numéro de la rue" };
+export const INPUT_NAMES: Record<Input, string> = { size: tr("la surface", "the floor area"), street: tr("le numéro de la rue", "the street number") };
 
 /** The cases as a model sees them: the chosen information, then the rent to guess. */
 export const view = (homes: Home[], input: Input = "size"): Point[] => homes.map((h) => ({ x: h[input], y: h.rent }));
@@ -48,7 +49,7 @@ export const newHomes = (noise = NOISE): Home[] => makeHomes(NEW_SEED, NEW_COUNT
 /** The number of times the rule bends: 0 a constant, 1 a line, 2 a parabola. */
 export type Degree = 0 | 1 | 2 | 7;
 export const DEGREES: Degree[] = [0, 1, 2, 7];
-export const FAMILY_NAMES: Record<Degree, string> = { 0: "une constante", 1: "une droite", 2: "une parabole", 7: "une courbe à huit boutons" };
+export const FAMILY_NAMES: Record<Degree, string> = { 0: tr("une constante", "a constant"), 1: tr("une droite", "a line"), 2: tr("une parabole", "a parabola"), 7: tr("une courbe à huit boutons", "a curve with eight knobs") };
 export const knobs = (degree: Degree): number => degree + 1;
 
 const average = (values: number[]) => values.reduce((s, v) => s + v, 0) / values.length;

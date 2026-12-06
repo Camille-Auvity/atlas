@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { THEME_COLORS, territoryPath, type Theme } from "../lib/catalog";
+import { THEME_COLORS, THEME_NAMES, territoryPath, type Theme } from "../lib/catalog";
+import { chooseLang, LANG, tr, type Lang } from "../lib/i18n";
 import { MENU, themeOf } from "../lib/menu";
 import { scrollFor } from "../lib/menuScroll";
 import { useAppearance, usePalette, type Appearance } from "../lib/theme";
 import { useMedia } from "../lib/useMedia";
-import { useMenuPinned } from "../lib/useMenuPinned";
 import { Logo } from "./Logo";
 import { Rail } from "./Rail";
 import { useHiddenMenu } from "../lib/useHiddenMenu";
@@ -50,7 +50,7 @@ function SkipLink({ inert }: { inert: boolean }): JSX.Element {
   return (
     <a className="skip" href="#contenu" inert={inert}
       onClick={(event) => { event.preventDefault(); document.getElementById("contenu")?.focus(); }}>
-      Aller au contenu
+      {tr("Aller au contenu", "Skip to content")}
     </a>
   );
 }
@@ -60,22 +60,35 @@ function Brand({ onMark }: { onMark: () => void }): JSX.Element {
   return (
     <div className="brand">
       <span className="brand-mark" onClick={onMark}><Logo /></span>
-      <Link to="/" className="brand-name" aria-label="Atlas, accueil">
+      <Link to="/" className="brand-name" aria-label={tr("Atlas, accueil", "Atlas, home")}>
         <b>ATLAS</b>
-        <small>Le machine learning à manipuler</small>
+        <small>{tr("Le machine learning à manipuler", "Hands-on machine learning")}</small>
       </Link>
     </div>
   );
 }
 
-const APPEARANCES: [Appearance, string][] = [["dark", "Sombre"], ["light", "Clair"]];
+const APPEARANCES: [Appearance, string][] = [["dark", tr("Sombre", "Dark")], ["light", tr("Clair", "Light")]];
 
 function AppearanceSwitch(): JSX.Element {
   const [appearance, choose] = useAppearance();
   return (
-    <div className="seg appearance" role="group" aria-label="Apparence">
+    <div className="seg appearance" role="group" aria-label={tr("Apparence", "Appearance")}>
       {APPEARANCES.map(([value, name]) => (
         <button key={value} type="button" aria-pressed={appearance === value} onClick={() => choose(value)}>{name}</button>
+      ))}
+    </div>
+  );
+}
+
+/** The two languages, each written in itself. Choosing the other one reloads the page (see lib/i18n). */
+const LANGUAGES: [Lang, string][] = [["fr", "Français"], ["en", "English"]];
+
+function LanguageSwitch(): JSX.Element {
+  return (
+    <div className="seg language" role="group" aria-label={tr("Langue", "Language")}>
+      {LANGUAGES.map(([value, name]) => (
+        <button key={value} type="button" lang={value} aria-pressed={LANG === value} onClick={() => chooseLang(value)}>{name}</button>
       ))}
     </div>
   );
@@ -88,7 +101,7 @@ function FullList({ current }: { current?: Theme }): JSX.Element {
       {MENU.map(({ theme, fiches }) => (
         <div key={theme} style={{ "--c": THEME_COLORS[theme] } as CSSProperties}>
           <NavLink to={territoryPath(theme)} className="side-link theme" data-current={theme === current || undefined}>
-            <i aria-hidden="true" />{theme}
+            <i aria-hidden="true" />{THEME_NAMES[theme]}
           </NavLink>
           <ul>
             {fiches.map((f) => <li key={f.to}><NavLink to={f.to} className="side-link">{f.name}</NavLink></li>)}
@@ -99,22 +112,15 @@ function FullList({ current }: { current?: Theme }): JSX.Element {
   );
 }
 
-const Pin = () => (
-  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M7 3h6l-1 5 3 3H5l3-3z" /><path d="M10 11v6" />
-  </svg>
-);
-
 export function Layout({ children }: { children: ReactNode }) {
   useScrollToTopOnNavigate();
   const { pathname } = useLocation();
   const current = themeOf(pathname);
   const [palette, choosePalette] = usePalette();
   const secret = useHiddenMenu();
-  const [pinned, pin] = useMenuPinned();
-  // Under 961 px the menu is a drawer, whatever was pinned; otherwise a rail, unless it is pinned open.
+  // Under 961 px the menu is a drawer with every fiche listed; otherwise it is the narrow rail.
   const phone = useMedia("(max-width: 960px)");
-  const mode = phone ? "drawer" : pinned ? "full" : "rail";
+  const mode = phone ? "drawer" : "rail";
 
   // On a narrow screen the menu is a drawer. It remembers the page it was opened on, so any navigation closes it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
@@ -148,23 +154,19 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="mobilebar" inert={drawer}>
         <Brand onMark={secret.knock} />
         <button ref={button} type="button" className="btn small" aria-expanded={drawer} aria-controls="menu"
-          onClick={() => setOpenedOn(drawer ? null : pathname)}>Menu</button>
+          onClick={() => setOpenedOn(drawer ? null : pathname)}>{tr("Menu", "Menu")}</button>
       </header>
-      <nav ref={nav} id="menu" className={drawer ? "sidebar open" : "sidebar"} data-mode={mode} aria-label="Navigation principale"
+      <nav ref={nav} id="menu" className={drawer ? "sidebar open" : "sidebar"} data-mode={mode} aria-label={tr("Navigation principale", "Main navigation")}
         onClick={(e) => { if ((e.target as Element).closest("a")) setOpenedOn(null); }}>
         <div className="sidebar-head">
           <Brand onMark={secret.knock} />
-          <button type="button" className="btn small close" onClick={() => setOpenedOn(null)}>Fermer</button>
+          <button type="button" className="btn small close" onClick={() => setOpenedOn(null)}>{tr("Fermer", "Close")}</button>
         </div>
-        <NavLink to="/" end className="side-link">Accueil</NavLink>
-        <NavLink to="/fiches" className="side-link">Toutes les fiches</NavLink>
+        <NavLink to="/" end className="side-link">{tr("Accueil", "Home")}</NavLink>
+        <NavLink to="/fiches" className="side-link">{tr("Toutes les fiches", "All entries")}</NavLink>
         {mode === "rail" ? <Rail current={current} /> : <FullList current={current} />}
-        {mode !== "drawer" && (
-          <button type="button" className="side-link pin" aria-pressed={pinned} aria-label="Épingler le menu" title="Garder tout le menu affiché" onClick={() => pin(!pinned)}>
-            <Pin />Épingler
-          </button>
-        )}
         <AppearanceSwitch />
+        <LanguageSwitch />
       </nav>
       {drawer && <div className="scrim" onClick={() => setOpenedOn(null)} />}
       <main id="contenu" className="main" tabIndex={-1} inert={drawer}>{children}</main>

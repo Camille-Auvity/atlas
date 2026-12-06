@@ -8,6 +8,7 @@ import { isNarrow } from "./frame";
 import { Frame } from "./neuronCharts";
 import { Plot, type SvgHandlers } from "./Plot";
 import { AMBER, BG, CORAL, curve, cx, cy, LINE, MINT, MUTED, SKY, TEXT } from "./view";
+import { tr } from "../../lib/i18n";
 
 export function Legend({ entries }: { entries: [colour: string, name: string][] }): JSX.Element {
   return <div className="legend">{entries.map(([colour, name]) => <span key={name}><i style={{ background: colour }} /><b>{name}</b></span>)}</div>;
@@ -39,7 +40,7 @@ const TALLEST = 9;
 /** What each loss charges for a miss; the upright marks the miss of the point set apart from the line of the others. */
 export function ResidualCurves({ miss, delta, label }: { miss: number; delta: number; label: string }): JSX.Element {
   return (
-    <Frame xs={[-3, 3]} ys={[0, TALLEST]} xTicks={[-3, -2, -1, 0, 1, 2, 3]} yTicks={[0, 3, 6, 9]} across="écart r = y − ŷ" label={label}>
+    <Frame xs={[-3, 3]} ys={[0, TALLEST]} xTicks={[-3, -2, -1, 0, 1, 2, 3]} yTicks={[0, 3, 6, 9]} across={tr("écart r = y − ŷ", "gap r = y − ŷ")} label={label}>
       {(x, y) => (
         <>
           <line x1={x(miss)} x2={x(miss)} y1={y(0)} y2={y(TALLEST)} stroke={MUTED} strokeDasharray="5 5" />
@@ -56,12 +57,12 @@ const MARGINS: MarginLoss[] = ["squared", "logistic", "hinge", "zeroOne"];
 /** The four losses along the margin, and what each charges where the point stands. */
 export function MarginCurves({ m, onPick, label }: { m: number; onPick: (v: number) => void; label: string }): JSX.Element {
   return (
-    <Frame xs={[-2, 3]} ys={[0, 4.4]} xTicks={[-2, -1, 0, 1, 2, 3]} yTicks={[0, 1, 2, 3, 4]} across="marge du point" label={label} onPick={onPick}>
+    <Frame xs={[-2, 3]} ys={[0, 4.4]} xTicks={[-2, -1, 0, 1, 2, 3]} yTicks={[0, 1, 2, 3, 4]} across={tr("marge du point", "margin of the point")} label={label} onPick={onPick}>
       {(x, y) => (
         <>
           <line x1={x(0)} x2={x(0)} y1={y(0)} y2={y(4.4)} stroke={MUTED} strokeDasharray="5 5" />
-          <text x={x(0) - 10} y={y(4.15)} fill={MUTED} fontSize={12} textAnchor="end">mal classé</text>
-          <text x={x(0) + 10} y={y(4.15)} fill={MUTED} fontSize={12}>bien classé</text>
+          <text x={x(0) - 10} y={y(4.15)} fill={MUTED} fontSize={12} textAnchor="end">{tr("mal classé", "misclassified")}</text>
+          <text x={x(0) + 10} y={y(4.15)} fill={MUTED} fontSize={12}>{tr("bien classé", "correctly classified")}</text>
           {MARGINS.map((loss) => (
             <polyline key={loss} fill="none" stroke={MARGIN_COLORS[loss]} strokeWidth={2.6}
               points={loss === "zeroOne" ? [[-2, 1], [0, 1], [0, 0], [3, 0]].map(([u, v]) => `${x(u)},${y(v)}`).join(" ") : path(along(-2, 3), (v) => marginLoss(loss, v), x, y)} />
@@ -83,7 +84,7 @@ export function BoundaryPlot({ run, before, label }: { run: BoundaryRun; before:
   // Smaller on a phone, where the points near the frontier would otherwise run into one another.
   const r = isNarrow() ? 3.2 : 5;
   return (
-    <Frame xs={[-1.6, 5.4]} ys={[-1.8, 1.8]} xTicks={[-1, 0, 1, 2, 3, 4, 5]} yTicks={[-1, 0, 1]} across="variable x" label={label}>
+    <Frame xs={[-1.6, 5.4]} ys={[-1.8, 1.8]} xTicks={[-1, 0, 1, 2, 3, 4, 5]} yTicks={[-1, 0, 1]} across={tr("variable x", "feature x")} label={label}>
       {(x, y) => (
         <>
           <line x1={x(-1.6)} x2={x(5.4)} y1={y(0)} y2={y(0)} stroke={LINE} strokeWidth={2} />
@@ -110,7 +111,7 @@ const LOSSES: ProbabilityLoss[] = ["cross", "squared"];
 /** The two losses along the score, for an answer that is yes, each with its tangent where the model stands. */
 export function ProbabilityCurves({ z, label }: { z: number; label: string }): JSX.Element {
   return (
-    <Frame xs={[-8, 8]} ys={[-0.25, CEILING]} xTicks={[-8, -4, 0, 4, 8]} yTicks={[0, 2, 4, 6, 8]} across="score z du modèle" label={label}>
+    <Frame xs={[-8, 8]} ys={[-0.25, CEILING]} xTicks={[-8, -4, 0, 4, 8]} yTicks={[0, 2, 4, 6, 8]} across={tr("score z du modèle", "model score z")} label={label}>
       {(x, y) => (
         <>
           {LOSSES.map((loss) => <polyline key={loss} points={path(SCORES, (v) => probabilityLoss(loss, v), x, y)} fill="none" stroke={PROBABILITY_COLORS[loss]} strokeWidth={2.4} />)}
@@ -134,11 +135,11 @@ export function ProbabilityCurves({ z, label }: { z: number; label: string }): J
 export function StepsTrace({ probabilities, colour, label }: { probabilities: number[]; colour: string; label: string }): JSX.Element {
   const last = probabilities.length - 1;
   return (
-    <Frame xs={[0, last]} ys={[-0.04, 1.04]} xTicks={[0, last / 4, last / 2, (3 * last) / 4, last]} yTicks={[0, 0.5, 1]} across="pas de descente" label={label}>
+    <Frame xs={[0, last]} ys={[-0.04, 1.04]} xTicks={[0, last / 4, last / 2, (3 * last) / 4, last]} yTicks={[0, 0.5, 1]} across={tr("pas de descente", "descent step")} label={label}>
       {(x, y) => (
         <>
           <line x1={x(0)} x2={x(last)} y1={y(0.5)} y2={y(0.5)} stroke={MINT} strokeWidth={1.8} strokeDasharray="6 4" />
-          <text x={x(last)} y={y(0.5) - 7} fill={MINT} fontSize={12} textAnchor="end">à atteindre : 50 %</text>
+          <text x={x(last)} y={y(0.5) - 7} fill={MINT} fontSize={12} textAnchor="end">{tr("à atteindre : 50 %", "to reach: 50%")}</text>
           <polyline points={probabilities.map((p, i) => `${x(i)},${y(p)}`).join(" ")} fill="none" stroke={colour} strokeWidth={2.4} />
           {probabilities.map((p, i) => <circle key={i} cx={x(i)} cy={y(p)} r={4} fill={colour} />)}
         </>

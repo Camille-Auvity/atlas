@@ -3,7 +3,8 @@ import {
   backtest, COURSE, duration, fatTails, filter, fit, memoryless, realTime, simulate, smooth, switches,
   type Params,
 } from "../demos/regimes";
-import { fr } from "../format";
+import { num, percentOf } from "../format";
+import { tr } from "../i18n";
 
 // The regime fiche: what the page computes, and the broken detections of its second moment.
 
@@ -17,7 +18,7 @@ export const SIZE = 60;
 /** Months shown before the isolated crash. */
 export const BEFORE = 36;
 
-export const percent = (v: number, digits = 0) => `${fr(v * 100, digits)} %`;
+export const percent = (v: number, digits = 0) => percentOf(v, digits);
 
 export function sample(kind: Kind, seed: number): Sample {
   if (kind === "fat") return { returns: fatTails(MONTHS, seed), states: null };
@@ -135,33 +136,42 @@ export function crashRun(k: RegimeKnobs) {
   });
 }
 
+/** What a short history finds, against what its data were made with. */
+export const shortStory = (found: Params) =>
+  tr(`${SHORT} mois seulement : la moyenne calme est estimée à ${num(found.mu[0], 2)} % par mois et la probabilité de rester calme à ${num(found.stay[0], 2)}, alors que les données sont fabriquées avec ${num(COURSE.mu[0], 2)} % et ${num(COURSE.stay[0], 3)}.`,
+    `Only ${SHORT} months: the calm mean is estimated at ${num(found.mu[0], 2)}% per month and the probability of staying calm at ${num(found.stay[0], 2)}, while the data are made with ${num(COURSE.mu[0], 2)}% and ${num(COURSE.stay[0], 3)}.`);
+
 const sharpeOf = (run: ReturnType<typeof futureRun>, signal: RegimeKnobs["signal"]) => run[signal].sharpe;
 
 export const REGIME_CHALLENGES: RegimeChallenge[] = [
   {
-    id: "memory", name: "Retirer la mémoire", offers: ["memory"], broken: { ...BASE, memory: false },
-    goal: `Ramenez les changements de régime sous ${FLICKER} en ${MONTHS} mois.`,
+    id: "memory", name: tr("Retirer la mémoire", "Removing the memory"), offers: ["memory"], broken: { ...BASE, memory: false },
+    goal: tr(`Ramenez les changements de régime sous ${FLICKER} en ${MONTHS} mois.`, `Bring the regime changes under ${FLICKER} in ${MONTHS} months.`),
     story: () => {
       const [kept, lost] = [memoryRun({ ...BASE, memory: true }), memoryRun({ ...BASE, memory: false })];
-      return `Sans mémoire, chaque mois est tiré à neuf : le régime le plus probable change ${lost.changes} fois en ${MONTHS} mois, contre ${kept.changes} fois avec mémoire.`;
+      return tr(`Sans mémoire, chaque mois est tiré à neuf : le régime le plus probable change ${lost.changes} fois en ${MONTHS} mois, contre ${kept.changes} fois avec mémoire.`,
+        `Without memory, every month is drawn afresh: the most likely regime changes ${lost.changes} times in ${MONTHS} months, against ${kept.changes} times with memory.`);
     },
     judge: (k) => {
       const run = memoryRun(k);
       const met = run.changes < FLICKER;
       return {
-        measure: ["Changements de régime (filtrées)", String(run.changes)],
-        figures: [["Mois", String(MONTHS)], ["Mémoire", k.memory ? "avec" : "sans"]],
+        measure: [tr("Changements de régime (filtrées)", "Regime changes (filtered)"), String(run.changes)],
+        figures: [[tr("Mois", "Months"), String(MONTHS)], [tr("Mémoire", "Memory"), k.memory ? tr("avec", "with") : tr("sans", "without")]],
         repaired: met,
-        status: repaired(met, "l’agitation dure : le régime le plus probable ne clignote plus.", `le régime le plus probable change ${run.changes} fois : sans mémoire, il clignote.`),
+        status: repaired(met, tr("l’agitation dure : le régime le plus probable ne clignote plus.", "turbulence lasts: the most likely regime no longer flickers."),
+          tr(`le régime le plus probable change ${run.changes} fois : sans mémoire, il clignote.`, `the most likely regime changes ${run.changes} times: without memory, it flickers.`)),
       };
     },
   },
   {
-    id: "future", name: "Regarder le futur", offers: ["signal"], broken: { ...BASE, signal: "smoothed" },
-    goal: `Annoncez un Sharpe que vous auriez pu obtenir en temps réel : au plus ${fr(HONEST, 2)} au-dessus de celui des probabilités réestimées chaque année.`,
+    id: "future", name: tr("Regarder le futur", "Looking at the future"), offers: ["signal"], broken: { ...BASE, signal: "smoothed" },
+    goal: tr(`Annoncez un Sharpe que vous auriez pu obtenir en temps réel : au plus ${num(HONEST, 2)} au-dessus de celui des probabilités réestimées chaque année.`,
+      `Report a Sharpe you could have earned in real time: at most ${num(HONEST, 2)} above that of the probabilities re-estimated every year.`),
     story: () => {
       const run = futureRun();
-      return `Avec les probabilités lissées, le ratio de Sharpe monte à ${fr(run.smoothed.sharpe, 2)}, contre ${fr(run.always.sharpe, 2)} en restant toujours investi. Mais elles utilisent les rendements futurs : en temps réel, on obtient ${fr(run.live.sharpe, 2)}.`;
+      return tr(`Avec les probabilités lissées, le ratio de Sharpe monte à ${num(run.smoothed.sharpe, 2)}, contre ${num(run.always.sharpe, 2)} en restant toujours investi. Mais elles utilisent les rendements futurs : en temps réel, on obtient ${num(run.live.sharpe, 2)}.`,
+        `With the smoothed probabilities, the Sharpe ratio climbs to ${num(run.smoothed.sharpe, 2)}, against ${num(run.always.sharpe, 2)} when staying invested all the time. But they use future returns: in real time, you get ${num(run.live.sharpe, 2)}.`);
     },
     judge: (k) => {
       const run = futureRun();
@@ -169,46 +179,52 @@ export const REGIME_CHALLENGES: RegimeChallenge[] = [
       const gap = claimed - run.live.sharpe;
       const met = gap <= HONEST;
       return {
-        measure: ["Sharpe annoncé", fr(claimed, 2)],
-        figures: [["Sharpe en temps réel", fr(run.live.sharpe, 2)], ["Toujours investi", fr(run.always.sharpe, 2)]],
+        measure: [tr("Sharpe annoncé", "Sharpe reported"), num(claimed, 2)],
+        figures: [[tr("Sharpe en temps réel", "Real-time Sharpe"), num(run.live.sharpe, 2)], [tr("Toujours investi", "Always invested"), num(run.always.sharpe, 2)]],
         repaired: met,
-        status: repaired(met, "ce Sharpe ne regarde pas le futur à la date de la décision.", `ce Sharpe dépasse de ${fr(gap, 2)} celui qu’on obtient en temps réel : il regarde le futur.`),
+        status: repaired(met, tr("ce Sharpe ne regarde pas le futur à la date de la décision.", "this Sharpe does not look at the future at the date of the decision."),
+          tr(`ce Sharpe dépasse de ${num(gap, 2)} celui qu’on obtient en temps réel : il regarde le futur.`, `this Sharpe is ${num(gap, 2)} above the one you get in real time: it looks at the future.`)),
       };
     },
   },
   {
-    id: "short", name: "Très peu d’histoire", offers: ["months"], broken: { ...BASE, months: SHORT },
-    goal: `Estimez la persistance du calme à moins de ${fr(CLOSE, 2)} de la vraie valeur, ${fr(COURSE.stay[0], 3)}.`,
+    id: "short", name: tr("Très peu d’histoire", "Very little history"), offers: ["months"], broken: { ...BASE, months: SHORT },
+    goal: tr(`Estimez la persistance du calme à moins de ${num(CLOSE, 2)} de la vraie valeur, ${num(COURSE.stay[0], 3)}.`,
+      `Estimate the persistence of calm to within ${num(CLOSE, 2)} of the true value, ${num(COURSE.stay[0], 3)}.`),
     story: () => {
       const { found } = shortRun({ ...BASE, months: SHORT });
-      return `${SHORT} mois seulement : la moyenne calme est estimée à ${fr(found.mu[0], 2)} % par mois et la probabilité de rester calme à ${fr(found.stay[0], 2)}, alors que les données sont fabriquées avec ${fr(COURSE.mu[0], 2)} % et ${fr(COURSE.stay[0], 3)}.`;
+      return shortStory(found);
     },
     judge: (k) => {
       const { found, calm } = shortRun(k);
       const met = calm <= CLOSE;
       return {
-        measure: ["Probabilité de rester calme, estimée", fr(found.stay[0], 3)],
-        figures: [["Vraie valeur", fr(COURSE.stay[0], 3)], ["Moyenne calme, estimée (%)", fr(found.mu[0], 2)]],
+        measure: [tr("Probabilité de rester calme, estimée", "Probability of staying calm, estimated"), num(found.stay[0], 3)],
+        figures: [[tr("Vraie valeur", "True value"), num(COURSE.stay[0], 3)], [tr("Moyenne calme, estimée (%)", "Calm mean, estimated (%)"), num(found.mu[0], 2)]],
         repaired: met,
-        status: repaired(met, `avec ${k.months} mois, la persistance est estimée à ${fr(found.stay[0], 3)}.`, `avec ${k.months} mois, la persistance du calme est estimée à ${fr(found.stay[0], 3)}, loin de ${fr(COURSE.stay[0], 3)} : trop peu d’épisodes pour six paramètres.`),
+        status: repaired(met, tr(`avec ${k.months} mois, la persistance est estimée à ${num(found.stay[0], 3)}.`, `with ${k.months} months, the persistence is estimated at ${num(found.stay[0], 3)}.`),
+          tr(`avec ${k.months} mois, la persistance du calme est estimée à ${num(found.stay[0], 3)}, loin de ${num(COURSE.stay[0], 3)} : trop peu d’épisodes pour six paramètres.`,
+            `with ${k.months} months, the persistence of calm is estimated at ${num(found.stay[0], 3)}, far from ${num(COURSE.stay[0], 3)}: too few episodes for six parameters.`)),
       };
     },
   },
   {
-    id: "crash", name: "Un krach isolé", offers: ["stay"], broken: BASE,
-    goal: "Que la probabilité d’agitation repasse sous 50 % dès le mois suivant.",
+    id: "crash", name: tr("Un krach isolé", "A lone crash"), offers: ["stay"], broken: BASE,
+    goal: tr("Que la probabilité d’agitation repasse sous 50 % dès le mois suivant.", "Get the probability of turbulence back under 50% the very next month."),
     story: () => {
       const { at, after, lasting } = crashRun(BASE);
-      return `Un krach de −25 % placé dans une période calme : la probabilité d’agitation passe de ${percent(after[at - 1])} le mois d’avant à ${percent(after[at])}. ${lasting > 1 ? `Elle ne repasse sous 50 % que ${lasting} mois plus tard.` : "Elle repasse sous 50 % dès le mois suivant."}`;
+      return tr(`Un krach de −25 % placé dans une période calme : la probabilité d’agitation passe de ${percent(after[at - 1])} le mois d’avant à ${percent(after[at])}. ${lasting > 1 ? `Elle ne repasse sous 50 % que ${lasting} mois plus tard.` : "Elle repasse sous 50 % dès le mois suivant."}`,
+        `A −25% crash placed in a calm period: the probability of turbulence goes from ${percent(after[at - 1])} the month before to ${percent(after[at])}. ${lasting > 1 ? `It only falls back under 50% ${lasting} months later.` : "It falls back under 50% the very next month."}`);
     },
     judge: (k) => {
       const { after, at, lasting } = crashRun(k);
       const met = lasting <= 1;
       return {
-        measure: ["Mois au-dessus de 50 %", String(lasting)],
-        figures: [["Probabilité le mois du krach", percent(after[at])], ["Durée moyenne de l’agitation", `${fr(duration(k.stay), 1)} mois`]],
+        measure: [tr("Mois au-dessus de 50 %", "Months above 50%"), String(lasting)],
+        figures: [[tr("Probabilité le mois du krach", "Probability in the month of the crash"), percent(after[at])], [tr("Durée moyenne de l’agitation", "Average length of turbulence"), tr(`${num(duration(k.stay), 1)} mois`, `${num(duration(k.stay), 1)} months`)]],
         repaired: met,
-        status: repaired(met, "avec cette persistance, le krach isolé n’installe pas de régime agité.", `la probabilité d’agitation reste au-dessus de 50 % pendant ${lasting} mois : la persistance supposée est trop forte.`),
+        status: repaired(met, tr("avec cette persistance, le krach isolé n’installe pas de régime agité.", "with this persistence, the lone crash does not set up a turbulent regime."),
+          tr(`la probabilité d’agitation reste au-dessus de 50 % pendant ${lasting} mois : la persistance supposée est trop forte.`, `the probability of turbulence stays above 50% for ${lasting} months: the assumed persistence is too strong.`)),
       };
     },
   },

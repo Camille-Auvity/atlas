@@ -1,6 +1,8 @@
 import { useRef, type JSX, type PointerEvent } from "react";
 import { fitLine, lineLoss, lossEllipse, type Line } from "../../lib/demos/linear";
 import type { Point } from "../../lib/demos/penalized";
+import { fixed } from "../../lib/format";
+import { tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { BG, CORAL, join, LINE, MINT, MUTED, TEXT } from "./view";
@@ -35,7 +37,7 @@ export function LossMap({ points, path, step, onStart }: {
   };
 
   return (
-    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Perte selon la pente et l'ordonnée à l'origine"
+    <svg className="viz draggable" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Perte selon la pente et l'ordonnée à l'origine", "Loss by slope and intercept")}
       onPointerDown={(e) => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); place(e); }}
       onPointerMove={(e) => { if (dragging.current) place(e); }}
       onPointerUp={() => { dragging.current = false; }} onPointerCancel={() => { dragging.current = false; }}>
@@ -47,8 +49,8 @@ export function LossMap({ points, path, step, onStart }: {
         </g>
       ))}
       {[-3, -2, -1, 0, 1, 2, 3].map((b) => <text key={b} x={x(b)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{b}</text>)}
-      <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">pente β</text>
-      <text x={L + 6} y={T + 12} fill={MUTED} fontSize={12}>ordonnée α</text>
+      <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{tr("pente β", "slope β")}</text>
+      <text x={L + 6} y={T + 12} fill={MUTED} fontSize={12}>{tr("ordonnée α", "intercept α")}</text>
       <g clipPath="url(#loss-area)">
         {LEVELS.map((level, i) => (
           <polyline key={level} points={join(lossEllipse(points, level, 96).map((l) => [x(l.b), y(l.a)]))}
@@ -59,7 +61,7 @@ export function LossMap({ points, path, step, onStart }: {
         <path d={`M${x(best.b) - 7} ${y(best.a) - 7}l14 14m0 -14l-14 14`} stroke={TEXT} strokeWidth={3} />
         <circle cx={x(current.b)} cy={y(current.a)} r={8} fill={CORAL} stroke={BG} strokeWidth={2} />
       </g>
-      <text x={W - R - 6} y={T + 14} fill={TEXT} fontSize={12} textAnchor="end">croix : minimum, perte {floor.toFixed(3).replace(".", ",")}</text>
+      <text x={W - R - 6} y={T + 14} fill={TEXT} fontSize={12} textAnchor="end">{tr("croix : minimum, perte", "cross: minimum, loss")} {fixed(floor, 3)}</text>
     </svg>
   );
 }

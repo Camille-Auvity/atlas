@@ -2,6 +2,7 @@ import { Suspense, lazy, type ComponentType } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useChartWidth } from "./components/lab/frame";
 import { Layout } from "./components/Layout";
+import { tr } from "./lib/i18n";
 
 const Home = lazy(() => import("./pages/Home"));
 const Territory = lazy(() => import("./pages/Territory"));
@@ -68,7 +69,7 @@ export function App() {
   useChartWidth();
   return (
     <Layout>
-      <Suspense fallback={<p>Chargement…</p>}>
+      <Suspense fallback={<p>{tr("Chargement…", "Loading…")}</p>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/carte/:slug" element={<Territory />} />

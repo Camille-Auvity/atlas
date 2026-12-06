@@ -1,4 +1,5 @@
 import { accuracy, init, linksOf, look, trainer, type Cnn, type Example, type Image, type Seen, type Shape } from "./cnn";
+import { tr } from "../i18n";
 
 // Handwritten digits from MNIST (see public/data/mnist.LICENSE.txt), and the
 // network that learns to name them, in the browser.
@@ -20,7 +21,7 @@ export function parseDigits(bytes: Uint8Array): Digits {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const [learnt, held] = [view.getUint32(0, true), view.getUint32(4, true)];
   const total = learnt + held;
-  if (bytes.length !== 8 + total * (1 + PIXELS)) throw new Error("Le fichier des chiffres est incomplet.");
+  if (bytes.length !== 8 + total * (1 + PIXELS)) throw new Error(tr("Le fichier des chiffres est incomplet.", "The digits file is incomplete."));
   const example = (i: number): Example => {
     const from = 8 + total + i * PIXELS;
     const image: Image = Array.from({ length: SIDE }, (_, r) => Array.from(bytes.subarray(from + r * SIDE, from + (r + 1) * SIDE), (v) => v / 255));

@@ -1,6 +1,7 @@
 import type { CSSProperties, JSX } from "react";
 import { Link } from "react-router-dom";
-import { FICHES, THEME_COLORS, THEMES, territoryPath } from "../../lib/catalog";
+import { FICHES, THEME_COLORS, THEME_NAMES, THEMES, territoryPath } from "../../lib/catalog";
+import { tr } from "../../lib/i18n";
 import { fichesCount } from "./labels";
 
 /**
@@ -9,14 +10,14 @@ import { fichesCount } from "./labels";
  */
 export function TerritoryTiles(): JSX.Element {
   return (
-    <ol className="tiles" aria-label="Territoires">
+    <ol className="tiles" aria-label={tr("Territoires", "Territories")}>
       {THEMES.map((theme) => {
         const count = fichesCount(FICHES.filter((f) => f.theme === theme).length);
         return (
           <li key={theme} style={{ "--c": THEME_COLORS[theme] } as CSSProperties}>
-            <Link to={territoryPath(theme)} aria-label={`${theme}, ${count}`}>
+            <Link to={territoryPath(theme)} aria-label={`${THEME_NAMES[theme]}, ${count}`}>
               <i aria-hidden="true" />
-              <strong>{theme}</strong>
+              <strong>{THEME_NAMES[theme]}</strong>
               <span>{count}</span>
             </Link>
           </li>

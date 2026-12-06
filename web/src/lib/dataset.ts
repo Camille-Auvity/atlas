@@ -1,4 +1,5 @@
 import { parseCsv, CsvParseError, type ParsedCsv } from "./csv";
+import { tr } from "./i18n";
 
 export interface Dataset {
   featureNames: string[];
@@ -23,7 +24,7 @@ const MAX_COLUMNS = 50;
 export function datasetFromCsv(parsed: ParsedCsv, targetColumn: string): Dataset {
   if (parsed.rows.length > MAX_ROWS || parsed.headers.length > MAX_COLUMNS) {
     throw new CsvParseError(
-      `Fichier trop volumineux (max ${MAX_ROWS} lignes, ${MAX_COLUMNS} colonnes)`,
+      tr(`Fichier trop volumineux (max ${MAX_ROWS} lignes, ${MAX_COLUMNS} colonnes)`, `File too large (max ${MAX_ROWS} rows, ${MAX_COLUMNS} columns)`),
     );
   }
   const targetIndex = parsed.headers.indexOf(targetColumn);
@@ -51,7 +52,7 @@ export async function loadDiabetesDataset(): Promise<Dataset> {
   // "Non-numeric cell" error instead of a clear one.
   const contentType = response.headers.get("content-type") ?? "";
   if (!response.ok || contentType.includes("html")) {
-    throw new CsvParseError("diabetes.csv introuvable — lancer scripts/export_diabetes.py");
+    throw new CsvParseError(tr("diabetes.csv introuvable — lancer scripts/export_diabetes.py", "diabetes.csv not found — run scripts/export_diabetes.py"));
   }
   const text = await response.text();
   const parsed = parseCsv(text);

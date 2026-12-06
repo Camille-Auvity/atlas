@@ -20,31 +20,56 @@ import {
 import { filtersOf, NAMES, parameterCount, pooled, type Image, type Shape } from "../lib/demos/cnn";
 import { chainReading, filtersReading, viewReading } from "../lib/readings";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { fixed, percentOf } from "../lib/format";
+import { LOCALE, tr } from "../lib/i18n";
 
-const PARTS = [{ id: "chain", name: "La chaîne, étage après étage" }, { id: "learn", name: "Les filtres s’apprennent" }, { id: "view", name: "Ce que voit une case" }] as const;
+const PARTS = [
+  { id: "chain", name: tr("La chaîne, étage après étage", "The chain, stage by stage") },
+  { id: "learn", name: tr("Les filtres s’apprennent", "Filters are learned") },
+  { id: "view", name: tr("Ce que voit une case", "What a cell sees") },
+] as const;
 type Part = (typeof PARTS)[number]["id"];
 const ASK: Record<Part, string> = {
-  chain: `Un réseau déjà entraîné à nommer trois barres, dans une image de ${SIDE} cases de côté. Dessinez-en une et déplacez-la.`,
-  learn: "Le même réseau, depuis le début. Personne ne choisit ses filtres : faites défiler les passages sur les exemples et regardez-les se former.",
-  view: `Une image de ${DIGIT} cases de côté, comme un chiffre manuscrit. Empilez des filtres de 3 sur 3 et regardez ce qu’une case finit par voir.`,
+  chain: tr(
+    `Un réseau déjà entraîné à nommer trois barres, dans une image de ${SIDE} cases de côté. Dessinez-en une et déplacez-la.`,
+    `A network already trained to name three bars, in an image ${SIDE} cells on a side. Draw one and move it around.`,
+  ),
+  learn: tr(
+    "Le même réseau, depuis le début. Personne ne choisit ses filtres : faites défiler les passages sur les exemples et regardez-les se former.",
+    "The same network, from the start. Nobody chooses its filters: step through the passes over the examples and watch them form.",
+  ),
+  view: tr(
+    `Une image de ${DIGIT} cases de côté, comme un chiffre manuscrit. Empilez des filtres de 3 sur 3 et regardez ce qu’une case finit par voir.`,
+    `An image ${DIGIT} cells on a side, like a handwritten digit. Stack 3-by-3 filters and see what a cell ends up seeing.`,
+  ),
 };
-const BARS: [number, string][] = [[0, "Barre debout"], [1, "Barre couchée"], [2, "Barre penchée"]];
-const POOLING: [boolean, string][] = [[false, "Non"], [true, "Oui"]];
-const ONCE_OPTIONS: [OnceFix, string][] = [["none", "Rien"], ["wider", "Quatre fois plus de neurones"], ["longer", "Dix fois plus de passages"], ["conv", "Des filtres qui glissent"]];
-const PLACE_OPTIONS: [PlaceFix, string][] = [["none", "Rien"], ["more", "Trois fois plus de filtres"], ["longer", "Cinq fois plus de passages"], ["halves", "Un maximum en haut, un en bas"]];
-const FIELD_OPTIONS: [FieldFix, string][] = [["none", "Rien"], ["more", "Trois fois plus de filtres"], ["wide", "Un filtre de 7 sur 7"], ["deeper", "Une seconde couche de filtres"]];
+const BARS: [number, string][] = [[0, tr("Barre debout", "Vertical bar")], [1, tr("Barre couchée", "Horizontal bar")], [2, tr("Barre penchée", "Diagonal bar")]];
+const POOLING: [boolean, string][] = [[false, tr("Non", "No")], [true, tr("Oui", "Yes")]];
+const NOTHING = tr("Rien", "Nothing");
+const ONCE_OPTIONS: [OnceFix, string][] = [
+  ["none", NOTHING], ["wider", tr("Quatre fois plus de neurones", "Four times as many neurons")],
+  ["longer", tr("Dix fois plus de passages", "Ten times as many passes")], ["conv", tr("Des filtres qui glissent", "Sliding filters")],
+];
+const PLACE_OPTIONS: [PlaceFix, string][] = [
+  ["none", NOTHING], ["more", tr("Trois fois plus de filtres", "Three times as many filters")],
+  ["longer", tr("Cinq fois plus de passages", "Five times as many passes")], ["halves", tr("Un maximum en haut, un en bas", "One maximum on top, one on the bottom")],
+];
+const FIELD_OPTIONS: [FieldFix, string][] = [
+  ["none", NOTHING], ["more", tr("Trois fois plus de filtres", "Three times as many filters")],
+  ["wide", tr("Un filtre de 7 sur 7", "A 7-by-7 filter")], ["deeper", tr("Une seconde couche de filtres", "A second layer of filters")],
+];
 
-const BAR = "Quelle barre dessiner ?";
-const HEIGHT = "À quelle hauteur ?";
-const ACROSS = "Plus à gauche ou à droite ?";
-const LAYERS = "Combien de couches de filtres ?";
-const POOL = "Un regroupement 2 × 2 après chaque couche ?";
-const ONCE = "Que changer au réseau relié à tout ?";
-const PLACE = "Que changer pour la hauteur ?";
-const FIELD = "Que changer pour voir l’écart ?";
+const BAR = tr("Quelle barre dessiner ?", "Which bar should be drawn?");
+const HEIGHT = tr("À quelle hauteur ?", "At what height?");
+const ACROSS = tr("Plus à gauche ou à droite ?", "Further left or right?");
+const LAYERS = tr("Combien de couches de filtres ?", "How many layers of filters?");
+const POOL = tr("Un regroupement 2 × 2 après chaque couche ?", "A 2 × 2 pooling after each layer?");
+const ONCE = tr("Que changer au réseau relié à tout ?", "What should change in the fully connected network?");
+const PLACE = tr("Que changer pour la hauteur ?", "What should change for the height?");
+const FIELD = tr("Que changer pour voir l’écart ?", "What should change to see the gap?");
 
-const percent = (v: number) => `${Math.round(v * 100)} %`;
-const written = (v: number) => v.toLocaleString("fr-FR");
+const percent = (v: number) => percentOf(v);
+const written = (v: number) => v.toLocaleString(LOCALE);
 const largest = (grids: Image[]) => Math.max(1e-9, ...grids.flat(2).map(Math.abs));
 
 /** The network linked to every pixel that the sheet counts against the one of four filters. */
@@ -52,10 +77,10 @@ const LINKED: Shape = { side: SIDE, blocks: [{ filters: 16, size: SIDE, pool: fa
 
 /** The small map pooled by hand on the sheet. */
 const HAND: Image = [[1, 3, 0, 2], [2, 0, 1, 1], [0, 0, 4, 0], [5, 1, 0, 2]];
-const BLOCKS = ["Haut gauche", "Haut droite", "Bas gauche", "Bas droite"].map((name, i) => {
+const BLOCKS = tr(["Haut gauche", "Haut droite", "Bas gauche", "Bas droite"], ["Top left", "Top right", "Bottom left", "Bottom right"]).map((name, i) => {
   const [r, c] = [2 * Math.floor(i / 2), 2 * (i % 2)];
   const kept = pooled(HAND)[r / 2][c / 2];
-  return [name, `max(${[HAND[r][c], HAND[r][c + 1], HAND[r + 1][c], HAND[r + 1][c + 1]].join(" ; ")})`, String(kept)];
+  return [name, `max(${[HAND[r][c], HAND[r][c + 1], HAND[r + 1][c], HAND[r + 1][c + 1]].join(tr(" ; ", "; "))})`, String(kept)];
 });
 
 /** A few examples learnt, then new images with what the network answers. */
@@ -63,18 +88,18 @@ function Challenged({ challenge, knobs }: { challenge: CnnChallenge; knobs: CnnK
   const trial = trialRun(challenge.id, knobs);
   return (
     <>
-      <p className="muted small-text">Trois des exemples appris :</p>
+      <p className="muted small-text">{tr("Trois des exemples appris :", "Three of the examples learned:")}</p>
       <div className="shots">
-        {trial.taught.map((image, i) => <PixelGrid key={i} values={image} width={200} label={`Exemple appris ${i + 1}`} />)}
+        {trial.taught.map((image, i) => <PixelGrid key={i} values={image} width={200} label={tr(`Exemple appris ${i + 1}`, `Learned example ${i + 1}`)} />)}
       </div>
-      <p className="muted small-text">Six images jamais vues, et ce que le réseau répond :</p>
+      <p className="muted small-text">{tr("Six images jamais vues, et ce que le réseau répond :", "Six images never seen, and what the network answers:")}</p>
       <div className="shots">
         {trial.shown.map((shot, i) => {
           const right = shot.answer === shot.label;
           return (
             <figure key={i}>
-              <PixelGrid values={shot.image} width={200} label={`Nouvelle image ${i + 1} : ${trial.names[shot.label]}, réponse ${trial.names[shot.answer]}`} />
-              <figcaption className={right ? "right" : "wrong"}>{right ? `✓ ${trial.names[shot.answer]}` : `✗ répond\u00a0: ${trial.names[shot.answer]}`}</figcaption>
+              <PixelGrid values={shot.image} width={200} label={tr(`Nouvelle image ${i + 1} : ${trial.names[shot.label]}, réponse ${trial.names[shot.answer]}`, `New image ${i + 1}: ${trial.names[shot.label]}, answer ${trial.names[shot.answer]}`)} />
+              <figcaption className={right ? "right" : "wrong"}>{right ? `✓ ${trial.names[shot.answer]}` : tr(`✗ répond\u00a0: ${trial.names[shot.answer]}`, `✗ answers: ${trial.names[shot.answer]}`)}</figcaption>
             </figure>
           );
         })}
@@ -84,7 +109,7 @@ function Challenged({ challenge, knobs }: { challenge: CnnChallenge; knobs: CnnK
 }
 
 export default function ConvNet(): JSX.Element {
-  useDocumentTitle("Atlas — Réseaux convolutifs");
+  useDocumentTitle(tr("Atlas — Réseaux convolutifs", "Atlas — Convolutional networks"));
 
   const [part, setPart] = useState<Part>("chain");
   const [shape, setShape] = useState(OPENING.shape);
@@ -104,19 +129,19 @@ export default function ConvNet(): JSX.Element {
   const result = () => {
     if (part === "chain") {
       return (
-        <ResultCard wide headline={["Forme reconnue", NAMES[chain.answer]]} reading={chainReading({ drawn: NAMES[shape], read: NAMES[chain.answer] })}
-          figures={[["Probabilité", percent(chain.probabilities[chain.answer])], ["Poids et biais", String(chain.weights)]]} />
+        <ResultCard wide headline={[tr("Forme reconnue", "Shape recognized"), NAMES[chain.answer]]} reading={chainReading({ drawn: NAMES[shape], read: NAMES[chain.answer] })}
+          figures={[[tr("Probabilité", "Probability"), percent(chain.probabilities[chain.answer])], [tr("Poids et biais", "Weights and biases"), String(chain.weights)]]} />
       );
     }
     if (part === "learn") {
       return (
-        <ResultCard wide headline={["Justesse sur de nouvelles images", percent(training.accuracy[epoch])]} reading={filtersReading({ epoch, accuracy: training.accuracy[epoch] })}
-          figures={[["Exemples appris", "150"], ["Images d’essai", "300"]]} />
+        <ResultCard wide headline={[tr("Justesse sur de nouvelles images", "Accuracy on new images"), percent(training.accuracy[epoch])]} reading={filtersReading({ epoch, accuracy: training.accuracy[epoch] })}
+          figures={[[tr("Exemples appris", "Examples learned"), "150"], [tr("Images d’essai", "Test images"), "300"]]} />
       );
     }
     return (
-      <ResultCard wide headline={["Côté vu par une case", `${field.view} cases`]} reading={viewReading({ view: field.view, side: DIGIT })}
-        figures={[["Poids et biais des filtres", written(field.weights)], ["Côté de l’image", `${DIGIT} cases`]]} />
+      <ResultCard wide headline={[tr("Côté vu par une case", "Side seen by one cell"), tr(`${field.view} cases`, `${field.view} cells`)]} reading={viewReading({ view: field.view, side: DIGIT })}
+        figures={[[tr("Poids et biais des filtres", "Weights and biases of the filters"), written(field.weights)], [tr("Côté de l’image", "Side of the image"), tr(`${DIGIT} cases`, `${DIGIT} cells`)]]} />
     );
   };
 
@@ -128,25 +153,25 @@ export default function ConvNet(): JSX.Element {
         <>
           <div className="fed">
             <figure>
-              <figcaption>1. L’image, {SIDE} × {SIDE}</figcaption>
-              <PixelGrid values={chain.image} label="L’image donnée au réseau" />
+              <figcaption>{tr("1. L’image", "1. The image")}, {SIDE} × {SIDE}</figcaption>
+              <PixelGrid values={chain.image} label={tr("L’image donnée au réseau", "The image given to the network")} />
             </figure>
-            <p className="muted small-text">2. Chaque filtre glisse sur l’image et donne une carte ; la ReLU met à zéro les réponses négatives. 3. De chaque carte, seul le maximum est gardé, encadré en ambre.</p>
+            <p className="muted small-text">{tr("2. Chaque filtre glisse sur l’image et donne une carte ; la ReLU met à zéro les réponses négatives. 3. De chaque carte, seul le maximum est gardé, encadré en ambre.", "2. Each filter slides over the image and gives a map; the ReLU sets negative responses to zero. 3. From each map, only the maximum is kept, outlined in amber.")}</p>
           </div>
           <div className="maps">
             {filters.map((filter, i) => (
               <figure key={i}>
-                <figcaption>Filtre {i + 1} · maximum {chain.features[i].toFixed(1).replace(".", ",")}</figcaption>
-                <div className="small-filter"><PixelGrid values={filter} signed width={100} scale={weights} label={`Filtre ${i + 1}`} /></div>
-                <PixelGrid values={chain.maps[0][i]} signed width={180} scale={answers} marks={[{ row: chain.peaks[i][0], column: chain.peaks[i][1], size: 1, colour: AMBER }]} label={`Carte du filtre ${i + 1}`} />
+                <figcaption>{tr("Filtre", "Filter")} {i + 1} · maximum {fixed(chain.features[i], 1)}</figcaption>
+                <div className="small-filter"><PixelGrid values={filter} signed width={100} scale={weights} label={tr(`Filtre ${i + 1}`, `Filter ${i + 1}`)} /></div>
+                <PixelGrid values={chain.maps[0][i]} signed width={180} scale={answers} marks={[{ row: chain.peaks[i][0], column: chain.peaks[i][1], size: 1, colour: AMBER }]} label={tr(`Carte du filtre ${i + 1}`, `Map of filter ${i + 1}`)} />
               </figure>
             ))}
           </div>
           <figure>
-            <figcaption>4. Les probabilités : une couche reliée aux quatre maxima, puis un softmax</figcaption>
-            <ClassBars names={NAMES} probabilities={chain.probabilities} label="Les probabilités des trois formes" />
+            <figcaption>{tr("4. Les probabilités : une couche reliée aux quatre maxima, puis un softmax", "4. The probabilities: a layer connected to the four maxima, then a softmax")}</figcaption>
+            <ClassBars names={NAMES} probabilities={chain.probabilities} label={tr("Les probabilités des trois formes", "The probabilities of the three shapes")} />
           </figure>
-          <p className="muted small-text">Poids et réponses positifs en bleu, négatifs en corail ; plus la teinte est dense, plus la valeur est forte.</p>
+          <p className="muted small-text">{tr("Poids et réponses positifs en bleu, négatifs en corail ; plus la teinte est dense, plus la valeur est forte.", "Positive weights and responses in blue, negative ones in coral; the denser the shade, the stronger the value.")}</p>
         </>
       );
     }
@@ -158,16 +183,16 @@ export default function ConvNet(): JSX.Element {
           <div className="maps">
             {filters.map((filter, i) => (
               <figure key={i}>
-                <figcaption>Filtre {i + 1}</figcaption>
-                <PixelGrid values={filter} signed numbers width={180} scale={weights} label={`Filtre ${i + 1}, ses neuf poids`} />
+                <figcaption>{tr("Filtre", "Filter")} {i + 1}</figcaption>
+                <PixelGrid values={filter} signed numbers width={180} scale={weights} label={tr(`Filtre ${i + 1}, ses neuf poids`, `Filter ${i + 1}, its nine weights`)} />
               </figure>
             ))}
           </div>
           <PlayBar playing={player.running} onToggle={player.toggle} onBack={() => player.go(player.step - 1)}
             onForward={() => player.go(player.step + 1)} onReset={() => player.go(1)} speed={player.speed} onSpeed={player.setSpeed}
-            label={`Passages : ${epoch} sur ${EPOCHS}`} />
-          <AccuracyPlot accuracy={training.accuracy} epoch={epoch} label="La justesse sur de nouvelles images, passage après passage" />
-          <p className="muted small-text">Un passage montre une fois les 150 exemples au réseau. La justesse est mesurée sur 300 autres images.</p>
+            label={tr(`Passages : ${epoch} sur ${EPOCHS}`, `Passes: ${epoch} of ${EPOCHS}`)} />
+          <AccuracyPlot accuracy={training.accuracy} epoch={epoch} label={tr("La justesse sur de nouvelles images, passage après passage", "The accuracy on new images, pass after pass")} />
+          <p className="muted small-text">{tr("Un passage montre une fois les 150 exemples au réseau. La justesse est mesurée sur 300 autres images.", "One pass shows the network the 150 examples once. The accuracy is measured on 300 other images.")}</p>
         </>
       );
     }
@@ -175,18 +200,18 @@ export default function ConvNet(): JSX.Element {
       <>
         <div className="duo">
           <figure>
-            <figcaption>Ce que voit une case de la dernière carte</figcaption>
-            <FieldPlot side={DIGIT} view={field.view} label="L’image et le carré vu par une case de la dernière carte" />
+            <figcaption>{tr("Ce que voit une case de la dernière carte", "What one cell of the last map sees")}</figcaption>
+            <FieldPlot side={DIGIT} view={field.view} label={tr("L’image et le carré vu par une case de la dernière carte", "The image and the square seen by one cell of the last map")} />
           </figure>
           <figure>
-            <figcaption>Les étages empilés</figcaption>
+            <figcaption>{tr("Les étages empilés", "The stacked stages")}</figcaption>
             <ol className="layer-list">
-              <li>Image {DIGIT} × {DIGIT}</li>
-              {Array.from({ length: layers }, (_, i) => <li key={i}>Couche {i + 1} : {PER_LAYER} filtres 3 × 3, ReLU{pool ? ", regroupement 2 × 2" : ""}</li>)}
+              <li>{tr("Image", "Image")} {DIGIT} × {DIGIT}</li>
+              {Array.from({ length: layers }, (_, i) => <li key={i}>{tr(`Couche ${i + 1} : ${PER_LAYER} filtres 3 × 3, ReLU${pool ? ", regroupement 2 × 2" : ""}`, `Layer ${i + 1}: ${PER_LAYER} 3 × 3 filters, ReLU${pool ? ", 2 × 2 pooling" : ""}`)}</li>)}
             </ol>
           </figure>
         </div>
-        <p className="muted small-text">On suppose une marge autour des images et des cartes, pour qu’elles ne rétrécissent pas jusqu’à disparaître. Le carré est le même pour chaque case, centré ici.</p>
+        <p className="muted small-text">{tr("On suppose une marge autour des images et des cartes, pour qu’elles ne rétrécissent pas jusqu’à disparaître. Le carré est le même pour chaque case, centré ici.", "A margin is assumed around the images and maps, so they do not shrink until they vanish. The square is the same for every cell, centered here.")}</p>
       </>
     );
   };
@@ -196,23 +221,23 @@ export default function ConvNet(): JSX.Element {
       return (
         <>
           <Choice question={BAR} value={shape} options={BARS} onChange={setShape} />
-          <Slider question={HEIGHT} value={row} min={0} max={SIDE - 3} ends={["en haut", "en bas"]} onChange={setRow} />
-          <Slider question={ACROSS} value={column} min={0} max={SIDE - 3} ends={["à gauche", "à droite"]} onChange={setColumn} />
+          <Slider question={HEIGHT} value={row} min={0} max={SIDE - 3} ends={tr(["en haut", "en bas"], ["high", "low"])} onChange={setRow} />
+          <Slider question={ACROSS} value={column} min={0} max={SIDE - 3} ends={tr(["à gauche", "à droite"], ["left", "right"])} onChange={setColumn} />
         </>
       );
     }
     if (part === "learn") return undefined;
     return (
       <>
-        <Slider question={LAYERS} value={layers} min={1} max={4} ends={["une", "quatre"]} onChange={setLayers} />
+        <Slider question={LAYERS} value={layers} min={1} max={4} ends={tr(["une", "quatre"], ["one", "four"])} onChange={setLayers} />
         <Choice question={POOL} value={pool} options={POOLING} onChange={setPool} />
       </>
     );
   };
 
   return (
-    <ThreeMoments to="/reseaux-convolutifs" title="Réseaux convolutifs"
-      lead="Des filtres que personne ne dessine : le réseau les apprend, les empile, et reconnaît une forme où qu’elle soit."
+    <ThreeMoments to="/reseaux-convolutifs" title={tr("Réseaux convolutifs", "Convolutional networks")}
+      lead={tr("Des filtres que personne ne dessine : le réseau les apprend, les empile, et reconnaît une forme où qu’elle soit.", "Filters that nobody draws: the network learns them, stacks them, and recognizes a shape wherever it is.")}
       manipulate={(toBreak) => (
         <Workbench parts={PARTS} part={part} onPart={setPart} onBreak={toBreak} ask={ASK[part]} result={result()} controls={controls()}>
           {chart()}
@@ -231,61 +256,70 @@ export default function ConvNet(): JSX.Element {
       )}
       course={() => (
         <CourseSheet
-          retain={[
+          retain={tr([
             "Un réseau convolutif apprend les poids de ses filtres, comme tous les autres poids.",
             "La chaîne : filtres, ReLU, regroupement, puis une couche reliée qui donne les probabilités.",
             "Le même filtre sert à toutes les places : peu de poids, et un motif reconnu où qu’il soit.",
             "Plus on empile de couches, plus une case voit large : des traits, puis des formes.",
-          ]}
-          source={<>Source : Introduction to Machine Learning, séance 5, partie F, qui les cite en une phrase parmi les autres types de réseaux. La fiche et les trois défis vont plus loin que le cours. Petites images dessinées par le code, avec du bruit ; réseaux réellement entraînés en JavaScript dans votre navigateur, avec Adam.{" "}
-            <Link to="/convolution">Voir aussi la convolution</Link> · <Link to="/reseau-de-neurones">le réseau de neurones</Link></>}>
+          ], [
+            "A convolutional network learns the weights of its filters, like all the other weights.",
+            "The chain: filters, ReLU, pooling, then a fully connected layer that gives the probabilities.",
+            "The same filter serves every position: few weights, and a pattern recognized wherever it is.",
+            "The more layers you stack, the wider a cell sees: strokes first, then shapes.",
+          ])}
+          source={tr(
+            <>Source : Introduction to Machine Learning, séance 5, partie F, qui les cite en une phrase parmi les autres types de réseaux. La fiche et les trois défis vont plus loin que le cours. Petites images dessinées par le code, avec du bruit ; réseaux réellement entraînés en JavaScript dans votre navigateur, avec Adam.{" "}
+              <Link to="/convolution">Voir aussi la convolution</Link> · <Link to="/reseau-de-neurones">le réseau de neurones</Link></>,
+            <>Source: Introduction to Machine Learning, session 5, part F, which mentions them in one sentence among the other types of networks. The entry and the three challenges go further than the course. Small images drawn by the code, with noise; networks genuinely trained in JavaScript in your browser, with Adam.{" "}
+              <Link to="/convolution">See also convolution</Link> · <Link to="/reseau-de-neurones">the neural network</Link></>,
+          )}>
           <section>
-            <h2>L'idée en mots simples</h2>
-            <p>La fiche convolution choisit ses filtres à la main. Ici, ils partent au hasard et sont corrigés exemple après exemple, jusqu’à repérer ce qui aide à répondre.</p>
-            <p>Le cours en cite des usages en finance : images satellites, documents numérisés, graphiques.</p>
+            <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
+            <p>{tr("La fiche convolution choisit ses filtres à la main. Ici, ils partent au hasard et sont corrigés exemple après exemple, jusqu’à repérer ce qui aide à répondre.", "The convolution entry picks its filters by hand. Here, they start at random and are corrected example after example, until they pick out what helps to answer.")}</p>
+            <p>{tr("Le cours en cite des usages en finance : images satellites, documents numérisés, graphiques.", "The course mentions uses in finance: satellite images, scanned documents, charts.")}</p>
           </section>
           <section>
-            <h2>La formule, en direct</h2>
+            <h2>{tr("La formule, en direct", "The formula, live")}</h2>
             <div className="formula panel">
-              <Term expr={<>(k² · c + 1) · f</>} name="les poids d’une couche de f filtres" value={`${PER_LAYER * 10} pour la première`} color={SKY} />
+              <Term expr={<>(k² · c + 1) · f</>} name={tr("les poids d’une couche de f filtres", "the weights of a layer of f filters")} value={tr(`${PER_LAYER * 10} pour la première`, `${PER_LAYER * 10} for the first`)} color={SKY} />
               <span>,</span>
-              <Term expr={<>r ← r + (k − 1) · saut</>} name="le côté vu par une case" value={String(field.view)} color={MINT} />
+              <Term expr={<>r ← r + (k − 1) · {tr("saut", "jump")}</>} name={tr("le côté vu par une case", "the side seen by one cell")} value={String(field.view)} color={MINT} />
               <span>,</span>
-              <Term expr={<>p = softmax(W · maxima + b)</>} name="la probabilité de la forme reconnue" value={percent(chain.probabilities[chain.answer])} color={AMBER} />
+              <Term expr={<>p = softmax(W · maxima + b)</>} name={tr("la probabilité de la forme reconnue", "the probability of the shape recognized")} value={percent(chain.probabilities[chain.answer])} color={AMBER} />
             </div>
-            <p>k est le côté du filtre et c le nombre de cartes qui entrent dans la couche. Le saut vaut 1 au départ et double à chaque regroupement, qui ajoute lui-même un saut au côté vu.</p>
+            <p>{tr("k est le côté du filtre et c le nombre de cartes qui entrent dans la couche. Le saut vaut 1 au départ et double à chaque regroupement, qui ajoute lui-même un saut au côté vu.", "k is the side of the filter and c the number of maps entering the layer. The jump is 1 at the start and doubles at each pooling, which itself adds one jump to the side seen.")}</p>
           </section>
           <section>
-            <h2>Refaire le calcul à la main</h2>
-            <p>Le regroupement par maximum : la carte de 4 sur 4 est coupée en quatre blocs de 2 sur 2, et chaque bloc ne garde que sa plus grande valeur.</p>
+            <h2>{tr("Refaire le calcul à la main", "Redoing the calculation by hand")}</h2>
+            <p>{tr("Le regroupement par maximum : la carte de 4 sur 4 est coupée en quatre blocs de 2 sur 2, et chaque bloc ne garde que sa plus grande valeur.", "Max pooling: the 4-by-4 map is cut into four 2-by-2 blocks, and each block keeps only its largest value.")}</p>
             <div className="duo">
-              <figure><figcaption>La carte</figcaption><PixelGrid values={HAND} signed numbers cell={44} label="La carte avant le regroupement" /></figure>
-              <figure><figcaption>Après le regroupement</figcaption><PixelGrid values={pooled(HAND)} signed numbers cell={44} scale={5} label="La carte après le regroupement" /></figure>
+              <figure><figcaption>{tr("La carte", "The map")}</figcaption><PixelGrid values={HAND} signed numbers cell={44} label={tr("La carte avant le regroupement", "The map before pooling")} /></figure>
+              <figure><figcaption>{tr("Après le regroupement", "After pooling")}</figcaption><PixelGrid values={pooled(HAND)} signed numbers cell={44} scale={5} label={tr("La carte après le regroupement", "The map after pooling")} /></figure>
             </div>
             <div className="panel hand">
-              <table className="fit" aria-label="Un regroupement à la main">
-                <thead><tr><th scope="col">bloc</th><th scope="col">calcul</th><th scope="col">gardé</th></tr></thead>
+              <table className="fit" aria-label={tr("Un regroupement à la main", "A pooling by hand")}>
+                <thead><tr><th scope="col">{tr("bloc", "block")}</th><th scope="col">{tr("calcul", "calculation")}</th><th scope="col">{tr("gardé", "kept")}</th></tr></thead>
                 <tbody>{BLOCKS.map(([name, work, kept]) => <tr key={name}><th scope="row">{name}</th><td>{work}</td><td className="whole">{kept}</td></tr>)}</tbody>
               </table>
             </div>
-            <p>Le réseau des deux premières parties tient en {parameterCount(training.steps[0])} nombres. Un réseau de 16 neurones reliés chacun aux {SIDE * SIDE} pixels en demande {written(parameterCount(LINKED))}.</p>
+            <p>{tr(<>Le réseau des deux premières parties tient en {parameterCount(training.steps[0])} nombres. Un réseau de 16 neurones reliés chacun aux {SIDE * SIDE} pixels en demande {written(parameterCount(LINKED))}.</>, <>The network of the first two parts fits in {parameterCount(training.steps[0])} numbers. A network of 16 neurons, each connected to all {SIDE * SIDE} pixels, needs {written(parameterCount(LINKED))}.</>)}</p>
             <div className="panel hand">
-              <table className="fit" aria-label="Les poids à compter">
-                <thead><tr><th scope="col">réseau</th><th scope="col">première couche</th><th scope="col">sortie</th><th scope="col">total</th></tr></thead>
+              <table className="fit" aria-label={tr("Les poids à compter", "The weights to count")}>
+                <thead><tr><th scope="col">{tr("réseau", "network")}</th><th scope="col">{tr("première couche", "first layer")}</th><th scope="col">{tr("sortie", "output")}</th><th scope="col">total</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">4 filtres</th><td>4 × (9 + 1) = 40</td><td>3 × 4 + 3 = 15</td><td className="whole">55</td></tr>
-                  <tr><th scope="row">relié à tout</th><td>16 × (100 + 1) = 1 616</td><td>3 × 16 + 3 = 51</td><td className="whole">1 667</td></tr>
+                  <tr><th scope="row">{tr("4 filtres", "4 filters")}</th><td>4 × (9 + 1) = 40</td><td>3 × 4 + 3 = 15</td><td className="whole">55</td></tr>
+                  <tr><th scope="row">{tr("relié à tout", "fully connected")}</th><td>{tr("16 × (100 + 1) = 1 616", "16 × (100 + 1) = 1,616")}</td><td>3 × 16 + 3 = 51</td><td className="whole">{tr("1 667", "1,667")}</td></tr>
                 </tbody>
               </table>
             </div>
           </section>
           <section>
-            <h2>Les pièges</h2>
-            <p>Le maximum d’une carte dit qu’un motif est là, pas où. Si la place compte, il faut la garder.</p>
-            <p>Une case ne voit qu’un carré de l’image. Deux indices plus éloignés que ce carré ne peuvent pas être réunis par un filtre.</p>
-            <p>Un réseau relié à chaque pixel n’apprend que les places qu’on lui montre.</p>
-            <p>Les filtres suivent un motif qui se déplace, pas un motif tourné ou agrandi : il faut le leur montrer ainsi.</p>
-            <p>Les réseaux de cette fiche sont minuscules. Ceux qui lisent de vraies images empilent bien plus de couches et de filtres, et comptent des millions de poids.</p>
+            <h2>{tr("Les pièges", "Pitfalls")}</h2>
+            <p>{tr("Le maximum d’une carte dit qu’un motif est là, pas où. Si la place compte, il faut la garder.", "A map’s maximum says that a pattern is there, not where. If the position matters, it has to be kept.")}</p>
+            <p>{tr("Une case ne voit qu’un carré de l’image. Deux indices plus éloignés que ce carré ne peuvent pas être réunis par un filtre.", "A cell sees only a square of the image. Two clues farther apart than that square cannot be brought together by a filter.")}</p>
+            <p>{tr("Un réseau relié à chaque pixel n’apprend que les places qu’on lui montre.", "A network connected to every pixel learns only the positions it is shown.")}</p>
+            <p>{tr("Les filtres suivent un motif qui se déplace, pas un motif tourné ou agrandi : il faut le leur montrer ainsi.", "Filters follow a pattern that moves, not one that is rotated or enlarged: they have to be shown it that way.")}</p>
+            <p>{tr("Les réseaux de cette fiche sont minuscules. Ceux qui lisent de vraies images empilent bien plus de couches et de filtres, et comptent des millions de poids.", "The networks in this entry are tiny. Those that read real images stack far more layers and filters, and count millions of weights.")}</p>
           </section>
         </CourseSheet>
       )} />

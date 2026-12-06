@@ -1,4 +1,5 @@
 import { createRng, gaussian } from "../rng";
+import { tr } from "../i18n";
 
 // A small convolutional network, trained by backpropagation with Adam: layers of filters followed by
 // a ReLU and possibly a max pooling of 2 × 2, then one maximum per map (or per half of a map, or every
@@ -280,7 +281,7 @@ export const SHAPES3: Image[] = [
   [[0, 0, 0], [1, 1, 1], [0, 0, 0]],
   [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
 ];
-export const NAMES = ["barre debout", "barre couchée", "barre penchée"];
+export const NAMES = [tr("barre debout", "upright bar"), tr("barre couchée", "flat bar"), tr("barre penchée", "slanted bar")];
 
 export function place(side: number, shape: Image, row: number, column: number): Image {
   return Array.from({ length: side }, (_, r) => Array.from({ length: side }, (_, c) => shape[r - row]?.[c - column] ?? 0));

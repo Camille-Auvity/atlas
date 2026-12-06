@@ -1,4 +1,5 @@
 import type { JSX, KeyboardEvent, ReactNode } from "react";
+import { tr } from "../../lib/i18n";
 import { MOMENTS, type Moment } from "./useMoment";
 
 /** The three moments of a fiche, one on screen at a time: manipulate, break, read the course. */
@@ -16,7 +17,7 @@ export function Moments({ value, onChange, children }: {
   };
   return (
     <>
-      <div className="moments" role="tablist" aria-label="Moments de la fiche" onKeyDown={move}>
+      <div className="moments" role="tablist" aria-label={tr("Moments de la fiche", "Moments of the entry")} onKeyDown={move}>
         {MOMENTS.map(([id, name]) => (
           <button key={id} type="button" role="tab" id={`moment-${id}`} aria-controls="moment-panel"
             aria-selected={value === id} tabIndex={value === id ? 0 : -1} onClick={() => onChange(id)}>

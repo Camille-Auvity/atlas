@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { tr } from "../lib/i18n";
 
 /**
  * The factsheet masthead shared by every fiche: title, session tag, and a
@@ -24,7 +25,7 @@ export function HeaderBand({
       <div className="meta">
         <span>{session}</span>
         <span className={`status-chip ${status === "complete" ? "complete" : "cours-leger"}`}>
-          {status === "complete" ? "Fiche complète" : "Cours léger"}
+          {status === "complete" ? tr("Fiche complète", "Full entry") : tr("Cours léger", "Light course")}
         </span>
       </div>
     </header>

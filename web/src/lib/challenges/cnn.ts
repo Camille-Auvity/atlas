@@ -3,6 +3,8 @@ import {
   accuracy, answerOf, fieldOfView, highOrLow, init, look, NAMES, nearOrFar, parameterCount, place, SHAPES3, shapes, train,
   type Block, type Cnn, type Example, type Shape,
 } from "../demos/cnn";
+import { percentOf } from "../format";
+import { LOCALE, tr } from "../i18n";
 
 // The data of the three parts of the fiche, and the three ways it breaks a network of filters.
 
@@ -81,8 +83,8 @@ const FIELD: Record<FieldFix, Setting> = {
 type Problem = { data: () => Example[]; fresh: () => Example[]; names: string[] };
 const PROBLEMS: Record<CnnId, Problem> = {
   once: { data: () => shapes(1, 150, { rows: [0, 2], columns: [0, 2] }), fresh: () => shapes(99, 500), names: NAMES },
-  place: { data: () => highOrLow(2, 150), fresh: () => highOrLow(98, 500), names: ["en haut", "en bas"] },
-  field: { data: () => nearOrFar(3, 200), fresh: () => nearOrFar(97, 500), names: ["proches", "éloignées"] },
+  place: { data: () => highOrLow(2, 150), fresh: () => highOrLow(98, 500), names: tr(["en haut", "en bas"], ["high", "low"]) },
+  field: { data: () => nearOrFar(3, 200), fresh: () => nearOrFar(97, 500), names: tr(["proches", "éloignées"], ["close", "far apart"]) },
 };
 
 export type Trial = {
@@ -121,44 +123,53 @@ export function trialRun(id: CnnId, k: CnnKnobs): Trial {
   return trial;
 }
 
-const percent = (v: number) => `${Math.round(v * 100)} %`;
-const written = (v: number) => v.toLocaleString("fr-FR");
+const percent = (v: number) => percentOf(v);
+const written = (v: number) => v.toLocaleString(LOCALE);
 const ENOUGH = 0.9;
 const BROKEN: CnnKnobs = { once: "none", place: "none", field: "none" };
 
 function judged(id: CnnId, k: CnnKnobs, done: string, notYet: string) {
   const trial = trialRun(id, k);
   const met = trial.fresh >= ENOUGH;
-  const figures: [string, string][] = [["Justesse à l’entraînement", percent(trial.seen)], ["Poids et biais", written(trial.weights)]];
-  if (id === "field") figures.push(["Côté vu par une case", String(trial.view)]);
-  return { measure: ["Justesse sur de nouvelles images", percent(trial.fresh)] as [string, string], figures, repaired: met, status: repaired(met, done, notYet) };
+  const figures: [string, string][] = [[tr("Justesse à l’entraînement", "Accuracy on the training set"), percent(trial.seen)], [tr("Poids et biais", "Weights and biases"), written(trial.weights)]];
+  if (id === "field") figures.push([tr("Côté vu par une case", "Side seen by one cell"), String(trial.view)]);
+  return { measure: [tr("Justesse sur de nouvelles images", "Accuracy on new images"), percent(trial.fresh)] as [string, string], figures, repaired: met, status: repaired(met, done, notYet) };
 }
 
-const goal = `Atteignez ${percent(ENOUGH)} de bonnes réponses sur de nouvelles images.`;
+const goal = tr(`Atteignez ${percent(ENOUGH)} de bonnes réponses sur de nouvelles images.`, `Reach ${percent(ENOUGH)} correct answers on new images.`);
 
 export const CNN_CHALLENGES: CnnChallenge[] = [
   {
-    id: "once", name: "Appris à une seule place", offers: ["once"], broken: BROKEN, goal,
+    id: "once", name: tr("Appris à une seule place", "Learned in one place only"), offers: ["once"], broken: BROKEN, goal,
     story: () => {
       const trial = trialRun("once", BROKEN);
-      return `Un réseau relié à chaque pixel n’a vu des barres que dans le coin en haut à gauche. Il nomme ${percent(trial.seen)} de ses exemples, mais ${percent(trial.fresh)} des barres placées n’importe où.`;
+      return tr(
+        `Un réseau relié à chaque pixel n’a vu des barres que dans le coin en haut à gauche. Il nomme ${percent(trial.seen)} de ses exemples, mais ${percent(trial.fresh)} des barres placées n’importe où.`,
+        `A network wired to every pixel has only seen bars in the top-left corner. It names ${percent(trial.seen)} of its examples correctly, but only ${percent(trial.fresh)} of the bars placed anywhere.`,
+      );
     },
     judge: (k) => judged("once", k,
-      "le même filtre sert à toutes les places : ce qui est appris dans un coin vaut partout.",
-      "chaque pixel a ses propres poids, et ceux des places jamais vues n’ont rien appris."),
+      tr("le même filtre sert à toutes les places : ce qui est appris dans un coin vaut partout.", "the same filter serves every position: what is learned in one corner holds everywhere."),
+      tr("chaque pixel a ses propres poids, et ceux des places jamais vues n’ont rien appris.", "every pixel has its own weights, and those of positions never seen have learned nothing.")),
   },
   {
-    id: "place", name: "La place effacée", offers: ["place"], broken: BROKEN, goal,
-    story: () => `La question devient : la barre est-elle en haut ou en bas ? Avec un seul maximum par carte, le réseau ne répond juste que pour ${percent(trialRun("place", BROKEN).fresh)} des nouvelles images.`,
+    id: "place", name: tr("La place effacée", "The position erased"), offers: ["place"], broken: BROKEN, goal,
+    story: () => tr(
+      `La question devient : la barre est-elle en haut ou en bas ? Avec un seul maximum par carte, le réseau ne répond juste que pour ${percent(trialRun("place", BROKEN).fresh)} des nouvelles images.`,
+      `The question becomes: is the bar high or low? With a single maximum per map, the network answers correctly for only ${percent(trialRun("place", BROKEN).fresh)} of the new images.`,
+    ),
     judge: (k) => judged("place", k,
-      "un maximum pour le haut et un pour le bas gardent la place dont la réponse dépend.",
-      "le maximum d’une carte dit qu’une barre est là, jamais où."),
+      tr("un maximum pour le haut et un pour le bas gardent la place dont la réponse dépend.", "one maximum for the top and one for the bottom keep the position the answer depends on."),
+      tr("le maximum d’une carte dit qu’une barre est là, jamais où.", "a map’s maximum says that a bar is there, never where.")),
   },
   {
-    id: "field", name: "Le champ trop étroit", offers: ["field"], broken: BROKEN, goal,
-    story: () => `Deux barres debout sont-elles proches ou éloignées ? Avec des filtres de 3 sur 3, le réseau ne répond juste que pour ${percent(trialRun("field", BROKEN).fresh)} des nouvelles images.`,
+    id: "field", name: tr("Le champ trop étroit", "The field too narrow"), offers: ["field"], broken: BROKEN, goal,
+    story: () => tr(
+      `Deux barres debout sont-elles proches ou éloignées ? Avec des filtres de 3 sur 3, le réseau ne répond juste que pour ${percent(trialRun("field", BROKEN).fresh)} des nouvelles images.`,
+      `Are two vertical bars close or far apart? With 3-by-3 filters, the network answers correctly for only ${percent(trialRun("field", BROKEN).fresh)} of the new images.`,
+    ),
     judge: (k) => judged("field", k,
-      "une case voit assez large pour tenir les deux barres à la fois.",
-      "aucune case ne voit les deux barres à la fois : leur écart reste invisible."),
+      tr("une case voit assez large pour tenir les deux barres à la fois.", "a cell sees wide enough to hold both bars at once."),
+      tr("aucune case ne voit les deux barres à la fois : leur écart reste invisible.", "no cell sees both bars at once: the gap between them stays invisible.")),
   },
 ];

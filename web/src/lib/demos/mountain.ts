@@ -1,4 +1,5 @@
 import { exp } from "./activations";
+import { tr } from "../i18n";
 
 // A landscape to walk down: the loss of a model with two parameters, drawn as a map.
 // The ground is a sum of bells (Gaussian bumps), so its altitude, its slope and its
@@ -94,11 +95,14 @@ export function spotAt(relief: Relief, x: number, y: number): Spot | null {
   return xx < 0 ? "sommet" : "creux";
 }
 
-const WORDS = ["l’est", "le nord-est", "le nord", "le nord-ouest", "l’ouest", "le sud-ouest", "le sud", "le sud-est"];
+const WORDS = tr(
+  ["l’est", "le nord-est", "le nord", "le nord-ouest", "l’ouest", "le sud-ouest", "le sud", "le sud-est"],
+  ["the east", "the northeast", "the north", "the northwest", "the west", "the southwest", "the south", "the southeast"],
+);
 
 /** A direction in words and in degrees, from the east, anticlockwise (the north is up on the map). */
 export function heading(g: Vec): { word: string; degrees: number } {
-  if (g[0] === 0 && g[1] === 0) return { word: "aucune", degrees: 0 };
+  if (g[0] === 0 && g[1] === 0) return { word: tr("aucune", "none"), degrees: 0 };
   const degrees = ((Math.atan2(g[1], g[0]) * 180) / Math.PI + 360) % 360;
   return { word: WORDS[Math.round(degrees / 45) % 8], degrees };
 }
@@ -177,8 +181,8 @@ export type Preset = { id: string; name: string; note: string; relief: Relief };
 export const PRESETS: Preset[] = [
   {
     id: "deux-vallees",
-    name: "Deux vallées",
-    note: "Deux creux de profondeurs différentes, séparés par une crête : le point de départ décide où l’on arrive.",
+    name: tr("Deux vallées", "Two valleys"),
+    note: tr("Deux creux de profondeurs différentes, séparés par une crête : le point de départ décide où l’on arrive.", "Two basins of different depths, separated by a ridge: the starting point decides where you end up."),
     relief: [
       { x: 0.27, y: 0.68, height: -0.7, width: 0.14 },
       { x: 0.74, y: 0.3, height: -1, width: 0.14 },
@@ -187,14 +191,14 @@ export const PRESETS: Preset[] = [
   },
   {
     id: "une-cuvette",
-    name: "Une cuvette",
-    note: "Un seul creux, large : de partout, la descente arrive au même endroit.",
+    name: tr("Une cuvette", "A basin"),
+    note: tr("Un seul creux, large : de partout, la descente arrive au même endroit.", "A single wide basin: from anywhere, the descent ends up in the same place."),
     relief: [{ x: 0.55, y: 0.45, height: -1, width: 0.24 }],
   },
   {
     id: "massif",
-    name: "Massif",
-    note: "Plusieurs sommets, deux creux et un col entre eux : un relief rugueux, comme celui d’un vrai réseau.",
+    name: tr("Massif", "Massif"),
+    note: tr("Plusieurs sommets, deux creux et un col entre eux : un relief rugueux, comme celui d’un vrai réseau.", "Several summits, two basins and a pass between them: rugged terrain, like that of a real network."),
     relief: [
       { x: 0.3, y: 0.65, height: 1, width: 0.16 },
       { x: 0.72, y: 0.35, height: 0.8, width: 0.14 },
