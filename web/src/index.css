@@ -346,15 +346,22 @@ sub, sup { font-size: 0.7em; line-height: 0; }
 
 /* --- Home --- */
 
-.hero { display: grid; grid-template-columns: 2fr 3fr; gap: 2.5rem; align-items: center; padding: 3rem 0 1rem; }
-.hero.mirror { grid-template-columns: 3fr 2fr; padding-top: 3.5rem; }
-.hero.mirror .hero-copy { order: 2; }
-.hero h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
-.hero-copy { position: relative; min-width: 0; }
-.hero-contours { position: absolute; z-index: -1; right: 0; bottom: -3.5rem; width: min(26rem, 90%); height: auto; pointer-events: none; fill: none; stroke: var(--mint); stroke-opacity: 0.16; stroke-width: 1.4; }
-.index-lead { max-width: 60ch; font-size: 1.05rem; color: var(--muted); margin: 0.6rem 0 1.2rem; }
-.hero-copy h1 { font-size: clamp(2rem, 5.4cqw, 3.4rem); }
-.hero-copy p { font-size: 1.1rem; color: var(--muted); }
+/* The opening band: the title, a line about what Atlas does, the way to every fiche. The map of the territories follows at once. */
+.arrival { position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem 2.5rem; align-items: end; padding: 2rem 0 0.4rem; }
+.arrival h1 { margin: 0; font-size: clamp(2rem, 4.6cqw, 3.3rem); }
+.arrival-side { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+.arrival-side p { margin: 0; font-size: 1.05rem; color: var(--muted); }
+.hero-contours { position: absolute; z-index: -1; right: 0; top: -1rem; width: min(22rem, 60%); height: auto; pointer-events: none; fill: none; stroke: var(--mint); stroke-opacity: 0.16; stroke-width: 1.4; }
+.index-head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0.2rem 2.5rem; align-items: baseline; } /* the same two columns as the band above */
+.index-head h2 { margin: 0; font-size: 1.35rem; }
+.index-lead { max-width: 60ch; font-size: 0.95rem; color: var(--muted); margin: 0; }
+/* The two models to play with, side by side, each under its own few lines. */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; padding-top: 3.5rem; }
+.try { display: flex; flex-direction: column; min-width: 0; }
+.try .row { margin-top: auto; } /* the two links share a line, whatever the height of the models above them */
+.try h2 { font-size: clamp(1.5rem, 2.6cqw, 2rem); }
+.try > p { font-size: 1.02rem; color: var(--muted); }
+.try .hero-demo { margin: 1rem 0; }
 .hero-demo { padding: 0.8rem; min-width: 0; }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding-top: 0.7rem; font-size: 0.85rem; color: var(--muted); }
 .demo-bar b { color: var(--mint); }
@@ -366,7 +373,7 @@ sub, sup { font-size: 0.7em; line-height: 0; }
 .demo-verdict { margin: 0.6rem 0 0; font-size: 0.87rem; max-width: none; border: 1px solid var(--accent); background: var(--accent-wash); border-radius: 18px; padding: 0.6rem 0.9rem; }
 .demo-verdict.juste { border-color: var(--mint); background: color-mix(in srgb, var(--mint) 8%, transparent); }
 
-.index { padding-top: 3.5rem; }
+.index { padding-top: 1.6rem; }
 
 .gallery h1 { font-size: clamp(1.8rem, 4cqw, 2.4rem); padding-top: 1.4rem; }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0.7rem 0 0.5rem; }
@@ -455,6 +462,15 @@ a.stop:hover { border-color: var(--c); }
 .territory-list a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.85rem; padding: 0.9rem 1rem; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .territory-list a:hover { border-color: var(--c); }
 .territory-list span { font-size: 0.85rem; color: var(--muted); }
+/* The territories as numbered tiles, for a screen too narrow for the map. */
+.tiles { list-style: none; counter-reset: tile; margin: 0.9rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.6rem; }
+.tiles li { counter-increment: tile; min-width: 0; }
+.tiles a { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.1rem 0.6rem; height: 100%; padding: 0.7rem 0.9rem 0.7rem 0.8rem; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; transition: border-color 0.2s; }
+.tiles a:hover { border-color: var(--c); }
+.tiles i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
+.tiles strong { font-size: 0.95rem; line-height: 1.25; }
+.tiles span { grid-column: 2; font-size: 0.8rem; color: var(--muted); }
+.tiles a::after { content: counter(tile); position: absolute; bottom: 0.6rem; right: 0.8rem; font: 600 0.72rem var(--data); color: var(--muted); }
 .glyph ellipse { fill: none; stroke: var(--c); stroke-opacity: 0.65; stroke-width: 1.3; }
 @media (max-width: 1100px) { .atlas-foot { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .trace { animation: none; stroke-dashoffset: 0; } .territory, .spot { transition: none; } }
@@ -797,9 +813,8 @@ input[type="range"]:disabled { opacity: 0.45; cursor: default; }
 
 /* Layouts follow the width left beside the menu, not the width of the window. */
 @container main (max-width: 900px) {
-  .hero, .hero.mirror, .lab { grid-template-columns: minmax(0, 1fr); }
-  .hero { gap: 1.5rem; padding-top: 2rem; }
-  .hero.mirror .hero-copy { order: 0; }
+  .lab, .pair, .arrival, .index-head { grid-template-columns: minmax(0, 1fr); }
+  .pair { gap: 3rem; }
   .chart-header { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 961px) {

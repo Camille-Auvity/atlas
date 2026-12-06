@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Link } from "react-router-dom";
-import { TerritoryList } from "../components/gallery/TerritoryList";
+import { TerritoryTiles } from "../components/gallery/TerritoryTiles";
 import { WorldView } from "../components/gallery/WorldView";
 import { ClassifierDemo } from "../components/ClassifierDemo";
 import { CurveDemo } from "../components/CurveDemo";
@@ -9,46 +9,56 @@ import { contours, viewBoxOf, WORLD } from "../lib/territory";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useNarrow } from "../lib/useNarrow";
 
-/** The landing page: two models to play with, then the way into the fiches. */
+/** The landing page: what Atlas is, the territories it covers at once, then two models to play with. */
 export default function Home(): JSX.Element {
   useDocumentTitle("Atlas");
   const narrow = useNarrow();
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-copy">
-          <svg className="hero-contours" viewBox={viewBoxOf(WORLD["Réseaux"])} aria-hidden="true">
-            {contours(WORLD["Réseaux"]).map((d) => <path key={d} d={d} />)}
-          </svg>
-          <h1>Le machine learning, à manipuler.</h1>
+      <section className="arrival">
+        <svg className="hero-contours" viewBox={viewBoxOf(WORLD["Réseaux"])} aria-hidden="true">
+          {contours(WORLD["Réseaux"]).map((d) => <path key={d} d={d} />)}
+        </svg>
+        <h1>Le machine learning, à manipuler.</h1>
+        <div className="arrival-side">
           <p>Posez des points, déplacez les curseurs, cassez les modèles. Chaque courbe est recalculée pour de vrai, dans votre navigateur.</p>
-          <div className="row">
-            <Link className="btn primary" to="/fiches">Voir les {FICHES.length} fiches</Link>
-            <Link className="btn" to="/regression-logistique">Comprendre ce classifieur</Link>
-          </div>
+          <Link className="btn primary" to="/fiches">Voir les {FICHES.length} fiches</Link>
         </div>
-        <ClassifierDemo />
       </section>
 
-      <section className="hero mirror">
-        <div className="hero-copy">
+      <section className="index">
+        <div className="index-head">
+          <h2>Ce que contient Atlas</h2>
+          <p className="index-lead">{FICHES.length} méthodes en {THEMES.length} territoires. Entrez dans un territoire pour voir ses fiches, dans l’ordre conseillé.</p>
+        </div>
+        {narrow ? <TerritoryTiles /> : <WorldView level="Tous niveaux" suffix="" />}
+      </section>
+
+      <section className="pair" aria-label="Deux modèles à manipuler">
+        <article className="try">
+          <h2>Séparez deux classes.</h2>
+          <p>
+            Cliquez pour poser des points, bleus ou jaunes : la frontière du modèle se recalcule sous vos yeux à chaque ajout.
+            Posez un point du mauvais côté et regardez-la bouger.
+          </p>
+          <ClassifierDemo />
+          <div className="row">
+            <Link className="btn" to="/regression-logistique">Comprendre ce classifieur</Link>
+          </div>
+        </article>
+
+        <article className="try">
           <h2>Courbez la droite.</h2>
           <p>
             Ici, le modèle prédit une valeur. Montez le degré du polynôme : l'erreur sur vos points baisse toujours,
             celle sur des points jamais vus finit par remonter. Ajoutez un point isolé et regardez la courbe se tordre.
           </p>
+          <CurveDemo />
           <div className="row">
             <Link className="btn" to="/biais-variance">Comprendre ce compromis</Link>
           </div>
-        </div>
-        <CurveDemo />
-      </section>
-
-      <section className="index">
-        <h2>Ce que contient Atlas</h2>
-        <p className="index-lead">{FICHES.length} méthodes en {THEMES.length} territoires. Entrez dans un territoire pour voir ses fiches, dans l’ordre conseillé.</p>
-        {narrow ? <TerritoryList level="Tous niveaux" suffix="" /> : <WorldView level="Tous niveaux" suffix="" />}
+        </article>
       </section>
     </>
   );
