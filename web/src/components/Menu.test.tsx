@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -7,8 +7,6 @@ import { FICHES, territoryPath, THEMES } from "../lib/catalog";
 
 const open = (path = "/") => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
 const menu = () => screen.getByRole("navigation", { name: /navigation principale/i });
-const territory = (name: string) => within(menu()).getByRole("button", { name });
-const panel = (name: string) => screen.queryByRole("group", { name: `Fiches du territoire ${name}` });
 const title = (name: RegExp) => screen.findByRole("heading", { level: 1, name });
 const hrefs = (root: HTMLElement) => within(root).queryAllByRole("link").map((a) => a.getAttribute("href"));
 const opened = FICHES.flatMap((f) => (f.status === "bientot" ? [] : [f]));
@@ -23,98 +21,48 @@ function phone() {
 beforeEach(() => { window.scrollTo = () => {}; });
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
 
-describe("the rail", () => {
-  test("it starts closed: eight territories, and no fiche listed", async () => {
+describe("the menu on a computer", () => {
+  test("it is always unrolled: every fiche is listed under its territory, with nothing to open", async () => {
     open("/");
     await title(/à manipuler/i);
-    for (const theme of THEMES) expect(territory(theme)).toHaveAttribute("aria-expanded", "false");
     const listed = hrefs(menu());
-    for (const f of opened) expect(listed, f.name).not.toContain(f.to);
+    for (const f of opened) expect(listed, f.name).toContain(f.to);
+    for (const theme of THEMES) expect(within(menu()).getByRole("link", { name: theme })).toHaveAttribute("href", territoryPath(theme));
     expect(listed).toContain("/fiches");
+    expect(within(menu()).queryAllByRole("button", { expanded: false })).toHaveLength(0);
   });
 
-  test("a territory opens the list of its fiches, and only its own", async () => {
+  test("each territory lists its own fiches, in order", async () => {
     open("/");
     await title(/à manipuler/i);
-    await userEvent.setup().click(territory("Arbres"));
-    expect(territory("Arbres")).toHaveAttribute("aria-expanded", "true");
-    const list = panel("Arbres")!;
-    expect(hrefs(list)).toEqual([territoryPath("Arbres"), ...opened.filter((f) => f.theme === "Arbres").map((f) => f.to)]);
-    expect(hrefs(list)).not.toContain("/lasso");
+    const group = within(menu()).getByRole("link", { name: "Arbres" }).parentElement!;
+    expect(hrefs(group)).toEqual([territoryPath("Arbres"), ...opened.filter((f) => f.theme === "Arbres").map((f) => f.to)]);
+    expect(hrefs(group)).not.toContain("/lasso");
   });
 
-  test("opening another territory replaces the list, and the same button closes it", async () => {
+  test("there is no pin, and an old choice kept from before is ignored", async () => {
+    localStorage.setItem("atlas-menu", "pinned");
     open("/");
     await title(/à manipuler/i);
-    const user = userEvent.setup();
-    await user.click(territory("Arbres"));
-    await user.click(territory("Réseaux"));
-    expect(territory("Arbres")).toHaveAttribute("aria-expanded", "false");
-    expect(panel("Arbres")).toBeNull();
-    expect(panel("Réseaux")).not.toBeNull();
-    await user.click(territory("Réseaux"));
-    expect(panel("Réseaux")).toBeNull();
+    expect(screen.queryByRole("button", { name: /épingler/i })).toBeNull();
+    expect(within(menu()).getAllByRole("link", { name: "LASSO (L1)" })).toHaveLength(1);
   });
 
-  test("opening puts the keyboard on the list; Escape closes it and gives the keyboard back", async () => {
-    open("/");
-    await title(/à manipuler/i);
-    const user = userEvent.setup();
-    await user.click(territory("Pénalisation"));
-    expect(within(panel("Pénalisation")!).getAllByRole("link")[0]).toHaveFocus();
-    await user.keyboard("{Escape}");
-    expect(panel("Pénalisation")).toBeNull();
-    expect(territory("Pénalisation")).toHaveFocus();
-  });
-
-  test("following a fiche closes the list and opens the page", async () => {
-    open("/");
-    await title(/à manipuler/i);
-    const user = userEvent.setup();
-    await user.click(territory("Pénalisation"));
-    await user.click(within(panel("Pénalisation")!).getByRole("link", { name: /^LASSO/ }));
-    expect(await title(/lasso/i)).toBeInTheDocument();
-    expect(panel("Pénalisation")).toBeNull();
-  });
-
-  test("leaving the list with the keyboard closes it", async () => {
-    open("/");
-    await title(/à manipuler/i);
-    const user = userEvent.setup();
-    await user.click(territory("Texte"));
-    const links = within(panel("Texte")!).getAllByRole("link");
-    expect(links[0]).toHaveFocus();
-    for (let i = 0; i < links.length - 1; i++) await user.tab(); // down the list, still inside
-    expect(links[links.length - 1]).toHaveFocus();
-    expect(panel("Texte")).not.toBeNull();
-    await user.tab(); // past its last line
-    expect(panel("Texte")).toBeNull();
-  });
-
-  test("a click on the page closes the list", async () => {
-    open("/");
-    await title(/à manipuler/i);
-    await userEvent.setup().click(territory("Arbres"));
-    fireEvent.pointerDown(screen.getByRole("main"));
-    expect(panel("Arbres")).toBeNull();
-  });
-
-  test("the territory of the open page is marked, and its list opens on the open fiche", async () => {
+  test("the open fiche and its territory are marked, and a territory title leads to its map", async () => {
     open("/lasso");
     await title(/lasso/i);
-    expect(territory("Pénalisation")).toHaveAttribute("data-current");
-    expect(territory("Arbres")).not.toHaveAttribute("data-current");
-    await userEvent.setup().click(territory("Pénalisation"));
-    const here = within(panel("Pénalisation")!).getByRole("link", { name: /^LASSO/ });
-    expect(here).toHaveAttribute("aria-current", "page");
-    expect(here).toHaveFocus();
+    expect(within(menu()).getByRole("link", { name: /^LASSO/ })).toHaveAttribute("aria-current", "page");
+    expect(within(menu()).getByRole("link", { name: "Pénalisation" })).toHaveAttribute("data-current");
+    expect(within(menu()).getByRole("link", { name: "Arbres" })).not.toHaveAttribute("data-current");
+    await userEvent.setup().click(within(menu()).getByRole("link", { name: "Arbres" }));
+    expect(await title(/^Arbres$/)).toBeInTheDocument();
+    expect(within(menu()).getByRole("link", { name: "Arbres" })).toHaveAttribute("aria-current", "page");
   });
 
-  test("a territory page marks its own list entry, and the home page marks no territory", async () => {
-    open(territoryPath("Arbres"));
-    await title(/^Arbres$/);
-    await userEvent.setup().click(territory("Arbres"));
-    expect(within(panel("Arbres")!).getByRole("link", { name: "Arbres" })).toHaveAttribute("aria-current", "page");
+  test("the home page marks no territory", async () => {
+    open("/");
+    await title(/à manipuler/i);
+    for (const theme of THEMES) expect(within(menu()).getByRole("link", { name: theme })).not.toHaveAttribute("data-current");
   });
 
   test("from the keyboard, the first link jumps over the menu to the page", async () => {
@@ -128,21 +76,10 @@ describe("the rail", () => {
   });
 });
 
-describe("the rail cannot be pinned open", () => {
-  test("there is no pin to press, and an old choice kept from before is ignored", async () => {
-    localStorage.setItem("atlas-menu", "pinned");
-    open("/");
-    await title(/à manipuler/i);
-    expect(screen.queryByRole("button", { name: /épingler/i })).toBeNull();
-    expect(territory("Arbres")).toHaveAttribute("aria-expanded", "false");
-    expect(within(menu()).queryAllByRole("link", { name: "Lasso" })).toHaveLength(0);
-  });
-});
-
 describe("the drawer of a phone", () => {
   beforeEach(phone);
 
-  test("the whole list is there under each territory, with no rail to unfold", async () => {
+  test("the whole list is there under each territory, the same as on a computer", async () => {
     open("/");
     await title(/à manipuler/i);
     for (const f of opened) expect(hrefs(menu()), f.name).toContain(f.to);

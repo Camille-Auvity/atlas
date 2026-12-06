@@ -164,7 +164,7 @@ sub, sup { font-size: 0.7em; line-height: 0; }
 .shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100svh; }
 .sidebar {
   position: sticky;
-  z-index: 12; /* above the page, so that the list of the rail opens over it */
+  z-index: 12;
   top: 14px;
   height: calc(100svh - 28px);
   margin: 14px 0 14px 14px;
@@ -235,43 +235,6 @@ sub, sup { font-size: 0.7em; line-height: 0; }
 .language button { flex: 1; justify-content: center; padding-inline: 0.45rem; }
 .themes-menu { margin-bottom: 1rem; }
 
-/* --- The rail: the eight territories, and a list of fiches that opens beside it over the page --- */
-.shell.with-rail { grid-template-columns: 146px minmax(0, 1fr); }
-.sidebar[data-mode="rail"] { padding-inline: 0.5rem; }
-.sidebar[data-mode="rail"] .sidebar-head { justify-content: center; padding-inline: 0; }
-.sidebar[data-mode="rail"] .brand { flex-direction: column; gap: 0.3rem; }
-.sidebar[data-mode="rail"] .brand small { display: none; }
-.sidebar[data-mode="rail"] .brand b { font-size: 0.9rem; }
-.sidebar[data-mode="rail"] .side-link { font-size: 0.85rem; padding-inline: 0.5rem; }
-.rail { margin-top: 0.7rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
-.rail-list { display: flex; flex-direction: column; gap: 0.1rem; }
-.rail-item {
-  display: flex; align-items: flex-start; gap: 0.5rem; width: 100%; padding: 0.4rem 0.5rem; border: 0; border-radius: 14px;
-  font: 700 0.85rem/1.3 var(--body); text-align: left; color: var(--text); background: transparent; cursor: pointer;
-  transition: background-color 0.2s;
-}
-.rail-item:hover { background: color-mix(in srgb, var(--raised) 60%, transparent); }
-.rail-item i, .rail-title i { flex: none; width: 10px; height: 10px; margin-top: 0.3em; border-radius: 50%; background: var(--c); }
-.rail-item[data-current] { background: var(--raised); }
-.rail-item[aria-expanded="true"] { background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--c); }
-.rail-panel {
-  position: fixed; top: 14px; left: 154px; z-index: 12; width: min(340px, calc(100vw - 170px)); max-height: calc(100svh - 28px); overflow-y: auto; overscroll-behavior: contain;
-  padding: 0.8rem 0.6rem 0.9rem; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--round);
-  box-shadow: 0 18px 44px #00000066; scrollbar-color: var(--line) var(--surface);
-  animation: theme-menu-in 0.2s var(--ease);
-}
-.rail-panel header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; padding: 0 0.5rem 0.5rem; }
-.rail-title { display: flex; align-items: center; gap: 0.55rem; font: 800 1.1rem/1.2 var(--body); color: var(--text); text-decoration: none; border-radius: 10px; }
-.rail-title i { margin-top: 0; width: 12px; height: 12px; }
-.rail-title[aria-current] { color: var(--act); }
-.rail-panel header span { font-size: 0.8rem; color: var(--muted); }
-.rail-panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.1rem; }
-.rail-fiche { display: block; padding: 0.5rem 0.7rem; border-radius: 14px; color: var(--text); text-decoration: none; transition: background-color 0.2s; }
-.rail-fiche b { display: block; font: 700 0.92rem/1.3 var(--body); }
-.rail-fiche span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
-.rail-fiche:hover { background: var(--raised); }
-.rail-fiche[aria-current] { color: var(--on-act); background: var(--act); }
-.rail-fiche[aria-current] span { color: inherit; opacity: 0.85; }
 
 .main { container: main / inline-size; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2.5rem) 5rem; }
 .main:focus { outline: none; } /* it takes the focus only from the link below, to carry the keyboard past the menu */

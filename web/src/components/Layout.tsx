@@ -5,9 +5,7 @@ import { chooseLang, LANG, tr, type Lang } from "../lib/i18n";
 import { MENU, themeOf } from "../lib/menu";
 import { scrollFor } from "../lib/menuScroll";
 import { useAppearance, usePalette, type Appearance } from "../lib/theme";
-import { useMedia } from "../lib/useMedia";
 import { Logo } from "./Logo";
-import { Rail } from "./Rail";
 import { useHiddenMenu } from "../lib/useHiddenMenu";
 import { ThemeMenu } from "./ThemeMenu";
 
@@ -118,11 +116,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const current = themeOf(pathname);
   const [palette, choosePalette] = usePalette();
   const secret = useHiddenMenu();
-  // Under 961 px the menu is a drawer with every fiche listed; otherwise it is the narrow rail.
-  const phone = useMedia("(max-width: 960px)");
-  const mode = phone ? "drawer" : "rail";
 
-  // On a narrow screen the menu is a drawer. It remembers the page it was opened on, so any navigation closes it.
+  // On a computer the menu stands beside the page, every fiche listed. On a narrow screen it is a drawer. It remembers the page it was opened on, so any navigation closes it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const drawer = openedOn === pathname;
   const button = useRef<HTMLButtonElement>(null);
@@ -149,14 +144,14 @@ export function Layout({ children }: { children: ReactNode }) {
   }, [drawer, nav]);
 
   return (
-    <div className={mode === "rail" ? "shell with-rail" : "shell"}>
+    <div className="shell">
       <SkipLink inert={drawer} />
       <header className="mobilebar" inert={drawer}>
         <Brand onMark={secret.knock} />
         <button ref={button} type="button" className="btn small" aria-expanded={drawer} aria-controls="menu"
           onClick={() => setOpenedOn(drawer ? null : pathname)}>{tr("Menu", "Menu")}</button>
       </header>
-      <nav ref={nav} id="menu" className={drawer ? "sidebar open" : "sidebar"} data-mode={mode} aria-label={tr("Navigation principale", "Main navigation")}
+      <nav ref={nav} id="menu" className={drawer ? "sidebar open" : "sidebar"} aria-label={tr("Navigation principale", "Main navigation")}
         onClick={(e) => { if ((e.target as Element).closest("a")) setOpenedOn(null); }}>
         <div className="sidebar-head">
           <Brand onMark={secret.knock} />
@@ -164,7 +159,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
         <NavLink to="/" end className="side-link">{tr("Accueil", "Home")}</NavLink>
         <NavLink to="/fiches" className="side-link">{tr("Toutes les fiches", "All entries")}</NavLink>
-        {mode === "rail" ? <Rail current={current} /> : <FullList current={current} />}
+        <FullList current={current} />
         <AppearanceSwitch />
         <LanguageSwitch />
       </nav>
