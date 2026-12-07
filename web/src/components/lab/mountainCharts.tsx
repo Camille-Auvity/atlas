@@ -15,7 +15,7 @@ const SIDE = 40;
 const LEVELS = [-1, -0.75, -0.5, -0.25, 0.25, 0.5, 0.75, 1];
 const GRAB = 18;
 /** The steepness at which the arrow is as long, as thick and as vivid as it gets. */
-const STEEPEST = 3.5;
+export const STEEPEST = 3.5;
 
 type Ground = { cells: { column: number; row: number; z: number }[]; lines: { level: number; line: number[][] }[] };
 
@@ -145,9 +145,10 @@ export function MountainMap({ relief, label, walker, onWalker, here, path, bumps
   );
 }
 
-export const MountainLegend = ({ bumps = false, path = false }: { bumps?: boolean; path?: boolean }): JSX.Element => (
+export const MountainLegend = ({ bumps = false, path = false, contours = true }: { bumps?: boolean; path?: boolean; contours?: boolean }): JSX.Element => (
   <Legend entries={[
-    [AMBER, tr("sol haut (sommets)", "high ground (peaks)")], [SKY, tr("sol bas (creux)", "low ground (hollows)")], [MUTED, tr("courbes de niveau", "contour lines")],
+    [AMBER, tr("sol haut (sommets)", "high ground (peaks)")], [SKY, tr("sol bas (creux)", "low ground (hollows)")],
+    ...(contours ? [[MUTED, tr("courbes de niveau", "contour lines")] as [string, string]] : []),
     [CORAL, path ? tr("la descente", "the descent") : tr("la bille et sa pente", "the ball and its slope")],
     ...(bumps ? [[TEXT, tr("croix : point le plus bas", "cross: lowest point")] as [string, string]] : []),
   ]} />

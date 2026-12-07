@@ -273,6 +273,10 @@ sub, sup { font-size: 0.7em; line-height: 0; }
 .seg button { font: 600 0.82rem var(--body); background: none; border: 0; color: var(--muted); padding: 0.4rem 0.85rem; border-radius: 99px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; }
 .seg button[aria-pressed="true"] { background: var(--act); color: var(--on-act); }
 .seg button[aria-selected="true"] { background: var(--tab); color: var(--text); }
+/* The swap between the map and the terrain in 3D, and the two sliders that turn and tilt the terrain. */
+.view-bar { display: flex; justify-content: flex-end; margin: 0.5rem 0 0.6rem; }
+.view-angle { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1.4rem; margin-top: 0.7rem; }
+.view-angle .slider { display: block; min-width: 0; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--sky); }
 .tri { width: 11px; height: 10px; background: var(--amber); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Breaking } from "../components/lab/Breaking";
 import { Choice, Slider } from "../components/lab/Controls";
 import { CourseSheet } from "../components/lab/CourseSheet";
-import { MountainLegend, MountainMap } from "../components/lab/mountainCharts";
+import { MountainView, type Show } from "../components/lab/MountainView";
 import { PlayBar } from "../components/lab/PlayBar";
 import { ResultCard } from "../components/lab/ResultCard";
 import { Term } from "../components/lab/Term";
@@ -66,13 +66,16 @@ function Challenged({ challenge, knobs, set }: {
 }): JSX.Element {
   const walk = run(challenge.relief, knobs.start, knobs.eta, challenge.steps);
   const low = useMemo(() => lowest(challenge.relief).at, [challenge]);
+  const [show, setShow] = useState<Show>("map");
+  const from = pair(knobs.start[0], knobs.start[1]);
   return (
-    <>
-      <MountainMap relief={challenge.relief} label={tr(`Le relief et la descente de ${challenge.steps} pas depuis ${pair(knobs.start[0], knobs.start[1])}`, `The terrain and the ${challenge.steps}-step descent from ${pair(knobs.start[0], knobs.start[1])}`)}
-        walker={knobs.start} here={walk.end} path={walk.path} low={low}
-        onWalker={challenge.offers.includes("start") ? (start) => set({ start }) : undefined} />
-      <MountainLegend bumps path />
-    </>
+    <MountainView show={show} onShow={setShow} legend={{ bumps: true, path: true }}
+      reliefLabel={tr(`Le relief en 3D et la descente de ${challenge.steps} pas depuis ${from}`, `The 3D terrain and the ${challenge.steps}-step descent from ${from}`)}
+      map={{
+        relief: challenge.relief, walker: knobs.start, here: walk.end, path: walk.path, low,
+        label: tr(`Le relief et la descente de ${challenge.steps} pas depuis ${from}`, `The terrain and the ${challenge.steps}-step descent from ${from}`),
+        onWalker: challenge.offers.includes("start") ? (start) => set({ start }) : undefined,
+      }} />
   );
 }
 
@@ -80,6 +83,7 @@ export default function Mountain(): JSX.Element {
   useDocumentTitle(tr("Atlas — La montagne du gradient", "Atlas — The gradient mountain"));
 
   const [part, setPart] = useState<Part>("feel");
+  const [show, setShow] = useState<Show>("map");
   const [presetId, setPresetId] = useState<string | null>(OPENING.preset);
   const [relief, setRelief] = useState<Relief>(presetOf(OPENING.preset).relief);
   const [walker, setWalker] = useState<Point>(OPENING.walker);
@@ -141,14 +145,28 @@ export default function Mountain(): JSX.Element {
     );
   };
 
+  const altitudes = `${tr("Altitude des bosses : ", "Altitude of the bumps: ")}${relief.map((b, i) => `${bumpName(relief, i)} ${num(b.height, 2)}`).join(" · ")}.`;
+  const hint = () => {
+    if (show === "relief") {
+      const sliders = part === "sculpt" ? tr("les curseurs pour sculpter", "the sliders to sculpt") : tr("les curseurs pour poser la bille", "the sliders to place the ball");
+      const rest = tr(`Le relief en 3D est à regarder : tournez-le, inclinez-le, et utilisez ${sliders}, ou revenez à la carte pour agir du doigt.`,
+        `The 3D terrain is for looking: turn it, tilt it, and use ${sliders}, or go back to the map to act with your finger.`);
+      return part === "sculpt" ? `${altitudes} ${rest}` : rest;
+    }
+    return part === "sculpt" ? altitudes : tr("Cliquez sur la carte pour poser la bille, ou faites-la glisser.", "Click on the map to place the ball, or drag it.");
+  };
+
   const chart = () => (
     <>
-      <p className="hint">{part === "sculpt" ? `${tr("Altitude des bosses : ", "Altitude of the bumps: ")}${relief.map((b, i) => `${bumpName(relief, i)} ${num(b.height, 2)}`).join(" · ")}.` : tr("Cliquez sur la carte pour poser la bille, ou faites-la glisser.", "Click on the map to place the ball, or drag it.")}</p>
-      <MountainMap relief={relief} label={part === "feel" ? tr("Le relief vu de dessus, la bille et la flèche de la pente", "The terrain seen from above, the ball and the slope arrow") : tr("Le relief vu de dessus et la descente de la bille", "The terrain seen from above and the ball’s descent")}
-        walker={walker} onWalker={start} here={part === "feel" ? undefined : here} path={part === "feel" ? undefined : walk.path.slice(0, frame + 1)}
-        low={part === "sculpt" ? floor.at : undefined}
-        bumps={part === "sculpt" ? { selected: index, onSelect: setSelected, onMove: (i, x, y) => put(moved(relief, i, x, y)) } : undefined} />
-      <MountainLegend bumps={part === "sculpt"} path={part !== "feel"} />
+      <p className="hint">{hint()}</p>
+      <MountainView show={show} onShow={setShow} legend={{ bumps: part === "sculpt", path: part !== "feel" }}
+        reliefLabel={part === "feel" ? tr("Le relief en 3D, la bille et la flèche de la pente", "The 3D terrain, the ball and the slope arrow") : tr("Le relief en 3D et la descente de la bille", "The 3D terrain and the ball’s descent")}
+        map={{
+          relief, label: part === "feel" ? tr("Le relief vu de dessus, la bille et la flèche de la pente", "The terrain seen from above, the ball and the slope arrow") : tr("Le relief vu de dessus et la descente de la bille", "The terrain seen from above and the ball’s descent"),
+          walker, onWalker: start, here: part === "feel" ? undefined : here, path: part === "feel" ? undefined : walk.path.slice(0, frame + 1),
+          low: part === "sculpt" ? floor.at : undefined,
+          bumps: part === "sculpt" ? { selected: index, onSelect: setSelected, onMove: (i, x, y) => put(moved(relief, i, x, y)) } : undefined,
+        }} />
       {part === "walk" && (
         <PlayBar playing={stepper.running} onToggle={stepper.toggle} onBack={() => stepper.go(stepper.step - 1)} onForward={() => stepper.go(stepper.step + 1)}
           onReset={rewind} speed={stepper.speed} onSpeed={stepper.setSpeed} label={tr(`pas ${frame} sur ${STEPS}`, `step ${frame} of ${STEPS}`)} />

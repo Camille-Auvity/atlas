@@ -125,6 +125,84 @@ describe("sculpting", () => {
   });
 });
 
+describe("the terrain in 3D", () => {
+  const relief3d = () => screen.getByRole("img", { name: /le relief en 3D/i });
+  const toRelief = () => fireEvent.click(screen.getByRole("button", { name: "Relief 3D" }));
+
+  test("opens on the map, and a button swaps it for the terrain in 3D and back", () => {
+    open();
+    expect(screen.getByRole("button", { name: "Carte" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("img", { name: /le relief en 3D/i })).toBeNull();
+    toRelief();
+    expect(screen.getByRole("button", { name: "Relief 3D" })).toHaveAttribute("aria-pressed", "true");
+    expect(relief3d()).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: /le relief vu de dessus/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Carte" }));
+    expect(screen.getByRole("img", { name: /le relief vu de dessus/i })).toBeInTheDocument();
+  });
+
+  test("shows the ball and its arrow, turns and tilts with two sliders, and has no contour lines to explain", () => {
+    open();
+    toRelief();
+    expect(document.querySelector("[data-ball]")).not.toBeNull();
+    expect(document.querySelector("[data-slope]")).not.toBeNull();
+    const before = document.querySelector("polygon")!.getAttribute("points");
+    set("Tourner la vue", 120);
+    expect(document.querySelector("polygon")!.getAttribute("points")).not.toBe(before);
+    set("Incliner la vue", 30);
+    expect(screen.getByRole("slider", { name: "Incliner la vue" })).toHaveValue("30");
+    expect(screen.queryByText("courbes de niveau")).toBeNull();
+  });
+
+  test("the view of the terrain is kept when the map is shown and then the terrain again", () => {
+    open();
+    toRelief();
+    set("Tourner la vue", -75);
+    fireEvent.click(screen.getByRole("button", { name: "Carte" }));
+    toRelief();
+    expect(screen.getByRole("slider", { name: "Tourner la vue" })).toHaveValue("-75");
+  });
+
+  test("it is read-only: the ball is moved from the sliders, and the card follows", () => {
+    open();
+    toRelief();
+    const ball = document.querySelector("[data-ball]")!.getAttribute("cx");
+    const before = result().textContent;
+    set("Position est–ouest (θ₁)", 0.7);
+    expect(document.querySelector("[data-ball]")!.getAttribute("cx")).not.toBe(ball);
+    expect(result().textContent).not.toBe(before);
+    expect(screen.getByText(/curseurs/)).toBeInTheDocument();
+  });
+
+  test("the descent is walked over the ground, one more stretch of path at each step", () => {
+    open();
+    part("Descendre");
+    toRelief();
+    expect(document.querySelectorAll("[data-path]")).toHaveLength(0);
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Étape suivante" }));
+    expect(document.querySelectorAll("[data-path]")).toHaveLength(3);
+  });
+
+  test("when sculpting, the 3D terrain shows the change and its lowest point", () => {
+    open();
+    part("Sculpter le relief");
+    toRelief();
+    expect(document.querySelector("[data-low]")).not.toBeNull();
+    // A peak added at the centre of the map changes the patches near the centre, wherever they come in the drawing order.
+    const drawn = () => [...document.querySelectorAll("polygon")].map((p) => p.getAttribute("points")).join("|");
+    const before = drawn();
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter un sommet" }));
+    expect(drawn()).not.toBe(before);
+  });
+
+  test("a challenge offers it too, over the same relief and descent", () => {
+    open("?moment=casser");
+    toRelief();
+    expect(screen.getByRole("img", { name: /le relief en 3D/i })).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-path]").length).toBeGreaterThan(0);
+  });
+});
+
 describe("breaking it", () => {
   test("a wrong valley: the start repairs it, from the sliders or by a click on the map", () => {
     open("?moment=casser");

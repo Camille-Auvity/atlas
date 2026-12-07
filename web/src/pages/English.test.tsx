@@ -80,6 +80,26 @@ describe("the page in English", () => {
     });
   }
 
+  // The leak test above sees the first view of a page; the 3D terrain of the gradient mountain is a second view of each part.
+  test.runIf(TRANSLATED.includes("/montagne-du-gradient"))("the 3D terrain of the gradient mountain, in each part and each challenge", async () => {
+    const found = new Set<string>();
+    for (const moment of ["", "?moment=casser"]) {
+      const { container, unmount } = render(<MemoryRouter initialEntries={[`/montagne-du-gradient${moment}`]}><App /></MemoryRouter>);
+      await screen.findByRole("heading", { level: 1 }, { timeout: 30000 });
+      const group = moment ? ".challenges button" : ".parts button";
+      const count = container.querySelectorAll(group).length;
+      for (let i = 0; i < count; i++) {
+        await act(async () => { fireEvent.click(container.querySelectorAll<HTMLElement>(group)[i]); });
+        await act(async () => { fireEvent.click(screen.getByRole("button", { name: "3D terrain" })); });
+        expect(screen.getByRole("img", { name: /3D terrain/ })).toBeInTheDocument();
+        french(container).forEach((w) => found.add(w));
+        await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Map" })); });
+      }
+      unmount();
+    }
+    expect([...found]).toEqual([]);
+  }, 120000);
+
   test("every fiche named as translated exists", () => {
     const known = new Set([...FICHES.flatMap((f) => (f.status === "bientot" ? [] : [f.to])), ...OLD_PATHS]);
     for (const to of TRANSLATED) expect(known.has(to), to).toBe(true);
