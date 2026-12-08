@@ -10,13 +10,11 @@ const open = (path: string) => render(<MemoryRouter initialEntries={[path]}><App
 const title = (name: RegExp) => screen.findByRole("heading", { level: 1, name });
 
 describe("App routing", () => {
-  test("the landing page has two models to play with and leads to all the fiches", async () => {
+  test("the landing page has two models to play with", async () => {
     open("/");
     await title(/à manipuler/i);
     expect(screen.getByRole("img", { name: /classifieur logistique/i })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /deux vallées vues de dessus/i })).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole("link", { name: `Voir les ${FICHES.length} fiches` }));
-    expect(await title(/toutes les fiches/i)).toBeInTheDocument();
   });
 
   test("from all the fiches, a territory leads to any of its own in two clicks", async () => {

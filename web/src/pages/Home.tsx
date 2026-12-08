@@ -4,7 +4,6 @@ import { TerritoryTiles } from "../components/gallery/TerritoryTiles";
 import { WorldView } from "../components/gallery/WorldView";
 import { ClassifierDemo } from "../components/ClassifierDemo";
 import { MountainDemo } from "../components/MountainDemo";
-import { FICHES, THEMES } from "../lib/catalog";
 import { tr } from "../lib/i18n";
 import { contours, viewBoxOf, WORLD } from "../lib/territory";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -22,16 +21,11 @@ export default function Home(): JSX.Element {
           {contours(WORLD["Réseaux"]).map((d) => <path key={d} d={d} />)}
         </svg>
         <h1>{tr("Le machine learning, à manipuler.", "Machine learning, hands on.")}</h1>
-        <div className="arrival-side">
-          <p>{tr("Posez des points, déplacez les curseurs, cassez les modèles. Chaque courbe est recalculée pour de vrai, dans votre navigateur.", "Place points, move the sliders, break the models. Every curve is recomputed for real, in your browser.")}</p>
-          <Link className="btn primary" to="/fiches">{tr(`Voir les ${FICHES.length} fiches`, `See all ${FICHES.length} entries`)}</Link>
-        </div>
       </section>
 
       <section className="index">
         <div className="index-head">
           <h2>{tr("Ce que contient Atlas", "What Atlas holds")}</h2>
-          <p className="index-lead">{tr(`${FICHES.length} méthodes en ${THEMES.length} territoires. Entrez dans un territoire pour voir ses fiches, dans l’ordre conseillé.`, `${FICHES.length} methods in ${THEMES.length} territories. Step into a territory to see its entries, in the suggested order.`)}</p>
         </div>
         {narrow ? <TerritoryTiles /> : <WorldView level="Tous niveaux" suffix="" />}
       </section>

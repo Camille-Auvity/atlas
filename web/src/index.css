@@ -289,15 +289,12 @@ sub, sup { font-size: 0.7em; line-height: 0; }
 
 /* --- Home --- */
 
-/* The opening band: the title, a line about what Atlas does, the way to every fiche. The map of the territories follows at once. */
-.arrival { position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem 2.5rem; align-items: end; padding: 2rem 0 0.4rem; }
+/* The opening band: the title alone. The map of the territories follows at once. */
+.arrival { position: relative; padding: 2rem 0 0.4rem; }
 .arrival h1 { margin: 0; font-size: clamp(2rem, 4.6cqw, 3.3rem); }
-.arrival-side { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; }
-.arrival-side p { margin: 0; font-size: 1.05rem; color: var(--muted); }
 .hero-contours { position: absolute; z-index: -1; right: 0; top: -1rem; width: min(22rem, 60%); height: auto; pointer-events: none; fill: none; stroke: var(--mint); stroke-opacity: 0.16; stroke-width: 1.4; }
-.index-head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0.2rem 2.5rem; align-items: baseline; } /* the same two columns as the band above */
+.index-head { margin: 0; }
 .index-head h2 { margin: 0; font-size: 1.35rem; }
-.index-lead { max-width: 60ch; font-size: 0.95rem; color: var(--muted); margin: 0; }
 /* The two models to play with, side by side, each under its own few lines. */
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; padding-top: 3.5rem; }
 .try { display: flex; flex-direction: column; min-width: 0; }
@@ -817,7 +814,7 @@ input[type="range"]:disabled { opacity: 0.45; cursor: default; }
 
 /* Layouts follow the width left beside the menu, not the width of the window. */
 @container main (max-width: 900px) {
-  .lab, .pair, .arrival, .index-head { grid-template-columns: minmax(0, 1fr); }
+  .lab, .pair { grid-template-columns: minmax(0, 1fr); }
   .pair { gap: 3rem; }
   .chart-header { grid-template-columns: minmax(0, 1fr); }
 }

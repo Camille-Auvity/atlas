@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { FICHES, THEMES } from "../lib/catalog";
+import { THEMES } from "../lib/catalog";
 import Home from "./Home";
 
 const open = () => render(<MemoryRouter><Home /></MemoryRouter>);
@@ -17,14 +17,11 @@ afterEach(() => {
 });
 
 describe("the landing page", () => {
-  test("it says what Atlas is, and leads to every fiche from the first screen", () => {
+  test("it says what Atlas is, then comes the map of the territories", () => {
     open();
     const title = screen.getByRole("heading", { level: 1, name: "Le machine learning, à manipuler." });
-    const all = screen.getByRole("link", { name: `Voir les ${FICHES.length} fiches` });
-    expect(all).toHaveAttribute("href", "/fiches");
-    // Both sit in the opening band, before the territories.
     expect(before(title, territories())).toBe(true);
-    expect(before(all, territories())).toBe(true);
+    expect(screen.queryByRole("link", { name: /^Voir les \d+ fiches$/ })).not.toBeInTheDocument();
   });
 
   test("the territories come right after, before the two models", () => {
@@ -32,11 +29,8 @@ describe("the landing page", () => {
     expect(before(territories(), demos())).toBe(true);
   });
 
-  test("the territories are a map of the fiches, with its sentence", () => {
+  test("the territories are a map of the fiches", () => {
     open();
-    expect(within(territories()).getByText(
-      `${FICHES.length} méthodes en ${THEMES.length} territoires. Entrez dans un territoire pour voir ses fiches, dans l’ordre conseillé.`,
-    )).toBeInTheDocument();
     const map = within(territories()).getByRole("group", { name: /Carte des fiches/ });
     expect(within(map).getAllByRole("link")).toHaveLength(THEMES.length);
   });
