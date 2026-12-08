@@ -107,7 +107,7 @@ describe("autoencoder: a lesson and a memo", () => {
     open("/");
     const quiz = quizOf(/^Combien de points d’entraînement faut-il à peu près/);
     await userEvent.setup().click(within(quiz).getByRole("button", { name: "80" }));
-    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. Avec 8 points, l’erreur d’entraînement est moins de 0,001 et celle sur de nouveaux points 0,112\. Il faut 80 points pour que le rapport tombe à 1,3 fois\./);
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. Avec 8 points, l’erreur d’entraînement est presque nulle et celle sur de nouveaux points 0,112\. Il faut 80 points pour que le rapport tombe à 1,3 fois\./);
     expect(screen.getByText("points d’entraînement", { selector: "span" }).textContent).toContain("80");
   });
 

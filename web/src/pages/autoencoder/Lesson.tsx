@@ -15,6 +15,9 @@ import { Deeper } from "./Deeper";
 import { BEND_OPTIONS, BEND_QUESTION, CODE_OPTIONS, CODE_QUESTION, END, EPOCHS, EXAMPLE, firstComponent, MONTH_QUESTION, monthGap, POINTS_QUESTION, SHAPE_OPTIONS, SHAPE_QUESTION, span } from "./settings";
 import { Challenged, PlaneLegend, RatesChart } from "./views";
 
+/** A training error that small is read as zero: its last digits change from one machine to another. */
+const nearZero = (v: number) => (v < 0.01 ? tr("presque nulle", "almost zero") : num(v, 3));
+
 const challenge = (id: "memorize" | "wide") => AUTO_CHALLENGES.find((c) => c.id === id)!;
 
 /** Shown while the yield-curve step is on the screen: it asks for the networks, which take about a second to train. */
@@ -218,8 +221,8 @@ export function AutoencoderLesson({ onGo }: { onGo: (layer: Layer) => void }): J
             options={countOptions.map(String)}
             right={countOptions.indexOf(honest)}
             onAnswer={() => setPoints(POINT_COUNTS.indexOf(honest))}
-            why={tr(`Avec ${POINT_COUNTS[0]} points, l’erreur d’entraînement est ${tiny(rebuildGap(first.net, first.train))} et celle sur de nouveaux points ${num(rebuildGap(first.net, first.test), 3)}. Il faut ${honest} points pour que le rapport tombe à ${num(honestRatio, 1)} fois.`,
-              `With ${POINT_COUNTS[0]} points, the training error is ${tiny(rebuildGap(first.net, first.train))} and the error on new points ${num(rebuildGap(first.net, first.test), 3)}. It takes ${honest} points for the ratio to fall to ${num(honestRatio, 1)} times.`)} />
+            why={tr(`Avec ${POINT_COUNTS[0]} points, l’erreur d’entraînement est ${nearZero(rebuildGap(first.net, first.train))} et celle sur de nouveaux points ${num(rebuildGap(first.net, first.test), 3)}. Il faut ${honest} points pour que le rapport tombe à ${num(honestRatio, 1)} fois.`,
+              `With ${POINT_COUNTS[0]} points, the training error is ${nearZero(rebuildGap(first.net, first.train))} and the error on new points ${num(rebuildGap(first.net, first.test), 3)}. It takes ${honest} points for the ratio to fall to ${num(honestRatio, 1)} times.`)} />
           <Do>
             <Slider question={POINTS_QUESTION} value={points} output={String(POINT_COUNTS[points])} min={0} max={POINT_COUNTS.length - 1}
               ends={tr(["peu", "beaucoup"], ["few", "many"])} onChange={setPoints} />
