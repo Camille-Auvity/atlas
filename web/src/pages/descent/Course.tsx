@@ -1,5 +1,4 @@
 import { useMemo, type JSX } from "react";
-import { Link } from "react-router-dom";
 import { Term } from "../../components/lab/Term";
 import { AMBER, CORAL, SKY, TEXT } from "../../components/lab/view";
 import { descend, gradient, makeDesign, parabolaPath, stepsToShrink, TARGET, worstFactor, type Beta } from "../../lib/demos/descent";
@@ -16,8 +15,8 @@ const COURSE = [
 const pair = (b: Beta, digits = 2) => `(${num(b[0], digits)} ; ${num(b[1], digits)})`;
 const steps = (n: number) => (Number.isFinite(n) ? tr(`${n} pas`, `${n} ${n === 1 ? "step" : "steps"}`) : tr("jamais", "never"));
 
-/** The course of the notion, worked from the point and the step left in the manipulation. */
-export function Course({ settings }: { settings: Settings }): JSX.Element {
+/** What lies beyond the lesson, worked from the point and the step left in the workshop: the formula live, the calculation by hand, the speed. */
+export function Deeper({ settings }: { settings: Settings }): JSX.Element {
   const plane = settings.part === "plane" || settings.part === "batches";
   const part = plane ? (settings.part as "plane" | "batches") : "step";
   const eta = settings.eta[part];
@@ -29,12 +28,6 @@ export function Course({ settings }: { settings: Settings }): JSX.Element {
 
   return (
     <div className="explain course">
-      <section>
-        <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
-        <p>{tr("On descend une vallée dans le brouillard : on ne voit que la pente sous ses pieds. On fait un pas vers le bas, on regarde à nouveau, on recommence. La taille du pas, η, décide de tout.", "You walk down a valley in the fog: all you can see is the slope under your feet. You take a step downhill, look again, and repeat. The size of the step, η, decides everything.")}</p>
-        <p>{tr("Avec plusieurs coefficients, la direction la plus raide limite la taille du pas et la direction la plus plate fixe la vitesse. Des variables corrélées ou mal mises à l'échelle creusent une vallée longue et étroite.", "With several coefficients, the steepest direction limits the size of the step and the flattest direction sets the speed. Correlated or badly scaled features carve a long, narrow valley.")}</p>
-        <p>{tr("La descente par paquets estime la pente sur un échantillon tiré au hasard : chaque pas coûte bien moins cher, mais il est bruité. Les réseaux de neurones s'entraînent avec Adam, une variante qui adapte le pas de chaque paramètre.", "Batch descent estimates the slope on a randomly drawn sample: each step costs far less, but it is noisy. Neural networks are trained with Adam, a variant that adapts the step of each parameter.")}</p>
-      </section>
       <section>
         <h2>{tr("La formule, en direct", "The formula, live")}</h2>
         <p>{tr(<>Le premier pas, avec le départ et le pas de la partie « {source} ».</>, <>The first step, with the start and the step of the “{source}” part.</>)}</p>
@@ -88,19 +81,6 @@ export function Course({ settings }: { settings: Settings }): JSX.Element {
             </tbody>
           </table>
         </div>
-      </section>
-      <section>
-        <h2>{tr("À retenir", "Key takeaways")}</h2>
-        <ul className="retain">
-          <li>{tr("À chaque pas : β ← β − η × pente. La pente indique où la perte monte, on va à l’opposé.", "At each step: β ← β − η × slope. The slope shows where the loss rises, so you go the opposite way.")}</li>
-          <li>{tr("Sur (b − 3)², chaque pas multiplie l’écart au minimum par 1 − 2η : au-delà de η = 1, la descente diverge.", "On (b − 3)², each step multiplies the gap to the minimum by 1 − 2η: beyond η = 1, the descent diverges.")}</li>
-          <li>{tr("Avec plusieurs coefficients, le pas doit rester sous 1/λmax, et la direction la plus plate fixe la vitesse.", "With several coefficients, the step must stay below 1/λmax, and the flattest direction sets the speed.")}</li>
-          <li>{tr("Standardiser les variables évite d’allonger la vallée ; mélanger les observations rend chaque paquet représentatif.", "Standardizing the features keeps the valley from stretching; shuffling the observations makes each batch representative.")}</li>
-        </ul>
-        <p className="source">
-          {tr("Source : Introduction to Machine Learning, séance 5. Données simulées, calculs en JavaScript dans votre navigateur.", "Source: Introduction to Machine Learning, session 5. Simulated data, computed in JavaScript in your browser.")}{" "}
-          <Link to="/gradient-et-neurones">{tr("Voir aussi la première fiche sur la descente de gradient", "See also the first entry on gradient descent")}</Link>
-        </p>
       </section>
     </div>
   );

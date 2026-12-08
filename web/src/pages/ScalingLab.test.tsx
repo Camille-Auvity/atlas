@@ -4,12 +4,11 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test } from "vitest";
 import Scaling from "./Scaling";
 
-const open = () => render(<MemoryRouter><Scaling /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Scaling /></MemoryRouter>);
 const card = () => screen.getByRole("region", { name: "Résultat" });
 const stat = (name: string) => within(card()).getByText(name, { selector: "dt" }).nextElementSibling!.textContent!.replace(/\s/g, " ");
 const sentence = () => card().querySelector("p")!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const choose = (question: string, name: string) =>
   userEvent.setup().click(within(screen.getByRole("group", { name: question })).getByRole("button", { name }));
@@ -34,7 +33,7 @@ describe("scaling the columns", () => {
     expect(stat("Un revenu de 36 000 € s’écrit")).toBe("−0,179");
     expect(screen.getByRole("img", { name: /^Les revenus des 300 clients, centrés-réduits/ })).toBeInTheDocument();
     // The error is that of both columns written alike: the page says so where it asks.
-    expect(screen.getByText(/Le taux d’endettement est réécrit de la même façon\.$/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Le taux d’endettement est réécrit de la même façon\.$/).length).toBeGreaterThan(0); // also in the lesson, kept behind
     set(FAR, 4);
     expect(stat(PLACE)).toBe("0,5 %");
     expect(sentence()).toMatch(/Le client hors norme prend l’essentiel de la place\./);
@@ -80,8 +79,7 @@ describe("scaling the columns", () => {
   });
 
   test("each way of being misled is repaired", async () => {
-    open();
-    await tab("Casser");
+    open("/?moment=casser");
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
     await choose(WRITE, "rognées, puis centrées-réduites");
     expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
@@ -96,9 +94,8 @@ describe("scaling the columns", () => {
     expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
   });
 
-  test("the course says which methods mind the scale, and what goes beyond the slides", async () => {
-    open();
-    await tab("Cours");
+  test("the lesson goes further: which methods mind the scale, and the pitfalls", () => {
+    open("/");
     expect(rows("Qui est sensible à l’échelle").map((r) => [r[0], r[2]])).toEqual([
       ["k plus proches voisins", "oui"], ["Machine à vecteurs de support", "oui"], ["k-means", "oui"], ["Analyse en composantes principales", "oui"],
       ["Ridge et lasso", "oui"], ["Réseau de neurones", "oui"], ["Moindres carrés (prédictions)", "non"], ["Arbres et forêts", "non"],
@@ -108,10 +105,16 @@ describe("scaling the columns", () => {
     expect(screen.getByText(/au prix de la queue de la distribution/)).toBeInTheDocument();
     expect(screen.getByText(/en deçà du repère des 1 % ou au-delà de celui des 99 %/)).toBeInTheDocument();
     expect(text(screen.getByText(/^Séance 5/))).toMatch(/77,2 %.*77,9 %.*0,59.*2,5 %.*0,755/);
+    expect(screen.getByRole("link", { name: "les plus proches voisins" })).toHaveAttribute("href", "/k-plus-proches-voisins");
+    expect(screen.getByRole("link", { name: "la régression ridge" })).toHaveAttribute("href", "/ridge");
+  });
+
+  test("the memo gives the formula, the pitfalls, and what goes beyond the slides", () => {
+    open("/?moment=memo");
+    expect(screen.getByRole("heading", { name: "En une phrase" })).toBeInTheDocument();
+    expect(screen.getByText("La fuite d’information")).toBeInTheDocument();
     const source = screen.getByText(/^Source : .*séance 1/);
     expect(source).toHaveTextContent(/séance 3.*séance 5.*séance 6/);
     expect(source).toHaveTextContent(/La mise entre 0 et 1, .*vont au-delà des diapositives/);
-    expect(screen.getByRole("link", { name: "les plus proches voisins" })).toHaveAttribute("href", "/k-plus-proches-voisins");
-    expect(screen.getByRole("link", { name: "la régression ridge" })).toHaveAttribute("href", "/ridge");
   });
 });

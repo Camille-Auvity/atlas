@@ -4,12 +4,11 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import Losses from "./Losses";
 
-const open = () => render(<MemoryRouter><Losses /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Losses /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const number = (text: string) => Number(text.replace(/\s/g, "").replace("−", "-").replace(",", ".").replace(/%$/, ""));
 const value = (name: string) => number(stat(name));
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const sentence = () => within(screen.getByRole("region", { name: "Résultat" })).getByText(/\.$/, { selector: "p" }).textContent;
 
@@ -73,8 +72,7 @@ test("sure and wrong, the two slopes part", async () => {
 });
 
 test("each broken loss is repaired by its own setting", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   expect(screen.queryByRole("slider")).not.toBeInTheDocument();
   await press("Huber");
@@ -97,10 +95,9 @@ test("each broken loss is repaired by its own setting", async () => {
   expect(screen.getByRole("img", { name: /probabilité après chaque pas/ })).toBeInTheDocument();
 });
 
-test("the formula is that of the point set apart in the first part", async () => {
-  open();
-  set(HEIGHT, -0.2);
-  await tab("Cours");
+test("the formula is that of the point set apart in the lesson", () => {
+  open("/");
+  fireEvent.change(screen.getByRole("slider", { name: HEIGHT }), { target: { value: "-0.2" } });
   // The line of the other points passes at 0,77 under x = 0,85: the miss is −0,97.
   const term = (name: string) => screen.getByText(name).nextElementSibling!.textContent;
   expect(term("l’écart du point à la droite des autres")).toBe("−0,97");
@@ -109,9 +106,8 @@ test("the formula is that of the point set apart in the first part", async () =>
   expect(term("son coût selon Huber, seuil 0,2")).toBe("0,35");
 });
 
-test("the course redoes by hand the mean against the median, and says which loss to choose", async () => {
-  open();
-  await tab("Cours");
+test("the lesson goes further: the mean against the median by hand, and which loss to choose", () => {
+  open("/");
   const table = screen.getByRole("table", { name: "Une seule réponse pour 1, 2, 3, 4 et 100" });
   const rows = within(table).getAllByRole("row").slice(1).map((r) => [within(r).getByRole("rowheader"), ...within(r).getAllByRole("cell")].map((c) => c.textContent!.replace(/\s/g, "")));
   expect(rows).toEqual([
@@ -120,10 +116,16 @@ test("the course redoes by hand the mean against the median, and says which loss
     ["sommedeHuber,seuil1", "307", "198"],
   ]);
   expect(within(screen.getByRole("table", { name: "Quelle perte choisir, et quand" })).getAllByRole("row").length).toBeGreaterThan(5);
-  const source = screen.getByText(/^Source : .*séances 1/);
-  expect(source).toHaveTextContent(/séance 5/);
-  expect(source).toHaveTextContent(/la marge .*au-delà des diapositives/);
   expect(document.body.textContent).not.toMatch(/loin du bon côté/);
   expect(screen.getByText(/Beaucoup l’écrivent divisée par deux/)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "la régression linéaire" })).toHaveAttribute("href", "/regression-lineaire");
+});
+
+test("the memo gives the formula, the pitfalls, and what goes beyond the slides", () => {
+  open("/?moment=memo");
+  expect(screen.getByRole("heading", { name: "En une phrase" })).toBeInTheDocument();
+  expect(screen.getByText("Le carré sur les points très bien classés")).toBeInTheDocument();
+  const source = screen.getByText(/^Source : .*séances 1/);
+  expect(source).toHaveTextContent(/séance 5/);
+  expect(source).toHaveTextContent(/la marge .*au-delà des diapositives/);
 });

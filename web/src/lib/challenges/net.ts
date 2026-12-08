@@ -86,7 +86,7 @@ const LONG_KNOBS: NetKnobs = { ...START_KNOBS, hidden: LONG.hidden, layers: LONG
 const OUTSIDE_KNOBS: NetKnobs = { ...START_KNOBS, hidden: 10 };
 const DISK_KNOBS: NetKnobs = { ...START_KNOBS, hidden: START.disk.hidden, layers: START.disk.layers, eta: START.disk.eta, epochs: START.disk.epochs };
 
-const FIT = 0.05; // validation loss that counts as a good fit of the sine
+export const FIT = 0.05; // validation loss that counts as a good fit of the sine
 const LATE = 0.085; // the same, for the 15 noisy points: even the best epoch stays near 0.067
 const OUT = 0.5; // distance to sin x allowed at x = ±6
 

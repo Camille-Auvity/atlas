@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
@@ -9,16 +9,17 @@ import { parseDigits } from "../lib/demos/digits";
 import { offerReading } from "../lib/digitReadingStore";
 import ConfusionMatrix from "./ConfusionMatrix";
 
-const open = () => render(<MemoryRouter><ConfusionMatrix /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><ConfusionMatrix /></MemoryRouter>);
 const card = () => screen.getByRole("region", { name: "Résultat" });
 const stat = (name: string) => within(card()).getByText(name, { selector: "dt" }).nextElementSibling!.textContent!.replace(/\s/g, " ");
 const sentence = () => card().querySelector("p")!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const choose = (question: string, name: string) =>
   userEvent.setup().click(within(screen.getByRole("group", { name: question })).getByRole("button", { name }));
-const cell = (name: string) => document.querySelector(`[data-cell="${name}"]`)!;
+// The lesson stays mounted, hidden, behind the workshop: look only at what is shown.
+const shown = (selector: string) => [...document.querySelectorAll(selector)].filter((el) => !el.closest("[hidden]"));
+const cell = (name: string) => shown(`[data-cell="${name}"]`)[0];
 const rows = (table: string) => within(screen.getByRole("table", { name: table })).getAllByRole("row").slice(1)
   .map((r) => [within(r).getByRole("rowheader"), ...within(r).getAllByRole("cell")].map((c) => c.textContent!.replace(/\s/g, " ")));
 
@@ -46,7 +47,7 @@ describe("with the digits at hand", () => {
     expect(sentence()).toMatch(/^Sur les 44 clients qui ont fait défaut, 28 sont refusés/);
     expect(cell("tp").textContent).toMatch(/vrais positifs.*28.*63,6 % de sa ligne/);
     expect(cell("tp").querySelectorAll("i")).toHaveLength(28);
-    expect(document.querySelectorAll("[data-cell] i")).toHaveLength(200);
+    expect(shown("[data-cell] i")).toHaveLength(200);
     await choose(WAY, "par colonne : la décision");
     expect(stat("Refus justifiés (précision)")).toBe("49,1 %");
     expect(cell("tp").textContent).toMatch(/49,1 % de sa colonne/);
@@ -116,8 +117,7 @@ describe("with the digits at hand", () => {
   });
 
   test("each way of being misled is repaired", async () => {
-    open();
-    await tab("Casser");
+    open("/?moment=casser");
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
     await choose("Que valent les quatre nombres, dans l’ordre d’affichage ?", "VN, FP, FN, VP");
     expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
@@ -151,9 +151,8 @@ describe("with the digits at hand", () => {
     expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
   });
 
-  test("the course reads the slides' matrices, and says what goes beyond them", async () => {
-    open();
-    await tab("Cours");
+  test("the lesson goes further with the slides' matrices, and the memo says what goes beyond them", async () => {
+    open("/");
     expect(rows("La matrice du cours")).toEqual([["défaut", "687", "1 304"], ["pas de défaut", "333", "6 676"]]);
     expect(rows("Ce que la matrice du cours permet de calculer").map((r) => [r[0], r[2]])).toEqual([
       ["Exactitude", "81,8 %"], ["Rappel", "34,5 %"], ["Précision", "67,4 %"], ["Taux de faux positifs", "4,8 %"],
@@ -165,13 +164,15 @@ describe("with the digits at hand", () => {
     const digitRows = rows("Chaque chiffre contre les neuf autres");
     expect(digitRows).toHaveLength(10);
     expect(digitRows[1]).toEqual(["1", "96", "4", "42", "96,0 %", "69,6 %"]);
+    cleanup();
+    open("/?moment=memo");
     const source = screen.getByText(/^Source : .*séance 5/);
     expect(source).toHaveTextContent(/séance 2/);
     expect(source).toHaveTextContent(/l’ordre des cases de scikit-learn, .*vont au-delà des diapositives/);
     expect(source).toHaveTextContent(/MNIST/);
-    expect(screen.getByRole("link", { name: "précision, rappel et F1" })).toHaveAttribute("href", "/precision-rappel");
-    expect(screen.getByRole("link", { name: "la courbe ROC" })).toHaveAttribute("href", "/courbe-roc");
-    expect(screen.getByRole("link", { name: "reconnaître un chiffre" })).toHaveAttribute("href", "/chiffre-dessine");
+    expect(screen.getAllByRole("link", { name: "Précision, rappel et F1" }).map((a) => a.getAttribute("href"))).toContain("/precision-rappel");
+    expect(screen.getAllByRole("link", { name: "Courbe ROC et AUC" }).map((a) => a.getAttribute("href"))).toContain("/courbe-roc");
+    expect(screen.getAllByRole("link", { name: "Reconnaître un chiffre" }).map((a) => a.getAttribute("href"))).toContain("/chiffre-dessine");
   });
 });
 
@@ -186,8 +187,74 @@ describe("while the digits are not there", () => {
     await press("Dix chiffres");
     expect(await screen.findByRole("button", { name: "Réessayer" })).toBeInTheDocument();
     expect(sentence()).toBe("Les chiffres n’ont pas pu être chargés.");
-    await tab("Casser");
+    await press("Défis");
     await press("La case la plus foncée");
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+  });
+});
+
+describe("the lesson", () => {
+  beforeEach(() => offerReading(digits));
+  afterEach(() => offerReading(null));
+
+  const seen = (from: HTMLElement) => [...from.querySelectorAll("p.see")].at(-1)!; // the quiz answers in a p.see too, before the reading
+  const step = (title: string) => screen.getByRole("heading", { name: title }).closest("li") as HTMLElement;
+  const answer = async (within_: HTMLElement, question: RegExp, option: string) => {
+    const quiz = within(within_).getByText(question).closest(".quiz") as HTMLElement;
+    await userEvent.setup().click(within(quiz).getByRole("button", { name: option }));
+    return quiz;
+  };
+
+  test("it opens on the lesson: four steps", () => {
+    open("/");
+    expect(screen.getByRole("tab", { name: /^Leçon/ })).toHaveAttribute("aria-selected", "true");
+    expect([...document.querySelectorAll(".lstep h3")].map((h) => h.textContent)).toEqual([
+      "Quatre cases, deux lectures", "Le seuil change tout, l’exactitude trompe", "Dix chiffres, cent cases", "Un seuil, deux groupes",
+    ]);
+  });
+
+  test("of the fifty-seven refusals fewer than half are justified, and the sentence to keep waits for the answer", async () => {
+    open("/");
+    const first = step("Quatre cases, deux lectures");
+    expect(within(first).queryByText(/la même matrice répond à deux questions/, { selector: "p.keep" })).not.toBeInTheDocument();
+    const quiz = await answer(first, /^Au seuil 0,30, 28 des 44 défauts sont refusés/, "moins de 60 %");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. 28 sur 57, soit 49,1 % : c’est la précision, lue en colonne/);
+    expect(within(first).getByText(/la même matrice répond à deux questions/, { selector: "p.keep" })).toBeInTheDocument();
+    expect(seen(first)).toHaveTextContent(/28/);
+  });
+
+  test("a model that never refuses beats the model’s accuracy, which a lower threshold lowers further while catching more", async () => {
+    open("/");
+    const second = step("Le seuil change tout, l’exactitude trompe");
+    const quiz = await answer(second, /^Au seuil 0,30, le modèle donne 77,5 % de bonnes réponses/, "davantage");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. 78,0 %, soit davantage.*Au seuil 0,1, il détecte 97,7 % des défauts avec 48,5 % d’exactitude/);
+    expect(seen(second)).toHaveTextContent(/Au seuil 0,10 : 43 défauts détectés sur 44 \(97,7 %\), 102 bons clients refusés, exactitude 48,5 % contre 78,0 % en ne refusant jamais/);
+  });
+
+  test("the eight is the digit read least well, and it is taken for a three", async () => {
+    open("/");
+    const third = step("Dix chiffres, cent cases");
+    const quiz = await answer(third, /^Quel chiffre ce modèle lit-il le moins bien/, "le 8");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. Le 8 : 68,0 % de rappel, et 11 de ses images sont prises pour des 3\. Le mieux lu est le 1, à 96,0 %/);
+    expect(seen(third)).toHaveTextContent(/^11 images de 8 sont prises pour des 3/);
+  });
+
+  test("one threshold refuses far more good clients in the group that defaults more", async () => {
+    open("/");
+    const fourth = step("Un seuil, deux groupes");
+    const quiz = await answer(fourth, /^Au seuil 0,22 pour tous/, "le groupe A, qui fait le plus souvent défaut");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. Le groupe A : 43,5 % de ses bons clients sont refusés, contre 16,6 % dans le groupe B/);
+    expect(seen(fourth)).toHaveTextContent(/43,5 % contre 16,6 %/);
+  });
+
+  test("the closing questions tell why, from the course matrices", async () => {
+    open("/");
+    const check = screen.getByRole("heading", { name: "Vérifiez-vous" }).closest("section") as HTMLElement;
+    const second = within(check).getByText(/^Le réseau du cours a 81,8 % d’exactitude/).closest(".quiz") as HTMLElement;
+    await userEvent.setup().click(within(second).getByRole("button", { name: "On ne sait pas : il laisse passer des défauts que l’exactitude ne montre pas" }));
+    expect(within(second).getByRole("status")).toHaveTextContent(/Il ne détecte que 34,5 % des défauts/);
+    const third = within(check).getByText(/^On retire le sexe des variables/).closest(".quiz") as HTMLElement;
+    await userEvent.setup().click(within(third).getByRole("button", { name: "Non : ils se réduisent, d’autres variables en tiennent lieu" }));
+    expect(within(third).getByRole("status")).toHaveTextContent(/l’écart passe de 6,3 à 3,3 points/);
   });
 });

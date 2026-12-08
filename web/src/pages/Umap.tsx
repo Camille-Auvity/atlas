@@ -1,28 +1,27 @@
 import { useState, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { FicheLayers } from "../components/fiche/FicheLayers";
 import { Breaking } from "../components/lab/Breaking";
 import { Choice, Slider } from "../components/lab/Controls";
-import { CourseSheet } from "../components/lab/CourseSheet";
 import { PlayBar } from "../components/lab/PlayBar";
 import { ResultCard } from "../components/lab/ResultCard";
-import { Term } from "../components/lab/Term";
-import { ThreeMoments } from "../components/lab/ThreeMoments";
 import { MapPlot, TwinMaps } from "../components/lab/tsneCharts";
 import { GraphPlane } from "../components/lab/umapCharts";
 import { useStepper } from "../components/lab/useStepper";
 import { Workbench } from "../components/lab/Workbench";
-import { AMBER, GROUP_COLORS, MINT, SKY } from "../components/lab/view";
 import { untouched } from "../lib/challenge";
 import { NEAR, PLANE, SHAPES, UNFOLD, type Shape } from "../lib/challenges/tsne";
 import {
   duelRun, EPOCHS, EVERY, graphOf, layoutRun, OPENING, PERPLEXITY, trialRun, UMAP_CHALLENGES,
   type UmapChallenge, type UmapKnobs,
 } from "../lib/challenges/umap";
-import { fitCurve, localScale } from "../lib/demos/umap";
-import { num, percentOf } from "../lib/format";
+import { num } from "../lib/format";
 import { tr } from "../lib/i18n";
 import { duelReading, graphReading, layoutReading } from "../lib/readings";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { UmapLesson } from "./umap/Lesson";
+import { UmapMemo } from "./umap/Memo";
+import { FEW_MANY, groupColour, NARROW_WIDE, NEIGHBOURS, NONE_WIDE, percent } from "./umap/settings";
+import { Origins } from "./umap/views";
 
 const PARTS = [
   { id: "graph", name: tr("Le graphe des voisins", "The neighbor graph") },
@@ -51,26 +50,7 @@ const SHAPE_NOTES: Record<Shape, string> = {
   chain: tr("Cinq groupes décrits par dix variables, alignés dans l’ordre de leurs numéros.", "Five groups described by ten features, lined up in the order of their numbers."),
 };
 
-const percent = (v: number) => percentOf(v);
-const tenth = (v: number) => percentOf(v, 1);
-const groupColour = (truth: number[]) => (i: number) => GROUP_COLORS[truth[i] % GROUP_COLORS.length];
-
-/** A point with three neighbours at distances 1, 2 and 3, weighed in the course sheet; four are counted, itself included. */
-const HAND = [1, 2, 3];
-const HAND_SCALE = localScale(HAND, Math.log2(HAND.length + 1));
-const HAND_WEIGHTS = HAND.map((d) => Math.exp(-(d - HAND_SCALE.rho) / HAND_SCALE.sigma));
-/** What the second neighbour gives back, to join both ways into one link. */
-const BACK = 0.3;
-const HAND_LINK = HAND_WEIGHTS[1] + BACK - HAND_WEIGHTS[1] * BACK;
-
-const FEW_MANY = tr<[string, string]>(["quelques-uns", "beaucoup"], ["a few", "many"]);
-const NONE_WIDE = tr<[string, string]>(["aucune", "large"], ["none", "wide"]);
-const NEIGHBOURS = tr("Combien de voisins relier à chaque point ?", "How many neighbors should be linked to each point?");
 const SPACING = tr("Quelle distance minimale demander ?", "What minimum distance should be asked for?");
-
-function Origins(): JSX.Element {
-  return <p className="muted small-text">{tr("Une couleur par groupe d’origine, qu’UMAP ne connaît pas. La carte n’a ni axes ni unités : elle est recadrée à sa taille.", "One color per original group, which UMAP does not know. The map has no axes or units: it is rescaled to fit.")}</p>;
-}
 
 /** The map of a broken run. */
 function Challenged({ challenge, knobs }: { challenge: UmapChallenge; knobs: UmapKnobs }): JSX.Element {
@@ -100,7 +80,6 @@ export default function Umap(): JSX.Element {
 
   const graph = graphOf(reach);
   const scale = graph.scales[looked];
-  const curve = fitCurve(minDist);
 
   const last = EPOCHS / EVERY + 1;
   const player = useStepper(last, last, 180);
@@ -165,10 +144,17 @@ export default function Umap(): JSX.Element {
   };
 
   return (
-    <ThreeMoments to="/umap" title="UMAP"
+    <FicheLayers to="/umap" title="UMAP" minutes={20}
       lead={tr("Relier chaque observation à ses voisines, puis chercher sur une feuille des positions où ces liens se retrouvent.", "Link each observation to its neighbors, then look for positions on a sheet where those links are found again.")}
-      manipulate={(toBreak) => (
-        <Workbench parts={PARTS} part={part} onPart={setPart} onBreak={toBreak} ask={ASK[part]} result={result()}
+      goals={[
+        tr("décrire le graphe des voisins et dire quand il tombe en morceaux ;", "describe the neighbor graph and say when it falls into pieces;"),
+        tr("dire ce que règlent le nombre de voisins et la distance minimale ;", "say what the number of neighbors and the minimum distance set;"),
+        tr("comparer UMAP et t-SNE sans croire qu’un des deux gagne toujours.", "compare UMAP and t-SNE without believing that either one always wins."),
+      ]}
+      needs={[{ to: "/t-sne", name: "t-SNE" }]}
+      lesson={(go) => <UmapLesson onGo={go} />}
+      free={(toChallenges) => (
+        <Workbench parts={PARTS} part={part} onPart={setPart} onBreak={toChallenges} breakLabel={tr("Passer aux défis", "Go to the challenges")} ask={ASK[part]} result={result()}
           controls={part === "graph" ? (
             <>
               <Slider question={tr("Quel point regarder ?", "Which point should you look at?")} value={looked + 1} min={1} max={PLANE.points.length} onChange={(n) => setLooked(n - 1)} />
@@ -182,13 +168,13 @@ export default function Umap(): JSX.Element {
           ) : (
             <>
               <Choice question={tr("Quelles observations aplatir ?", "Which observations should be flattened?")} value={shape} options={SHAPE_OPTIONS} onChange={setShape} />
-              <Slider question={tr("Combien de voisins relier face à t-SNE ?", "How many neighbors should be linked against t-SNE?")} value={duel} min={5} max={100} step={5} ends={tr<[string, string]>(["voisinage étroit", "voisinage large"], ["narrow neighborhood", "wide neighborhood"])} onChange={setDuel} />
+              <Slider question={tr("Combien de voisins relier face à t-SNE ?", "How many neighbors should be linked against t-SNE?")} value={duel} min={5} max={100} step={5} ends={NARROW_WIDE} onChange={setDuel} />
             </>
           )}>
           {chart()}
         </Workbench>
       )}
-      breaking={() => (
+      challenges={() => (
         <Breaking challenges={UMAP_CHALLENGES} state={broken} onState={setBroken}
           stage={(challenge, knobs) => <Challenged challenge={challenge} knobs={knobs} />}
           controls={(challenge, knobs, set) => (
@@ -203,60 +189,6 @@ export default function Umap(): JSX.Element {
             </>
           )} />
       )}
-      course={() => (
-        <CourseSheet
-          retain={tr([
-            "UMAP relie chaque point à ses voisins, puis cherche une carte où les points liés se retrouvent proches.",
-            "Le nombre de voisins règle jusqu’où chaque point voit : trop faible, le graphe tombe en morceaux ; plus grand, la disposition d’ensemble a plus de chances de tenir.",
-            "La distance minimale règle surtout le dessin : à zéro les points se tassent, plus haut ils s’écartent.",
-            "Ni la taille des paquets, ni l’espace qui les sépare, ni les axes ne se lisent sans précaution.",
-          ], [
-            "UMAP links each point to its neighbors, then looks for a map where the linked points end up close.",
-            "The number of neighbors sets how far each point sees: too few and the graph falls into pieces; more, and the overall layout has a better chance of holding.",
-            "The minimum distance mostly sets the look of the drawing: at zero the points pack together, higher they spread apart.",
-            "Neither the size of the clumps, nor the space between them, nor the axes can be read without caution.",
-          ])}
-          source={tr(
-            <>Au-delà des diapositives : la séance 6 d’Introduction to Machine Learning traite la PCA et les autoencodeurs, pas UMAP. Données simulées ; le calcul, réécrit en JavaScript pour votre navigateur, reprend les règles de la bibliothèque umap-learn.{" "}
-              <Link to="/t-sne">Voir aussi t-SNE</Link></>,
-            <>Beyond the slides: session 6 of Introduction to Machine Learning covers PCA and autoencoders, not UMAP. Simulated data; the computation, rewritten in JavaScript for your browser, follows the rules of the umap-learn library.{" "}
-              <Link to="/t-sne">See also t-SNE</Link></>,
-          )}>
-          <section>
-            <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
-            <p>{tr("Dessiner un réseau d’amitiés : on note d’abord qui est proche de qui, puis on déplace les noms sur la feuille jusqu’à ce que les amis soient côte à côte.", "Think of drawing a network of friendships: first you note who is close to whom, then you move the names around on the sheet until friends sit side by side.")}</p>
-            <p>{tr("Chaque point mesure les distances à sa façon : son plus proche voisin compte toujours pour 1, et les suivants de moins en moins. Les zones serrées et les zones vides sont ainsi traitées de la même manière.", "Each point measures distances in its own way: its nearest neighbor always counts for 1, and the next ones less and less. Crowded areas and empty areas are thus treated the same way.")}</p>
-          </section>
-          <section>
-            <h2>{tr("La formule, en direct", "The formula, live")}</h2>
-            <div className="formula panel">
-              <Term expr={<>w<sub>j|i</sub> = exp(−max(0, d<sub>ij</sub> − ρ<sub>i</sub>) / σ<sub>i</sub>)</>} name={tr("le poids donné à un voisin", "the weight given to a neighbor")} value={`σ = ${num(scale.sigma, 3)}`} color={MINT} />
-              <span>,</span>
-              <Term expr={<>w<sub>ij</sub> = w<sub>j|i</sub> + w<sub>i|j</sub> − w<sub>j|i</sub> w<sub>i|j</sub></>} name={tr("le lien entre deux points", "the link between two points")} value={tr(`${graph.links.length} liens`, `${graph.links.length} links`)} color={AMBER} />
-              <span>,</span>
-              <Term expr={<>v<sub>ij</sub> = 1 / (1 + a ‖y<sub>i</sub> − y<sub>j</sub>‖<sup>2b</sup>)</>} name={tr("la force lue sur la carte", "the strength read on the map")} value={`a = ${num(curve.a, 2)} ; b = ${num(curve.b, 2)}`} color={SKY} />
-            </div>
-            <p>{tr("La carte est réglée pour que v ressemble à w. Chaque lien tire ses deux extrémités, d’autant plus souvent qu’il est fort ; à chaque fois, quelques points pris au hasard sont repoussés. La distance minimale ne change que a et b.", "The map is tuned so that v resembles w. Each link pulls its two ends together, more often the stronger it is; each time, a few randomly picked points are pushed away. The minimum distance only changes a and b.")}</p>
-          </section>
-          <section>
-            <h2>{tr("Refaire le calcul à la main", "Redoing the calculation by hand")}</h2>
-            <p>{tr(<>Un point a trois voisins, aux distances 1, 2 et 3, et se compte lui-même : quatre en tout. Le plus proche fixe ρ = 1. La largeur σ est choisie pour que les trois poids fassent en tout log₂ 4 = 2 : ici σ = {num(HAND_SCALE.sigma, 2)}.</>, <>A point has three neighbors, at distances 1, 2 and 3, and counts itself: four in all. The nearest fixes ρ = 1. The width σ is chosen so that the three weights add up to log₂ 4 = 2: here σ = {num(HAND_SCALE.sigma, 2)}.</>)}</p>
-            <div className="panel hand">
-              <table className="fit" aria-label={tr("Le calcul à la main", "The calculation by hand")}>
-                <thead><tr><th scope="col">{tr("voisin", "neighbor")}</th><th scope="col">distance</th><th scope="col">{tr("au-delà de ρ", "beyond ρ")}</th><th scope="col">{tr("poids", "weight")}</th></tr></thead>
-                <tbody>
-                  {HAND.map((d, i) => <tr key={d}><th scope="row">{"ABC"[i]}</th><td>{d}</td><td>{d - HAND_SCALE.rho}</td><td>{tenth(HAND_WEIGHTS[i])}</td></tr>)}
-                </tbody>
-              </table>
-            </div>
-            <p>{tr(<>Si B, de son côté, ne donne à ce point qu’un poids de {percent(BACK)}, le lien entre eux vaut {tenth(HAND_LINK)} : il suffit qu’un des deux tienne à l’autre pour que le lien compte.</>, <>If B, for its part, gives this point a weight of only {percent(BACK)}, the link between them is worth {tenth(HAND_LINK)}: it is enough for either one to care about the other for the link to count.</>)}</p>
-          </section>
-          <section>
-            <h2>{tr("Les pièges", "Pitfalls")}</h2>
-            <p>{tr(<>On lit souvent qu’UMAP garde mieux que t-SNE la disposition d’ensemble. Sur les données de cette fiche, ce n’est pas acquis : avec {OPENING.duel} voisins, la chaîne perd son ordre, et t-SNE garde davantage de voisins sur les trois jeux. Tant que le voisinage reste étroit, cet ordre change aussi beaucoup d’un tirage à l’autre.</>, <>You often read that UMAP preserves the overall layout better than t-SNE. On the data of this entry, that is not a given: with {OPENING.duel} neighbors, the chain loses its order, and t-SNE keeps more neighbors on all three datasets. As long as the neighborhood stays narrow, that order also changes a lot from one draw to the next.</>)}</p>
-            <p>{tr("La carte dépend du nombre de voisins, du point de départ et du tirage. Essayez plusieurs réglages avant de croire un dessin.", "The map depends on the number of neighbors, the starting point and the draw. Try several settings before believing a drawing.")}</p>
-          </section>
-        </CourseSheet>
-      )} />
+      memo={() => <UmapMemo />} />
   );
 }

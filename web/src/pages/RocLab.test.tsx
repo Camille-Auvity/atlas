@@ -4,10 +4,9 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import RocCurve from "./RocCurve";
 
-const open = () => render(<MemoryRouter><RocCurve /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><RocCurve /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, value: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(value) } });
 
 const SEPARATION = "À quel point les défauts se distinguent-ils des bons clients ?";
@@ -17,7 +16,7 @@ test("the ROC curve is drawn, and the AUC opens above one half", () => {
   open();
   expect(screen.getByRole("img", { name: /Courbe ROC/ })).toBeInTheDocument();
   expect(Number(stat("AUC").replace(",", "."))).toBeGreaterThan(0.6);
-  expect(screen.getByText(/Un défaut reçoit un score plus élevé/)).toBeInTheDocument();
+  expect(screen.getAllByText(/Un défaut reçoit un score plus élevé/).some((e) => !e.closest("[hidden]"))).toBe(true);
 });
 
 test("pulling the two groups together brings the AUC down to a coin toss", () => {
@@ -57,16 +56,14 @@ test("a higher price for a missed defaulter lowers the threshold of the costs", 
 });
 
 test("the default threshold is repaired by reading it from the costs", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   set(THRESHOLD, 0.17);
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
 test("an AUC of 1 is repaired by taking out the leaked column", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   await press("Un AUC de 1,000");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   await press("seulement ce qui est connu à l’octroi");
@@ -74,8 +71,7 @@ test("an AUC of 1 is repaired by taking out the leaked column", async () => {
 });
 
 test("a larger test sample steadies the AUC", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   await press("Un petit échantillon de test");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   set("Combien de clients dans chaque échantillon de test ?", 800);
@@ -83,8 +79,7 @@ test("a larger test sample steadies the AUC", async () => {
 });
 
 test("the course sheet redoes the AUC two ways, with the same number", async () => {
-  open();
-  await tab("Cours");
+  open("/");
   const table = screen.getByRole("table", { name: "Deux calculs de l’AUC" });
   const [trapezes, pairs] = within(table).getAllByRole("cell").map((c) => c.textContent);
   expect(trapezes).toBe(pairs);

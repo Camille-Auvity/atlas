@@ -154,7 +154,7 @@ describe("the hidden theme menu", () => {
   });
 
   test("a slider that kept the focus does not swallow the secret", async () => {
-    at("/ridge");
+    at("/ridge?moment=atelier");
     const slider = await screen.findByRole("slider", { name: /force de pénalité/ });
     slider.focus();
     await userEvent.setup().keyboard("atlas");

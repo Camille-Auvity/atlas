@@ -4,13 +4,13 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test } from "vitest";
 import ModelLab from "./ModelLab";
 
-const open = () => render(<MemoryRouter><ModelLab /></MemoryRouter>);
+/** The workshop has the settings and the result card; the lesson and the memo are at `/` and `/?moment=memo`. */
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><ModelLab /></MemoryRouter>);
 const card = () => screen.getByRole("region", { name: "Résultat" });
 const text = (e: Element) => e.textContent!.replace(/\s/g, " ");
 const stat = (name: string) => text(within(card()).getByText(name, { selector: "dt" }).nextElementSibling!);
 const sentence = () => card().querySelector("p")!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const choose = (question: string, name: string) =>
   userEvent.setup().click(within(screen.getByRole("group", { name: question })).getByRole("button", { name }));
@@ -127,7 +127,7 @@ describe("the simplest answer", () => {
 describe("the three ways of being misled", () => {
   test("each is repaired", async () => {
     open();
-    await tab("Casser");
+    await press("Défis");
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
     set(SLOPE, 8);
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
@@ -149,10 +149,9 @@ describe("the three ways of being misled", () => {
   });
 });
 
-describe("the course", () => {
-  test("the families, parameters against settings, the worth of a rule, and what goes beyond the slides", async () => {
-    open();
-    await tab("Cours");
+describe("the lesson and the memo", () => {
+  test("the lesson goes beyond the slides in its tables: the families, parameters against settings, the worth of a rule", () => {
+    open("/");
     const families = rows("L’erreur de chaque famille de règles");
     expect(families.map((r) => r[0])).toEqual(["une constante", "une droite", "une parabole", "une courbe à huit boutons"]);
     expect(families[1]).toEqual(["une droite", "2", "45 €", "64 €"]);
@@ -165,9 +164,24 @@ describe("the course", () => {
     expect(worth[0]).toEqual(["une droite", "la surface", "64 €", "37 %"]);
     expect(worth[3]).toEqual(["une courbe à huit boutons", "le numéro de la rue", "381 €", "223 %"]);
     expect(screen.getByText("915 €")).toBeInTheDocument();
-    const source = screen.getByText(/^Source : .*séance 1/);
-    expect(source).toHaveTextContent(/la réponse la plus simple comme point de comparaison et les trois défis vont au-delà des diapositives/);
-    expect(within(source).getByRole("link", { name: "train / test" })).toHaveAttribute("href", "/train-test");
-    expect(within(source).getByRole("link", { name: "biais et variance" })).toHaveAttribute("href", "/biais-variance");
+  });
+
+  test("the memo has the pitfalls, the links, and says what goes beyond the slides", () => {
+    open("/?moment=memo");
+    expect(screen.getByRole("heading", { name: "Ce qui peut mal tourner" })).toBeInTheDocument();
+    const source = screen.getByText(/^Source : .*séances 1 et 2/);
+    expect(source).toHaveTextContent(/la réponse la plus simple comme point de comparaison et les défis vont au-delà des diapositives/);
+    expect(screen.getByRole("link", { name: "train / test" })).toHaveAttribute("href", "/train-test");
+    expect(screen.getByRole("link", { name: "biais et variance" })).toHaveAttribute("href", "/biais-variance");
+  });
+});
+
+describe("the lesson", () => {
+  test("its chart follows the step being used: the line, then the families, the flat never seen, the simplest answer", async () => {
+    open("/");
+    expect(screen.getByRole("img", { name: "Les loyers de 14 logements selon leur surface, et la droite réglée à la main" })).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(within(screen.getAllByRole("group", { name: FAMILY })[0]).getByRole("button", { name: "une courbe à huit boutons" }));
+    expect(screen.getByRole("img", { name: /^Les loyers de 14 logements, de 300 logements nouveaux, et une courbe à huit boutons ajustée/ })).toBeInTheDocument();
   });
 });

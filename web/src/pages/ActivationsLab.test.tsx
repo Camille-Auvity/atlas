@@ -4,10 +4,9 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import Activations from "./Activations";
 
-const open = () => render(<MemoryRouter><Activations /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Activations /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const sentence = () => within(screen.getByRole("region", { name: "Résultat" })).getByText(/\.$/, { selector: "p" }).textContent;
 const choose = (question: string, name: string) =>
@@ -85,8 +84,7 @@ test("trained in depth, the sigmoid stays behind the three others, though not wi
 }, 30000);
 
 test("each broken network is repaired by its own settings", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   expect(screen.getByText("Perte à la dernière époque", { selector: "dt" })).toBeInTheDocument();
   expect(document.body.textContent).toMatch(/perte moyenne sur les 5 dernières époques/);
@@ -104,19 +102,24 @@ test("each broken network is repaired by its own settings", async () => {
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 }, 30000);
 
-test("the formula follows the neuron of the first part", async () => {
-  open();
-  set(SUM, 0);
-  await tab("Cours");
-  const term = (name: string) => screen.getByText(name).nextElementSibling!.textContent;
+const going = async () => {
+  await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
+  return document.querySelector("details.more[open]") as HTMLElement;
+};
+
+test("the formula follows the neuron of the lesson", async () => {
+  open("/");
+  fireEvent.change(screen.getAllByRole("slider", { name: SUM })[0], { target: { value: "0" } });
+  const more = await going();
+  const term = (name: string) => within(more).getByText(name).nextElementSibling!.textContent;
   expect(term("la somme du neurone")).toBe("0,0");
   expect(term("ce qu’il répond")).toBe("0,500");
   expect(term("ce qu’il laisse remonter")).toBe("0,250");
 });
 
-test("the course takes up the neuron that is off in the slides, and says what goes beyond them", async () => {
-  open();
-  await tab("Cours");
+test("going further takes up the neuron that is off in the slides, and the pitfalls give their figures", async () => {
+  open("/");
+  await going();
   expect(cells("Le premier neurone caché du cours, avec chaque fonction")).toEqual([
     ["sigmoïde", "0,378", "0,235"],
     ["tanh", "−0,462", "0,786"],
@@ -125,9 +128,6 @@ test("the course takes up the neuron that is off in the slides, and says what go
   ]);
   expect(cells("Les quatre fonctions")).toHaveLength(4);
   expect(cells("Quelle fonction choisir, et où")).toHaveLength(6);
-  const source = screen.getByText(/^Source : .*séance 5/);
-  expect(source).toHaveTextContent(/La tanh.*au-delà des diapositives/);
-  expect(screen.getByRole("link", { name: "le neurone seul" })).toHaveAttribute("href", "/neurone");
   const said = document.body.textContent;
   expect(said).toContain("0,25⁶");
   expect(said).toContain("2,4 × 10⁻⁴");
@@ -138,3 +138,10 @@ test("the course takes up the neuron that is off in the slides, and says what go
   expect(said).not.toContain("plusieurs graines");
   expect(said).toContain("un réseau profond apprend mal, ou pas du tout");
 }, 30000);
+
+test("the memo cites the slides, and says what goes beyond them", () => {
+  open("/?moment=memo");
+  const source = screen.getByText(/^Source : .*séance 5/);
+  expect(source).toHaveTextContent(/La tanh.*au-delà des diapositives/);
+  expect(screen.getAllByRole("link", { name: "Un neurone seul" }).map((a) => a.getAttribute("href"))).toContain("/neurone");
+});

@@ -4,10 +4,9 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import Convolution from "./Convolution";
 
-const open = () => render(<MemoryRouter><Convolution /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Convolution /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 
 const CASE = "Valeur de la case";
@@ -61,8 +60,7 @@ test("the margin and the stride set the size of the map, not the number of weigh
 });
 
 test("each broken filter is repaired by its own setting", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   await press("Un seuil plus haut");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
@@ -80,9 +78,9 @@ test("each broken filter is repaired by its own setting", async () => {
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
-test("the course sheet redoes one case by hand and says what the course only names", async () => {
-  open();
-  await tab("Cours");
+test("the going-further sheet redoes one case by hand", async () => {
+  open("/");
+  await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
   const table = screen.getByRole("table", { name: "Une case à la main" });
   const rows = within(table).getAllByRole("row").slice(1).map((r) => [within(r).getByRole("rowheader"), ...within(r).getAllByRole("cell")].map((c) => c.textContent));
   expect(rows).toEqual([
@@ -91,5 +89,12 @@ test("the course sheet redoes one case by hand and says what the course only nam
     ["En bas", "−1×0 + 0×1 + 1×1", "1"],
     ["Somme", "0 + 1 + 1", "2"],
   ]);
+});
+
+test("the memo cites the course, says what it only names and points to the neighboring entries", () => {
+  open("/?moment=memo");
   expect(screen.getByText(/^Source : .*séance 5, partie F, qui la cite en une phrase/)).toBeInTheDocument();
+  const to = (name: string) => screen.getAllByRole("link", { name }).map((a) => a.getAttribute("href"));
+  expect(to("Propagation avant")).toContain("/propagation-avant");
+  expect(to("Réseau de neurones")).toContain("/reseau-de-neurones");
 });

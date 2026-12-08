@@ -4,12 +4,11 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import Perceptron from "./Perceptron";
 
-const open = () => render(<MemoryRouter><Perceptron /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Perceptron /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const number = (text: string) => Number(text.replace(/\s/g, "").replace("−", "-").replace(",", ".").replace(/%$/, ""));
 const value = (name: string) => number(stat(name));
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 
 const WRONG = "Observations mal classées";
@@ -58,8 +57,7 @@ test("on mingled classes the line of the moment is set beside the one kept in th
 });
 
 test("each broken perceptron is repaired by its own setting", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   await press("La meilleure, en poche");
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
@@ -77,9 +75,9 @@ test("each broken perceptron is repaired by its own setting", async () => {
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
-test("the course sheet corrects three observations by hand, and says it goes beyond the course", async () => {
-  open();
-  await tab("Cours");
+test("going further corrects three observations by hand", async () => {
+  open("/");
+  await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
   const table = screen.getByRole("table", { name: "Le calcul à la main" });
   // Four short columns: a fifth one would not fit a phone.
   expect(within(table).getAllByRole("columnheader")).toHaveLength(4);
@@ -90,5 +88,10 @@ test("the course sheet corrects three observations by hand, and says it goes bey
     ["(1 ; −2)", "−1", "3", "2 ; 2 ; −1"],
   ]);
   expect(screen.getByText(/à chaque visite, le score multiplié par la classe vaut 0 ou moins/)).toBeInTheDocument();
-  expect(screen.getByText(/Au-delà des diapositives/)).toBeInTheDocument();
+});
+
+test("the memo says it goes beyond the course, and points to the neighbouring fiches", () => {
+  open("/?moment=memo");
+  expect(screen.getByText(/^Au-delà des diapositives/)).toBeInTheDocument();
+  expect(screen.getAllByRole("link", { name: /Réseau de neurones/ }).map((a) => a.getAttribute("href"))).toContain("/reseau-de-neurones");
 });

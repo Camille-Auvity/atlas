@@ -1,73 +1,43 @@
-import { useEffect, useMemo, useRef, useState, type JSX, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type JSX, type MouseEvent, type PointerEvent } from "react";
+import { FicheLayers } from "../../components/fiche/FicheLayers";
+import type { Layer } from "../../components/fiche/useLayer";
+import { Breaking } from "../../components/lab/Breaking";
+import { CurveChart, GeometryChart, PathChart } from "../../components/lab/charts";
+import { Choice, Slider } from "../../components/lab/Controls";
+import { PlayBar } from "../../components/lab/PlayBar";
+import { ResultCard } from "../../components/lab/ResultCard";
+import { Workbench } from "../../components/lab/Workbench";
+import { CURVE_LEGEND, dataX, dataY, nearestPoint, pathPosition, SERIES, symlog } from "../../components/lab/view";
 import { untouched } from "../../lib/challenge";
-import {
-  DEFAULT_ALPHA, dataOf, lambdaAt as lambdaFor, methodOf, otherRun, penaltyChallenges, penaltyRun,
-  type PenaltyChallenge, type PenaltyKnobs,
-} from "../../lib/challenges/penalty";
+import { DEFAULT_ALPHA, lambdaAt as lambdaFor, methodOf, penaltyChallenges, type PenaltyKind } from "../../lib/challenges/penalty";
 import { design, fit, makeCurveData, meanSquaredError, POWERS, regularizationPath, truth, type Method, type Point } from "../../lib/demos/penalized";
 import { num } from "../../lib/format";
 import { tr } from "../../lib/i18n";
 import { penaltyReading } from "../../lib/readings";
 import { svgPoint } from "../../lib/svg";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
-import { Breaking } from "./Breaking";
-import { CurveChart, GeometryChart, PathChart } from "./charts";
-import { Choice, Slider } from "./Controls";
-import { CourseSheet } from "./CourseSheet";
-import { HandCalculation, LiveFormula, type Kind } from "./explain";
-import { PlayBar } from "./PlayBar";
-import { ResultCard } from "./ResultCard";
-import { ThreeMoments } from "./ThreeMoments";
-import { Workbench } from "./Workbench";
-import { CURVE_LEGEND, dataX, dataY, nearestPoint, pathPosition, SERIES, symlog } from "./view";
-
-const SEED = 4;
-const MAX_POINTS = 40;
-const MIN_POINTS = 4;
+import { ALPHA_ENDS, ALPHA_Q, ASK, clamp, LAMBDA_ENDS, LAMBDA_Q, lambdaText, MAX_POINTS, MIN_POINTS, OUTLIER_Q, SEED, type Part } from "./settings";
+import { Challenged } from "./views";
 
 export type LabConfig = {
-  kind: Kind;
+  kind: PenaltyKind;
   name: string;
   title: string;
   lead: string;
   geometryTitle: string;
   geometryText: string;
-  idea: ReactNode;
-  /** What to keep from the fiche, in four short lines. */
-  retain: string[];
+  goals: string[];
+  needs: { to: string; name: string }[];
+  minutes: number;
   /** λ runs from 10^min (slider left) to 10^max (slider right). */
   exponents: [min: number, max: number];
   start: number;
+  Lesson: ComponentType<{ onGo: (layer: Layer) => void }>;
+  Memo: ComponentType;
 };
 
-type Part = "curve" | "path" | "geometry";
-const ASK: Record<Part, string> = {
-  curve: tr("Montez λ : les coefficients se resserrent et la courbe se calme. Cherchez où l’erreur test est la plus basse.", "Raise λ: the coefficients tighten and the curve calms down. Look for where the test error is lowest."),
-  path: tr("Chaque ligne est un coefficient. Glissez sur le graphique pour régler λ et voir qui tombe à zéro en premier.", "Each line is a coefficient. Drag on the chart to set λ and see which one drops to zero first."),
-  geometry: tr("Deux variables seulement. L’estimation est le point de la zone autorisée le plus proche des moindres carrés.", "Just two features. The estimate is the point of the allowed region closest to least squares."),
-};
-
-const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
-const lambdaText = (lambda: number) => (lambda === 0 ? "0" : tr(lambda.toExponential(1).replace(".", ","), lambda.toExponential(1)));
-
-/** The two samples of the selection challenge: which variable each one keeps. */
-function Kept({ one, two }: { one: number[]; two: number[] }): JSX.Element {
-  return (
-    <div className="panel hand">
-      <table aria-label={tr("Variables gardées", "Features kept")}>
-        <thead><tr><td />{POWERS.map((k) => <th key={k} scope="col">x<sup>{k}</sup></th>)}</tr></thead>
-        <tbody>
-          {([[tr("Premier échantillon", "First sample"), one], [tr("Second échantillon", "Second sample"), two]] as const).map(([name, weights]) => (
-            <tr key={name}><th scope="row">{name}</th>{weights.map((v, j) => <td key={j}>{v === 0 ? <span className="muted">·</span> : <b>●<span className="sr-only"> {tr("gardée", "kept")}</span></b>}</td>)}</tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-export function PenaltyLab({ kind, name, title, lead, geometryTitle, geometryText, idea, retain, exponents, start }: LabConfig): JSX.Element {
+/** The workshop and the frame of the three penalization fiches (Ridge, LASSO, Elastic Net), which differ in their lesson and their memo. */
+export function PenaltyPage({ kind, name, title, lead, geometryTitle, geometryText, goals, needs, minutes, exponents, start, Lesson, Memo }: LabConfig): JSX.Element {
   useDocumentTitle(`Atlas — ${title}`);
 
   const [seed, setSeed] = useState(SEED);
@@ -83,7 +53,6 @@ export function PenaltyLab({ kind, name, title, lead, geometryTitle, geometryTex
   const drag = useRef<number | "lambda" | null>(null);
 
   const method = useMemo<Method>(() => methodOf(kind, alpha), [kind, alpha]);
-  const mix = method.kind === "ridge" ? 0 : method.alpha;
   const lambdas = useMemo(() => Array.from({ length: 101 }, (_, i) => lambdaFor(exponents, i)), [exponents]);
   const lambda = lambdaFor(exponents, t);
   const shownLambda = lambdaText(lambda);
@@ -188,11 +157,9 @@ export function PenaltyLab({ kind, name, title, lead, geometryTitle, geometryTex
     },
   };
 
-  const lambdaSlider = (
-    <Slider question={tr("Quelle force de pénalité (λ) ?", "How strong a penalty (λ)?")} value={t} output={shownLambda} min={0} max={100} step={0.5} ends={[tr("presque aucune", "almost none"), tr("très forte", "very strong")]} onChange={moveTo} />
-  );
+  const lambdaSlider = <Slider question={LAMBDA_Q} value={t} output={shownLambda} min={0} max={100} step={0.5} ends={LAMBDA_ENDS} onChange={moveTo} />;
   const alphaSlider = kind === "elastic" && (
-    <Slider question={tr("Quelle part pour L1 (α) ?", "How much weight on L1 (α)?")} value={alpha} output={num(alpha, 2)} min={0} max={1} step={0.05} ends={["Ridge", "LASSO"]}
+    <Slider question={ALPHA_Q} value={alpha} output={num(alpha, 2)} min={0} max={1} step={0.05} ends={ALPHA_ENDS}
       onChange={(v) => { setPlaying(false); setAlpha(v); }} />
   );
   const parts = [
@@ -200,32 +167,13 @@ export function PenaltyLab({ kind, name, title, lead, geometryTitle, geometryTex
     { id: "path", name: tr("Le chemin des coefficients", "The path of the coefficients") },
     { id: "geometry", name: geometryTitle },
   ] as const;
-  const legend: [string, ReactNode][] = part === "path" ? POWERS.map((k, j) => [SERIES[j], <>x<sup>{k}</sup></>]) : CURVE_LEGEND;
-
-  /** The chart of a challenge: the curve its settings give, or the variables each sample keeps. */
-  const challenged = (challenge: PenaltyChallenge, knobs: PenaltyKnobs) => {
-    const run = penaltyRun(challenge.id, kind, exponents, knobs);
-    if (challenge.id === "selection") {
-      return (
-        <>
-          <p className="hint">{tr("Les deux échantillons viennent de la même relation. Un cercle plein : la variable est gardée.", "Both samples come from the same relationship. A filled circle: the feature is kept.")}</p>
-          <Kept one={run.weights} two={otherRun(kind, exponents, knobs).weights} />
-        </>
-      );
-    }
-    const sample = dataOf(challenge.id, knobs);
-    return (
-      <>
-        <CurveChart train={sample.train} test={sample.test} model={run.model} weights={run.weights} label={tr(`Points et courbe ajustée par ${name}`, `Points and the curve fitted by ${name}`)} handlers={{}} />
-        <div className="legend">{CURVE_LEGEND.map(([color, text], i) => <span key={i}><i style={{ background: color }} /><b>{text}</b></span>)}</div>
-      </>
-    );
-  };
+  const legend: [string, JSX.Element][] = part === "path" ? POWERS.map((k, j) => [SERIES[j], <>x<sup>{k}</sup></>]) : CURVE_LEGEND.map(([c, text]) => [c, <>{text}</>]);
 
   return (
-    <ThreeMoments to={`/${kind === "elastic" ? "elastic-net" : kind}`} title={title} lead={lead}
-      manipulate={(toBreak) => (
-        <Workbench parts={parts} part={part} onPart={open} onBreak={toBreak} ask={ASK[part]}
+    <FicheLayers to={`/${kind === "elastic" ? "elastic-net" : kind}`} title={title} lead={lead} minutes={minutes} goals={goals} needs={needs}
+      lesson={(go) => <Lesson onGo={go} />}
+      free={(toChallenges) => (
+        <Workbench parts={parts} part={part} onPart={open} onBreak={toChallenges} breakLabel={tr("Passer aux défis", "Go to the challenges")} ask={ASK[part]}
           result={
             <ResultCard headline={[tr("Erreur test", "Test error"), num(now.test)]} reading={penaltyReading(lambda, now.test, zeros, weights.length, grid)}
               figures={[
@@ -297,36 +245,19 @@ export function PenaltyLab({ kind, name, title, lead, geometryTitle, geometryTex
           )}
         </Workbench>
       )}
-      breaking={() => (
+      challenges={() => (
         <Breaking challenges={challenges} state={broken} onState={setBroken}
-          stage={challenged}
+          stage={(challenge, knobs) => <Challenged challenge={challenge} knobs={knobs} kind={kind} name={name} exponents={exponents} />}
           controls={(challenge, knobs, set) => (
             <>
-              <Slider question={tr("Quelle force de pénalité (λ) ?", "How strong a penalty (λ)?")} value={knobs.t} output={lambdaText(lambdaFor(exponents, knobs.t))} min={0} max={100} step={0.5}
-                ends={[tr("presque aucune", "almost none"), tr("très forte", "very strong")]} onChange={(v) => set({ t: v })} />
+              <Slider question={LAMBDA_Q} value={knobs.t} output={lambdaText(lambdaFor(exponents, knobs.t))} min={0} max={100} step={0.5}
+                ends={LAMBDA_ENDS} onChange={(v) => set({ t: v })} />
               {challenge.offers.includes("drop") && (
-                <Choice question={tr("Que faire du point aberrant ?", "What to do with the outlier?")} value={knobs.drop} options={[[false, tr("le garder", "keep it")], [true, tr("le retirer", "remove it")]]} onChange={(drop) => set({ drop })} />
+                <Choice question={OUTLIER_Q} value={knobs.drop} options={[[false, tr("le garder", "keep it")], [true, tr("le retirer", "remove it")]]} onChange={(drop) => set({ drop })} />
               )}
             </>
           )} />
       )}
-      course={() => (
-        <CourseSheet retain={retain}
-          source={<>{tr("Source : Introduction to Machine Learning, séance 3. Données simulées, calculs en JavaScript dans votre navigateur.", "Source: Introduction to Machine Learning, session 3. Simulated data, computed in JavaScript in your browser.")}{" "}
-            <Link to="/ridge-lasso">{tr("Voir Ridge et LASSO sur des données réelles, avec le moteur Python", "See Ridge and LASSO on real data, with the Python engine")}</Link></>}>
-          <section>
-            <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
-            {idea}
-          </section>
-          <section>
-            <h2>{tr("La formule, en direct", "The formula, live")}</h2>
-            <LiveFormula kind={kind} n={data.train.length} trainError={now.train} weights={weights} lambda={lambda} lambdaText={shownLambda} alpha={kind === "lasso" ? 1 : mix} />
-          </section>
-          <section>
-            <h2>{tr("Refaire le calcul à la main", "Redo the calculation by hand")}</h2>
-            <HandCalculation kind={kind} n={data.train.length} lambda={lambda} alpha={kind === "lasso" ? 1 : mix} />
-          </section>
-        </CourseSheet>
-      )} />
+      memo={() => <Memo />} />
   );
 }

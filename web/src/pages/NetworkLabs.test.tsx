@@ -1,25 +1,26 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test } from "vitest";
 import DescentLab from "./DescentLab";
 import NeuralNet from "./NeuralNet";
 
-const open = (page: React.JSX.Element) => render(<MemoryRouter>{page}</MemoryRouter>);
 const stat = (name: string | RegExp) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const number = (name: string | RegExp) => Number(stat(name).replace(" %", "").replace(",", ".").replace("−", "-"));
 const press = (name: string | RegExp) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const slide = (name: string, value: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(value) } });
 const verdict = (text: RegExp) => expect(screen.getByText(text, { selector: "p.verdict" })).toBeInTheDocument();
 
-describe("gradient descent: three moments", () => {
+describe("gradient descent: a lesson, a workshop, a memo", () => {
+  // The workshop is at ?moment=atelier; the lesson is the default, the memo is at ?moment=memo.
+  const open = (page: React.JSX.Element, route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}>{page}</MemoryRouter>);
+  const challenges = () => press("Défis");
   const challenge = (name: string) => press(new RegExp(`^${name}`));
   const part = (name: string) => press(name);
 
   test("the fiche opens on the first part: one chart, no setting, ready to play", () => {
     open(<DescentLab />);
-    expect(screen.getByRole("tab", { name: "Manipuler" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /^Atelier/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("button", { name: "Voir la descente" })).toHaveAttribute("aria-current", "step");
     expect(screen.getByText("pas 0 / 30")).toBeInTheDocument();
     expect(screen.queryByRole("slider")).not.toBeInTheDocument();
@@ -71,7 +72,7 @@ describe("gradient descent: three moments", () => {
   test("a broken model has its own moment, away from the manipulation", async () => {
     open(<DescentLab />);
     expect(screen.queryByRole("button", { name: /^Un pas trop grand/ })).not.toBeInTheDocument();
-    await tab("Casser");
+    await challenges();
     expect(screen.getByRole("button", { name: /^Un pas trop grand/ })).toHaveAttribute("aria-pressed", "true");
     verdict(/au lieu de 3/);
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
@@ -86,16 +87,16 @@ describe("gradient descent: three moments", () => {
     open(<DescentLab />);
     await part("Choisir le pas");
     slide("Quelle taille de pas (η) ?", 0.3);
-    await tab("Casser");
+    await challenges();
     slide("Quelle taille de pas (η) ?", 1.15);
-    await tab("Manipuler");
+    await press("Explorer");
     expect(screen.getByRole("button", { name: "Choisir le pas" })).toHaveAttribute("aria-current", "step");
     expect(screen.getByRole("slider", { name: "Quelle taille de pas (η) ?" })).toHaveValue("0.3");
   });
 
   test("a narrow valley needs far more steps than a round bowl", async () => {
     open(<DescentLab />);
-    await tab("Casser");
+    await challenges();
     await challenge("Une vallée étroite");
     expect(number("Conditionnement κ")).toBeCloseTo(39, 0);
     verdict(/contre 20 pas sans corrélation/);
@@ -105,7 +106,7 @@ describe("gradient descent: three moments", () => {
 
   test("shuffled mini-batches end far closer than sorted ones", async () => {
     open(<DescentLab />);
-    await tab("Casser");
+    await challenges();
     await challenge("Ne pas mélanger les données");
     const sorted = number("Plus grand écart, 5 dernières époques");
     await press("mélangées");
@@ -113,11 +114,9 @@ describe("gradient descent: three moments", () => {
     expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
   });
 
-  test("the course sits in its own moment, with the worked tables", async () => {
-    open(<DescentLab />);
-    await tab("Cours");
+  test("the worked tables sit in the lesson, under 'Pour aller plus loin', away from the workshop", () => {
+    open(<DescentLab />, "/");
     expect(screen.queryByRole("region", { name: "Résultat" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "L'idée en mots simples" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "À retenir" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Les trois premiers pas" })).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Vitesse selon les valeurs propres" });
@@ -125,27 +124,31 @@ describe("gradient descent: three moments", () => {
     expect(within(table).getByRole("row", { name: /corrélées à 0,9/ })).toHaveTextContent("77 pas");
   });
 
-  test("an address can open the course directly", () => {
-    render(<MemoryRouter initialEntries={["/descente-de-gradient?moment=cours"]}><DescentLab /></MemoryRouter>);
-    expect(screen.getByRole("tab", { name: "Cours" })).toHaveAttribute("aria-selected", "true");
+  test("an address can open the memo directly, and the old address of the course still does", () => {
+    open(<DescentLab />, "/?moment=memo");
+    expect(screen.getByRole("tab", { name: /^Mémo/ })).toHaveAttribute("aria-selected", "true");
+    cleanup();
+    open(<DescentLab />, "/?moment=cours");
+    expect(screen.getByRole("tab", { name: /^Mémo/ })).toHaveAttribute("aria-selected", "true");
   });
 
-  test("the arrow keys move between the moments", async () => {
+  test("the arrow keys move between the three layers", async () => {
     open(<DescentLab />);
-    screen.getByRole("tab", { name: "Manipuler" }).focus();
+    screen.getByRole("tab", { name: /^Atelier/ }).focus();
     await userEvent.setup().keyboard("{ArrowRight}");
-    expect(screen.getByRole("tab", { name: "Casser" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tab", { name: "Casser" })).toHaveFocus();
+    expect(screen.getByRole("tab", { name: /^Mémo/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /^Mémo/ })).toHaveFocus();
   });
 });
 
-describe("neural network: three moments", () => {
+describe("neural network: a lesson, a workshop, a memo", () => {
+  const open = (page: React.JSX.Element, route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}>{page}</MemoryRouter>);
   const challenge = (name: string) => press(new RegExp(`^${name}`));
   const told = (text: RegExp) => expect(screen.getByText(text, { selector: "p.verdict" })).toBeInTheDocument();
 
   test("the fiche opens on the sine, with two settings in sight", () => {
     open(<NeuralNet />);
-    expect(screen.getByRole("tab", { name: "Manipuler" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /^Atelier/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("button", { name: "Les plis ReLU" })).toHaveAttribute("aria-current", "step");
     expect(screen.getByRole("slider", { name: "Combien de neurones par couche ?" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Combien de couches cachées ?" })).toBeInTheDocument();
@@ -176,10 +179,11 @@ describe("neural network: three moments", () => {
     expect(number("Moyenne des dix réseaux")).toBeLessThan(number("En moyenne"));
   }, 30000);
 
-  test("a broken network has its own moment, away from the manipulation", async () => {
+  test("a broken network has its own layer, away from the workshop", async () => {
     open(<NeuralNet />);
     expect(screen.queryByRole("button", { name: /^Oublier l’activation/ })).not.toBeInTheDocument();
-    await tab("Casser");
+    cleanup();
+    open(<NeuralNet />, "/?moment=casser");
     expect(screen.getByRole("button", { name: /^Oublier l’activation/ })).toHaveAttribute("aria-pressed", "true");
     told(/une droite/);
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
@@ -189,8 +193,7 @@ describe("neural network: three moments", () => {
   }, 30000);
 
   test("equal starting weights leave a single distinct neuron", async () => {
-    open(<NeuralNet />);
-    await tab("Casser");
+    open(<NeuralNet />, "/?moment=casser");
     await challenge("Partir de poids égaux");
     expect(stat("Neurones différents, couche 1")).toBe("1 / 4");
     await press("au hasard");
@@ -199,8 +202,7 @@ describe("neural network: three moments", () => {
   }, 30000);
 
   test("unscaled inputs ruin the training until they are scaled", async () => {
-    open(<NeuralNet />);
-    await tab("Casser");
+    open(<NeuralNet />, "/?moment=casser");
     await challenge("Oublier de standardiser");
     const ruined = number("Perte de validation");
     await press("à leur échelle");
@@ -209,8 +211,7 @@ describe("neural network: three moments", () => {
   }, 30000);
 
   test("training too long raises the validation loss again, and stopping earlier repairs it", async () => {
-    open(<NeuralNet />);
-    await tab("Casser");
+    open(<NeuralNet />, "/?moment=casser");
     await challenge("Entraîner trop longtemps");
     const text = screen.getByText(/puis remonte/, { selector: "p.verdict" }).textContent!;
     const [low, end] = [...text.matchAll(/\((0,\d+)\), puis remonte à (0,\d+)/g)][0].slice(1).map((v) => Number(v.replace(",", ".")));
@@ -220,8 +221,7 @@ describe("neural network: three moments", () => {
   }, 30000);
 
   test("a network is only right where it has seen data", async () => {
-    open(<NeuralNet />);
-    await tab("Casser");
+    open(<NeuralNet />, "/?moment=casser");
     await challenge("Sortir des données");
     told(/continue en ligne droite/);
     slide("Jusqu’où vont les observations ?", 6);
@@ -229,8 +229,7 @@ describe("neural network: three moments", () => {
   }, 30000);
 
   test("keeping the best seed does worse than averaging the ten networks", async () => {
-    open(<NeuralNet />);
-    await tab("Casser");
+    open(<NeuralNet />, "/?moment=casser");
     await challenge("Garder la meilleure graine");
     told(/gagne sur la validation/);
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
@@ -238,13 +237,19 @@ describe("neural network: three moments", () => {
     expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
   }, 60000);
 
-  test("the course holds the hand calculation of the session", async () => {
-    open(<NeuralNet />);
-    await tab("Cours");
+  test("the going-further sheet holds the hand calculation of the session", async () => {
+    open(<NeuralNet />, "/");
     expect(screen.getByRole("heading", { name: "À retenir" })).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
     const forward = screen.getByRole("table", { name: "Passage avant du cours" });
     expect(within(forward).getByRole("row", { name: /Sortie/ })).toHaveTextContent("ŷ = 2,5");
     slide("Pas du calcul à la main", 0.1);
     expect(screen.getByText(/la perte monte/)).toBeInTheDocument();
+  });
+
+  test("the memo cites the session and points to the neighboring entries", () => {
+    open(<NeuralNet />, "/?moment=memo");
+    expect(screen.getByText(/^Source : .*séance 5/)).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Rétropropagation" }).map((a) => a.getAttribute("href"))).toContain("/retropropagation");
   });
 });

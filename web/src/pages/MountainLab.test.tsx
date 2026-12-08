@@ -7,13 +7,16 @@ import Mountain from "./Mountain";
 // (x = 0,70 and y = 0,45 of the map, on the 760-unit frame).
 vi.mock("../lib/svg", () => ({ svgPoint: () => [534.6, 249.2] }));
 
-const open = (moment = "") => {
+const open = (moment = "?moment=atelier") => {
   SVGElement.prototype.setPointerCapture = () => {};
   window.scrollTo = () => {};
   return render(<MemoryRouter initialEntries={[`/montagne-du-gradient${moment}`]}><Mountain /></MemoryRouter>);
 };
 const slider = (name: string) => screen.getByRole("slider", { name });
 const set = (name: string, value: number) => fireEvent.change(slider(name), { target: { value: String(value) } });
+/** The layer on show: the lesson stays in the page, hidden, and draws maps of its own. */
+const found = (selector: string): Element[] => [...document.querySelectorAll(selector)].filter((e) => !e.closest("[hidden]"));
+const first = (selector: string): Element | null => found(selector)[0] ?? null;
 const result = () => screen.getByRole("region", { name: "Résultat" });
 const part = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
@@ -23,7 +26,7 @@ describe("feeling the slope", () => {
     expect(screen.getByRole("img", { name: /le relief vu de dessus, la bille et la flèche/i })).toBeInTheDocument();
     expect(within(result()).getByText("Altitude ici")).toBeInTheDocument();
     expect(result()).toHaveTextContent(/Le sol monte vers/);
-    expect(document.querySelector("[data-slope]")).not.toBeNull();
+    expect(first("[data-slope]")).not.toBeNull();
   });
 
   test("the sliders carry the ball, and the result follows", () => {
@@ -46,7 +49,7 @@ describe("feeling the slope", () => {
     fireEvent.click(screen.getByRole("button", { name: "Une cuvette" }));
     set("Position est–ouest (θ₁)", 0.55);
     set("Position sud–nord (θ₂)", 0.45);
-    expect(document.querySelector("[data-slope]")).toBeNull();
+    expect(first("[data-slope]")).toBeNull();
     expect(result()).toHaveTextContent(/un creux. C’est un minimum/);
   });
 });
@@ -55,12 +58,12 @@ describe("walking down", () => {
   test("starts at step 0, moves with each step, and ends where the slope is nil", () => {
     open();
     part("Descendre");
-    expect(screen.getByText("pas 0 sur 80")).toBeInTheDocument();
+    expect(found("*").filter((e) => e.children.length === 0 && e.textContent === "pas 0 sur 80")).toHaveLength(1);
     expect(result()).toHaveTextContent(/encore au départ/);
     fireEvent.click(screen.getByRole("button", { name: "Étape suivante" }));
-    expect(screen.getByText("pas 1 sur 80")).toBeInTheDocument();
+    expect(found("*").filter((e) => e.children.length === 0 && e.textContent === "pas 1 sur 80")).toHaveLength(1);
     for (let i = 0; i < 80; i++) fireEvent.click(screen.getByRole("button", { name: "Étape suivante" }));
-    expect(screen.getByText("pas 80 sur 80")).toBeInTheDocument();
+    expect(found("*").filter((e) => e.children.length === 0 && e.textContent === "pas 80 sur 80")).toHaveLength(1);
     // From (0,35 ; 0,50) the ball settles in the shallower valley, and the card says so.
     expect(result()).toHaveTextContent(/alors que le point le plus bas du relief est à −0,92/);
   });
@@ -88,9 +91,9 @@ describe("sculpting", () => {
   test("shows a handle for each bump, and a bump added shows up on the map and in the count", () => {
     open();
     part("Sculpter le relief");
-    expect(document.querySelectorAll("[data-bump]")).toHaveLength(3);
+    expect(found("[data-bump]")).toHaveLength(3);
     fireEvent.click(screen.getByRole("button", { name: "Ajouter un creux" }));
-    expect(document.querySelectorAll("[data-bump]")).toHaveLength(4);
+    expect(found("[data-bump]")).toHaveLength(4);
     expect(result()).toHaveTextContent("4 sur 8");
   });
 
@@ -98,10 +101,10 @@ describe("sculpting", () => {
     open();
     part("Sculpter le relief");
     for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole("button", { name: "Ajouter un sommet" }));
-    expect(document.querySelectorAll("[data-bump]")).toHaveLength(8);
+    expect(found("[data-bump]")).toHaveLength(8);
     expect(screen.getByRole("button", { name: "Ajouter un sommet" })).toBeDisabled();
     for (let i = 0; i < 9; i++) fireEvent.click(screen.getByRole("button", { name: "Retirer cette bosse" }));
-    expect(document.querySelectorAll("[data-bump]")).toHaveLength(1);
+    expect(found("[data-bump]")).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Retirer cette bosse" })).toBeDisabled();
   });
 
@@ -144,14 +147,14 @@ describe("the terrain in 3D", () => {
   test("shows the ball and its arrow, turns and tilts with two sliders, and has no contour lines to explain", () => {
     open();
     toRelief();
-    expect(document.querySelector("[data-ball]")).not.toBeNull();
-    expect(document.querySelector("[data-slope]")).not.toBeNull();
-    const before = document.querySelector("polygon")!.getAttribute("points");
+    expect(first("[data-ball]")).not.toBeNull();
+    expect(first("[data-slope]")).not.toBeNull();
+    const before = first("polygon")!.getAttribute("points");
     set("Tourner la vue", 120);
-    expect(document.querySelector("polygon")!.getAttribute("points")).not.toBe(before);
+    expect(first("polygon")!.getAttribute("points")).not.toBe(before);
     set("Incliner la vue", 30);
     expect(screen.getByRole("slider", { name: "Incliner la vue" })).toHaveValue("30");
-    expect(screen.queryByText("courbes de niveau")).toBeNull();
+    expect(found("*").filter((e) => e.textContent === "courbes de niveau")).toHaveLength(0);
   });
 
   test("the view of the terrain is kept when the map is shown and then the terrain again", () => {
@@ -166,10 +169,10 @@ describe("the terrain in 3D", () => {
   test("it is read-only: the ball is moved from the sliders, and the card follows", () => {
     open();
     toRelief();
-    const ball = document.querySelector("[data-ball]")!.getAttribute("cx");
+    const ball = first("[data-ball]")!.getAttribute("cx");
     const before = result().textContent;
     set("Position est–ouest (θ₁)", 0.7);
-    expect(document.querySelector("[data-ball]")!.getAttribute("cx")).not.toBe(ball);
+    expect(first("[data-ball]")!.getAttribute("cx")).not.toBe(ball);
     expect(result().textContent).not.toBe(before);
     expect(screen.getByText(/curseurs/)).toBeInTheDocument();
   });
@@ -178,18 +181,18 @@ describe("the terrain in 3D", () => {
     open();
     part("Descendre");
     toRelief();
-    expect(document.querySelectorAll("[data-path]")).toHaveLength(0);
+    expect(found("[data-path]")).toHaveLength(0);
     for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Étape suivante" }));
-    expect(document.querySelectorAll("[data-path]")).toHaveLength(3);
+    expect(found("[data-path]")).toHaveLength(3);
   });
 
   test("when sculpting, the 3D terrain shows the change and its lowest point", () => {
     open();
     part("Sculpter le relief");
     toRelief();
-    expect(document.querySelector("[data-low]")).not.toBeNull();
+    expect(first("[data-low]")).not.toBeNull();
     // A peak added at the centre of the map changes the patches near the centre, wherever they come in the drawing order.
-    const drawn = () => [...document.querySelectorAll("polygon")].map((p) => p.getAttribute("points")).join("|");
+    const drawn = () => [...found("polygon")].map((p) => p.getAttribute("points")).join("|");
     const before = drawn();
     fireEvent.click(screen.getByRole("button", { name: "Ajouter un sommet" }));
     expect(drawn()).not.toBe(before);
@@ -199,14 +202,14 @@ describe("the terrain in 3D", () => {
     open("?moment=casser");
     toRelief();
     expect(screen.getByRole("img", { name: /le relief en 3D/i })).toBeInTheDocument();
-    expect(document.querySelectorAll("[data-path]").length).toBeGreaterThan(0);
+    expect(found("[data-path]").length).toBeGreaterThan(0);
   });
 });
 
 describe("breaking it", () => {
   test("a wrong valley: the start repairs it, from the sliders or by a click on the map", () => {
     open("?moment=casser");
-    expect(document.querySelector(".told")).toHaveTextContent(/creux de gauche/);
+    expect(first(".told")).toHaveTextContent(/creux de gauche/);
     expect(result()).toHaveTextContent(/Pas encore/);
     fireEvent.pointerDown(screen.getByRole("img", { name: /le relief et la descente de 120 pas/i }));
     expect(result()).toHaveTextContent(/Réparé : d’ici/);
@@ -230,11 +233,13 @@ describe("breaking it", () => {
   });
 });
 
-describe("the course", () => {
-  test("shows the gradient of the starting point, and the three flat spots", () => {
-    open("?moment=cours");
-    expect(screen.getByRole("heading", { name: "Le gradient, en direct" })).toBeInTheDocument();
-    expect(screen.getByRole("table", { name: "Sommet, col, creux" })).toBeInTheDocument();
-    expect(screen.getByText("pente vers l’est")).toBeInTheDocument();
+describe("going further", () => {
+  test("the lesson keeps the gradient of the starting point, and the three flat spots, for those who want them", () => {
+    open("");
+    fireEvent.click(screen.getByText(/^L’idée en mots simples, le gradient en direct/));
+    const more = document.querySelector("details.more[open]") as HTMLElement;
+    expect(within(more).getByRole("heading", { name: "Le gradient, en direct" })).toBeInTheDocument();
+    expect(within(more).getByRole("table", { name: "Sommet, col, creux" })).toBeInTheDocument();
+    expect(within(more).getByText("pente vers l’est")).toBeInTheDocument();
   });
 });

@@ -5,18 +5,14 @@ import { describe, expect, test } from "vitest";
 import Boundaries from "./Boundaries";
 import { fx, FT } from "../components/lab/featureView";
 
-const open = () => render(<MemoryRouter><Boundaries /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Boundaries /></MemoryRouter>);
 const card = () => screen.getByRole("region", { name: "Résultat" });
 const stat = (name: string) => within(card()).getByText(name, { selector: "dt" }).nextElementSibling!.textContent!.replace(/\s/g, " ");
 const sentence = () => card().querySelector("p")!.textContent!.replace(/\s/g, " ");
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const choose = (question: string, name: string) =>
   userEvent.setup().click(within(screen.getByRole("group", { name: question })).getByRole("button", { name }));
-const rows = (table: string | RegExp) => within(screen.getByRole("table", { name: table })).getAllByRole("row").slice(1)
-  .map((r) => [within(r).getByRole("rowheader"), ...within(r).getAllByRole("cell")].map((c) => c.textContent!.replace(/\s/g, " ")));
-
 const WORLD = "Quelle est la vraie règle ?";
 const MODEL = "Quel modèle apprend ?";
 const FIRST = "Quel est le premier modèle ?";
@@ -89,12 +85,11 @@ describe("decision boundaries compared", () => {
     expect(Number(name.getAttribute("y"))).toBeLessThan(FT);
     // The plot clips what it holds to its square: a name above it must sit outside that group.
     expect(name.closest("[clip-path]")).toBeNull();
-    expect(screen.getByText("jusqu’à 0,4")).toBeTruthy();
+    expect(screen.getAllByText("jusqu’à 0,4").length).toBeGreaterThan(0);
   });
 
   test("the line of the third challenge opens a zone, and does not claim no client lies beyond it", async () => {
-    open();
-    await tab("Casser");
+    open("/?moment=casser");
     await press("Sûr de lui, là où il n’a rien vu");
     await choose(COLLECT, "30");
     expect(screen.getByText("début de la zone nouvelle")).toBeInTheDocument();
@@ -103,15 +98,13 @@ describe("decision boundaries compared", () => {
 
   test("the words claim no more than the numbers", async () => {
     open();
-    expect(screen.getByText(/La vraie règle dessine un disque, avec du hasard en plus/)).toBeInTheDocument();
-    await tab("Cours");
-    expect(screen.getByText(/plus d’une centaine de clients sur 2 000/)).toBeInTheDocument();
+    expect(screen.getAllByText(/La vraie règle dessine un disque, avec du hasard en plus/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/plus d’une centaine de clients sur 2 000/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/des centaines de clients/)).toBeNull();
   });
 
   test("the three challenges are repaired by their settings", async () => {
-    open();
-    await tab("Casser");
+    open("/?moment=casser");
     expect(stat("Erreur de la régression logistique")).toBe("35,1 %");
     await choose(CURVE, "avec leurs carrés");
     expect(sentence()).toMatch(/^Réparé : avec les carrés/);
@@ -129,18 +122,27 @@ describe("decision boundaries compared", () => {
     expect(screen.getByRole("img", { name: /^230 clients et la frontière : arbre/ })).toBeInTheDocument();
   });
 
-  test("the course gives the line in figures, the six shapes and every error", async () => {
-    open();
-    await tab("Cours");
-    const shapes = rows("Six modèles, six formes");
-    expect(shapes.map((r) => r[0])).toEqual(["droite (logistique)", "15 voisins", "arbre", "forêt", "SVM à noyau", "réseau"]);
+    test("the lesson's going-further gives the line in figures, the six shapes and every error", async () => {
+    open("/");
+    const more = screen.getByText(/^L’idée en mots simples, la frontière d’une droite en direct/).closest("details")!;
+    await userEvent.setup().click(more.querySelector("summary")!);
+    const rows = (table: string) => within(within(more).getByRole("table", { name: table })).getAllByRole("row").slice(1)
+      .map((r) => [within(r).getByRole("rowheader"), ...within(r).getAllByRole("cell")].map((c) => c.textContent!.replace(/\s/g, " ")));
+    expect(rows("Six modèles, six formes").map((r) => r[0])).toEqual(["droite (logistique)", "15 voisins", "arbre", "forêt", "SVM à noyau", "réseau"]);
     const errors = rows("L’erreur de test, règle par règle");
     expect(errors).toHaveLength(7);
     expect(errors[0]).toEqual(["droite (logistique)", "8,3 %", "35,1 %", "28,6 %"]);
     expect(errors[6]).toEqual(["la vraie règle", "5,3 %", "11,6 %", "16,5 %"]);
-    const formula = document.querySelector(".formula")!.textContent!.replace(/\s/g, " ");
+    const formula = more.querySelector(".formula")!.textContent!.replace(/\s/g, " ");
     expect(formula).toContain("−0,643");
     expect(formula).toContain("10,221");
-    expect(document.querySelector(".course")!.textContent).toMatch(/Source : Introduction to Machine Learning/);
+  }, 30000);
+
+  test("the memo names its source in the course, and points to the six models", () => {
+    open("/?moment=memo");
+    expect(screen.getByText(/^Introduction to Machine Learning, séance 1/)).toBeInTheDocument();
+    const seeAlso = screen.getByRole("heading", { name: "Voir aussi" }).closest("section")!;
+    expect(within(seeAlso).getAllByRole("link")).toHaveLength(6);
+    expect(within(seeAlso).getByRole("link", { name: "Réseau de neurones" })).toHaveAttribute("href", "/reseau-de-neurones");
   });
 });

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
@@ -9,12 +9,11 @@ import { offerDigits } from "../lib/digitsStore";
 import { STROKES } from "../test/strokes";
 import Digits_ from "./Digits";
 
-const open = () => render(<MemoryRouter><Digits_ /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Digits_ /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const card = () => screen.getByRole("region", { name: "Résultat" });
 const sentence = () => card().querySelector("p")!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 
 const READ = "Chiffre reconnu";
@@ -48,9 +47,9 @@ afterEach(() => {
 });
 
 describe("once the network has learnt", () => {
-  const ready = () => {
+  const ready = (route?: string) => {
     offerDigits(learnt);
-    return open();
+    return open(route);
   };
 
   test("an image never shown is read before anything is drawn", () => {
@@ -58,7 +57,8 @@ describe("once the network has learnt", () => {
     expect(stat(READ)).toBe(String(data.test[0].label));
     expect(sentence()).toMatch(/^C’est bien un/);
     expect(stat("Images jamais vues réussies")).toBe("95 %");
-    expect(screen.getByText(/a fini d’apprendre/)).toBeInTheDocument();
+    // The lesson, hidden behind the workshop, says it too.
+    expect(screen.getAllByText(/a fini d’apprendre/).length).toBeGreaterThan(0);
   });
 
   test("what is traced on the square is read, then erased", async () => {
@@ -105,8 +105,7 @@ describe("once the network has learnt", () => {
   });
 
   test("each broken reading is repaired by its own setting", async () => {
-    ready();
-    await tab("Casser");
+    ready("/?moment=casser");
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
     expect(screen.getAllByRole("img", { name: /^Image essayée \d/ })).toHaveLength(6);
     await press("Remettre le chiffre au centre");
@@ -121,8 +120,8 @@ describe("once the network has learnt", () => {
   }, 60000);
 
   test("the course sheet counts the numbers of the network and names where the digits come from", async () => {
-    ready();
-    await tab("Cours");
+    ready("/");
+    await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
     const rows = (name: string) => within(screen.getByRole("table", { name })).getAllByRole("row").slice(1)
       .map((r) => [within(r).getByRole("rowheader"), ...within(r).getAllByRole("cell")].map((c) => c.textContent!.replace(/\s/g, " ")));
     expect(rows("Les nombres du réseau")).toEqual([
@@ -136,8 +135,15 @@ describe("once the network has learnt", () => {
       ["1", "1", "2,72", "0,11"],
       ["9", "0", "1,00", "0,04"],
     ]);
+  });
+
+  test("the memo cites the course, the data and its license, and points to the neighboring entries", () => {
+    ready("/?moment=memo");
     expect(screen.getByText(/^Source : .*séance 5/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "CC BY-SA 3.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by-sa/3.0/");
+    const to = (name: string) => screen.getAllByRole("link", { name }).map((a) => a.getAttribute("href"));
+    expect(to("Réseaux convolutifs")).toContain("/reseaux-convolutifs");
+    expect(to("Softmax")).toContain("/softmax");
   });
 });
 
@@ -147,9 +153,11 @@ describe("while the network learns", () => {
   test("the page says where it stands, keeps the challenges for later, and opens them when it is done", async () => {
     offerDigits(few());
     open();
-    expect(screen.getByText(/^Le réseau apprend, ici/)).toBeInTheDocument();
+    expect(screen.getAllByText(/^Le réseau apprend, ici/).length).toBeGreaterThan(0);
     expect(sentence()).toMatch(/apprend encore/);
-    await tab("Casser");
+    cleanup();
+    offerDigits(few());
+    open("/?moment=casser");
     expect(screen.getByText(/Les défis s’ouvrent quand il a terminé/)).toBeInTheDocument();
     expect(await screen.findByRole("group", { name: "Défis" }, { timeout: 20000 })).toBeInTheDocument();
   }, 30000);
@@ -173,5 +181,100 @@ describe("while the network learns", () => {
     expect(sentence()).toMatch(/n’ont pas pu être chargés/);
     await act(async () => { await press("Réessayer"); });
     expect(fetched).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("the lesson", () => {
+  const lesson = () => {
+    offerDigits(learnt);
+    return open("/");
+  };
+  const seen = (from: HTMLElement) => [...from.querySelectorAll("p.see")].at(-1)!;
+  const step = (title: string) => screen.getByRole("heading", { name: title }).closest("li") as HTMLElement;
+  const answer = async (from: HTMLElement, question: RegExp, option: string) => {
+    const quiz = within(from).getByText(question).closest(".quiz") as HTMLElement;
+    await userEvent.setup().click(within(quiz).getByRole("button", { name: option }));
+    return quiz;
+  };
+
+  test("it opens on the lesson: six steps, with a picture from the first one", () => {
+    lesson();
+    expect(screen.getByRole("tab", { name: /^Leçon/ })).toHaveAttribute("aria-selected", "true");
+    expect([...document.querySelectorAll(".lstep h3")].map((h) => h.textContent)).toEqual([
+      "Le réseau lit un chiffre", "Couche après couche", "Le réseau apprend", "Le chiffre dans un coin", "Noir sur blanc", "Cent images seulement",
+    ]);
+    expect(document.querySelector("svg.viz")).not.toBeNull();
+  });
+
+  test("an unseen image is read at 95 % over 1 000 images, against 10 % at random; the sentence to keep waits for the answer", async () => {
+    lesson();
+    const first = step("Le réseau lit un chiffre");
+    expect(within(first).queryByText(/pour le réseau, une image est un tableau de nombres/, { selector: "p.keep" })).not.toBeInTheDocument();
+    const quiz = await answer(first, /^Sur 1 000 images qu’il n’a jamais vues/, "95 %");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. 95 % : au hasard parmi dix chiffres, ce serait 10 %/);
+    expect(within(first).getByText(/pour le réseau, une image est un tableau de nombres/, { selector: "p.keep" })).toBeInTheDocument();
+    expect(seen(first)).toHaveTextContent(/^Le réseau lit « \d » à \d+ %, pour une image jamais vue, un \d\./);
+  });
+
+  test("192 cells vote for the ten digits, 1 930 numbers with the biases", async () => {
+    lesson();
+    const second = step("Couche après couche");
+    const quiz = await answer(second, /^Après les deux couches de filtres et les regroupements/, "192");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. 192 : 12 cartes de 16 cases\..* 1\s930 nombres, biais compris\. L’image, elle, compte 784 nombres/);
+    expect(seen(second)).toHaveTextContent(/^Étape 4 sur 4 : 192 cases qui votent, le \d devance le \d de \d,\d\d/);
+  });
+
+  test("after 500 images the network reads 67 % of the images it has never seen, from 10 % before the first", async () => {
+    lesson();
+    const third = step("Le réseau apprend");
+    const quiz = await answer(third, /^Après 500 images montrées/, "67 %");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. 67 % : contre 10 % avant la première image, et 95 % après les 15\s000 images montrées/);
+    expect(seen(third)).toHaveTextContent(/^Après 500 images : réussite 67 % sur des images jamais vues/);
+  });
+
+  test("shifted digits fall to 16 %, back to 95 % once recentered", async () => {
+    lesson();
+    const fourth = step("Le chiffre dans un coin");
+    const quiz = await answer(fourth, /^Quelle réussite sur ces chiffres décalés/, "16 %");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. 16 % : chaque filtre cherche son trait.* : 95 %\./);
+    expect(seen(fourth)).toHaveTextContent(/^Réussite 95 % sur 300 images décalées/);
+  });
+
+  test("black on white falls to 9 %, to 96 % once swapped", async () => {
+    lesson();
+    const fifth = step("Noir sur blanc");
+    const quiz = await answer(fifth, /^Quelle réussite sur ces chiffres noirs sur blanc/, "9 %");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. 9 % : le réseau prend le papier pour de l’encre\. En inversant noir et blanc avant de lire, 96 %/);
+    expect(seen(fifth)).toHaveTextContent(/^Réussite 96 % sur 300 images noires sur blanc/);
+  });
+
+  test("a network taught on a hundred images reads 82 % of the others, though it names all of its own", async () => {
+    lesson();
+    const sixth = step("Cent images seulement");
+    const quiz = await answer(sixth, /^Quelle réussite sur 300 images jamais vues/, "82 %");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. 82 % : il connaît ses 100 images par cœur.* 96 %/);
+    expect(seen(sixth)).toHaveTextContent(/^Réussite 96 % sur 300 images jamais vues, après 5\s000 images apprises/);
+  });
+
+  test("a wrong answer is told so, and the sentence to keep still comes", async () => {
+    lesson();
+    const first = step("Le réseau lit un chiffre");
+    const quiz = await answer(first, /^Sur 1 000 images/, "50 %");
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Pas tout à fait\./);
+    expect(within(first).getByText(/pour le réseau, une image est un tableau de nombres/, { selector: "p.keep" })).toBeInTheDocument();
+  });
+
+  test("the last step opens the workshop; the self-check has three questions", async () => {
+    lesson();
+    expect(document.querySelectorAll(".selfcheck .quiz, .self-check .quiz")).toHaveLength(3);
+    await userEvent.setup().click(within(step("Cent images seulement")).getByRole("button", { name: "Ouvrir l’atelier" }));
+    expect(screen.getByRole("tab", { name: /^Atelier/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("while the network is still learning, the lesson waits and says where it stands", () => {
+    offerDigits(course({ train: data.train.slice(0, 100), test: data.test.slice(0, 50) }));
+    open("/");
+    expect(screen.getByText(/^La leçon s’ouvre quand le réseau a fini d’apprendre/)).toBeInTheDocument();
+    expect(document.querySelectorAll(".lstep")).toHaveLength(0);
   });
 });

@@ -4,10 +4,9 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import ConvNet from "./ConvNet";
 
-const open = () => render(<MemoryRouter><ConvNet /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><ConvNet /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 
 const READ = "Forme reconnue";
@@ -52,8 +51,7 @@ test("layers and pooling widen what one cell sees", async () => {
 });
 
 test("each broken network is repaired by its own setting", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   await press("Quatre fois plus de neurones");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
@@ -72,16 +70,26 @@ test("each broken network is repaired by its own setting", async () => {
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
-test("the course sheet pools a small map by hand and says what the course only names", async () => {
-  open();
-  await tab("Cours");
-  const table = screen.getByRole("table", { name: "Un regroupement à la main" });
-  const rows = within(table).getAllByRole("row").slice(1).map((r) => [within(r).getByRole("rowheader"), ...within(r).getAllByRole("cell")].map((c) => c.textContent));
-  expect(rows).toEqual([
+test("the going-further sheet pools a small map and counts the weights by hand", async () => {
+  open("/");
+  await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
+  const table = (name: string) => within(screen.getByRole("table", { name })).getAllByRole("row").slice(1).map((r) => [within(r).getByRole("rowheader"), ...within(r).getAllByRole("cell")].map((c) => c.textContent));
+  expect(table("Un regroupement à la main")).toEqual([
     ["Haut gauche", "max(1 ; 3 ; 2 ; 0)", "3"],
     ["Haut droite", "max(0 ; 2 ; 1 ; 1)", "2"],
     ["Bas gauche", "max(0 ; 0 ; 5 ; 1)", "5"],
     ["Bas droite", "max(4 ; 0 ; 0 ; 2)", "4"],
   ]);
+  expect(table("Les poids à compter")).toEqual([
+    ["4 filtres", "4 × (9 + 1) = 40", "3 × 4 + 3 = 15", "55"],
+    ["relié à tout", "16 × (100 + 1) = 1 616", "3 × 16 + 3 = 51", "1 667"],
+  ]);
+});
+
+test("the memo cites the course, goes beyond it and points to the neighboring entries", () => {
+  open("/?moment=memo");
   expect(screen.getByText(/^Source : .*séance 5, partie F, qui les cite en une phrase/)).toBeInTheDocument();
+  const to = (name: string) => screen.getAllByRole("link", { name }).map((a) => a.getAttribute("href"));
+  expect(to("Convolution")).toContain("/convolution");
+  expect(to("Réseau de neurones")).toContain("/reseau-de-neurones");
 });

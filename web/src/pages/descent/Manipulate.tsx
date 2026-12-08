@@ -80,7 +80,7 @@ export function Manipulate({ settings, onSettings, onBreak }: {
   };
 
   return (
-    <Workbench parts={PARTS} part={part} onPart={open} onBreak={onBreak} ask={ASK[part]}
+    <Workbench parts={PARTS} part={part} onPart={open} onBreak={onBreak} breakLabel={tr("Passer aux défis", "Go to the challenges")} ask={ASK[part]}
       controls={
         <>
             {part === "step" && <EtaSlider value={eta} onChange={setEta} />}

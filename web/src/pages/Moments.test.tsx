@@ -13,6 +13,7 @@ import Encoding from "./Encoding";
 import Mixture from "./Mixture";
 import ModelLab from "./ModelLab";
 import Boundaries from "./Boundaries";
+import Mountain from "./Mountain";
 import { readDigits } from "../lib/demos/confusion";
 import { offerReading } from "../lib/digitReadingStore";
 import Bagging from "./Bagging";
@@ -63,74 +64,88 @@ taught.finish();
 offerDigits(taught);
 offerReading(readDigits({ train: digits.train.slice(0, 200), test: digits.test.slice(0, 100) }));
 
-const FICHES: [name: string, Page: ComponentType][] = [
+const tab = (name: string | RegExp) => userEvent.setup().click(screen.getByRole("tab", { name }));
+
+afterEach(cleanup);
+
+// The fiches remade in three layers: a lesson to follow, a workshop (free, then challenges) and a memo.
+const LAYERED: [name: string, Page: ComponentType][] = [
+  ["gradient descent", DescentLab],
+  ["gradient mountain", Mountain],
+  ["optimisers", Optimizers],
+  ["perceptron", Perceptron],
+  ["single neuron", Neuron],
+  ["activation functions", Activations],
+  ["forward pass", Forward],
+  ["backpropagation", Backprop],
+  ["neural network", NeuralNet],
+  ["convolution", Convolution],
+  ["convolutional network", ConvNet],
+  ["handwritten digits", Digits],
+  ["what is a model", ModelLab],
+  ["k-means", KMeansLab],
+  ["principal components", PcaLab],
+  ["t-SNE", Tsne],
+  ["UMAP", Umap],
+  ["gaussian mixtures", Mixture],
+  ["DBSCAN", Dbscan],
+  ["hierarchical clustering", Hierarchy],
+  ["regime detection", RegimeLab],
+  ["autoencoder", Autoencoder],
+  ["word embeddings", Embeddings],
+  ["attention and transformers", Attention],
   ["train / test", TrainTest],
   ["bias and variance", BiasVariance],
   ["cross-validation", CrossValidation],
-  ["gradient descent", DescentLab],
+  ["feature scaling", Scaling],
+  ["categorical encoding", Encoding],
+  ["loss functions", Losses],
   ["linear regression", LinearRegression],
   ["logistic regression", LogisticRegression],
+  ["confusion matrix", ConfusionMatrix],
   ["precision, recall and F1", PrecisionRecall],
-  ["autoencoder", Autoencoder],
   ["ROC curve and AUC", RocCurve],
+  ["ridge", Ridge],
+  ["lasso", Lasso],
+  ["elastic net", ElasticNet],
   ["decision tree", DecisionTree],
+  ["bagging", Bagging],
   ["random forest", RandomForest],
   ["boosting", Boosting],
   ["nearest neighbours", NearestNeighbours],
   ["naive Bayes", NaiveBayes],
   ["support vectors", SupportVectors],
   ["softmax", Multiclass],
-  ["hierarchical clustering", Hierarchy],
-  ["DBSCAN", Dbscan],
-  ["t-SNE", Tsne],
-  ["UMAP", Umap],
-  ["neural network", NeuralNet],
-  ["perceptron", Perceptron],
-  ["single neuron", Neuron],
-  ["forward pass", Forward],
-  ["convolution", Convolution],
-  ["convolutional network", ConvNet],
-  ["word embeddings", Embeddings],
-  ["attention", Attention],
-  ["handwritten digits", Digits],
-  ["loss functions", Losses],
-  ["optimisers", Optimizers],
-  ["activation functions", Activations],
-  ["backpropagation", Backprop],
-  ["bagging", Bagging],
-  ["confusion matrix", ConfusionMatrix],
-  ["feature scaling", Scaling],
-  ["categorical encoding", Encoding],
-  ["what is a model", ModelLab],
-  ["gaussian mixtures", Mixture],
   ["decision boundaries", Boundaries],
-  ["principal components", PcaLab],
-  ["k-means", KMeansLab],
-  ["regime detection", RegimeLab],
-  ["ridge", Ridge],
-  ["lasso", Lasso],
-  ["elastic net", ElasticNet],
 ];
 
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
-
-afterEach(cleanup);
-
-describe("every fiche comes in three moments", () => {
-  test.each(FICHES)("%s", async (_, Page) => {
+describe("every remade fiche comes in three layers", () => {
+  test.each(LAYERED)("%s", async (_, Page) => {
     render(<MemoryRouter><Page /></MemoryRouter>);
-    expect(screen.getByRole("tab", { name: "Manipuler" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /^Leçon/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("heading", { name: "À la fin, vous saurez" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Vérifiez-vous" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "À retenir" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Résultat" })).not.toBeInTheDocument();
+
+    await tab(/^Atelier/);
     expect(screen.getByRole("region", { name: "Résultat" })).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Défis" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("table", { name: /./ })).not.toBeInTheDocument();
-
-    await tab("Casser");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Défis" }));
     expect(screen.getByRole("group", { name: "Défis" })).toBeInTheDocument();
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
 
-    await tab("Cours");
-    expect(screen.getByRole("heading", { name: "L'idée en mots simples" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "À retenir" })).toBeInTheDocument();
+    await tab(/^Mémo/);
+    expect(screen.getByRole("heading", { name: "En une phrase" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Ce qui peut mal tourner" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Résultat" })).not.toBeInTheDocument();
+  });
+
+  test("the old links still lead somewhere: ?moment=casser opens the challenges, ?moment=cours the memo", () => {
+    render(<MemoryRouter initialEntries={["/?moment=casser"]}><DescentLab /></MemoryRouter>);
+    expect(screen.getByRole("group", { name: "Défis" })).toBeInTheDocument();
+    cleanup();
+    render(<MemoryRouter initialEntries={["/?moment=cours"]}><DescentLab /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: "En une phrase" })).toBeInTheDocument();
   });
 });

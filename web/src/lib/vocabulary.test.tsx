@@ -17,7 +17,7 @@ test("the home classifier names the share of right answers exactitude", () => {
 });
 
 test("the logistic fiche and its rare-event challenge say exactitude too", async () => {
-  render(<MemoryRouter><LogisticRegression /></MemoryRouter>);
+  render(<MemoryRouter initialEntries={["/?moment=atelier"]}><LogisticRegression /></MemoryRouter>);
   expect(screen.getByText("Exactitude", { selector: "dt" })).toBeInTheDocument();
   await userEvent.setup().click(screen.getByRole("button", { name: "Le seuil d’alerte" }));
   expect(screen.getByText("exactitude")).toBeInTheDocument();

@@ -4,10 +4,9 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import Bagging from "./Bagging";
 
-const open = () => render(<MemoryRouter><Bagging /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Bagging /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const output = (name: string) => screen.getByRole("slider", { name }).closest("label")!.querySelector("output")!.textContent;
 const sentence = () => within(screen.getByRole("region", { name: "Résultat" })).getByText(/\.$/, { selector: "p" }).textContent;
@@ -31,7 +30,8 @@ test("drawing with replacement: who comes back, who is left out, and the spread 
   const shown = () => within(screen.getByRole("list", { name: /les 40 premiers clients/ })).getAllByRole("listitem").map((li) => li.textContent);
   const first = shown();
   expect(first).toHaveLength(40);
-  expect(screen.getByText(/les 40 premiers clients, sur 100/, { selector: "p" })).toBeInTheDocument();
+  // The lesson, hidden behind the workshop, says the same: only the visible one counts.
+  expect(screen.getAllByText(/les 40 premiers clients, sur 100/, { selector: "p" }).filter((p) => !p.closest("[hidden]"))).toHaveLength(1);
   // A default is said, not only drawn.
   expect(first.some((t) => t!.includes("défaut"))).toBe(true);
   expect(first.some((t) => !t!.includes("défaut"))).toBe(true);
@@ -82,8 +82,7 @@ test("over many samples, what averaging removes", async () => {
 }, 60000);
 
 test("each broken average is repaired by the right choice", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   // A hundred identical trees hide one another, and the legend says so.
   expect(document.body.textContent).toContain("les 100 arbres et l’arbre appris une fois se confondent avec elle");
@@ -108,9 +107,10 @@ test("each broken average is repaired by the right choice", async () => {
   expect(screen.getByText("Un tirage par blocs de 12 mois")).toBeInTheDocument();
 }, 30000);
 
-test("the course takes up the slides' examples and says what goes beyond them", async () => {
-  open();
-  await tab("Cours");
+test("the lesson's going-further takes up the slides' examples and says what goes beyond them", async () => {
+  open("/");
+  const more = screen.getByText(/^L’idée en mots simples, la formule en direct/).closest("details")!;
+  await userEvent.setup().click(more.querySelector("summary")!);
   expect(cells("Quatre tirages de six maisons, comme sur les diapositives")).toEqual([
     ["1", "A, A, C, D, F, F", "B, E"], ["2", "B, C, C, D, E, E", "A, F"], ["3", "A, B, B, D, E, F", "C"], ["4", "A, C, D, D, E, F", "B"],
   ]);
@@ -119,7 +119,7 @@ test("the course takes up the slides' examples and says what goes beyond them", 
   ]);
   const term = (name: string | RegExp) => screen.getByText(name).nextElementSibling!.textContent;
   expect(term("avec n = 100")).toBe("0,366");
-  const said = document.body.textContent;
+  const said = more.textContent;
   expect(said).toContain("0,0028");
   expect(said).toContain("un arbre profond a une variance de 0,092, la moyenne de 50 arbres de 0,045");
   expect(said).toContain("moins de 0,001 pour un arbre, 0,002 pour la moyenne");
@@ -127,11 +127,16 @@ test("the course takes up the slides' examples and says what goes beyond them", 
   expect(said).toContain("de 0,194 à 0,193");
   expect(said).toContain("0,067");
   expect(said).toContain("0,153");
+  expect(within(more).getByRole("link", { name: "l’erreur hors du sac, sur la fiche Forêt aléatoire" })).toHaveAttribute("href", "/foret-aleatoire");
+}, 30000);
+
+test("the memo says where the slides stop and what goes beyond them", () => {
+  open("/?moment=memo");
   const source = screen.getByText(/^Source : .*séance 4/);
   expect(source).toHaveTextContent(/Efron, 1979/);
   // The course does not date bagging: that is said to go beyond it.
   expect(source).toHaveTextContent(/Breiman, en 1996,.*vont au-delà des diapositives/);
   expect(source).toHaveTextContent(/le tirage sans remise.*vont au-delà des diapositives/);
-  expect(screen.getByRole("link", { name: "la forêt aléatoire" })).toHaveAttribute("href", "/foret-aleatoire");
-  expect(screen.getByRole("link", { name: "l’erreur hors du sac, sur la fiche Forêt aléatoire" })).toHaveAttribute("href", "/foret-aleatoire");
-}, 30000);
+  const seeAlso = screen.getByRole("heading", { name: "Voir aussi" }).closest("section")!;
+  expect(within(seeAlso).getByRole("link", { name: "Forêt aléatoire" })).toHaveAttribute("href", "/foret-aleatoire");
+});

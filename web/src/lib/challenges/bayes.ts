@@ -14,7 +14,7 @@ export const COLUMNS = 12;
 const REPEATED = { train: ratios(3, 4000, COLUMNS, 0.3), test: ratios(4, 4000, COLUMNS, 0.3) };
 const GAP = 0.03; // distance between announced and observed that counts as keeping one's word
 export const RARE_RATE = 0.05;
-const RARE = { train: balanced(ratios(5, 8000, 1, RARE_RATE)), test: ratios(6, 8000, 1, RARE_RATE) };
+export const RARE = { train: balanced(ratios(5, 8000, 1, RARE_RATE)), test: ratios(6, 8000, 1, RARE_RATE) };
 const CLOSE = 0.01; // between the mean probability announced and the share of defaults
 const percent = (v: number, digits = 1) => (Number.isNaN(v) ? "–" : percentOf(v, digits));
 

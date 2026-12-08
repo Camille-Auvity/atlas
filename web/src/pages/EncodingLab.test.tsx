@@ -4,13 +4,12 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test } from "vitest";
 import Encoding from "./Encoding";
 
-const open = () => render(<MemoryRouter><Encoding /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Encoding /></MemoryRouter>);
 const card = () => screen.getByRole("region", { name: "Résultat" });
 const text = (e: Element) => e.textContent!.replace(/\s/g, " ");
 const stat = (name: string) => text(within(card()).getByText(name, { selector: "dt" }).nextElementSibling!);
 const sentence = () => card().querySelector("p")!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const choose = (question: string, name: string) =>
   userEvent.setup().click(within(screen.getByRole("group", { name: question })).getByRole("button", { name }));
@@ -94,8 +93,7 @@ describe("writing a category as numbers", () => {
   });
 
   test("each way of being misled is repaired", async () => {
-    open();
-    await tab("Casser");
+    open("/?moment=casser");
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
     await choose(SCHEME, "une colonne par quartier");
     expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
@@ -110,9 +108,8 @@ describe("writing a category as numbers", () => {
     expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
   });
 
-  test("the course compares the ways of writing a neighbourhood, and says what goes beyond the slides", async () => {
-    open();
-    await tab("Cours");
+  test("the lesson goes further: it compares the ways of writing a neighbourhood", () => {
+    open("/");
     expect(rows("L’erreur selon l’écriture du quartier")).toEqual([
       ["un nombre, ordre alphabétique", "2", "2", "131 k€"], ["un nombre, ordre au hasard", "2", "2", "131 k€"], ["un nombre, du moins cher au plus cher", "2", "2", "43 k€"],
       ["une colonne par quartier", "6", "6", "43 k€"], ["une colonne de moins et une constante", "6", "6", "43 k€"], ["toutes les colonnes et une constante", "7", "6", "43 k€"],
@@ -121,10 +118,16 @@ describe("writing a category as numbers", () => {
       ["des zéros partout", "0 k€", "316 k€"], ["le quartier de référence", "452 k€", "147 k€"], ["le prix moyen de tous", "359 k€", "65 k€"],
     ]);
     expect(screen.getByText(/Le piège des variables indicatrices\./)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "la mise à l’échelle" })).toHaveAttribute("href", "/mise-a-l-echelle");
+    expect(screen.getByRole("link", { name: "la régression logistique" })).toHaveAttribute("href", "/regression-logistique");
+  });
+
+  test("the memo gives the formula, the pitfalls, and what goes beyond the slides", () => {
+    open("/?moment=memo");
+    expect(screen.getByRole("heading", { name: "En une phrase" })).toBeInTheDocument();
+    expect(screen.getByText("Le piège des variables indicatrices")).toBeInTheDocument();
     const source = screen.getByText(/^Source : .*séance 1/);
     expect(source).toHaveTextContent(/séances 4 et 5/);
     expect(source).toHaveTextContent(/Les codes numérotés, .*vont au-delà des diapositives/);
-    expect(screen.getByRole("link", { name: "la mise à l’échelle" })).toHaveAttribute("href", "/mise-a-l-echelle");
-    expect(screen.getByRole("link", { name: "la régression logistique" })).toHaveAttribute("href", "/regression-logistique");
   });
 });

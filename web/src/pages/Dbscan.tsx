@@ -1,26 +1,27 @@
 import { useState, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { FicheLayers } from "../components/fiche/FicheLayers";
 import { Breaking } from "../components/lab/Breaking";
 import { Choice, Slider } from "../components/lab/Controls";
-import { CourseSheet } from "../components/lab/CourseSheet";
 import { DensityPlane, ReachChart, type Mark } from "../components/lab/dbscanCharts";
 import { PlayBar } from "../components/lab/PlayBar";
 import { ResultCard } from "../components/lab/ResultCard";
-import { Term } from "../components/lab/Term";
-import { ThreeMoments } from "../components/lab/ThreeMoments";
 import { useStepper } from "../components/lab/useStepper";
 import { Workbench } from "../components/lab/Workbench";
-import { AMBER, CORAL, GROUP_COLORS, MINT, MUTED, TEXT } from "../components/lab/view";
+import { CORAL, MUTED } from "../components/lab/view";
 import { untouched } from "../lib/challenge";
 import {
   DBSCAN_CHALLENGES, groupCount, HANDFUL, LOOKED, noiseCount, OPENING, SHAPE_MIN, shapeRun, trialRun,
   type DbscanChallenge, type DbscanKnobs, type Shape,
 } from "../lib/challenges/dbscan";
 import { dbscan, neighbours, type Dbscan as Run, type Kind } from "../lib/demos/dbscan";
-import { num, percentOf } from "../lib/format";
+import { num } from "../lib/format";
 import { kindReading, radiusReading, spreadReading } from "../lib/readings";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
-import { LOCALE, tr } from "../lib/i18n";
+import { tr } from "../lib/i18n";
+import { DbscanLesson } from "./dbscan/Lesson";
+import { DbscanMemo } from "./dbscan/Memo";
+import { colourOf, KIND_NAMES, LOOK, NEIGHBOURS, percent, RADIUS, SHAPE_OPTIONS, SHAPE_Q, TRY_RADIUS } from "./dbscan/settings";
+import { Kinds } from "./dbscan/views";
 
 const PARTS = [
   { id: "kinds", name: tr("Les trois sortes de points", "The three kinds of points") },
@@ -36,27 +37,8 @@ const ASK: Record<Part, string> = {
   radius: tr(`Le même rayon vaut pour tout le monde. Cherchez celui qui retrouve chaque forme, avec ${SHAPE_MIN} voisins pour être au cœur.`,
     `The same radius applies to everyone. Look for the one that finds each shape again, with ${SHAPE_MIN} neighbors to be at the core.`),
 };
-const SHAPE_OPTIONS: [Shape, string][] = [["crescents", tr("Croissants", "Crescents")], ["rings", tr("Anneaux", "Rings")], ["densities", tr("Densités inégales", "Uneven densities")]];
-const KIND_NAMES: Record<Kind, string> = { core: tr("au cœur", "at the core"), border: tr("au bord", "on the border"), noise: tr("bruit", "noise") };
-const RADIUS = tr("Quel rayon autour de chaque point (ε) ?", "What radius around each point (ε)?");
-const NEIGHBOURS = tr("Combien de voisins pour être au cœur (minPts) ?", "How many neighbors to be at the core (minPts)?");
-
-/** Eight values on a single measure, sorted by hand in the course sheet. */
-const LINE_VALUES = [1, 2, 3, 4.5, 8, 9, 10, 15];
-const HAND = { eps: 1.5, minPts: 3 };
-const HAND_POINTS = LINE_VALUES.map((v) => [v]);
-const HAND_RUN = dbscan(HAND_POINTS, HAND.eps, HAND.minPts);
-const HAND_KIND: Record<Kind, string> = { core: tr("cœur", "core"), border: tr("bord", "border"), noise: tr("bruit", "noise") };
-
-const percent = (v: number) => percentOf(v);
 /** 5 becomes 5th. */
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10 > 3 ? 0 : n % 10]}`;
-const written = (v: number) => v.toLocaleString(LOCALE, { maximumSignificantDigits: 3 });
-const colourOf = (label: number) => (label < 0 ? MUTED : GROUP_COLORS[label % GROUP_COLORS.length]);
-
-function Kinds(): JSX.Element {
-  return <p className="muted small-text">{tr("Une couleur par groupe. Disque plein : au cœur. Anneau : au bord. Croix : bruit.", "One color per group. Filled disc: at the core. Ring: on the border. Cross: noise.")}</p>;
-}
 
 /** The chart of a broken run. */
 function Challenged({ challenge, knobs }: { challenge: DbscanChallenge; knobs: DbscanKnobs }): JSX.Element {
@@ -162,26 +144,33 @@ export default function Dbscan(): JSX.Element {
   };
 
   return (
-    <ThreeMoments to="/dbscan" title="DBSCAN"
+    <FicheLayers to="/dbscan" title="DBSCAN" minutes={22}
       lead={tr("Un groupe est une zone dense, de n’importe quelle forme. Les observations isolées ne sont rattachées à rien : elles restent du bruit.", "A group is a dense area, of any shape. Isolated observations are attached to nothing: they stay noise.")}
-      manipulate={(toBreak) => (
-        <Workbench parts={PARTS} part={part} onPart={setPart} onBreak={toBreak} ask={ASK[part]} result={result()}
+      goals={[
+        tr("dire ce qui fait d’un point un point au cœur, au bord ou du bruit ;", "say what makes a point a core, border or noise point;"),
+        tr("expliquer comment un groupe se propage, et pourquoi son nombre et sa forme ne sont pas donnés au départ ;", "explain how a group spreads, and why its number and shape are not given at the start;"),
+        tr("choisir un rayon, et reconnaître les cas où un seul rayon ne suffit pas.", "choose a radius, and recognize the cases where a single radius is not enough."),
+      ]}
+      needs={[{ to: "/k-means", name: "k-means" }]}
+      lesson={(go) => <DbscanLesson onGo={go} />}
+      free={(toChallenges) => (
+        <Workbench parts={PARTS} part={part} onPart={setPart} onBreak={toChallenges} breakLabel={tr("Passer aux défis", "Go to the challenges")} ask={ASK[part]} result={result()}
           controls={part === "kinds" ? (
             <>
-              <Slider question={tr("Quel point regarder ?", "Which point to look at?")} value={looked + 1} min={1} max={points.length} onChange={(n) => setLooked(n - 1)} />
+              <Slider question={LOOK} value={looked + 1} min={1} max={points.length} onChange={(n) => setLooked(n - 1)} />
               {settings}
             </>
           ) : part === "spread" ? settings : (
             <>
-              <Choice question={tr("Quelle forme ont les groupes ?", "What shape are the groups?")} value={shape} options={SHAPE_OPTIONS} onChange={setShape} />
-              <Slider question={tr("Quel rayon essayer sur ces formes (ε) ?", "What radius to try on these shapes (ε)?")} value={radius} output={num(radius, 3)} min={0.01} max={0.2} step={0.005}
+              <Choice question={SHAPE_Q} value={shape} options={SHAPE_OPTIONS} onChange={setShape} />
+              <Slider question={TRY_RADIUS} value={radius} output={num(radius, 3)} min={0.01} max={0.2} step={0.005}
                 ends={[tr("petit", "small"), tr("grand", "large")]} onChange={setRadius} />
             </>
           )}>
           {chart()}
         </Workbench>
       )}
-      breaking={() => (
+      challenges={() => (
         <Breaking challenges={DBSCAN_CHALLENGES} state={broken} onState={setBroken}
           stage={(challenge, knobs) => <Challenged challenge={challenge} knobs={knobs} />}
           controls={(challenge, knobs, set) => (
@@ -196,54 +185,6 @@ export default function Dbscan(): JSX.Element {
             </>
           )} />
       )}
-      course={() => (
-        <CourseSheet
-          retain={[
-            tr("Un point est au cœur s’il compte assez de voisins dans son rayon ; au bord s’il est à portée d’un point au cœur ; sinon c’est du bruit.", "A point is at the core if it has enough neighbors within its radius; on the border if it is within reach of a core point; otherwise it is noise."),
-            tr("Un groupe se propage de point au cœur en point au cœur : il peut prendre n’importe quelle forme, et leur nombre n’est pas donné au départ.", "A group spreads from core point to core point: it can take any shape, and their number is not given at the start."),
-            tr("Un rayon trop court brise les groupes, trop long les soude ; la courbe des distances au voisin aide à le choisir.", "A radius that is too short breaks groups apart, one that is too long fuses them; the curve of neighbor distances helps choose it."),
-            tr("Un seul rayon vaut pour tout le monde : des groupes de densités très différentes le mettent en échec.", "A single radius applies to everyone: groups of very different densities defeat it."),
-          ]}
-          source={tr(<>Au-delà des diapositives : la séance 6 d’Introduction to Machine Learning traite k-means et les mélanges gaussiens, pas DBSCAN. Données simulées, calculs en JavaScript dans votre navigateur.{" "}
-            <Link to="/classification-hierarchique">Voir aussi la classification hiérarchique</Link></>,
-            <>Beyond the slides: session 6 of Introduction to Machine Learning covers k-means and Gaussian mixtures, not DBSCAN. Simulated data, computed in JavaScript in your browser.{" "}
-            <Link to="/classification-hierarchique">See also hierarchical clustering</Link></>)}>
-          <section>
-            <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
-            <p>{tr("Une foule sur une place : là où les gens se touchent presque, c’est un groupe, quelle que soit sa forme. Un passant à l’écart n’appartient à aucun.", "A crowd in a square: where people almost touch, that is a group, whatever its shape. A passer-by standing apart belongs to none.")}</p>
-            <p>{tr("k-means découpe l’espace autour de centres et range tout le monde ; DBSCAN suit les zones denses et accepte de laisser des points de côté.", "k-means cuts the space around centers and files everyone; DBSCAN follows the dense areas and is happy to leave points aside.")}</p>
-          </section>
-          <section>
-            <h2>{tr("La formule, en direct", "The formula, live")}</h2>
-            <div className="formula panel">
-              <Term expr={<>N<sub>ε</sub>(p) = {"{"} q : d(p, q) ≤ ε {"}"}</>} name={tr("les voisins du point regardé, lui compris", "the neighbors of the point looked at, itself included")} value={tr(`${near} points`, `${near} ${near === 1 ? "point" : "points"}`)} color={MINT} />
-              <span>,</span>
-              <Term expr={<>ε</>} name={tr("le rayon", "the radius")} value={num(eps, 3)} color={AMBER} />
-              <span>,</span>
-              <Term expr={<>{tr("au cœur si", "at the core if")} |N<sub>ε</sub>(p)| ≥ minPts</>} name={tr(`minPts = ${minPts} : le point est ${KIND_NAMES[kind]}`, `minPts = ${minPts}: the point is ${KIND_NAMES[kind]}`)} value={`${near} ${near >= minPts ? "≥" : "<"} ${minPts}`} color={TEXT} />
-            </div>
-          </section>
-          <section>
-            <h2>{tr("Refaire le calcul à la main", "Redoing the calculation by hand")}</h2>
-            <p>{tr(`Huit valeurs sur une seule mesure, un rayon ε = ${written(HAND.eps)} et minPts = ${HAND.minPts}. On compte les voisins de chaque valeur, elle comprise.`, `Eight values on a single measure, a radius ε = ${written(HAND.eps)} and minPts = ${HAND.minPts}. We count the neighbors of each value, itself included.`)}</p>
-            <div className="panel hand">
-              <table className="fit" aria-label={tr("Le calcul à la main", "The calculation by hand")}>
-                <thead><tr><th scope="col">{tr("valeur", "value")}</th><th scope="col">{tr("voisins", "neighbors")}</th><th scope="col">{tr("nature", "kind")}</th><th scope="col">{tr("groupe", "group")}</th></tr></thead>
-                <tbody>
-                  {LINE_VALUES.map((v, i) => (
-                    <tr key={v}><th scope="row">{written(v)}</th><td>{neighbours(HAND_POINTS, i, HAND.eps).length}</td><td>{HAND_KIND[HAND_RUN.kinds[i]]}</td>
-                      <td>{HAND_RUN.labels[i] < 0 ? "—" : HAND_RUN.labels[i] + 1}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-          <section>
-            <h2>{tr("Les pièges", "The pitfalls")}</h2>
-            <p>{tr("Les distances décident de tout : standardisez les variables, et méfiez-vous des données à très nombreuses colonnes, où tous les points finissent à peu près aussi loin les uns des autres.", "Distances decide everything: standardize the features, and beware of data with a very large number of columns, where all the points end up about equally far from one another.")}</p>
-            <p>{tr("Un point au bord, à portée de deux groupes, va au premier qui l’atteint : il peut changer de camp si l’on change l’ordre des données.", "A border point within reach of two groups goes to the first one that reaches it: it can switch sides if you change the order of the data.")}</p>
-          </section>
-        </CourseSheet>
-      )} />
+      memo={() => <DbscanMemo />} />
   );
 }

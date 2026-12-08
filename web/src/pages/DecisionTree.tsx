@@ -1,59 +1,33 @@
 import { useMemo, useRef, useState, type JSX, type MouseEvent, type PointerEvent } from "react";
-import { Link } from "react-router-dom";
+import { FicheLayers } from "../components/fiche/FicheLayers";
 import { Breaking } from "../components/lab/Breaking";
 import { Choice, Slider } from "../components/lab/Controls";
-import { CourseSheet } from "../components/lab/CourseSheet";
 import { Curves } from "../components/lab/Curves";
 import { FeaturePlane } from "../components/lab/FeaturePlane";
 import { ResultCard } from "../components/lab/ResultCard";
 import { fx, fy, NAMES, nearestRow, tint, unitX, unitY } from "../components/lab/featureView";
 import { PlayBar } from "../components/lab/PlayBar";
-import { Term } from "../components/lab/Term";
-import { ThreeMoments } from "../components/lab/ThreeMoments";
 import { TreeDiagram } from "../components/lab/TreeDiagram";
 import { useStepper } from "../components/lab/useStepper";
 import { Workbench } from "../components/lab/Workbench";
-import { AMBER, CORAL, MINT, SKY, TEXT } from "../components/lab/view";
+import { AMBER, CORAL, MINT } from "../components/lab/view";
 import { untouched } from "../lib/challenge";
-import { diagonalRule, firstQuestions, TREE_CHALLENGES, treeRun, type TreeChallenge, type TreeKnobs } from "../lib/challenges/trees";
-import {
-  bestCut, crossValidatedError, cutAt, depthOf, errorRate, gini, grow, leafCount, probabilityOf, prune, regions,
-  sampleRows, splitSegments, truncate, type Row, type Tree,
-} from "../lib/demos/cart";
+import { TREE_CHALLENGES } from "../lib/challenges/trees";
+import { bestCut, crossValidatedError, cutAt, depthOf, gini, grow, leafCount, prune, sampleRows, splitSegments, truncate, type Row } from "../lib/demos/cart";
 import { oneStandardError } from "../lib/demos/foundations";
-import { num, percentOf } from "../lib/format";
+import { num } from "../lib/format";
 import { tr } from "../lib/i18n";
 import { cutReading, treeReading } from "../lib/readings";
 import { svgPoint } from "../lib/svg";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { TreeLesson } from "./tree/Lesson";
+import { TreeMemo } from "./tree/Memo";
+import {
+  ALPHA_ENDS, ALPHA_Q, ASK, CUTS, DEPTH_ENDS, DEPTH_Q, DEPTHS, error, LEAF_ENDS, LEAF_Q, MODEL_Q, N, PAINT_Q, PARTS, percent, SEED, SIZE_ENDS, SIZE_Q, START, VARIABLE_Q, type Part,
+} from "./tree/settings";
+import { Boxes, Challenged, DepthLegend, PlaneLegend } from "./tree/views";
 
-const SEED = 1;
-const N = 160;
 const END = Number.MAX_SAFE_INTEGER;
-const DEPTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const CUTS = Array.from({ length: 99 }, (_, i) => (i + 1) / 100);
-const START = { depth: 3, minLeaf: 3, alpha: 0 };
-/** The eight clients worked by hand in the course: late, high use, default. */
-const CLIENTS: Row[] = [[0, 0, 0], [0, 0, 0], [0, 1, 0], [0, 1, 1], [0, 0, 0], [1, 1, 1], [1, 0, 1], [1, 1, 0]]
-  .map(([late, use, y]) => ({ x: [late, use], y: y as 0 | 1 }));
-
-const percent = (v: number, digits = 1) => percentOf(v, digits);
-const error = (tree: Tree, rows: Row[]) => errorRate(rows, (x) => probabilityOf(tree, x));
-
-const PARTS = [
-  { id: "grow", name: tr("L'arbre pousse", "The tree grows") },
-  { id: "cut", name: tr("Couper à la main", "Cutting by hand") },
-  { id: "depth", name: tr("Choisir la profondeur", "Choosing the depth") },
-] as const;
-type Part = (typeof PARTS)[number]["id"];
-const ASK: Record<Part, string> = {
-  grow: tr("Appuyez sur Lecture : l’arbre pose ses questions une à une, et chacune découpe le plan en rectangles.",
-    "Press Play: the tree asks its questions one by one, and each one cuts the plane into rectangles."),
-  cut: tr("Glissez la coupe sur le plan. Le meilleur seuil est celui qui laisse le moins de mélange de chaque côté.",
-    "Drag the cut across the plane. The best threshold is the one that leaves the least mixing on each side."),
-  depth: tr("Une erreur par profondeur. Cherchez la plus petite profondeur dont l’erreur reste proche du meilleur.",
-    "One error per depth. Look for the smallest depth whose error stays close to the best."),
-};
 
 export default function DecisionTree(): JSX.Element {
   useDocumentTitle(tr("Atlas — Arbre de décision", "Atlas — Decision tree"));
@@ -159,53 +133,13 @@ export default function DecisionTree(): JSX.Element {
     },
   };
 
-  const boxes = (t: Tree) => regions(t).map((r, i) => (
-    <rect key={i} x={fx(r.x0)} y={fy(r.y1)} width={fx(r.x1) - fx(r.x0)} height={fy(r.y0) - fy(r.y1)} {...tint(r.p)} stroke={TEXT} strokeOpacity={0.3} />
-  ));
   const sides = [
     { x0: 0, x1: cut.feature === 0 ? cut.threshold : 1, y0: 0, y1: cut.feature === 1 ? cut.threshold : 1, part: here.left },
     { x0: cut.feature === 0 ? cut.threshold : 0, x1: 1, y0: cut.feature === 1 ? cut.threshold : 0, y1: 1, part: here.right },
   ];
 
-
-  /** The chart of a challenge: the plane cut by the tree, the first questions of many resamples, or a border drawn by a model. */
-  const challenged = (challenge: TreeChallenge, knobs: TreeKnobs) => {
-    const run = treeRun(challenge.id, knobs);
-    if (challenge.id === "sample") {
-      const questions = firstQuestions(knobs.n);
-      return (
-        <>
-          <p className="hint">{tr("Chaque trait est la première question d’un arbre appris sur un rééchantillonnage des mêmes clients.", "Each line is the first question of a tree learned on a resample of the same clients.")}</p>
-          <FeaturePlane label={tr("Première question de 20 arbres", "First question of 20 trees")} rows={run.rows.slice(0, knobs.n)} background={null}>
-            {questions.map((q, i) => (q.feature === 0
-              ? <line key={i} x1={fx(q.threshold)} x2={fx(q.threshold)} y1={fy(0)} y2={fy(1)} stroke={CORAL} strokeWidth={2} opacity={0.45} />
-              : <line key={i} y1={fy(q.threshold)} y2={fy(q.threshold)} x1={fx(0)} x2={fx(1)} stroke={CORAL} strokeWidth={2} opacity={0.45} />))}
-          </FeaturePlane>
-        </>
-      );
-    }
-    const rule = knobs.logistic ? diagonalRule() : null;
-    const cells = Array.from({ length: 20 * 20 }, (_, i) => [(i % 20) / 20, Math.floor(i / 20) / 20] as const);
-    return (
-      <>
-        <FeaturePlane label={rule ? tr("Frontière de la régression logistique", "Boundary of the logistic regression") : tr("Découpage du plan par l'arbre", "The plane cut by the tree")} rows={run.rows}
-          background={rule
-            ? cells.map(([a, b], i) => <rect key={i} x={fx(a)} y={fy(b + 0.05)} width={fx(a + 0.05) - fx(a)} height={fy(b) - fy(b + 0.05)} {...tint(rule([a + 0.025, b + 0.025]))} />)
-            : boxes(run.tree)} />
-        <div className="legend">
-          <span><i style={{ background: AMBER }} /><b>{tr("défaut (losanges)", "default (diamonds)")}</b></span>
-          <span><i style={{ background: SKY }} /><b>{tr("remboursé (ronds)", "repaid (circles)")}</b></span>
-        </div>
-      </>
-    );
-  };
-
-  const depthSlider = (
-    <Slider question={tr("Jusqu’à combien de questions d’affilée ?", "Up to how many questions in a row?")} value={depth} min={1} max={15} ends={[tr("1 question", "1 question"), tr("jusqu'au bout", "all the way")]} onChange={(v) => set({ depth: v })} />
-  );
-  const leafSlider = (
-    <Slider question={tr("Combien d’observations par feuille, au moins ?", "At least how many observations per leaf?")} value={minLeaf} min={1} max={30} ends={["1", "30"]} onChange={(v) => set({ minLeaf: v })} />
-  );
+  const depthSlider = <Slider question={DEPTH_Q} value={depth} min={1} max={15} ends={DEPTH_ENDS} onChange={(v) => set({ depth: v })} />;
+  const leafSlider = <Slider question={LEAF_Q} value={minLeaf} min={1} max={30} ends={LEAF_ENDS} onChange={(v) => set({ minLeaf: v })} />;
   const treeDiagram = (
     <>
       <h3>{tr("Les questions de l'arbre", "The tree’s questions")}</h3>
@@ -215,10 +149,17 @@ export default function DecisionTree(): JSX.Element {
   );
 
   return (
-    <ThreeMoments to="/arbre-de-decision" title={tr("Arbre de décision", "Decision tree")}
+    <FicheLayers to="/arbre-de-decision" title={tr("Arbre de décision", "Decision tree")} minutes={16}
       lead={tr("Une suite de questions oui ou non découpe le plan en rectangles. Coupez vous-même, puis regardez l'algorithme choisir chaque question.", "A series of yes-or-no questions cuts the plane into rectangles. Cut it yourself, then watch the algorithm choose each question.")}
-      manipulate={(toBreak) => (
-        <Workbench parts={PARTS} part={part} onPart={open} onBreak={toBreak} ask={ASK[part]}
+      goals={[
+        tr("comprendre comment l’arbre choisit chaque question, en mesurant le mélange de chaque côté ;", "understand how the tree chooses each question, by measuring the mixing on each side;"),
+        tr("voir pourquoi un arbre trop profond apprend le bruit, et choisir la profondeur par validation croisée ;", "see why a tree that is too deep learns the noise, and choose the depth by cross-validation;"),
+        tr("connaître ses limites : un arbre instable, et des frontières obliques en escalier.", "know its limits: an unstable tree, and slanted boundaries as staircases."),
+      ]}
+      needs={[{ to: "/biais-variance", name: tr("Biais et variance", "Bias and variance") }, { to: "/validation-croisee", name: tr("Validation croisée", "Cross-validation") }]}
+      lesson={(go) => <TreeLesson onGo={go} />}
+      free={(toChallenges) => (
+        <Workbench parts={PARTS} part={part} onPart={open} onBreak={toChallenges} breakLabel={tr("Passer aux défis", "Go to the challenges")} ask={ASK[part]}
           result={part === "cut" ? (
             <ResultCard headline={[tr("Gain", "Gain"), num(root - here.score)]} reading={cutReading(root - here.score, root - (bests[winner]?.score ?? root))}
               figures={[
@@ -242,7 +183,7 @@ export default function DecisionTree(): JSX.Element {
                   <details className="more">
                     <summary>{tr("Un autre réglage", "Another setting")}</summary>
                     {leafSlider}
-                    <Choice question={tr("Qu’ajoute un double-clic ?", "What does a double-click add?")} value={paint} options={[[1, tr("un défaut", "a default")], [0, tr("un remboursé", "a repaid")]]} onChange={setPaint} />
+                    <Choice question={PAINT_Q} value={paint} options={[[1, tr("un défaut", "a default")], [0, tr("un remboursé", "a repaid")]]} onChange={setPaint} />
                     <div className="row control-block">
                       <button type="button" className="btn small" onClick={() => { stepper.stop(); setData({ seed: data.seed + 1, rows: sampleRows("blocks", data.seed + 1, N) }); stepper.end(); }}>{tr("Nouveau tirage", "New draw")}</button>
                     </div>
@@ -251,7 +192,7 @@ export default function DecisionTree(): JSX.Element {
               )}
               {part === "cut" && (
                 <>
-                  <Choice question={tr("Quelle variable couper ?", "Which feature to cut?")} value={cut.feature} options={NAMES.map((name, j) => [j, name] as [number, string])} onChange={(feature) => setCut((c) => ({ ...c, feature }))} />
+                  <Choice question={VARIABLE_Q} value={cut.feature} options={NAMES.map((name, j) => [j, name] as [number, string])} onChange={(feature) => setCut((c) => ({ ...c, feature }))} />
                   <div className="row control-block">
                     <button type="button" className="btn small" onClick={() => { const b = bests[winner]; if (b) setCut({ feature: winner, threshold: b.threshold }); }}>{tr("La meilleure coupe", "The best cut")}</button>
                   </div>
@@ -260,7 +201,7 @@ export default function DecisionTree(): JSX.Element {
               {part === "depth" && (
                 <>
                   {depthSlider}
-                  <Slider question={tr("Combien élaguer (α) ?", "How much to prune (α)?")} value={alpha} output={num(alpha, 4)} min={0} max={0.04} step={0.0005} ends={[tr("aucun", "none"), tr("sévère", "severe")]} onChange={(v) => set({ alpha: v })} />
+                  <Slider question={ALPHA_Q} value={alpha} output={num(alpha, 4)} min={0} max={0.04} step={0.0005} ends={ALPHA_ENDS} onChange={(v) => set({ alpha: v })} />
                   <details className="more">
                     <summary>{tr("Un autre réglage", "Another setting")}</summary>
                     {leafSlider}
@@ -272,16 +213,12 @@ export default function DecisionTree(): JSX.Element {
           {part === "grow" && (
             <>
               <p className="hint">{tr("Glissez un client. Double-clic pour en ajouter ou en retirer.", "Drag a client. Double-click to add or remove one.")}</p>
-              <FeaturePlane label={tr("Découpage du plan par l'arbre", "The plane cut by the tree")} rows={rows} background={boxes(shown)} handlers={growHandlers}>
+              <FeaturePlane label={tr("Découpage du plan par l'arbre", "The plane cut by the tree")} rows={rows} background={<Boxes tree={shown} />} handlers={growHandlers}>
                 {latest && (latest.feature === 0
                   ? <line x1={fx(latest.threshold)} x2={fx(latest.threshold)} y1={fy(latest.y0)} y2={fy(latest.y1)} stroke={CORAL} strokeWidth={4} />
                   : <line y1={fy(latest.threshold)} y2={fy(latest.threshold)} x1={fx(latest.x0)} x2={fx(latest.x1)} stroke={CORAL} strokeWidth={4} />)}
               </FeaturePlane>
-              <div className="legend">
-                <span><i style={{ background: AMBER }} /><b>{tr("défaut (losanges)", "default (diamonds)")}</b></span>
-                <span><i style={{ background: SKY }} /><b>{tr("remboursé (ronds)", "repaid (circles)")}</b></span>
-                <span><i style={{ background: CORAL }} /><b>{tr("dernière coupe", "last cut")}</b></span>
-              </div>
+              <PlaneLegend last />
               <PlayBar playing={stepper.running} onToggle={stepper.toggle}
                 onBack={() => stepper.go(stepper.step - 1)} onForward={() => stepper.go(stepper.step + 1)}
                 onReset={reset} speed={stepper.speed} onSpeed={stepper.setSpeed} label={tr(`coupe ${count} / ${segments.length}`, `cut ${count} / ${segments.length}`)} />
@@ -319,94 +256,35 @@ export default function DecisionTree(): JSX.Element {
                   { name: "train", color: MINT, values: byDepth.map((r) => r.training), dots: true },
                   { name: "test", color: AMBER, values: byDepth.map((r) => r.test), dashed: true },
                 ]} />
-              <div className="legend">
-                <span><i style={{ background: CORAL }} /><b>{tr("validation croisée, ± une erreur type", "cross-validation, ± one standard error")}</b></span>
-                <span><i style={{ background: MINT }} /><b>{tr("entraînement", "training")}</b></span>
-                <span><i style={{ background: AMBER }} /><b>{tr("test, pour juger seulement (pointillés)", "test, for judging only (dashed)")}</b></span>
-              </div>
+              <DepthLegend />
               {treeDiagram}
             </>
           )}
         </Workbench>
       )}
-      breaking={() => (
+      challenges={() => (
         <Breaking challenges={TREE_CHALLENGES} state={broken} onState={setBroken}
-          stage={challenged}
+          stage={(challenge, knobs) => <Challenged challenge={challenge} knobs={knobs} />}
           controls={(challenge, knobs, change) => (
             <>
               {challenge.offers.includes("logistic") && (
-                <Choice question={tr("Quel modèle ?", "Which model?")} value={knobs.logistic} options={[[false, tr("un arbre", "a tree")], [true, tr("une régression logistique", "a logistic regression")]]} onChange={(logistic) => change({ logistic })} />
+                <Choice question={MODEL_Q} value={knobs.logistic} options={[[false, tr("un arbre", "a tree")], [true, tr("une régression logistique", "a logistic regression")]]} onChange={(logistic) => change({ logistic })} />
               )}
               {challenge.offers.includes("n") && (
-                <Slider question={tr("Combien de clients ?", "How many clients?")} value={knobs.n} min={160} max={640} step={40} ends={["160", "640"]} onChange={(n) => change({ n })} />
+                <Slider question={SIZE_Q} value={knobs.n} min={160} max={640} step={40} ends={SIZE_ENDS} onChange={(n) => change({ n })} />
               )}
               {challenge.offers.includes("depth") && (
-                <Slider question={tr("Jusqu’à combien de questions d’affilée ?", "Up to how many questions in a row?")} value={knobs.depth} min={1} max={15} ends={[tr("1 question", "1 question"), tr("jusqu'au bout", "all the way")]} onChange={(depth) => change({ depth })} />
+                <Slider question={DEPTH_Q} value={knobs.depth} min={1} max={15} ends={DEPTH_ENDS} onChange={(depth) => change({ depth })} />
               )}
               {challenge.offers.includes("minLeaf") && (
-                <Slider question={tr("Combien d’observations par feuille, au moins ?", "At least how many observations per leaf?")} value={knobs.minLeaf} min={1} max={30} ends={["1", "30"]} onChange={(minLeaf) => change({ minLeaf })} />
+                <Slider question={LEAF_Q} value={knobs.minLeaf} min={1} max={30} ends={LEAF_ENDS} onChange={(minLeaf) => change({ minLeaf })} />
               )}
               {challenge.offers.includes("alpha") && (
-                <Slider question={tr("Combien élaguer (α) ?", "How much to prune (α)?")} value={knobs.alpha} output={num(knobs.alpha, 4)} min={0} max={0.04} step={0.0005} ends={[tr("aucun", "none"), tr("sévère", "severe")]} onChange={(alpha) => change({ alpha })} />
+                <Slider question={ALPHA_Q} value={knobs.alpha} output={num(knobs.alpha, 4)} min={0} max={0.04} step={0.0005} ends={ALPHA_ENDS} onChange={(alpha) => change({ alpha })} />
               )}
             </>
           )} />
       )}
-      course={() => (
-        <CourseSheet
-          retain={[
-            tr("À chaque nœud, CART garde la question qui mélange le moins les deux issues, puis recommence dans chaque moitié.", "At each node, CART keeps the question that mixes the two outcomes the least, then starts over in each half."),
-            tr("Les seuils et les interactions viennent gratuitement, mais les frontières obliques deviennent des escaliers.", "Thresholds and interactions come for free, but slanted boundaries turn into staircases."),
-            tr("Un arbre profond apprend l’échantillon par cœur : on l’élague, α étant choisi par validation croisée.", "A deep tree memorizes the sample: we prune it, with α chosen by cross-validation."),
-            tr("Un arbre change beaucoup d’un échantillon à l’autre : n’interprétez pas trop un arbre isolé.", "A tree changes a lot from one sample to the next: don’t read too much into a single tree."),
-          ]}
-          source={tr(<>Source : Introduction to Machine Learning, séance 4. Clients simulés, calculs en JavaScript dans votre navigateur.{" "}
-            <Link to="/arbres">Voir aussi la première fiche sur les arbres</Link></>,
-            <>Source: Introduction to Machine Learning, session 4. Simulated clients, computed in JavaScript in your browser.{" "}
-            <Link to="/arbres">See also the first entry on trees</Link></>)}>
-          <section>
-            <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
-            <p>{tr("À chaque nœud, l'algorithme (CART) essaie toutes les variables et tous les seuils, garde la question qui mélange le moins les deux issues, puis recommence dans chaque moitié. Il ne revient jamais sur un choix : il trouve un bon arbre, pas forcément le meilleur.", "At each node, the algorithm (CART) tries every feature and every threshold, keeps the question that mixes the two outcomes the least, then starts over in each half. It never goes back on a choice: it finds a good tree, not necessarily the best one.")}</p>
-            <p>{tr("Les seuils et les interactions viennent gratuitement, sans standardiser les variables. En contrepartie, les frontières obliques deviennent des escaliers, rien n'est extrapolé et l'arbre change beaucoup d'un échantillon à l'autre.", "Thresholds and interactions come for free, without standardizing the features. In exchange, slanted boundaries turn into staircases, nothing is extrapolated and the tree changes a lot from one sample to the next.")}</p>
-            <p>{tr("Un arbre profond apprend l'échantillon par cœur. On l'élague en faisant payer α par feuille, α étant choisi par validation croisée, jamais sur le test.", "A deep tree memorizes the sample. We prune it by charging α per leaf, with α chosen by cross-validation, never on the test set.")}</p>
-          </section>
-          <section>
-            <h2>{tr("La formule, en direct", "The formula, live")}</h2>
-            <div className="formula panel">
-              <Term expr={<>G = 2p(1 − p)</>} name={tr("impureté de départ", "starting impurity")} value={num(root)} color={TEXT} />
-              <span>,</span>
-              <Term expr={<>(n<sub>1</sub>/n) G<sub>1</sub> + (n<sub>2</sub>/n) G<sub>2</sub></>} name={tr(`après ${NAMES[cut.feature]} ≤ ${num(cut.threshold, 2)}`, `after ${NAMES[cut.feature]} ≤ ${num(cut.threshold, 2)}`)} value={num(here.score)} color={CORAL} />
-            </div>
-            <p className="muted small-text">{tr(`La coupe de l'onglet « Couper à la main » alimente ce calcul. La meilleure coupe possible est ${NAMES[winner]} ≤ ${num(bests[winner]?.threshold ?? Number.NaN, 2)}, à ${num(bests[winner]?.score ?? Number.NaN)}.`, `The cut from the “Cutting by hand” tab feeds this calculation. The best possible cut is ${NAMES[winner]} ≤ ${num(bests[winner]?.threshold ?? Number.NaN, 2)}, at ${num(bests[winner]?.score ?? Number.NaN)}.`)}</p>
-          </section>
-          <section>
-            <h2>{tr("Refaire le calcul à la main", "Redoing the calculation by hand")}</h2>
-            <p>{tr(`La coupe ${NAMES[cut.feature]} ≤ ${num(cut.threshold, 2)} sur les ${rows.length} observations.`, `The cut ${NAMES[cut.feature]} ≤ ${num(cut.threshold, 2)} on the ${rows.length} observations.`)}</p>
-            <div className="panel hand">
-              <table aria-label={tr("Impureté de la coupe", "Impurity of the cut")}>
-                <thead><tr><th scope="col">{tr("Côté", "Side")}</th><th scope="col">n</th><th scope="col">{tr("défauts", "defaults")}</th><th scope="col">G = 2p(1 − p)</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">{tr("oui", "yes")}</th><td>{here.left.n}</td><td>{here.left.ones}</td><td>{num(here.left.gini)}</td></tr>
-                  <tr><th scope="row">{tr("non", "no")}</th><td>{here.right.n}</td><td>{here.right.ones}</td><td>{num(here.right.gini)}</td></tr>
-                  <tr><th scope="row">{tr("Pondéré", "Weighted")}</th><td colSpan={3}>{here.left.n}/{rows.length} × {num(here.left.gini)} + {here.right.n}/{rows.length} × {num(here.right.gini)} = {num(here.score)}</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p>{tr("L'exemple du cours, 8 clients dont 3 défauts : on compare « en retard de deux mois » et « plafond très utilisé ».", "The course example, 8 clients of whom 3 defaulted: we compare “two months late” and “credit limit heavily used”.")}</p>
-            <div className="panel hand">
-              <table aria-label={tr("L'exemple des 8 clients", "The example of the 8 clients")}>
-                <thead><tr><th scope="col">{tr("Question", "Question")}</th><th scope="col">{tr("G si non", "G if no")}</th><th scope="col">{tr("G si oui", "G if yes")}</th><th scope="col">{tr("pondéré", "weighted")}</th></tr></thead>
-                <tbody>
-                  {[tr("En retard", "Late"), tr("Plafond très utilisé", "Credit limit heavily used")].map((question, j) => {
-                    const split = cutAt(CLIENTS, j, 0.5);
-                    return <tr key={question}><th scope="row">{question}</th><td>{num(split.left.gini)}</td><td>{num(split.right.gini)}</td><td>{num(split.score)}</td></tr>;
-                  })}
-                  <tr><th scope="row">{tr("Décision", "Decision")}</th><td colSpan={3}>{tr(`départ à ${num(gini(3, 8))} : on coupe sur le retard, qui réduit le plus l'impureté`, `start at ${num(gini(3, 8))}: we cut on lateness, which reduces the impurity the most`)}</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </CourseSheet>
-      )} />
+      memo={() => <TreeMemo />} />
   );
 }

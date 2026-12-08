@@ -4,10 +4,9 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import Forward from "./Forward";
 
-const open = () => render(<MemoryRouter><Forward /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Forward /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 
 const OUT = "Sortie ŷ";
@@ -54,8 +53,7 @@ test("a deeper network cuts the plane into more pieces, unless it has no ReLU", 
 });
 
 test("each broken pass is repaired by its own setting", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   await press("Une couche de plus");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
@@ -75,9 +73,9 @@ test("each broken pass is repaired by its own setting", async () => {
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
-test("the course sheet redoes the pass of the slides by hand", async () => {
-  open();
-  await tab("Cours");
+test("the going-further sheet redoes the pass of the slides by hand", async () => {
+  open("/");
+  await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
   const table = screen.getByRole("table", { name: "La passe à la main" });
   const rows = within(table).getAllByRole("row").slice(1).map((r) => [within(r).getByRole("rowheader"), ...within(r).getAllByRole("cell")].map((c) => c.textContent));
   expect(rows).toEqual([
@@ -88,5 +86,10 @@ test("the course sheet redoes the pass of the slides by hand", async () => {
   ]);
   // The same weights and the same observation, with no ReLU: one straight formula answers.
   expect(screen.getByText("ŷ = 2 ici")).toBeInTheDocument();
+});
+
+test("the memo cites the slides and points to backpropagation", () => {
+  open("/?moment=memo");
   expect(screen.getByText(/^Source : .*séance 5/)).toBeInTheDocument();
+  expect(screen.getAllByRole("link", { name: "Rétropropagation" }).map((a) => a.getAttribute("href"))).toContain("/retropropagation");
 });

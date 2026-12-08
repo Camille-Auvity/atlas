@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test } from "vitest";
@@ -6,13 +6,12 @@ import { MIXED } from "../lib/challenges/mixture";
 import { em, startAt } from "../lib/demos/mixture";
 import Mixture from "./Mixture";
 
-const open = () => render(<MemoryRouter><Mixture /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Mixture /></MemoryRouter>);
 const card = () => screen.getByRole("region", { name: "Résultat" });
 const text = (e: Element) => e.textContent!.replace(/\s/g, " ");
 const stat = (name: string) => text(within(card()).getByText(name, { selector: "dt" }).nextElementSibling!);
 const sentence = () => card().querySelector("p")!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const choose = (question: string, name: string) =>
   userEvent.setup().click(within(screen.getByRole("group", { name: question })).getByRole("button", { name }));
@@ -108,8 +107,7 @@ describe("a component that falls onto one point", () => {
 
 describe("the three ways of being misled", () => {
   test("each is repaired", async () => {
-    open();
-    await tab("Casser");
+    open("/?moment=casser");
     expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
     await choose(STARTS, "dix");
     expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
@@ -126,10 +124,10 @@ describe("the three ways of being misled", () => {
   });
 });
 
-describe("the course", () => {
-  test("the shapes of the components, the count by BIC, and what goes beyond the slides", async () => {
-    open();
-    await tab("Cours");
+describe("going further, in the lesson", () => {
+  test("the shapes of the components and the count by BIC are tabulated", async () => {
+    open("/");
+    await userEvent.setup().click(screen.getByText("L’idée en mots simples, la formule en direct, les formes, le nombre de composantes et les pièges"));
     const shapes = rows("Part des points bien rangés selon la forme des composantes");
     expect(shapes.map((r) => r[0])).toEqual(["trois groupes de formes différentes", "deux bandes allongées", "un grand groupe et un petit"]);
     expect(shapes[1]).toEqual(["deux bandes allongées", "55 %", "55 %", "100 %", "100 %"]);
@@ -139,9 +137,67 @@ describe("the course", () => {
     expect(counts[2]).toEqual(["3", "17", "306", "−524"]);
     expect(screen.getByText(/ici, 3 composantes, soit le vrai nombre de groupes/)).toBeInTheDocument();
     expect(screen.getByText(/Les composantes 1, 2 et 3 d’un départ ne sont pas celles d’un autre/)).toBeInTheDocument();
-    const source = screen.getByText(/^Source : .*séance 6/);
-    expect(source).toHaveTextContent(/Les mélanges à deux dimensions, .*vont au-delà des diapositives/);
-    expect(within(source).getByRole("link", { name: "k-means" })).toHaveAttribute("href", "/k-means");
-    expect(within(source).getByRole("link", { name: "la détection de régimes" })).toHaveAttribute("href", "/detection-de-regimes");
+  });
+});
+
+describe("the memo", () => {
+  test("it keeps what goes beyond the slides and points to the neighbours", () => {
+    open("/?moment=memo");
+    expect(screen.getByText(/^Source : .*séance 6/)).toHaveTextContent(/Les mélanges à deux dimensions, .*vont au-delà des diapositives/);
+    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(expect.arrayContaining(["/k-means", "/detection-de-regimes", "/dbscan", "/classification-hierarchique"]));
+  });
+});
+
+const reading = (re: RegExp) => screen.getByText(re, { selector: "p.see" });
+const quizOf = (re: RegExp) => screen.getByText(re).closest(".quiz") as HTMLElement;
+
+describe("the lesson", () => {
+  test("it opens on five steps and a sixth that leads to the workshop", () => {
+    open("/");
+    expect(screen.getByRole("tab", { name: /^Leçon/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "Des parts, pas un choix", "Où s’arrête EM", "k-means, cas limite", "Combien de composantes", "Une composante sur un point", "Et si on casse les réglages ?",
+    ]);
+    cleanup();
+  });
+
+  test("once stopped, 5 points out of 190 remain split, and the sentence to keep waits for the answer", async () => {
+    open("/");
+    const quiz = quizOf(/^Une fois l’algorithme arrêté sur ces trois groupes/);
+    await userEvent.setup().click(within(quiz).getByRole("button", { name: "quelques-uns, moins d’un sur dix" }));
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. 5 points sur 190 \(3 %\)/);
+    expect(reading(/^L’algorithme s’est arrêté/)).toBeInTheDocument();
+  });
+
+  test("a single unlucky start stops at 270 when the best of ten reaches 306", async () => {
+    open("/");
+    const quiz = quizOf(/^Avec un seul départ au hasard, EM retrouve-t-il toujours/);
+    await userEvent.setup().click(within(quiz).getByRole("button", { name: "Non, il peut s’arrêter sur un ajustement moins bon" }));
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. Un départ malchanceux s’arrête à 270 quand le meilleur de dix atteint 306/);
+  });
+
+  test("on two bands a free mixture places everything where k-means places 55 %", async () => {
+    open("/");
+    const quiz = quizOf(/^Sur ces deux bandes allongées, un mélange à composantes libres/);
+    await userEvent.setup().click(within(quiz).getByRole("button", { name: "Mieux" }));
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. Le mélange range 100 % des points dans leur vrai groupe, k-means 55 %/);
+    expect(reading(/chaque bande est une composante/)).toBeInTheDocument();
+  });
+
+  test("BIC picks three components while the likelihood keeps rising up to eight", async () => {
+    open("/");
+    const quiz = quizOf(/^Parmi 1 à 8 composantes, laquelle BIC choisit-il/);
+    await userEvent.setup().click(within(quiz).getByRole("button", { name: "3 composantes" }));
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. BIC est le plus bas à 3 composantes \(−524\)/);
+    expect(reading(/BIC est à son plus bas/)).toBeInTheDocument();
+  });
+
+  test("with nothing added to the variances a component shrinks onto the isolated point", async () => {
+    open("/");
+    const quiz = quizOf(/^Sans rien ajouter aux variances, que devient la composante/);
+    await userEvent.setup().click(within(quiz).getByRole("button", { name: "Elle se rétrécit sur ce seul point" }));
+    expect(within(quiz).getByRole("status")).toHaveTextContent(/^Exact\. Son écart-type tombe à 0,001 et la log-vraisemblance monte à 124, sans rien décrire de plus/);
+    expect(reading(/^Une composante est posée sur l’observation isolée/)).toBeInTheDocument();
   });
 });

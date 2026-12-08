@@ -21,11 +21,11 @@ export const methodOf = (kind: PenaltyKind, alpha = DEFAULT_ALPHA): Method =>
 /** λ runs from 10^min (t = 0) to 10^max (t = 100). */
 export const lambdaAt = (exponents: [number, number], t: number) => 10 ** (exponents[0] + ((exponents[1] - exponents[0]) * t) / 100);
 
-const DATA = makeCurveData(SAMPLE.seed);
-const OTHER = makeCurveData(SAMPLE.other);
+export const DATA = makeCurveData(SAMPLE.seed);
+export const OTHER = makeCurveData(SAMPLE.other);
 
-type Run = { model: Design; weights: number[]; train: number; test: number; max: number; zeros: number };
-const runOn = (data: { train: Point[]; test: Point[] }, method: Method, lambda: number): Run => {
+export type Run = { model: Design; weights: number[]; train: number; test: number; max: number; zeros: number };
+export const runOn = (data: { train: Point[]; test: Point[] }, method: Method, lambda: number): Run => {
   const model = design(data.train, POWERS);
   const weights = fit(model, lambda, method);
   return {
@@ -46,7 +46,7 @@ export const otherRun = (kind: PenaltyKind, exponents: [number, number], k: Pena
 
 const bests = new Map<string, { test: number; at: number }>();
 /** The lowest test error over every λ of the slider, and where it is. */
-function best(kind: PenaltyKind, exponents: [number, number], outlier: boolean) {
+export function best(kind: PenaltyKind, exponents: [number, number], outlier: boolean) {
   const key = `${kind}/${exponents}/${outlier}`;
   if (!bests.has(key)) {
     const data = outlier ? { ...DATA, train: [...DATA.train, OUTLIER] } : DATA;
@@ -61,11 +61,11 @@ function best(kind: PenaltyKind, exponents: [number, number], outlier: boolean) 
 }
 
 const kept = (w: number[]) => w.map((v) => v !== 0);
-const keptText = (w: number[]) => {
+export const keptText = (w: number[]) => {
   const powers = POWERS.filter((_, j) => w[j] !== 0);
   return powers.length ? powers.map((k) => (k === 1 ? "x" : `x^${k}`)).join(", ") : tr("aucune", "none");
 };
-const sameSet = (a: number[], b: number[]) => kept(a).every((v, j) => v === kept(b)[j]);
+export const sameSet = (a: number[], b: number[]) => kept(a).every((v, j) => v === kept(b)[j]);
 
 export function penaltyChallenges(kind: PenaltyKind, exponents: [number, number], start: number): PenaltyChallenge[] {
   const run = (id: PenaltyId, k: PenaltyKnobs) => penaltyRun(id, kind, exponents, k);

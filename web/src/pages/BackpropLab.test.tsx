@@ -4,10 +4,9 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import Backprop from "./Backprop";
 
-const open = () => render(<MemoryRouter><Backprop /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Backprop /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const sentence = () => within(screen.getByRole("region", { name: "Résultat" })).getByText(/\.$/, { selector: "p" }).textContent;
 const choose = (question: string, name: string) =>
@@ -86,8 +85,7 @@ test("what the slopes cost, in multiplications counted from the shape of the net
 });
 
 test("each mistake in the backward pass is repaired by the right choice", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   await choose("Par quoi multiplier l’erreur qui traverse un neurone ?", "par g′(z)");
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
@@ -105,20 +103,20 @@ test("each mistake in the backward pass is repaired by the right choice", async 
   expect(document.body.textContent).toContain("bougeant chaque nombre du réseau d’un millionième");
 }, 30000);
 
-test("the formula follows the weight looked at", async () => {
-  open();
-  await press("Un poids à la loupe");
+test("the formula of the going-further sheet follows the weight looked at in the lesson", async () => {
+  open("/");
   await choose(WHICH, "v₂");
-  await tab("Cours");
-  const term = (name: string) => screen.getByText(name).nextElementSibling!.textContent;
+  await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
+  const more = document.querySelector("details.more[open]") as HTMLElement;
+  const term = (name: string) => within(more).getByText(name).nextElementSibling!.textContent;
   expect(term("l’erreur arrivée au neurone")).toBe("0,500");
   expect(term("ce qui est entré par ce poids")).toBe("1,000");
   expect(term("la pente de ce poids")).toBe("0,500");
 });
 
-test("the course works the slides' example, and says what goes beyond them", async () => {
-  open();
-  await tab("Cours");
+test("the going-further sheet works the slides' example, and says what goes beyond them", async () => {
+  open("/");
+  await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
   expect(cells("Le retour sur l’exemple du cours").map((r) => [r[0], r[2]])).toEqual([
     ["v₁", "0,000"], ["v₂", "0,500"], ["c", "0,500"],
     ["w₁₁", "0,000"], ["w₁₂", "0,000"], ["b₁", "0,000"],
@@ -133,10 +131,16 @@ test("the course works the slides' example, and says what goes beyond them", asy
   expect(said).not.toContain("pour au plus le coût");
   expect(said).toContain("sur ce tirage");
   expect(said).toContain("zero_grad");
+  expect(screen.getByRole("link", { name: "un pas de descente sur le même exemple" })).toHaveAttribute("href", "/reseau-de-neurones");
+}, 30000);
+
+test("the memo cites the slides, goes beyond them and points to the neighboring entries", () => {
+  open("/?moment=memo");
   const source = screen.getByText(/^Source : .*séance 5/);
   expect(source).toHaveTextContent(/le coude de la ReLU en 0, zero_grad .*vont au-delà des diapositives/);
   expect(source).toHaveTextContent(/popularisée par l’article/);
-  expect(screen.getByRole("link", { name: "un pas de descente sur le même exemple" })).toHaveAttribute("href", "/reseau-de-neurones");
   expect(source).toHaveTextContent(/Rumelhart, Hinton et Williams, 1986/);
-  expect(screen.getByRole("link", { name: "la propagation avant" })).toHaveAttribute("href", "/propagation-avant");
-}, 30000);
+  const to = (name: string) => screen.getAllByRole("link", { name }).map((a) => a.getAttribute("href"));
+  expect(to("Propagation avant")).toContain("/propagation-avant");
+  expect(to("Réseau de neurones")).toContain("/reseau-de-neurones");
+});

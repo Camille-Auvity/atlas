@@ -4,11 +4,10 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import PrecisionRecall from "./PrecisionRecall";
 
-const open = () => render(<MemoryRouter><PrecisionRecall /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><PrecisionRecall /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const value = (name: string) => Number(stat(name).replace(",", ".").replace(" %", ""));
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 
 const THRESHOLD = "À partir de quelle probabilité refuser le client ?";
@@ -59,16 +58,14 @@ test("rarer defaults sink the precision while the recall barely moves", async ()
 });
 
 test("the reassuring accuracy is repaired by lowering the threshold", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   set(THRESHOLD, 0.26);
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
 test("the balanced test set is repaired by measuring on the portfolio", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   await press("Un test rééquilibré");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   await press("comme le portefeuille : 2 % de défauts");
@@ -76,8 +73,7 @@ test("the balanced test set is repaired by measuring on the portfolio", async ()
 });
 
 test("the course sheet redoes F1 two ways and recalls the course's matrix", async () => {
-  open();
-  await tab("Cours");
+  open("/");
   const table = screen.getByRole("table", { name: "Calcul de la précision, du rappel et du F1" });
   const cells = within(table).getAllByRole("cell").map((c) => c.textContent);
   expect(cells[cells.length - 1]).toBe(cells[cells.length - 3]);

@@ -45,7 +45,7 @@ const FLAT_RUNS: Record<FlatFix, { hidden: number[]; activation: Activation }> =
   wider: { hidden: [16], activation: "none" },
   relu: { hidden: [4], activation: "relu" },
 };
-const FLAT_EPOCHS = 300;
+export const FLAT_EPOCHS = 300;
 
 /** The same measurements in the units they are recorded in. */
 const recorded = (x: number[]) => x.map((v) => 50 + 20 * v);

@@ -4,12 +4,11 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import Neuron from "./Neuron";
 
-const open = () => render(<MemoryRouter><Neuron /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Neuron /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const number = (text: string) => Number(text.replace(/\s/g, "").replace("−", "-").replace(",", ".").replace(/%$/, ""));
 const value = (name: string) => number(stat(name));
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 
 const OUT = "Sortie pour x = 1";
@@ -58,8 +57,7 @@ test("the neuron learns pass after pass, and a very large step makes the loss ju
 });
 
 test("each broken neuron is repaired by its own setting", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   await press("Perte au carré, dix fois plus longtemps");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
@@ -80,16 +78,17 @@ test("each broken neuron is repaired by its own setting", async () => {
 });
 
 test("the three terms of the formula are those of one same neuron", async () => {
-  open();
+  open("/");
   await press("Aucune");
-  await tab("Cours");
+  await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
+  const more = document.querySelector("details.more[open]") as HTMLElement;
   // z = a = 1 for an answer of 1: nothing left to correct.
-  expect(screen.getByText("la pente, pour une bonne réponse de 1").nextElementSibling!.textContent).toBe("0,0000");
+  expect(within(more).getByText("la pente, pour une bonne réponse de 1").nextElementSibling!.textContent).toBe("0,0000");
 });
 
-test("the course sheet redoes the neuron of the slides by hand, then one step of learning", async () => {
-  open();
-  await tab("Cours");
+test("the going-further sheet redoes the neuron of the slides by hand, then one step of learning", async () => {
+  open("/");
+  await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
   const table = screen.getByRole("table", { name: "Un pas à la main" });
   expect(within(table).getAllByRole("columnheader")).toHaveLength(3);
   const rows = within(table).getAllByRole("row").slice(1).map((r) => [within(r).getByRole("rowheader"), ...within(r).getAllByRole("cell")].map((c) => c.textContent));
@@ -99,6 +98,10 @@ test("the course sheet redoes the neuron of the slides by hand, then one step of
     ["somme z", "−0,5", "3,23"],
     ["sortie a", "0,38", "0,96"],
   ]);
+});
+
+test("the memo cites the session of the slides and points to the network", () => {
+  open("/?moment=memo");
   expect(screen.getByText(/^Source : .*séance 5, parties D/)).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "le réseau de neurones" })).toHaveAttribute("href", "/reseau-de-neurones");
+  expect(screen.getAllByRole("link", { name: "Réseau de neurones" }).map((a) => a.getAttribute("href"))).toContain("/reseau-de-neurones");
 });

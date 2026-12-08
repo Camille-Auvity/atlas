@@ -5,20 +5,19 @@ import { expect, test } from "vitest";
 import LinearRegression from "./LinearRegression";
 import LogisticRegression from "./LogisticRegression";
 
-const open = (page: React.JSX.Element) => render(<MemoryRouter>{page}</MemoryRouter>);
+const open = (page: React.JSX.Element, route = "/") => render(<MemoryRouter initialEntries={[route]}>{page}</MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 
 test("placing the line on the least squares reaches the minimal loss", async () => {
-  open(<LinearRegression />);
+  open(<LinearRegression />, "/?moment=atelier");
   expect(stat("Perte de votre droite")).not.toBe(stat("Perte minimale"));
   await press("Placer sur les moindres carrés");
   expect(stat("Perte de votre droite")).toBe(stat("Perte minimale"));
 });
 
 test("one descent step lowers the loss, and moving a slider restarts it", async () => {
-  open(<LinearRegression />);
+  open(<LinearRegression />, "/?moment=atelier");
   const value = () => Number(stat("Perte de votre droite")!.replace(",", "."));
   const before = value();
   await press("La descente");
@@ -32,19 +31,17 @@ test("one descent step lowers the loss, and moving a slider restarts it", async 
 });
 
 test("an outlier tilts the slope, and removing it repairs the fit", async () => {
-  open(<LinearRegression />);
-  const clean = stat("Pente estimée β̂");
-  await tab("Casser");
+  open(<LinearRegression />, "/?moment=casser");
   expect(screen.getByText(/Un seul point ajouté sur 25/)).toBeInTheDocument();
-  expect(stat("Pente estimée β̂")).not.toBe(clean);
+  const tilted = stat("Pente estimée β̂");
   await press("le retirer");
-  expect(stat("Pente estimée β̂")).toBe(clean);
+  expect(stat("Pente estimée β̂")).not.toBe(tilted);
+  expect(stat("Pente estimée β̂")).toBe(stat("Pente sans le point"));
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
 test("a squared feature repairs a bell-shaped relation", async () => {
-  open(<LinearRegression />);
-  await tab("Casser");
+  open(<LinearRegression />, "/?moment=casser");
   await press("Une relation en cloche");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   await press("x²");
@@ -52,7 +49,7 @@ test("a squared feature repairs a bell-shaped relation", async () => {
 });
 
 test("the logistic fiche opens on the estimate and can replay the search", async () => {
-  open(<LogisticRegression />);
+  open(<LogisticRegression />, "/?moment=atelier");
   expect(stat("Log-vraisemblance")).toBe(stat("Maximum atteignable"));
   // Newton's last steps are too small to show; three back is visibly worse.
   for (let i = 0; i < 3; i++) await press("Étape précédente");
@@ -60,7 +57,7 @@ test("the logistic fiche opens on the estimate and can replay the search", async
 });
 
 test("a lower threshold catches more recessions", async () => {
-  open(<LogisticRegression />);
+  open(<LogisticRegression />, "/?moment=atelier");
   await press("Le seuil d’alerte");
   const caught = () => Number(within(screen.getByRole("table", { name: "Matrice de confusion" })).getByText(/détectées/).textContent!.split(" ")[0]);
   const before = caught();
@@ -69,8 +66,7 @@ test("a lower threshold catches more recessions", async () => {
 });
 
 test("perfect separation never settles, until the slope is penalised", async () => {
-  open(<LogisticRegression />);
-  await tab("Casser");
+  open(<LogisticRegression />, "/?moment=casser");
   await press("Séparation parfaite");
   expect(screen.getByText(/pas d’estimation finie/)).toBeInTheDocument();
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
@@ -79,8 +75,7 @@ test("perfect separation never settles, until the slope is penalised", async () 
 });
 
 test("a straight line gives impossible probabilities; the S does not", async () => {
-  open(<LogisticRegression />);
-  await tab("Casser");
+  open(<LogisticRegression />, "/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   await press("la courbe en S");
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();

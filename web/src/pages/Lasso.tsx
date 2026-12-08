@@ -1,5 +1,7 @@
-import { PenaltyLab, type LabConfig } from "../components/lab/PenaltyLab";
 import { tr } from "../lib/i18n";
+import { PenaltyPage, type LabConfig } from "./penalty/PenaltyPage";
+import { LassoLesson } from "./penalty/LassoLesson";
+import { LassoMemo } from "./penalty/Memo";
 
 const CONFIG: LabConfig = {
   kind: "lasso",
@@ -14,34 +16,19 @@ const CONFIG: LabConfig = {
     "Vue réduite à deux variables (x et x³). La zone autorisée a des coins posés sur les axes. Montez λ jusqu'à ce que le contact tombe sur l'un d'eux.",
     "A reduced view with two features (x and x³). The allowed region has corners sitting on the axes. Raise λ until the contact lands on one of them.",
   ),
-  idea: tr(
-    <>
-      <p>La facture de LASSO additionne les tailles des coefficients, sans les mettre au carré. Elle garde un coin en zéro : pour une variable peu utile, la meilleure décision est un coefficient exactement nul.</p>
-      <p>Un modèle avec peu de variables est plus facile à expliquer et à entretenir. Mais ici les puissances de x se ressemblent beaucoup, et la sélection change facilement d'un échantillon à l'autre. Les variables gardées ne sont pas « les causes ».</p>
-    </>,
-    <>
-      <p>LASSO’s bill adds up the sizes of the coefficients, without squaring them. It keeps a corner at zero: for a feature that is not very useful, the best decision is a coefficient of exactly zero.</p>
-      <p>A model with few features is easier to explain and to maintain. But here the powers of x look a lot alike, and the selection changes easily from one sample to the next. The features that are kept are not “the causes”.</p>
-    </>,
-  ),
-  retain: tr(
-    [
-      "LASSO pénalise la somme des valeurs absolues : des coefficients tombent exactement à zéro.",
-      "Le modèle choisit ses variables, mais cette sélection change facilement d’un échantillon à l’autre.",
-      "Les variables gardées ne sont pas « les causes ».",
-      "λ se choisit par validation croisée, comme pour Ridge.",
-    ],
-    [
-      "LASSO penalizes the sum of the absolute values: some coefficients drop to exactly zero.",
-      "The model chooses its features, but this selection changes easily from one sample to the next.",
-      "The features that are kept are not “the causes”.",
-      "λ is chosen by cross-validation, as for Ridge.",
-    ],
-  ),
+  goals: [
+    tr("Comprendre pourquoi la pénalité L1 a un coin en zéro et annule des coefficients.", "Understand why the L1 penalty has a corner at zero and cancels coefficients."),
+    tr("Lire la sélection de variables sur le chemin des coefficients.", "Read the feature selection on the path of the coefficients."),
+    tr("Savoir que cette sélection change d’un échantillon à l’autre.", "Know that this selection changes from one sample to the next."),
+  ],
+  needs: [{ to: "/ridge", name: tr("Ridge (L2)", "Ridge (L2)") }],
+  minutes: 13,
   exponents: [-4, 0.5],
   start: 50,
+  Lesson: LassoLesson,
+  Memo: LassoMemo,
 };
 
 export default function Lasso() {
-  return <PenaltyLab key="lasso" {...CONFIG} />;
+  return <PenaltyPage key="lasso" {...CONFIG} />;
 }

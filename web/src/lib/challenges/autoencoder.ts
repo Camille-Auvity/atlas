@@ -14,7 +14,7 @@ export const ANOMALIES: number[][] = [[0, 0.7], [0.3, 0.6], [-0.3, 0.8], [0.8, -
 /** A point rebuilt further from itself than this raises an alarm: more than three times the noise of the data. */
 export const ALARM = 0.2;
 const GAIN = 0.5; // the error on new points, against PCA's
-const HONEST = 1.5; // the error on new points, against the training error
+export const HONEST = 1.5; // the error on new points, against the training error
 const FOUND = 5;
 
 export type AutoKnobs = { bend: boolean; points: number; code: number };

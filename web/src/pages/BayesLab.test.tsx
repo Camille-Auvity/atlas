@@ -4,12 +4,12 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import NaiveBayes from "./NaiveBayes";
 
-const open = () => render(<MemoryRouter><NaiveBayes /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><NaiveBayes /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const number = (text: string) => Number(text.replace(",", ".").replace("−", "-").replace(/ (%|points)$/, ""));
 const value = (name: string) => number(stat(name));
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
+const reading = () => within(screen.getByRole("region", { name: "Résultat" }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 
 const BAD = "Probabilité de mauvaise nouvelle";
@@ -25,7 +25,7 @@ test("each word of the headline pushes the probability one way, and without word
   await press("perte");
   await press("dette");
   expect(stat(BAD)).toBe("40 %");
-  expect(screen.getByText(/que l’a priori/)).toBeInTheDocument();
+  expect(reading().getByText(/que l’a priori/)).toBeInTheDocument();
 });
 
 test("without smoothing, one word never seen in a class settles everything", async () => {
@@ -33,7 +33,7 @@ test("without smoothing, one word never seen in a class settles everything", asy
   await press("record");
   set(ALPHA, 0);
   expect(stat(BAD)).toBe("0 %");
-  expect(screen.getByText(/Un comptage nul/)).toBeInTheDocument();
+  expect(reading().getByText(/Un comptage nul/)).toBeInTheDocument();
 });
 
 test("two bell curves per column say how likely the new client is in each class", async () => {
@@ -52,16 +52,15 @@ test("repeating one clue makes the announced probabilities drift from what happe
   open();
   await press("Le prix de la naïveté");
   set("Combien de ratios donner au modèle ?", 1);
-  expect(screen.getByText(/tiennent parole/)).toBeInTheDocument();
+  expect(reading().getByText(/tiennent parole/)).toBeInTheDocument();
   const honest = value(GAP);
   set("Combien de ratios donner au modèle ?", 12);
-  expect(screen.getByText(/quasi-certitudes/)).toBeInTheDocument();
+  expect(reading().getByText(/quasi-certitudes/)).toBeInTheDocument();
   expect(value(GAP)).toBeGreaterThan(honest * 3);
 });
 
 test("each broken classifier is repaired by its own setting", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   set(ALPHA, 1);
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
@@ -77,17 +76,24 @@ test("each broken classifier is repaired by its own setting", async () => {
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
-test("the course sheet redoes the headline by hand, and says it goes beyond the course", async () => {
-  open();
-  const shown = value(BAD);
-  await tab("Cours");
-  const table = screen.getByRole("table", { name: "Le titre à la main" });
+test("the lesson's going-further redoes the headline by hand", async () => {
+  open("/");
+  const more = screen.getByText(/^L’idée en mots simples, les formules en direct/).closest("details")!;
+  await userEvent.setup().click(more.querySelector("summary")!);
+  const table = within(more).getByRole("table", { name: "Le titre à la main" });
   const rows = within(table).getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell").map((c) => number(c.textContent!)));
   // The prior, three words, and their product in each class.
   expect(rows).toHaveLength(5);
   // Small products are written out in full, not in powers of ten.
   expect(table.textContent).not.toMatch(/\de-/);
   const [bad, good] = rows[4];
-  expect(Math.abs((100 * bad) / (bad + good) - shown)).toBeLessThan(2);
-  expect(screen.getByText(/Au-delà des diapositives/)).toBeInTheDocument();
+  // The opening headline gets 64 % bad news, as the first step says.
+  expect(Math.abs((100 * bad) / (bad + good) - 64)).toBeLessThan(1);
+}, 30000);
+
+test("the memo says it goes beyond the course, and points to regime detection", () => {
+  open("/?moment=memo");
+  expect(screen.getByText(/^Au-delà des diapositives/)).toBeInTheDocument();
+  const seeAlso = screen.getByRole("heading", { name: "Voir aussi" }).closest("section")!;
+  expect(within(seeAlso).getByRole("link", { name: "Détection de régimes" })).toHaveAttribute("href", "/detection-de-regimes");
 });

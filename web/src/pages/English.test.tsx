@@ -1,4 +1,6 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test, vi } from "vitest";
 
@@ -7,6 +9,8 @@ vi.hoisted(() => localStorage.setItem("atlas-lang", "en"));
 
 import App from "../App";
 import { FICHES, territoryPath, THEMES } from "../lib/catalog";
+import { course, parseDigits } from "../lib/demos/digits";
+import { offerDigits } from "../lib/digitsStore";
 import { LANG } from "../lib/i18n";
 import { OLD_PATHS } from "../lib/paths";
 
@@ -43,6 +47,12 @@ async function leaks(path: string): Promise<string[]> {
       french(container).forEach((w) => found.add(w));
     }
   }
+  // A lesson tells why after each question is answered: what it tells is read too.
+  const quizzes = container.querySelectorAll(".quiz-options").length;
+  for (let i = 0; i < quizzes; i++) {
+    await act(async () => { fireEvent.click(container.querySelectorAll(".quiz-options")[i].querySelector("button")!); });
+    french(container).forEach((w) => found.add(w));
+  }
   return [...found];
 }
 
@@ -69,10 +79,13 @@ describe("the page in English", () => {
     expect(FRENCH.test("k-means, Ridge (L2) and Bayes’ rule")).toBe(false);
   });
 
-  for (const moment of ["", "?moment=casser", "?moment=cours"]) {
+  // The fiches remade in layers have a workshop of their own; the other moments still open the challenges and the memo.
+  const LAYERED = ["/descente-de-gradient", "/montagne-du-gradient", "/optimiseurs", "/perceptron", "/neurone", "/fonctions-activation", "/propagation-avant", "/retropropagation", "/reseau-de-neurones", "/convolution", "/reseaux-convolutifs", "/chiffre-dessine", "/qu-est-ce-qu-un-modele", "/k-means", "/acp", "/t-sne", "/umap", "/melanges-gaussiens", "/dbscan", "/classification-hierarchique", "/detection-de-regimes", "/autoencodeur", "/plongements-de-mots", "/attention", "/train-test", "/biais-variance", "/validation-croisee", "/mise-a-l-echelle", "/encodage-categories", "/fonctions-de-perte", "/regression-lineaire", "/regression-logistique", "/matrice-de-confusion", "/precision-rappel", "/courbe-roc", "/ridge", "/lasso", "/elastic-net", "/arbre-de-decision", "/bagging", "/foret-aleatoire", "/boosting", "/k-plus-proches-voisins", "/bayes-naif", "/svm", "/softmax", "/frontieres-de-decision"];
+  for (const moment of ["", "?moment=casser", "?moment=cours", "?moment=atelier"]) {
     describe(moment || "?moment=manipuler", () => {
       for (const path of paths) {
         if (moment && !TRANSLATED.includes(path)) continue; // only a fiche has moments
+        if (moment === "?moment=atelier" && !LAYERED.includes(path)) continue;
         test(path, async () => {
           expect(await leaks(path + moment)).toEqual([]);
         }, 120000);
@@ -83,10 +96,10 @@ describe("the page in English", () => {
   // The leak test above sees the first view of a page; the 3D terrain of the gradient mountain is a second view of each part.
   test.runIf(TRANSLATED.includes("/montagne-du-gradient"))("the 3D terrain of the gradient mountain, in each part and each challenge", async () => {
     const found = new Set<string>();
-    for (const moment of ["", "?moment=casser"]) {
+    for (const moment of ["?moment=atelier", "?moment=casser"]) {
       const { container, unmount } = render(<MemoryRouter initialEntries={[`/montagne-du-gradient${moment}`]}><App /></MemoryRouter>);
       await screen.findByRole("heading", { level: 1 }, { timeout: 30000 });
-      const group = moment ? ".challenges button" : ".parts button";
+      const group = moment === "?moment=casser" ? ".challenges button" : ".parts button";
       const count = container.querySelectorAll(group).length;
       for (let i = 0; i < count; i++) {
         await act(async () => { fireEvent.click(container.querySelectorAll<HTMLElement>(group)[i]); });
@@ -99,6 +112,19 @@ describe("the page in English", () => {
     }
     expect([...found]).toEqual([]);
   }, 120000);
+
+  // In the other tests the digits cannot be fetched, so the page only shows its waiting state: here a network is handed over, already learnt.
+  test.runIf(TRANSLATED.includes("/chiffre-dessine"))("the handwritten digits, once the network has learnt, in each moment", async () => {
+    const data = parseDigits(gunzipSync(readFileSync("public/data/mnist.bin")));
+    const taught = course({ train: data.train.slice(0, 200), test: data.test.slice(0, 100) });
+    taught.finish();
+    for (const moment of ["", "?moment=atelier", "?moment=casser", "?moment=memo"]) {
+      offerDigits(taught);
+      expect(await leaks(`/chiffre-dessine${moment}`)).toEqual([]);
+      cleanup();
+    }
+    offerDigits(null);
+  }, 180000);
 
   test("every fiche named as translated exists", () => {
     const known = new Set([...FICHES.flatMap((f) => (f.status === "bientot" ? [] : [f.to])), ...OLD_PATHS]);

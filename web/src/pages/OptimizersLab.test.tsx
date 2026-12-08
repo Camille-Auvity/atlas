@@ -4,10 +4,9 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import Optimizers from "./Optimizers";
 
-const open = () => render(<MemoryRouter><Optimizers /></MemoryRouter>);
+const open = (route = "/?moment=atelier") => render(<MemoryRouter initialEntries={[route]}><Optimizers /></MemoryRouter>);
 const stat = (name: string) => screen.getByText(name, { selector: "dt" }).nextElementSibling!.textContent!;
 const press = (name: string) => userEvent.setup().click(screen.getByRole("button", { name }));
-const tab = (name: string) => userEvent.setup().click(screen.getByRole("tab", { name }));
 const set = (name: string, to: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(to) } });
 const sentence = () => within(screen.getByRole("region", { name: "Résultat" })).getByText(/\.$/, { selector: "p" }).textContent;
 const choose = (question: string, name: string) =>
@@ -77,8 +76,7 @@ test("in the noise, each optimiser is given its own best step", async () => {
 });
 
 test("each broken optimiser is repaired by its own setting", async () => {
-  open();
-  await tab("Casser");
+  open("/?moment=casser");
   expect(screen.getByText(/^Pas encore/)).toBeInTheDocument();
   set(KEEP, 0.5);
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
@@ -95,29 +93,30 @@ test("each broken optimiser is repaired by its own setting", async () => {
   expect(screen.getByText(/^Réparé/)).toBeInTheDocument();
 });
 
-test("the formula follows the momentum chosen in the first part", async () => {
-  open();
-  set(KEEP, 0.9);
-  await tab("Cours");
-  const term = (name: string) => screen.getByText(name).nextElementSibling!.textContent;
+const further = async () => {
+  await userEvent.setup().click(screen.getByText(/^L’idée en mots simples, la formule en direct/));
+  return document.querySelector("details.more[open]") as HTMLElement;
+};
+
+test("the formula follows the momentum chosen in the lesson", async () => {
+  open("/");
+  fireEvent.change(screen.getAllByRole("slider", { name: KEEP })[0], { target: { value: "0.9" } });
+  const more = await further();
+  const term = (name: string) => within(more).getByText(name).nextElementSibling!.textContent;
   expect(term("la part de vitesse gardée")).toBe("0,9");
   expect(term("le pas effectif, quand la pente ne change pas")).toBe("4,36");
 });
 
-test("the course redoes two steps by hand and says what goes beyond the slides", async () => {
-  open();
-  await tab("Cours");
+test("going further redoes two steps by hand and says what goes beyond the slides", async () => {
+  open("/");
+  const more = await further();
   expect(cells("Deux pas à la main sur (θ − 3)²")).toEqual([
     ["descente simple", "0,600", "1,080"],
     ["momentum 0,9", "0,600", "1,620"],
     ["Adam", "0,100", "0,200"],
   ]);
-  expect(within(screen.getByRole("table", { name: "Quel optimiseur choisir, et quand" })).getAllByRole("row").length).toBeGreaterThan(5);
-  const source = screen.getByText(/^Source : .*séance 5/);
-  expect(source).toHaveTextContent(/Le momentum .*formules d’Adam.*au-delà des diapositives/);
-  expect(screen.getByRole("link", { name: "la descente de gradient" })).toHaveAttribute("href", "/descente-de-gradient");
-  expect(source).toHaveTextContent(/Adam y est nommé/);
-  const said = document.body.textContent;
+  expect(within(within(more).getByRole("table", { name: "Quel optimiseur choisir, et quand" })).getAllByRole("row").length).toBeGreaterThan(5);
+  const said = more.textContent;
   expect(said).toContain("de 0,0036 à 0,00055");
   expect(said).toContain("à 0,015 à pas constant, à 0,286 si ce même pas décroît");
   expect(said).toContain("descend à 0,0034");
@@ -125,4 +124,12 @@ test("the course redoes two steps by hand and says what goes beyond the slides",
   expect(said).toContain("descente simple 108 pas, momentum à 0,9 92, Adam 95, et 29 si l’on règle aussi μ");
   expect(said).toMatch(/Le résumé de la séance 5 .*« ou Adam »/);
   expect(said).not.toMatch(/sans fin|il n’arrive jamais|tient en une phrase/);
+});
+
+test("the memo names its source, what goes beyond the slides, and the fiches to read next", () => {
+  open("/?moment=memo");
+  const source = screen.getByText(/^Introduction to Machine Learning, séance 5/);
+  expect(source).toHaveTextContent(/Le momentum .*formules d’Adam.*au-delà des diapositives/);
+  expect(source).toHaveTextContent(/Adam y est nommé/);
+  expect(screen.getAllByRole("link", { name: "Descente de gradient" }).map((a) => a.getAttribute("href"))).toContain("/descente-de-gradient");
 });

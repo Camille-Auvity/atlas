@@ -1,17 +1,14 @@
 import { useMemo, useState, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { FicheLayers } from "../components/fiche/FicheLayers";
 import { Breaking } from "../components/lab/Breaking";
 import { Choice, Slider } from "../components/lab/Controls";
-import { CourseSheet } from "../components/lab/CourseSheet";
 import { Curves } from "../components/lab/Curves";
 import { ResultCard } from "../components/lab/ResultCard";
 import { CloudPlot, LoadingsPlot, MonthPlot, ScorePlot, ShareBars } from "../components/lab/pcaCharts";
 import { PlayBar } from "../components/lab/PlayBar";
-import { Term } from "../components/lab/Term";
-import { ThreeMoments } from "../components/lab/ThreeMoments";
 import { useStepper } from "../components/lab/useStepper";
 import { Workbench } from "../components/lab/Workbench";
-import { AMBER, CORAL, LOADING_COLORS, MINT, SKY, TEXT } from "../components/lab/view";
+import { AMBER, CORAL, LOADING_COLORS, MINT, SKY } from "../components/lab/view";
 import { untouched } from "../lib/challenge";
 import {
   chosen, cloudRun, curveData, curveRun, dated, monthError, monthRange, PCA_CHALLENGES, sharesOn, shapiest, USUAL,
@@ -25,6 +22,8 @@ import { num, percentOf } from "../lib/format";
 import { tr } from "../lib/i18n";
 import { angleReading, componentsReading } from "../lib/readings";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { PcaLesson } from "./pca/Lesson";
+import { PcaMemo } from "./pca/Memo";
 
 const PARTS = [
   { id: "two", name: tr("Deux taux", "Two rates") },
@@ -131,8 +130,6 @@ export default function PcaLab(): JSX.Element {
   const drift = useMemo(() => dated(rows, model), [rows, model]);
   const range = useMemo(() => monthRange(rows[at], false), [rows, at]);
 
-  /** The course's own figures, on the 30 Treasury yields, next to ours. */
-  const ours = useMemo(() => ({ shares: sets.usual.shares.slice(0, 3), error: rebuildError(sets.usual, sets.changes, 3) }), [sets]);
 
   const interrupt = () => {
     spin.stop();
@@ -187,7 +184,6 @@ export default function PcaLab(): JSX.Element {
     }
   };
 
-  const radians = (angle * Math.PI) / 180;
   const names: [string, string] = [tr("variation du 2 ans (pb)", "2-year change (bp)"), tr("variation du 10 ans (pb)", "10-year change (bp)")];
   const curveControls = (
     <>
@@ -197,10 +193,17 @@ export default function PcaLab(): JSX.Element {
   );
 
   return (
-    <ThreeMoments to="/acp" title={tr("Analyse en composantes (PCA)", "Principal component analysis (PCA)")}
+    <FicheLayers to="/acp" title={tr("Analyse en composantes (PCA)", "Principal component analysis (PCA)")} minutes={22}
       lead={tr("Trente taux qui bougent ensemble, résumés par trois nombres. Cherchez la direction où les données varient le plus, puis reconstruisez la courbe.", "Thirty rates that move together, summed up by three numbers. Look for the direction where the data vary the most, then rebuild the curve.")}
-      manipulate={(toBreak) => (
-        <Workbench parts={PARTS} part={part} onPart={open} onBreak={toBreak} ask={ASK[part]}
+      goals={[
+        tr("trouver la direction de plus grande variance et dire ce que porte PC1 ;", "find the direction of greatest variance and say what PC1 carries;"),
+        tr("reconstruire une courbe avec quelques composantes et lire le niveau, la pente, la courbure ;", "rebuild a curve with a few components and read the level, the slope, the curvature;"),
+        tr("reconnaître ce qui trompe l’analyse : unités, mois extrême, niveaux, autre époque.", "recognize what fools the analysis: units, an extreme month, levels, another era."),
+      ]}
+      needs={[{ to: "/mise-a-l-echelle", name: tr("Mise à l’échelle des variables", "Feature scaling") }]}
+      lesson={(go) => <PcaLesson onGo={go} />}
+      free={(toChallenges) => (
+        <Workbench parts={PARTS} part={part} onPart={open} onBreak={toChallenges} breakLabel={tr("Passer aux défis", "Go to the challenges")} ask={ASK[part]}
           controls={
             <>
               {part === "two" ? (
@@ -296,7 +299,7 @@ export default function PcaLab(): JSX.Element {
           )}
         </Workbench>
       )}
-      breaking={() => (
+      challenges={() => (
         <Breaking challenges={PCA_CHALLENGES} state={broken} onState={setBroken}
           stage={(challenge, knobs) => <Challenged challenge={challenge} knobs={knobs} />}
           controls={(challenge, knobs, set) => (
@@ -322,84 +325,6 @@ export default function PcaLab(): JSX.Element {
             </>
           )} />
       )}
-      course={() => (
-        <CourseSheet
-          retain={tr([
-            "L’ACP cherche la direction où les données varient le plus, puis la meilleure direction perpendiculaire, et ainsi de suite.",
-            "Sur une courbe de taux, trois composantes se lisent : le niveau, la pente et la courbure.",
-            "Standardisez avant de comparer des variables d’unités différentes, et travaillez sur les variations, pas sur les niveaux.",
-            "Il n’y a pas de cible pour trancher : on garde les composantes avant que les barres deviennent plates. Les poids appartiennent à une époque.",
-          ], [
-            "PCA looks for the direction where the data vary the most, then the best perpendicular direction, and so on.",
-            "On a yield curve, three components can be read: the level, the slope and the curvature.",
-            "Standardize before comparing variables in different units, and work on changes, not on levels.",
-            "There is no target to settle the question: keep the components before the bars go flat. The weights belong to an era.",
-          ])}
-          source={tr(<>Source : Introduction to Machine Learning, séance 6. Taux simulés pour ressembler à ceux du cours, calculs en JavaScript dans votre navigateur.{" "}
-            <Link to="/k-means">Fiche suivante : k-means</Link>
-            {" · "}
-            <Link to="/non-supervise">Voir aussi la première fiche sur le non supervisé</Link></>,
-          <>Source: Introduction to Machine Learning, session 6. Rates simulated to look like those of the course, computed in JavaScript in your browser.{" "}
-            <Link to="/k-means">Next entry: k-means</Link>
-            {" · "}
-            <Link to="/non-supervise">See also the first entry on unsupervised learning</Link></>)}>
-        <section>
-          <h2>{tr("L'idée en mots simples", "The idea in plain words")}</h2>
-          <p>{tr("Quand des variables bougent ensemble, elles répètent la même information. L'ACP cherche la direction le long de laquelle les données varient le plus, puis la meilleure direction perpendiculaire, et ainsi de suite.", "When variables move together, they repeat the same information. PCA looks for the direction along which the data vary the most, then the best perpendicular direction, and so on.")}</p>
-          <p>{tr("Pour la courbe des taux, les trois premières directions se lisent : toute la courbe monte ou descend (niveau), elle se pentifie (pente), son milieu bouge contre ses extrémités (courbure).", "For the yield curve, the first three directions can be read: the whole curve moves up or down (level), it steepens (slope), its middle moves against its ends (curvature).")}</p>
-          <p>{tr("Il n'y a pas de cible, donc pas d'erreur de test pour trancher : on garde les composantes avant que les barres deviennent plates, ou assez pour atteindre une part de variance voulue. C'est un jugement.", "There is no target, so no test error to settle the question: keep the components before the bars go flat, or enough to reach a wanted share of variance. It is a judgment call.")}</p>
-        </section>
-        <section>
-          <h2>{tr("La formule, en direct", "The formula, live")}</h2>
-          <div className="formula panel">
-            {part === "two" ? (
-              <>
-                <Term expr={<>Var(φ<sup>⊤</sup>x)</>} name={tr("variance des projections", "variance of the projections")} value={num(varianceAlong(plane, angle), plane.big > 20 ? 0 : 2)} color={AMBER} />
-                <span>=</span>
-                <Term expr={<>φ<sup>⊤</sup>Σ φ</>} name="direction φ" value={`(${num(Math.cos(radians), 2)}${tr(" ; ", ", ")}${num(Math.sin(radians), 2)})`} color={TEXT} />
-                <span>≤</span>
-                <Term expr={<>λ<sub>1</sub></>} name={tr("plus grande valeur propre", "largest eigenvalue")} value={num(plane.big, plane.big > 20 ? 0 : 2)} color={CORAL} />
-              </>
-            ) : (
-              <>
-                <Term expr={<>x̂<sub>t</sub></>} name={tr("courbe reconstruite", "rebuilt curve")} value={tr(`mois ${at + 1}`, `month ${at + 1}`)} color={CORAL} />
-                <span>= x̄ +</span>
-                {[0, 1, 2].map((k) => (
-                  <Term key={k} expr={<>z<sub>t{k + 1}</sub> φ<sub>{k + 1}</sub></>} name={tr(`score ${k + 1}${k < kept ? "" : ", écarté"}`, `score ${k + 1}${k < kept ? "" : ", discarded"}`)} value={num(scoreOf(model, actual, k), 1)} color={LOADING_COLORS[k]} />
-                ))}
-              </>
-            )}
-          </div>
-          <p className="muted small-text">{part === "two"
-            ? tr("Les poids φ ont une somme des carrés égale à 1, sinon on gonflerait la variance à volonté.", "The weights φ have a sum of squares equal to 1, otherwise you could inflate the variance at will.")
-            : tr("Chaque score est la somme des écarts du mois à la moyenne, pondérée par les poids de la composante.", "Each score is the sum of the month’s deviations from the mean, weighted by the component’s weights.")}</p>
-        </section>
-        <section>
-          <h2>{tr("Refaire le calcul à la main", "Redoing the calculation by hand")}</h2>
-          <p>{tr("Avec deux variables, tout se calcule à partir de la matrice de covariance du nuage affiché.", "With two variables, everything is computed from the covariance matrix of the cloud shown.")}</p>
-          <div className="panel hand">
-            <table aria-label={tr("Composantes à la main", "Components by hand")}>
-              <thead><tr><th scope="col">{tr("Étape", "Step")}</th><th scope="col">{tr("calcul", "calculation")}</th><th scope="col">{tr("résultat", "result")}</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">{tr("Matrice Σ", "Matrix Σ")}</th><td>{tr("variances a et d, covariance b", "variances a and d, covariance b")}</td><td>a = {num(plane.a, 2)}{tr(" ; ", ", ")}d = {num(plane.d, 2)}{tr(" ; ", ", ")}b = {num(plane.b, 2)}</td></tr>
-                <tr><th scope="row">{tr("Valeurs propres", "Eigenvalues")}</th><td>(a + d)/2 ± √(((a − d)/2)² + b²)</td><td>λ₁ = {num(plane.big, 2)}{tr(" ; ", ", ")}λ₂ = {num(plane.small, 2)}</td></tr>
-                <tr><th scope="row">{tr("Poids de PC1", "PC1 weights")}</th><td>(cos θ{tr(" ; ", ", ")}sin θ), θ = {degrees(plane.angle)}</td><td>({num(Math.cos((plane.angle * Math.PI) / 180), 2)}{tr(" ; ", ", ")}{num(Math.sin((plane.angle * Math.PI) / 180), 2)})</td></tr>
-                <tr><th scope="row">{tr("Part de PC1", "PC1 share")}</th><td>λ₁ / (λ₁ + λ₂)</td><td>{percent(plane.share)}</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>{tr("Sur les 30 maturités, les parts du cours, mesurées sur les vrais taux américains de 1985 à 2026, face à celles de notre courbe simulée :", "Across the 30 maturities, the course’s shares, measured on real US rates from 1985 to 2026, next to those of our simulated curve:")}</p>
-          <div className="panel hand">
-            <table aria-label={tr("Cours et simulation", "Course and simulation")}>
-              <thead><tr><th scope="col">{tr("Mesure", "Measure")}</th><th scope="col">{tr("cours", "course")}</th><th scope="col">simulation</th></tr></thead>
-              <tbody>
-                {[tr("89,0 %", "89.0%"), tr("7,6 %", "7.6%"), tr("2,2 %", "2.2%")].map((course, k) => <tr key={course}><th scope="row">{tr(`Part de PC${k + 1}`, `PC${k + 1} share`)}</th><td>{course}</td><td>{percent(ours.shares[k])}</td></tr>)}
-                <tr><th scope="row">{tr("Erreur avec 3 composantes", "Error with 3 components")}</th><td>{tr("2,8 pb", "2.8 bp")}</td><td>{num(ours.error, 1)} {tr("pb", "bp")}</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-        </CourseSheet>
-      )} />
+      memo={() => <PcaMemo />} />
   );
 }

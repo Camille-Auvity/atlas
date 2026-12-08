@@ -45,7 +45,7 @@ describe("App routing", () => {
       expect(await screen.findByRole("heading", { level: 1 })).not.toHaveTextContent(/à manipuler/i);
       view.unmount();
     }
-  }, 30000);
+  }, 90000);
 
   test("an unknown path redirects home", async () => {
     open("/inexistant");

@@ -103,7 +103,7 @@ const KEPT = 0.6;
 const ORDERED = 0.95;
 const APART = 9;
 const GROUPS = 3;
-const BROKEN: Record<TsneId, TsneKnobs> = {
+export const BROKEN: Record<TsneId, TsneKnobs> = {
   pieces: { perplexity: 2, iterations: ITERATIONS, seed: 1 },
   early: { perplexity: 30, iterations: 30, seed: 1 },
   order: { perplexity: 5, iterations: ITERATIONS, seed: 3 },
