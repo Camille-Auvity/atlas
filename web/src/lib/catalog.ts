@@ -4,7 +4,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "spline" | "quantile" | "poisson" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
+  | "spline" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -114,6 +114,8 @@ export const FICHES: Fiche[] = [
     blurb: tr("Juger un cas nouveau d'après les cas passés qui lui ressemblent.", "Judge a new case by the past cases that look like it.") },
   { name: tr("Bayes naïf", "Naive Bayes"), theme: "Classification", level: "Débutant", thumb: "bayes", status: "nouvelle", to: "/bayes-naif",
     blurb: tr("Peser chaque indice à part, puis les multiplier avec la règle de Bayes.", "Weigh each clue on its own, then multiply them with Bayes’ rule.") },
+  { name: tr("Analyse discriminante (LDA et QDA)", "Discriminant analysis (LDA and QDA)"), theme: "Classification", level: "Intermédiaire", thumb: "discriminant", status: "nouvelle", to: "/analyse-discriminante",
+    blurb: tr("Résumer chaque classe par un nuage gaussien : une droite quand ils ont la même forme, une courbe quand ils diffèrent.", "Sum up each class as a Gaussian cloud: a line when they share a shape, a curve when they differ.") },
   { name: tr("Vecteurs de support (SVM)", "Support vector machines (SVM)"), theme: "Classification", level: "Intermédiaire", thumb: "svm", status: "nouvelle", to: "/svm",
     blurb: tr("Séparer deux classes par la marge la plus large, puis la courber avec un noyau.", "Separate two classes with the widest margin, then bend it with a kernel.") },
   { name: tr("Softmax", "Softmax"), theme: "Classification", level: "Intermédiaire", thumb: "softmax", status: "nouvelle", to: "/softmax",

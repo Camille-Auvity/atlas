@@ -24,6 +24,7 @@ import DescentLab from "./DescentLab";
 import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
+import Discriminant from "./Discriminant";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -122,6 +123,11 @@ const FICHES: Fiche[] = [
     name: "poisson regression", Page: Poisson, route: "/?moment=atelier", headline: /^Plus petite valeur prédite$/,
     sliders: [],
     act: () => press("droite"), says: /Une droite prévoit jusqu’à/,
+  },
+  {
+    name: "discriminant analysis", Page: Discriminant, route: "/?moment=atelier", headline: /^Erreur sur des points neufs$/,
+    sliders: [],
+    act: () => press("QDA (une forme par classe)"), says: /QDA se trompe/,
   },
   {
     name: "logistic regression", Page: LogisticRegression, route: "/?moment=atelier", headline: /^Exactitude$/,

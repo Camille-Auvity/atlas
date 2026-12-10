@@ -25,6 +25,7 @@ import DescentLab from "./DescentLab";
 import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
+import Discriminant from "./Discriminant";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -107,6 +108,7 @@ const LAYERED: [name: string, Page: ComponentType][] = [
   ["polynomial regression and splines", Splines],
   ["quantile regression", Quantile],
   ["poisson regression", Poisson],
+  ["discriminant analysis", Discriminant],
   ["logistic regression", LogisticRegression],
   ["confusion matrix", ConfusionMatrix],
   ["precision, recall and F1", PrecisionRecall],

@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { bandReading, countReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
+import { bandReading, countReading, discriminantReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1110,5 +1110,34 @@ describe("the observation time", () => {
     expect(exposureReading({ offset: false, slope: 1.35, truth: 1.3 })).toMatch(/reste proche de la vraie/);
     expect(exposureReading({ offset: true, slope: 1.35, truth: 1.3 })).toMatch(/^Avec la durée en décalage, la pente lue \(1,35\) est proche de la vraie/);
     expect(exposureReading({ offset: true, slope: 1.8, truth: 1.3 })).toMatch(/^Même avec la durée en décalage/);
+  });
+});
+
+describe("a discriminant model", () => {
+  test("it says who is wrong less often, and why", () => {
+    expect(discriminantReading({ kind: "qda", world: "different", n: 60, error: 0.18, other: 0.33 })).toBe(
+      "QDA se trompe 18 % du temps sur des points neufs, LDA 33 %. Les nuages n’ont pas la même forme : une frontière courbe les sépare, une droite non.");
+    expect(discriminantReading({ kind: "lda", world: "different", n: 60, error: 0.33, other: 0.18 })).toMatch(/Une droite ne peut pas séparer un petit nuage/);
+    expect(discriminantReading({ kind: "lda", world: "shared", n: 8, error: 0.13, other: 0.15 })).toMatch(/Avec 8 points par classe, une seule covariance/);
+    expect(discriminantReading({ kind: "qda", world: "shared", n: 8, error: 0.19, other: 0.15 })).toMatch(/six nombres de plus à tirer de 8 points par classe/);
+    expect(discriminantReading({ kind: "qda", world: "shared", n: 60, error: 0.11, other: 0.115 })).toMatch(/à peu près autant\. Ici, la forme commune suffit/);
+    expect(discriminantReading({ kind: "qda", world: "shared", n: 60, error: 0.1, other: 0.12 })).toMatch(/c’est surtout du hasard\.$/);
+    expect(discriminantReading({ kind: "lda", world: "shared", n: 60, error: 0.13, other: 0.11 })).toMatch(/Une droite est un peu moins bonne|une droite est un peu moins bonne/);
+  });
+
+  test("the number of points: too few for QDA, enough, or shapes different enough", () => {
+    expect(pointsReading({ n: 6, lda: 0.15, qda: 0.19 })).toMatch(/^Avec 6 points par classe, LDA se trompe 15 % du temps, QDA 19 %\. QDA estime une covariance par classe/);
+    expect(pointsReading({ n: 100, lda: 0.112, qda: 0.113 })).toMatch(/à peu près autant\./);
+    expect(pointsReading({ n: 6, lda: 0.37, qda: 0.28 })).toMatch(/même avec 6 points\.$/);
+  });
+});
+
+describe("the priors of the classes", () => {
+  test("equal priors on a rare class, or estimated ones", () => {
+    expect(priorsReading({ priors: "equal", error: 0.13, always: 0.1, recall: 0.89 })).toBe(
+      "Erreur 13 %, contre 10 % pour une réponse toujours « grande classe » ; la petite classe est reconnue 89 % du temps. Avec des classes supposées également probables, la frontière est trop proche de la grande classe : on répond « petite classe » bien trop souvent.");
+    expect(priorsReading({ priors: "equal", error: 0.08, always: 0.1, recall: 0.95 })).toMatch(/fausses alertes sur la grande\.$/);
+    expect(priorsReading({ priors: "estimated", error: 0.054, always: 0.1, recall: 0.64 })).toMatch(/une part de la petite classe est manquée/);
+    expect(priorsReading({ priors: "estimated", error: 0.11, always: 0.1, recall: 0.5 })).toMatch(/qu’une réponse constante\.$/);
   });
 });

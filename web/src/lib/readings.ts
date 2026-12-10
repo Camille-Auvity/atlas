@@ -138,6 +138,46 @@ export function exposureReading({ offset, slope, truth }: { offset: boolean; slo
     : tr(`Les durées sont ignorées, mais la pente lue (${num(slope, 2)}) reste proche de la vraie (${num(truth, 2)}) sur ces points.`, `The times are ignored, but the slope read (${num(slope, 2)}) stays close to the true one (${num(truth, 2)}) on these points.`);
 }
 
+/** What a discriminant model does against the other one: who is wrong less often, and why. */
+export function discriminantReading({ kind, world, n, error, other }: { kind: "lda" | "qda"; world: "shared" | "different"; n: number; error: number; other: number }): string {
+  const mine = kind === "lda" ? "LDA" : "QDA";
+  const theirs = kind === "lda" ? "QDA" : "LDA";
+  const both = tr(`${mine} se trompe ${percentOf(error, 0)} du temps sur des points neufs, ${theirs} ${percentOf(other, 0)}`, `${mine} is wrong ${percentOf(error, 0)} of the time on fresh points, ${theirs} ${percentOf(other, 0)}`);
+  if (Math.abs(error - other) < 0.015) {
+    return tr(`${both} : à peu près autant. Ici, la forme commune suffit, et le modèle le plus simple n’a rien à envier à l’autre.`, `${both}: about as often. Here, the shared shape is enough, and the simpler model has nothing to envy the other.`);
+  }
+  if (error < other) {
+    if (kind === "qda" && world === "different") return tr(`${both}. Les nuages n’ont pas la même forme : une frontière courbe les sépare, une droite non.`, `${both}. The clouds do not have the same shape: a curved boundary separates them, a line does not.`);
+    if (kind === "lda") return tr(`${both}. Avec ${n} points par classe, une seule covariance, estimée sur tous les points, vaut mieux que deux estimées chacune sur ${n}.`, `${both}. With ${n} points per class, a single covariance, estimated on all the points, beats two estimated on ${n} each.`);
+    return tr(`${both}. Sur ce tirage, la courbe colle un peu mieux aux points ; les formes diffèrent à peine, c’est surtout du hasard.`, `${both}. On this draw, the curve fits the points a little better; the shapes hardly differ, it is mostly luck.`);
+  }
+  if (kind === "lda" && world === "different") return tr(`${both}. Une droite ne peut pas séparer un petit nuage d’un grand nuage qui l’entoure.`, `${both}. A line cannot separate a small cloud from a large cloud around it.`);
+  if (kind === "qda") return tr(`${both}. QDA estime une covariance par classe, six nombres de plus à tirer de ${n} points par classe : trop pour si peu.`, `${both}. QDA estimates one covariance per class, six more numbers to draw from ${n} points per class: too many for so few.`);
+  return tr(`${both}. Sur ce tirage, une droite est un peu moins bonne ; les formes diffèrent à peine, c’est surtout du hasard.`, `${both}. On this draw, a line is a little worse; the shapes hardly differ, it is mostly luck.`);
+}
+
+/** What the number of points per class does to the two models. */
+export function pointsReading({ n, lda, qda }: { n: number; lda: number; qda: number }): string {
+  const both = tr(`Avec ${n} points par classe, LDA se trompe ${percentOf(lda, 0)} du temps, QDA ${percentOf(qda, 0)}`, `With ${n} points per class, LDA is wrong ${percentOf(lda, 0)} of the time, QDA ${percentOf(qda, 0)}`);
+  if (Math.abs(qda - lda) < 0.015) return tr(`${both} : à peu près autant. Assez de points pour estimer les covariances de QDA, qui n’a plus rien à perdre.`, `${both}: about as often. Enough points to estimate the covariances of QDA, which no longer has anything to lose.`);
+  if (qda > lda) return tr(`${both}. QDA estime une covariance par classe : sur si peu de points, elles sont mal connues et la frontière se laisse tromper.`, `${both}. QDA estimates one covariance per class: on so few points, they are poorly known and the boundary is fooled.`);
+  return tr(`${both}. Les formes diffèrent assez pour que la frontière courbe de QDA vaille ses paramètres en plus, même avec ${n} points.`, `${both}. The shapes differ enough for the curved boundary of QDA to be worth its extra parameters, even with ${n} points.`);
+}
+
+/** What the priors of the classes do when one class is rare. */
+export function priorsReading({ priors, error, always, recall }: { priors: "estimated" | "equal"; error: number; always: number; recall: number }): string {
+  const head = tr(`Erreur ${percentOf(error, 0)}, contre ${percentOf(always, 0)} pour une réponse toujours « grande classe » ; la petite classe est reconnue ${percentOf(recall, 0)} du temps`,
+    `Error ${percentOf(error, 0)}, against ${percentOf(always, 0)} for an always-“large class” answer; the small class is recognized ${percentOf(recall, 0)} of the time`);
+  if (priors === "equal") {
+    return error > always
+      ? tr(`${head}. Avec des classes supposées également probables, la frontière est trop proche de la grande classe : on répond « petite classe » bien trop souvent.`, `${head}. With classes assumed equally likely, the boundary lies too close to the large class: “small class” is answered far too often.`)
+      : tr(`${head}. Des classes supposées également probables rendent la petite classe plus facile à reconnaître, au prix de fausses alertes sur la grande.`, `${head}. Classes assumed equally likely make the small class easier to recognize, at the cost of false alarms on the large one.`);
+  }
+  return error < always
+    ? tr(`${head}. Les proportions des classes déplacent la frontière vers la petite : l’erreur baisse, mais une part de la petite classe est manquée, et c’est souvent elle qui compte.`, `${head}. The proportions of the classes move the boundary toward the small one: the error falls, but a share of the small class is missed, and it is often the one that matters.`)
+    : tr(`${head}. Les proportions des classes ne suffisent pas ici à faire mieux qu’une réponse constante.`, `${head}. The proportions of the classes are not enough here to do better than a constant answer.`);
+}
+
 export function alertReading({ caught, missed, accuracy, baseline }: { caught: number; missed: number; accuracy: number; baseline: number }): string {
   const events = caught + missed;
   if (events === 0) return tr("Aucune récession dans ces données : il n’y a rien à détecter.", "No recession in this data: there is nothing to detect.");

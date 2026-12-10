@@ -85,7 +85,7 @@ Dans l'ordre de construction, une par étape, chacune avec ses trois couches, se
 - [x] Régression polynomiale et splines (Régression) : fiche faite, 3 couches, 3 défis (le polynôme qui se tord, une courbe qui s'envole hors des données, autant de coefficients que de points). Polynôme, spline cubique et spline naturelle comparés à nombre de coefficients égal.
 - [x] Régression quantile (Régression) : fiche faite, 3 couches, 3 défis (trois points aberrants, une bande qui rate, des droites qui se croisent)
 - [x] Régression de Poisson, GLM (Régression) : fiche faite, 3 couches, 3 défis (un compte négatif, des intervalles trop sûrs, des durées d'observation différentes)
-- [ ] Analyse discriminante LDA/QDA (Classification)
+- [x] Analyse discriminante LDA/QDA (Classification) : fiche faite, 3 couches, 3 défis (une frontière droite pour des formes différentes, trop peu de points pour QDA, des classes déséquilibrées réglées à 50 / 50)
 - [ ] Extra-trees (Arbres)
 - [ ] Isolation forest (Arbres)
 - [ ] Détection d'anomalies, LOF (Non supervisé)

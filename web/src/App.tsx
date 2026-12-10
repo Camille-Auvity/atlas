@@ -31,6 +31,7 @@ const PAGES: Record<string, ComponentType> = {
   "/regression-polynomiale": lazy(() => import("./pages/Splines")),
   "/regression-quantile": lazy(() => import("./pages/Quantile")),
   "/regression-poisson": lazy(() => import("./pages/Poisson")),
+  "/analyse-discriminante": lazy(() => import("./pages/Discriminant")),
   "/regression-logistique": lazy(() => import("./pages/LogisticRegression")),
   "/matrice-de-confusion": lazy(() => import("./pages/ConfusionMatrix")),
   "/mise-a-l-echelle": lazy(() => import("./pages/Scaling")),

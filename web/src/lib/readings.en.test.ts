@@ -161,6 +161,12 @@ function every(): void {
   for (const phi of [1.05, 3.2]) say("dispersion", readings.dispersionReading({ phi, se: 0.1, seScaled: 0.18 }));
   for (const [offset, slope] of [[false, 1.8], [false, 1.35], [true, 1.35], [true, 1.8]] as const) say("exposure", readings.exposureReading({ offset, slope, truth: 1.3 }));
 
+  // Discriminant analysis
+  for (const [kind, world, error, other] of [["qda", "different", 0.18, 0.33], ["lda", "different", 0.33, 0.18], ["lda", "shared", 0.13, 0.15], ["qda", "shared", 0.19, 0.15], ["qda", "shared", 0.11, 0.115], ["qda", "shared", 0.1, 0.12], ["lda", "shared", 0.13, 0.11]] as const) say("discriminant", readings.discriminantReading({ kind, world, n: 8, error, other }));
+  for (const [lda, qda] of [[0.15, 0.19], [0.112, 0.113], [0.37, 0.28]]) say("points", readings.pointsReading({ n: 6, lda, qda }));
+
+  for (const [priors, error, recall] of [["equal", 0.13, 0.89], ["equal", 0.08, 0.95], ["estimated", 0.054, 0.64], ["estimated", 0.11, 0.5]] as const) say("priors", readings.priorsReading({ priors, error, always: 0.1, recall }));
+
   // Perceptron, neuron, forward and backward passes
   for (const [step, left] of [[0, 40], [3, 9], [6, 1], [12, 0]]) say("correction", readings.correctionReading({ step, total: 12, left }));
   say("corridor", readings.corridorReading({ corrections: 8, ceiling: 84 }));
