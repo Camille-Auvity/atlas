@@ -24,6 +24,7 @@ import DescentLab from "./DescentLab";
 import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
+import Splines from "./Splines";
 import LogisticRegression from "./LogisticRegression";
 import NaiveBayes from "./NaiveBayes";
 import NearestNeighbours from "./NearestNeighbours";
@@ -104,6 +105,11 @@ const FICHES: Fiche[] = [
     name: "linear regression", Page: LinearRegression, route: "/?moment=atelier", headline: /^Perte de votre droite$/,
     sliders: ["Quelle hauteur en zéro (α) ?", "Quelle pente (β) ?"],
     act: () => press("Placer sur les moindres carrés"), says: /perte minimale : aucune droite/,
+  },
+  {
+    name: "polynomial regression and splines", Page: Splines, route: "/?moment=atelier", headline: /^Erreur sur des points neufs$/,
+    sliders: ["Combien de coefficients ?"],
+    act: () => set("Combien de coefficients ?", 18), says: /Trop souple/,
   },
   {
     name: "logistic regression", Page: LogisticRegression, route: "/?moment=atelier", headline: /^Exactitude$/,

@@ -1,7 +1,7 @@
 // The sentence of each result card. Every claim is drawn from figures the page has computed.
 import { TARGET } from "./demos/descent";
 import { oneStandardError } from "./demos/foundations";
-import { euros, money, num, missedBy, percentOf, thousandths, tiny } from "./format";
+import { euros, money, num, missedBy, percentOf, powers, thousandths, tiny } from "./format";
 import { FNS, GOAL, NAMES, type Fn } from "./demos/activations";
 import { timesText } from "./times";
 import type { Walk } from "./demos/backprop";
@@ -49,6 +49,26 @@ export function lineReading(loss: number, floor: number): string {
   const ratio = loss / floor;
   if (ratio < 1.1) return tr("Tout près : à moins de 10 % de la perte minimale.", "Very close: within 10% of the minimum loss.");
   return tr(`Il reste de la marge : votre perte vaut ${num(ratio, 1)} fois la perte minimale.`, `There is room left: your loss is ${num(ratio, 1)} times the minimum loss.`);
+}
+
+/** What a fitted curve does, in the words of the fiche: too stiff, too supple, or just right, from its errors on the training points and on fresh ones. */
+export function curveReading({ size, points, train, fresh, floor }: { size: number; points: number; train: number; fresh: number; floor: number }): string {
+  const bad = (v: number) => (v >= 100 ? powers(v) : num(v, 3));
+  const times = (v: number) => (v >= 1000 ? tr("plus de mille fois", "over a thousand times") : v >= 100 ? tr("des centaines de fois", "hundreds of times") : tr(`${num(v, 1)} fois`, `${num(v, 1)} times`));
+  if (fresh > 3 * floor && train > 2 * floor) {
+    return tr(`Trop raide : avec ${size} coefficients, la courbe ne peut pas suivre les bosses, et se trompe déjà sur ses propres points (${bad(train)}). Sur des points neufs : ${bad(fresh)}, soit ${times(fresh / floor)} l’erreur du bruit seul.`,
+      `Too stiff: with ${size} coefficients, the curve cannot follow the bends, and is already wrong on its own points (${bad(train)}). On fresh points: ${bad(fresh)}, ${times(fresh / floor)} the error of the noise alone.`);
+  }
+  if (fresh > 3 * floor) {
+    return tr(`Trop souple : ${size} coefficients pour ${points} points, la courbe colle aux points d’entraînement (${bad(train)}) et se tord entre eux. Sur des points neufs : ${bad(fresh)}, soit ${times(fresh / Math.max(train, 1e-9))} plus.`,
+      `Too supple: ${size} coefficients for ${points} points, the curve hugs the training points (${bad(train)}) and twists between them. On fresh points: ${bad(fresh)}, ${times(fresh / Math.max(train, 1e-9))} more.`);
+  }
+  if (fresh <= 1.5 * floor) {
+    return tr(`Juste : la courbe suit la forme sans suivre le bruit. L’erreur sur des points neufs (${bad(fresh)}) est proche du plancher que le bruit impose (${bad(floor)}).`,
+      `Just right: the curve follows the shape without following the noise. The error on fresh points (${bad(fresh)}) is close to the floor the noise sets (${bad(floor)}).`);
+  }
+  return tr(`Correct, pas optimal : l’erreur sur des points neufs (${bad(fresh)}) vaut ${times(fresh / floor)} le plancher du bruit (${bad(floor)}).`,
+    `Fine, not the best: the error on fresh points (${bad(fresh)}) is ${times(fresh / floor)} the floor of the noise (${bad(floor)}).`);
 }
 
 export function alertReading({ caught, missed, accuracy, baseline }: { caught: number; missed: number; accuracy: number; baseline: number }): string {

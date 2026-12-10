@@ -29,6 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
+import { curveReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1052,3 +1053,19 @@ describe("what a model is", () => {
   });
 });
 
+
+describe("a fitted curve", () => {
+  const floor = 0.04;
+  test("too few coefficients: stiff, wrong on its own points", () => {
+    expect(curveReading({ size: 2, points: 24, train: 0.22, fresh: 0.3, floor })).toMatch(/^Trop raide : avec 2 coefficients.*7,5 fois l’erreur du bruit seul\.$/);
+  });
+  test("too many: it hugs the points and twists, and a runaway error is said in words", () => {
+    expect(curveReading({ size: 18, points: 24, train: 0.003, fresh: 3.2, floor })).toMatch(/^Trop souple : 18 coefficients pour 24 points.*3,200, soit plus de mille fois plus\.$/);
+    expect(curveReading({ size: 20, points: 24, train: 0.002, fresh: 739, floor })).toMatch(/Sur des points neufs : 740, soit plus de mille fois plus\.$/);
+    expect(curveReading({ size: 16, points: 24, train: 0.01, fresh: 2.7, floor })).toMatch(/soit des centaines de fois plus\.$/);
+  });
+  test("close to the floor of the noise, the curve is just right; a little above, it is fine but not the best", () => {
+    expect(curveReading({ size: 6, points: 24, train: 0.016, fresh: 0.058, floor })).toMatch(/^Juste : la courbe suit la forme sans suivre le bruit/);
+    expect(curveReading({ size: 12, points: 24, train: 0.01, fresh: 0.09, floor })).toMatch(/^Correct, pas optimal : .* vaut 2,3 fois le plancher du bruit \(0,040\)\.$/);
+  });
+});

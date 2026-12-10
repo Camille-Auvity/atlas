@@ -23,22 +23,24 @@ function basis(x: number, degree: number): number[] {
   return row.slice(0, degree + 1);
 }
 
-/** Least-squares polynomial, solved by modified Gram–Schmidt (QR). */
-export function fitPolynomial(points: Point[], degree: number): Model {
-  const rows = points.map((p) => basis(p.x, degree));
-  const columns = Array.from({ length: degree + 1 }, (_, j) => rows.map((r) => r[j]));
-  const R = columns.map(() => Array<number>(degree + 1).fill(0));
-  const residual = points.map((p) => p.y);
-  const projection = Array<number>(degree + 1).fill(0);
+/**
+ * The coefficients w that make Σ (y − row · w)² smallest, found by modified Gram–Schmidt (QR). A column already
+ * explained by the earlier ones (too few points) is dropped: its coefficient is 0.
+ */
+export function leastSquares(rows: number[][], y: number[]): number[] {
+  const width = rows[0].length;
+  const columns = Array.from({ length: width }, (_, j) => rows.map((r) => r[j]));
+  const R = columns.map(() => Array<number>(width).fill(0));
+  const residual = [...y];
+  const projection = Array<number>(width).fill(0);
   const dot = (a: number[], b: number[]) => a.reduce((s, v, i) => s + v * b[i], 0);
 
-  for (let j = 0; j <= degree; j++) {
+  for (let j = 0; j < width; j++) {
     const norm = Math.sqrt(dot(columns[j], columns[j]));
-    // A column already explained by the earlier ones (too few points) is dropped.
     if (norm < 1e-9) continue;
     R[j][j] = norm;
     const q = columns[j].map((v) => v / norm);
-    for (let k = j + 1; k <= degree; k++) {
+    for (let k = j + 1; k < width; k++) {
       R[j][k] = dot(q, columns[k]);
       columns[k] = columns[k].map((v, i) => v - R[j][k] * q[i]);
     }
@@ -46,13 +48,19 @@ export function fitPolynomial(points: Point[], degree: number): Model {
     q.forEach((v, i) => (residual[i] -= projection[j] * v));
   }
 
-  const w = Array<number>(degree + 1).fill(0);
-  for (let j = degree; j >= 0; j--) {
+  const w = Array<number>(width).fill(0);
+  for (let j = width - 1; j >= 0; j--) {
     if (R[j][j] === 0) continue;
     let s = projection[j];
-    for (let k = j + 1; k <= degree; k++) s -= R[j][k] * w[k];
+    for (let k = j + 1; k < width; k++) s -= R[j][k] * w[k];
     w[j] = s / R[j][j];
   }
+  return w;
+}
+
+/** Least-squares polynomial. */
+export function fitPolynomial(points: Point[], degree: number): Model {
+  const w = leastSquares(points.map((p) => basis(p.x, degree)), points.map((p) => p.y));
   return (x) => basis(x, degree).reduce((s, v, j) => s + v * w[j], 0);
 }
 

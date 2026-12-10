@@ -28,6 +28,7 @@ const PAGES: Record<string, ComponentType> = {
   "/t-sne": lazy(() => import("./pages/Tsne")),
   "/umap": lazy(() => import("./pages/Umap")),
   "/regression-lineaire": lazy(() => import("./pages/LinearRegression")),
+  "/regression-polynomiale": lazy(() => import("./pages/Splines")),
   "/regression-logistique": lazy(() => import("./pages/LogisticRegression")),
   "/matrice-de-confusion": lazy(() => import("./pages/ConfusionMatrix")),
   "/mise-a-l-echelle": lazy(() => import("./pages/Scaling")),

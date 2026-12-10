@@ -149,6 +149,9 @@ function every(): void {
   for (const order of [0.96, 0.75, 0.04]) say("duel", readings.duelReading({ shape: "chain", kept, order }));
   void SHAPES;
 
+  // Polynomials and splines
+  for (const [size, train, fresh] of [[2, 0.22, 0.3], [18, 0.003, 3.2], [20, 0.002, 739], [6, 0.016, 0.058], [12, 0.01, 0.09]]) say("curve", readings.curveReading({ size, points: 24, train, fresh, floor: 0.04 }));
+
   // Perceptron, neuron, forward and backward passes
   for (const [step, left] of [[0, 40], [3, 9], [6, 1], [12, 0]]) say("correction", readings.correctionReading({ step, total: 12, left }));
   say("corridor", readings.corridorReading({ corrections: 8, ceiling: 84 }));

@@ -5,7 +5,7 @@
 - [x] **Explorer d'autres thèmes et directions artistiques, ensemble.** Choix : le thème sombre mélangé à une allure d'appli chaleureuse, avec une version claire au choix.
 - [x] Étendre aux 14 autres fiches ce que la fiche k-means a reçu : réglages posés en mots simples, carte de résultat avec une phrase tirée du calcul. Les phrases sont réunies dans `web/src/lib/readings.ts`.
 - [x] Police ronde Figtree des maquettes : ajoutée au site (Public Sans reste en secours).
-- [ ] **Quand l'ensemble convient : ajouter d'autres éléments et d'autres fiches.**
+- [ ] **Quand l'ensemble convient : ajouter d'autres éléments et d'autres fiches.** En cours : douze fiches choisies le 10 décembre 2026, une par étape (voir « Douze fiches de plus » plus bas et `docs/superpowers/specs/2026-12-10-atlas-douze-fiches-design.md`).
 - [x] Menu de thèmes caché, comme dans Argus (taper « atlas », ou trois clics sur le logo). Cinq thèmes de couleur, chacun en sombre et en clair.
 - [x] S'éloigner du site d'inspiration et affirmer notre identité, à commencer par les cartes qui présentent les fiches. Fait pour `/fiches` : une carte (territoires en courbes de niveau, parcours pointillé, anneaux = niveau). Reste le reste du site (accueil, fiches).
 - [x] Réorganiser l'intérieur des fiches : le cours à part, la manipulation en sous-parties, « Casse le modèle » à son propre moment. Fait pour les 17 fiches (trois moments : Manipuler, Casser, Cours).
@@ -77,3 +77,20 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 - [x] Mélanges gaussiens et algorithme EM : fiche faite, 3 moments, 3 défis (un mauvais départ, trop de composantes, une composante qui s’effondre). L’estimation par EM du modèle à deux régimes et k-means sont au programme (séance 6) ; les mélanges à deux dimensions, les parts de chaque point, les trois formes de composantes, le choix du nombre de composantes par BIC, l’effondrement d’une composante, le plancher sous les variances et les défis vont plus loin. Rangée dans le territoire « Non supervisé », après k-means.
 - [x] Fonctions d'activation : fiche faite, 3 moments, 3 défis (la sigmoïde en profondeur, la couche qui meurt, des poids trop timides). La sigmoïde, la ReLU et sa dérivée sont au programme (séance 5) ; la tanh, la ReLU à fuite, les pentes qui s’éteignent, la taille des poids de départ et les défis vont plus loin. Rangée dans le territoire « Réseaux », après le réseau de neurones.
 - [x] Rétropropagation, pas à pas : fiche faite, 3 moments, 3 défis (la pente oubliée, corrigé trop tôt, les pentes qui s’accumulent). La règle de la chaîne, le retour de l’erreur et le neurone éteint sont au programme (séance 5) ; la vérification en bougeant les poids, le compte des multiplications, le coude de la ReLU en 0, zero_grad et les défis vont plus loin. Rangée dans le territoire « Réseaux », après la propagation avant.
+
+## Douze fiches de plus (choisies le 10 décembre 2026)
+
+Dans l'ordre de construction, une par étape, chacune avec ses trois couches, ses défis, son anglais et ses tests.
+
+- [x] Régression polynomiale et splines (Régression) : fiche faite, 3 couches, 3 défis (le polynôme qui se tord, une courbe qui s'envole hors des données, autant de coefficients que de points). Polynôme, spline cubique et spline naturelle comparés à nombre de coefficients égal.
+- [ ] Régression quantile (Régression)
+- [ ] Régression de Poisson, GLM (Régression)
+- [ ] Analyse discriminante LDA/QDA (Classification)
+- [ ] Extra-trees (Arbres)
+- [ ] Isolation forest (Arbres)
+- [ ] Détection d'anomalies, LOF (Non supervisé)
+- [ ] Gradient boosting : taux d'apprentissage et régularisation, en prolongeant la fiche Boosting (Arbres)
+- [ ] SVM à noyau (Classification)
+- [ ] Processus gaussien (Régression)
+- [ ] Clustering spectral (Non supervisé)
+- [ ] NMF, et analyse de facteurs en « pour aller plus loin » (Non supervisé)

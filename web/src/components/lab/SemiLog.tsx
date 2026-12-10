@@ -15,8 +15,8 @@ const B = 40;
 export type Series = { name: string; color: string; values: number[]; dashed?: boolean; whiskers?: number[] };
 
 /** Errors against polynomial degree, on a log scale; a click picks the degree. */
-export function SemiLog({ degrees, series, selected, marks = [], label, onSelect }: {
-  degrees: number[]; series: Series[]; selected: number; marks?: { degree: number; text: string }[]; label: string; onSelect?: (degree: number) => void;
+export function SemiLog({ degrees, series, selected, marks = [], label, xName = tr("degré du polynôme", "polynomial degree"), onSelect }: {
+  degrees: number[]; series: Series[]; selected: number; marks?: { degree: number; text: string }[]; label: string; xName?: string; onSelect?: (degree: number) => void;
 }): JSX.Element {
   const all = series.flatMap((s) => s.values).filter((v) => Number.isFinite(v) && v > 0);
   const low = Math.floor(dmath.log10(Math.max(Math.min(...all), 1e-5)));
@@ -27,6 +27,8 @@ export function SemiLog({ degrees, series, selected, marks = [], label, onSelect
     return T + ((high - e) / (high - low)) * (H - T - B);
   };
   const patterns = strokePatterns(series);
+  // A long list of settings is labelled every other one, or every third, so that the labels never touch.
+  const every = Math.max(1, Math.ceil((degrees.length * 22) / (W - L - R)));
   const stride = Math.ceil((high - low) / 7);
   const ticks: number[] = [];
   for (let e = low; e <= high; e += stride) ticks.push(e);
@@ -44,8 +46,8 @@ export function SemiLog({ degrees, series, selected, marks = [], label, onSelect
           <text x={L - 8} y={y(dmath.pow(10, e)) + 4} fill={MUTED} fontSize={12} textAnchor="end">10<tspan dy={-5} fontSize={9}>{e}</tspan></text>
         </g>
       ))}
-      {degrees.map((d) => <text key={d} x={x(d)} y={H - 18} fill={d === selected ? TEXT : MUTED} fontSize={12} textAnchor="middle">{d}</text>)}
-      <text x={W - R} y={H - 3} fill={MUTED} fontSize={12} textAnchor="end">{tr("degré du polynôme", "polynomial degree")}</text>
+      {degrees.map((d, i) => (i % every === 0 || d === selected) && <text key={d} x={x(d)} y={H - 18} fill={d === selected ? TEXT : MUTED} fontSize={12} textAnchor="middle">{d}</text>)}
+      <text x={W - R} y={H - 3} fill={MUTED} fontSize={12} textAnchor="end">{xName}</text>
       <line x1={x(selected)} y1={T} x2={x(selected)} y2={H - B} stroke={TEXT} strokeWidth={2} strokeDasharray="4 5" />
       {series.map((s, k) => (
         <g key={s.name}>
