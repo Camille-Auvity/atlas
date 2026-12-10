@@ -24,6 +24,7 @@ import DescentLab from "./DescentLab";
 import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
+import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
 import LogisticRegression from "./LogisticRegression";
@@ -116,6 +117,11 @@ const FICHES: Fiche[] = [
     name: "quantile regression", Page: Quantile, route: "/?moment=atelier", headline: /^Part des points neufs sous la droite$/,
     sliders: ["Quelle part des points sous la droite (τ) ?"],
     act: () => set("Quelle part des points sous la droite (τ) ?", 0.5), says: /La droite laisse/,
+  },
+  {
+    name: "poisson regression", Page: Poisson, route: "/?moment=atelier", headline: /^Plus petite valeur prédite$/,
+    sliders: [],
+    act: () => press("droite"), says: /Une droite prévoit jusqu’à/,
   },
   {
     name: "logistic regression", Page: LogisticRegression, route: "/?moment=atelier", headline: /^Exactitude$/,

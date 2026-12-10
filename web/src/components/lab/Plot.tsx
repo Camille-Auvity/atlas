@@ -15,8 +15,8 @@ export const Diamond = ({ p, color, stroke, r = 9 }: { p: Point; color: string; 
 );
 
 /** The shared (x, y) plane of the lab fiches: grid, axis labels and clipping. */
-export function Plot({ label, handlers, xName, children }: {
-  label: string; handlers?: SvgHandlers; xName?: string; children: ReactNode;
+export function Plot({ label, handlers, xName, yTicks = [-2, -1, 0, 1, 2].map((y): [number, string] => [y, String(y)]), children }: {
+  label: string; handlers?: SvgHandlers; xName?: string; yTicks?: [number, string][]; children: ReactNode;
 }): JSX.Element {
   const clip = useId();
   return (
@@ -25,10 +25,10 @@ export function Plot({ label, handlers, xName, children }: {
       <defs>
         <clipPath id={clip}><rect x={VIEW.l} y={VIEW.t} width={innerW()} height={INNER_H} /></clipPath>
       </defs>
-      {[-2, -1, 0, 1, 2].map((y) => (
+      {yTicks.map(([y, name]) => (
         <g key={y}>
           <line x1={VIEW.l} y1={cy(y)} x2={VIEW.w - VIEW.r} y2={cy(y)} stroke={LINE} />
-          <text x={VIEW.l - 8} y={cy(y) + 4} fill={MUTED} fontSize={12} textAnchor="end">{y}</text>
+          <text x={VIEW.l - 8} y={cy(y) + 4} fill={MUTED} fontSize={12} textAnchor="end">{name}</text>
         </g>
       ))}
       {[-1, -0.5, 0, 0.5, 1].map((x) => (

@@ -156,6 +156,11 @@ function every(): void {
   for (const [tau, under, slope, meanSlope] of [[0.9, 0.9, 1.03, 0.56], [0.5, 0.5, 0.55, 0.56]]) say("quantile", readings.quantileReading({ tau, under, slope, meanSlope }));
   for (const [method, shares] of [["quantile", [0.85, 0.77, 0.78]], ["mean", [0.98, 0.8, 0.65]], ["quantile", [0.55, 0.84, 0.93]]] as const) say("band", readings.bandReading({ method, target: 0.8, shares: [...shares] as [number, number, number] }));
 
+  // Poisson regression
+  for (const [model, lowest, slope, error] of [["linear", -0.5, 1.2, 3], ["linear", 0.3, 1.2, 3], ["poisson", 0.4, 1.29, 2.6], ["poisson", 0.4, 1.29, 3.4]] as const) say("count", readings.countReading({ model, lowest, slope, error, lineError: 3.2 }));
+  for (const phi of [1.05, 3.2]) say("dispersion", readings.dispersionReading({ phi, se: 0.1, seScaled: 0.18 }));
+  for (const [offset, slope] of [[false, 1.8], [false, 1.35], [true, 1.35], [true, 1.8]] as const) say("exposure", readings.exposureReading({ offset, slope, truth: 1.3 }));
+
   // Perceptron, neuron, forward and backward passes
   for (const [step, left] of [[0, 40], [3, 9], [6, 1], [12, 0]]) say("correction", readings.correctionReading({ step, total: 12, left }));
   say("corridor", readings.corridorReading({ corrections: 8, ceiling: 84 }));

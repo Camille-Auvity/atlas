@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { curveReading, quantileReading, bandReading } from "./readings";
+import { bandReading, countReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1083,5 +1083,32 @@ describe("a band", () => {
     expect(bandReading({ method: "quantile", target: 0.8, shares: [0.85, 0.77, 0.78] })).toMatch(/^La bande tient 85 %, 77 % et 78 % des points neufs, de gauche à droite : près des 80 % visés partout\.$/);
     expect(bandReading({ method: "mean", target: 0.8, shares: [0.98, 0.8, 0.65] })).toMatch(/^Largeur constante : 98 % des points neufs à gauche et 65 % à droite, pour 80 % visés\. Trop large/);
     expect(bandReading({ method: "quantile", target: 0.8, shares: [0.55, 0.84, 0.93] })).toMatch(/^Les deux droites suivent le bruit, mais elles bougent/);
+  });
+});
+
+describe("a count model", () => {
+  test("a line that goes negative, a line that happens to stay positive, a Poisson fit with its factor", () => {
+    expect(countReading({ model: "linear", lowest: -0.5, slope: 1.2, error: 3, lineError: 3 })).toMatch(/^Une droite prévoit jusqu’à −0,50 au bord gauche : un compte négatif/);
+    expect(countReading({ model: "linear", lowest: 0.3, slope: 1.2, error: 3, lineError: 3 })).toMatch(/^Cette droite reste positive sur le graphique \(0,30 au plus bas\)/);
+    expect(countReading({ model: "poisson", lowest: 0.4, slope: 1.29, error: 2.6, lineError: 3.2 })).toBe(
+      "La moyenne reste positive, 0,40 au plus bas. Chaque unité de x multiplie le taux par 3,63 (e à la puissance 1,29). Sur des comptes neufs, l’erreur est 2,60, contre 3,20 pour une droite.");
+    expect(countReading({ model: "poisson", lowest: 0.4, slope: 1.29, error: 3.4, lineError: 3.2 })).toMatch(/pas mieux qu’une droite \(3,20\)\.$/);
+  });
+});
+
+describe("the dispersion", () => {
+  test("close to 1 the classic interval is right; above 1 it is too narrow and the scaled one is given", () => {
+    expect(dispersionReading({ phi: 1.05, se: 0.1, seScaled: 0.102 })).toMatch(/^Dispersion 1,1 : les comptes varient comme leur moyenne/);
+    expect(dispersionReading({ phi: 3.2, se: 0.1, seScaled: 0.18 })).toBe(
+      "Dispersion 3,2 : les comptes varient 3,2 fois plus que leur moyenne. L’intervalle classique (± 0,20) est trop étroit ; corrigé, il devient ± 0,35.");
+  });
+});
+
+describe("the observation time", () => {
+  test("ignored, it tilts the slope; as an offset it gives it back", () => {
+    expect(exposureReading({ offset: false, slope: 1.8, truth: 1.3 })).toMatch(/^Les durées sont ignorées : la pente lue \(1,80\) est plus forte que la vraie \(1,30\)/);
+    expect(exposureReading({ offset: false, slope: 1.35, truth: 1.3 })).toMatch(/reste proche de la vraie/);
+    expect(exposureReading({ offset: true, slope: 1.35, truth: 1.3 })).toMatch(/^Avec la durée en décalage, la pente lue \(1,35\) est proche de la vraie/);
+    expect(exposureReading({ offset: true, slope: 1.8, truth: 1.3 })).toMatch(/^Même avec la durée en décalage/);
   });
 });

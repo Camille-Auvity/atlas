@@ -99,6 +99,45 @@ export function bandReading({ method, target, shares }: { method: "mean" | "quan
     `The two lines follow the noise, but they move from one draw to the next: ${said} of the fresh points, from left to right, for ${goal} aimed at.`);
 }
 
+/** What a count model does: where it goes lowest, the factor a unit of x multiplies the rate by, and how its error compares. */
+export function countReading({ model, lowest, slope, error, lineError }: { model: "linear" | "poisson"; lowest: number; slope: number; error: number; lineError: number }): string {
+  if (model === "linear") {
+    return lowest < 0
+      ? tr(`Une droite prévoit jusqu’à ${num(lowest, 2)} au bord gauche : un compte négatif, qui n’existe pas. Sa pente (${num(slope, 2)}) est un nombre de comptes de plus par unité de x, le même partout.`,
+        `A line predicts down to ${num(lowest, 2)} at the left edge: a negative count, which does not exist. Its slope (${num(slope, 2)}) is a number of extra counts per unit of x, the same everywhere.`)
+      : tr(`Cette droite reste positive sur le graphique (${num(lowest, 2)} au plus bas), mais elle le doit au hasard de ces points : sa pente est la même partout, alors que les comptes montent par paliers.`,
+        `This line stays positive on the chart (${num(lowest, 2)} at its lowest), but it owes that to the luck of these points: its slope is the same everywhere, while counts climb in steps.`);
+  }
+  const factor = tr(`Chaque unité de x multiplie le taux par ${num(dmath.exp(slope), 2)} (e à la puissance ${num(slope, 2)}).`, `Each unit of x multiplies the rate by ${num(dmath.exp(slope), 2)} (e to the power ${num(slope, 2)}).`);
+  const compare = error < lineError
+    ? tr(`Sur des comptes neufs, l’erreur est ${num(error, 2)}, contre ${num(lineError, 2)} pour une droite.`, `On fresh counts, the error is ${num(error, 2)}, against ${num(lineError, 2)} for a line.`)
+    : tr(`Sur des comptes neufs, l’erreur est ${num(error, 2)}, pas mieux qu’une droite (${num(lineError, 2)}).`, `On fresh counts, the error is ${num(error, 2)}, no better than a line (${num(lineError, 2)}).`);
+  return tr(`La moyenne reste positive, ${num(lowest, 2)} au plus bas. ${factor} ${compare}`, `The mean stays positive, ${num(lowest, 2)} at its lowest. ${factor} ${compare}`);
+}
+
+/** What the dispersion says about the intervals of a Poisson regression. */
+export function dispersionReading({ phi, se, seScaled }: { phi: number; se: number; seScaled: number }): string {
+  if (phi < 1.3) {
+    return tr(`Dispersion ${num(phi, 1)} : les comptes varient comme leur moyenne, ce que suppose Poisson. L’intervalle classique (± ${num(1.96 * se, 2)}) est le bon.`,
+      `Dispersion ${num(phi, 1)}: the counts vary like their mean, which is what Poisson assumes. The classic interval (± ${num(1.96 * se, 2)}) is the right one.`);
+  }
+  return tr(`Dispersion ${num(phi, 1)} : les comptes varient ${num(phi, 1)} fois plus que leur moyenne. L’intervalle classique (± ${num(1.96 * se, 2)}) est trop étroit ; corrigé, il devient ± ${num(1.96 * seScaled, 2)}.`,
+    `Dispersion ${num(phi, 1)}: the counts vary ${num(phi, 1)} times more than their mean. The classic interval (± ${num(1.96 * se, 2)}) is too narrow; scaled, it becomes ± ${num(1.96 * seScaled, 2)}.`);
+}
+
+/** What ignoring the observation time does to the slope. */
+export function exposureReading({ offset, slope, truth }: { offset: boolean; slope: number; truth: number }): string {
+  const gap = slope - truth;
+  if (offset) {
+    return Math.abs(gap) <= 0.25
+      ? tr(`Avec la durée en décalage, la pente lue (${num(slope, 2)}) est proche de la vraie (${num(truth, 2)}) : le modèle compte des taux, pas des comptes bruts.`, `With the time as an offset, the slope read (${num(slope, 2)}) is close to the true one (${num(truth, 2)}): the model counts rates, not raw counts.`)
+      : tr(`Même avec la durée en décalage, la pente lue (${num(slope, 2)}) s’écarte de la vraie (${num(truth, 2)}) : le hasard de ces points pèse encore.`, `Even with the time as an offset, the slope read (${num(slope, 2)}) is off the true one (${num(truth, 2)}): the luck of these points still weighs.`);
+  }
+  return Math.abs(gap) > 0.25
+    ? tr(`Les durées sont ignorées : la pente lue (${num(slope, 2)}) est ${gap > 0 ? "plus forte" : "plus faible"} que la vraie (${num(truth, 2)}), parce que les comptes les plus longs sont aussi ceux où x est grand.`, `The times are ignored: the slope read (${num(slope, 2)}) is ${gap > 0 ? "steeper" : "gentler"} than the true one (${num(truth, 2)}), because the longest counts are also those where x is large.`)
+    : tr(`Les durées sont ignorées, mais la pente lue (${num(slope, 2)}) reste proche de la vraie (${num(truth, 2)}) sur ces points.`, `The times are ignored, but the slope read (${num(slope, 2)}) stays close to the true one (${num(truth, 2)}) on these points.`);
+}
+
 export function alertReading({ caught, missed, accuracy, baseline }: { caught: number; missed: number; accuracy: number; baseline: number }): string {
   const events = caught + missed;
   if (events === 0) return tr("Aucune récession dans ces données : il n’y a rien à détecter.", "No recession in this data: there is nothing to detect.");

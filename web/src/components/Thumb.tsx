@@ -52,6 +52,11 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [stroke("M16 62L144 46", MUTED, 2)],
       [stroke("M16 68L144 82", AMBER, 2)],
     ],
+    poisson: () => [
+      [[24, 84, 4], [40, 80, 6], [56, 74, 8], [72, 66, 12], [88, 54, 20], [104, 38, 30], [120, 26, 44]].map(([x, y, h]) => <rect key={`b${x}`} x={x - 6} y={y} width={12} height={h} rx={2} fill={SKY} fillOpacity={0.5} />),
+      [stroke("M16 86C50 84 76 74 100 54S130 22 146 12")],
+      [stroke("M16 92H146", MUTED, 1.4)],
+    ],
     model: () => [
       [[26, 70], [38, 62], [50, 66], [64, 50], [78, 52], [92, 40], [106, 38], [120, 26]].map(([x, y]) => dot(x, y, SKY, 3.2)),
       [stroke("M16 76L134 24")],
