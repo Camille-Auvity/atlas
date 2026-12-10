@@ -193,7 +193,7 @@ export function Manipulate({ settings, onSettings, onBreak }: {
                 ]} />
               <div className="legend">
                 <span><i style={{ background: CORAL }} /><b>{tr("par paquets", "in batches")}</b></span>
-                <span><i style={{ background: MUTED }} /><b>{tr("sur les 400", "on all 400")}</b></span>
+                <span><i className="dashed" style={{ background: MUTED }} /><b>{tr("sur les 400", "on all 400")}</b></span>
               </div>
             </>
           )}

@@ -2,6 +2,7 @@ import type { JSX, PointerEvent } from "react";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { AMBER, join, LINE, MUTED, noteStart, TEXT } from "./view";
+import { strokePatterns } from "./patterns";
 import { tr } from "../../lib/i18n";
 import { dmath } from "../../lib/dmath";
 
@@ -25,6 +26,7 @@ export function SemiLog({ degrees, series, selected, marks = [], label, onSelect
     const e = Math.min(high, Math.max(low, dmath.log10(Math.max(v, dmath.pow(10, low)))));
     return T + ((high - e) / (high - low)) * (H - T - B);
   };
+  const patterns = strokePatterns(series);
   const stride = Math.ceil((high - low) / 7);
   const ticks: number[] = [];
   for (let e = low; e <= high; e += stride) ticks.push(e);
@@ -45,15 +47,15 @@ export function SemiLog({ degrees, series, selected, marks = [], label, onSelect
       {degrees.map((d) => <text key={d} x={x(d)} y={H - 18} fill={d === selected ? TEXT : MUTED} fontSize={12} textAnchor="middle">{d}</text>)}
       <text x={W - R} y={H - 3} fill={MUTED} fontSize={12} textAnchor="end">{tr("degré du polynôme", "polynomial degree")}</text>
       <line x1={x(selected)} y1={T} x2={x(selected)} y2={H - B} stroke={TEXT} strokeWidth={2} strokeDasharray="4 5" />
-      {series.map((s) => (
+      {series.map((s, k) => (
         <g key={s.name}>
           {s.whiskers?.map((w, i) =>
             Number.isFinite(w) && Number.isFinite(s.values[i]) ? (
               <line key={i} x1={x(degrees[i])} x2={x(degrees[i])} y1={y(s.values[i] + w)} y2={y(s.values[i] - w)} stroke={s.color} strokeWidth={2} opacity={0.6} />
             ) : null)}
           <polyline points={join(degrees.flatMap((d, i) => (Number.isFinite(s.values[i]) ? [[x(d), y(s.values[i])] as [number, number]] : [])))}
-            fill="none" stroke={s.color} strokeWidth={2.5} strokeDasharray={s.dashed ? "6 6" : undefined} />
-          {!s.dashed && degrees.map((d, i) => Number.isFinite(s.values[i]) && <circle key={d} cx={x(d)} cy={y(s.values[i])} r={d === selected ? 6 : 3.5} fill={s.color} />)}
+            fill="none" stroke={s.color} strokeWidth={2.5} strokeDasharray={patterns[k]} />
+          {patterns[k] === undefined && degrees.map((d, i) => Number.isFinite(s.values[i]) && <circle key={d} cx={x(d)} cy={y(s.values[i])} r={d === selected ? 6 : 3.5} fill={s.color} />)}
         </g>
       ))}
       {marks.map((m, i) => (

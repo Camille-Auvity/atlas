@@ -78,8 +78,8 @@ export function Challenged({ challenge, knobs }: { challenge: NetChallenge; knob
           ]} />
         <div className="legend">
           <span><i style={{ background: CORAL }} /><b>{tr("sur du neuf", "on new data")}</b></span>
-          <span><i style={{ background: AMBER }} /><b>{tr("sur la validation (pointillés)", "on validation (dashed)")}</b></span>
-          <span><i style={{ background: MINT }} /><b>{tr("moyenne des dix réseaux, sur du neuf", "mean of the ten networks, on new data")}</b></span>
+          <span><i className="dashed" style={{ background: AMBER }} /><b>{tr("sur la validation (pointillés)", "on validation (dashed)")}</b></span>
+          <span><i className="dotted" style={{ background: MINT }} /><b>{tr("moyenne des dix réseaux, sur du neuf", "mean of the ten networks, on new data")}</b></span>
         </div>
       </>
     );
@@ -102,7 +102,7 @@ export function Challenged({ challenge, knobs }: { challenge: NetChallenge; knob
             ]} />
           <div className="legend">
             <span><i style={{ background: SKY }} /><b>{tr("entraînement", "training")}</b></span>
-            <span><i style={{ background: AMBER }} /><b>{tr("validation", "validation")}</b></span>
+            <span><i className="dashed" style={{ background: AMBER }} /><b>{tr("validation", "validation")}</b></span>
             <span><b>{tr(`${settings.epochs} époques, perte ½(ŷ − y)² coupée à 1`, `${settings.epochs.toLocaleString(LOCALE)} epochs, loss ½(ŷ − y)² capped at 1`)}</b></span>
           </div>
         </>

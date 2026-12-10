@@ -5,6 +5,7 @@ import { LOCALE, tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, TEXT } from "./view";
+import { strokePatterns } from "./patterns";
 import { dmath } from "../../lib/dmath";
 
 /** A percentage as the language writes it: a space before the sign in French, none in English. */
@@ -146,6 +147,7 @@ export function WealthPlot({ series, count, firstYear }: { series: Wealth[]; cou
   const marks = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].filter((v) => dmath.log10(v) >= low && dmath.log10(v) <= high);
   const years = length / 12;
   const stride = years > 30 ? 10 : 1;
+  const patterns = strokePatterns(series);
   return (
     <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Valeur d'un euro investi selon la stratégie", "Value of one euro invested, by strategy")}>
       {marks.map((v) => (
@@ -156,7 +158,7 @@ export function WealthPlot({ series, count, firstYear }: { series: Wealth[]; cou
       ))}
       {Array.from({ length: Math.floor(years / stride) + 1 }, (_, i) => i * stride).map((n) => <text key={n} x={x(n * 12)} y={H - 20} fill={MUTED} fontSize={12} textAnchor="middle">{firstYear + n}</text>)}
       <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{tr("année de l'échantillon", "sample year")}</text>
-      {series.map((s) => <polyline key={s.name} points={join(s.values.slice(0, count + 1).map((v, i) => [x(i), y(v)]))} fill="none" stroke={s.color} strokeWidth={2.2} strokeDasharray={s.dashed ? "6 5" : undefined} />)}
+      {series.map((s, k) => <polyline key={s.name} points={join(s.values.slice(0, count + 1).map((v, i) => [x(i), y(v)]))} fill="none" stroke={s.color} strokeWidth={2.2} strokeDasharray={patterns[k]} />)}
     </svg>
   );
 }

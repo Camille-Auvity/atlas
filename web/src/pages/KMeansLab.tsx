@@ -83,7 +83,7 @@ function Challenged({ challenge, knobs }: { challenge: KMeansChallenge; knobs: K
           ]} />
         <div className="legend">
           <span><i style={{ background: SKY }} /><b>{tr("un seul départ", "a single start")}</b></span>
-          <span><i style={{ background: AMBER }} /><b>{tr("meilleur de 100 départs", "best of 100 starts")}</b></span>
+          <span><i className="dashed" style={{ background: AMBER }} /><b>{tr("meilleur de 100 départs", "best of 100 starts")}</b></span>
         </div>
       </>
     );
@@ -282,7 +282,7 @@ export default function KMeansLab(): JSX.Element {
                 ]} />
               <div className="legend">
                 <span><i style={{ background: SKY }} /><b>{tr("un seul départ (cliquez pour voir ses groupes)", "a single start (click to see its groups)")}</b></span>
-                <span><i style={{ background: AMBER }} /><b>{tr("meilleur de 100 départs", "best of 100 starts")}</b></span>
+                <span><i className="dashed" style={{ background: AMBER }} /><b>{tr("meilleur de 100 départs", "best of 100 starts")}</b></span>
               </div>
               <button type="button" className="btn control-block" onClick={reset}>{tr("Réinitialiser", "Reset")}</button>
             </>

@@ -24,6 +24,7 @@ import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { RegimeLesson } from "./regimes/Lesson";
 import { RegimeMemo } from "./regimes/Memo";
 import { HINDSIGHT_OPTIONS, HINDSIGHT_QUESTION, KIND_QUESTION, KINDS, mixReading, pc, RETURN_QUESTION, STAY_QUESTION, when } from "./regimes/settings";
+import { legendKeys } from "../components/lab/patterns";
 
 const PARTS = [
   { id: "mix", name: tr("Deux régimes", "Two regimes") },
@@ -279,7 +280,7 @@ export default function RegimeLab(): JSX.Element {
             <>
               <WealthPlot series={wealth} count={count} firstYear={results.from / 12} />
               <div className="legend">
-                {wealth.map((w) => <span key={w.name}><i style={{ background: w.color }} /><b>{w.name}</b></span>)}
+                {wealth.map((w, k) => <span key={w.name}><i className={legendKeys(wealth)[k]} style={{ background: w.color }} /><b>{w.name}</b></span>)}
               </div>
               <div className="panel hand">
                 <table aria-label={tr("Résultats du backtest", "Backtest results")}>

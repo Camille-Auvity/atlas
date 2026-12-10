@@ -2,6 +2,7 @@ import type { JSX, PointerEvent } from "react";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, join, LINE, MUTED, noteStart, TEXT } from "./view";
+import { strokePatterns } from "./patterns";
 import { tr } from "../../lib/i18n";
 import { dmath } from "../../lib/dmath";
 
@@ -35,6 +36,7 @@ export function Curves({ xs, lines, selected, xName, label, format, zero = true,
   const every = Math.ceil((22 * (xs.length - 1)) / (W - L - R - 16)) || 1;
   const labelled = xs.length <= 20 ? xs.filter((_, i) => i % every === 0) : xs.filter((v) => v === first || v % (Math.ceil(last / 100) * (isNarrow() ? 20 : 10)) === 0);
 
+  const patterns = strokePatterns(lines);
   const pick = (event: PointerEvent<SVGSVGElement>) => {
     const [px] = svgPoint(event.currentTarget, event);
     onSelect?.(xs.reduce((a, b) => (Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a)));
@@ -58,11 +60,11 @@ export function Curves({ xs, lines, selected, xName, label, format, zero = true,
           <text x={noteStart(m.text, x(m.x), L, W - R)} y={T + 10 + i * 16} fill={AMBER} fontSize={12}>{m.text}</text>
         </g>
       ))}
-      {lines.map((l) => (
+      {lines.map((l, k) => (
         <g key={l.name}>
           {l.whiskers?.map((w, i) => <line key={i} x1={x(xs[i])} x2={x(xs[i])} y1={y(l.values[i] + w)} y2={y(l.values[i] - w)} stroke={l.color} strokeWidth={2} opacity={0.6} />)}
           <polyline points={join(xs.flatMap((v, i) => (Number.isFinite(l.values[i]) ? [[x(v), y(l.values[i])] as [number, number]] : [])))}
-            fill="none" stroke={l.color} strokeWidth={2.5} strokeDasharray={l.dashed ? "6 6" : undefined} />
+            fill="none" stroke={l.color} strokeWidth={2.5} strokeDasharray={patterns[k]} />
           {l.dots && xs.map((v, i) => <circle key={v} cx={x(v)} cy={y(l.values[i])} r={v === selected ? 6 : 3.5} fill={l.color} />)}
         </g>
       ))}

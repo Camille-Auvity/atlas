@@ -84,7 +84,7 @@ export function DegreeScores({ byDegree, degree, marks, onSelect, hint }: {
         ]} />
       <div className="legend">
         <span><i style={{ background: CORAL }} /><b>{tr("erreur de validation croisée", "cross-validation error")}</b></span>
-        <span><i style={{ background: MINT }} /><b>{tr("erreur d'entraînement", "training error")}</b></span>
+        <span><i className="dashed" style={{ background: MINT }} /><b>{tr("erreur d'entraînement", "training error")}</b></span>
       </div>
     </>
   );

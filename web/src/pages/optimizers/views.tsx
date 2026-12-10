@@ -97,7 +97,7 @@ export function Challenged({ challenge, knobs }: { challenge: OptimChallenge; kn
     <>
       <LogLines xName={tr("époque", "epoch")} span={EPOCHS} goal={QUIET_GAP} label={tr("L’écart au minimum après chaque époque", "The gap to the minimum after each epoch")}
         series={[{ name: "sans", color: SKY, values: noiseRun({ ...broken, mu: 0 }), dashed: true }, { name: "choisi", color: CORAL, values: noiseRun(knobs) }]} />
-      <Legend entries={[[CORAL, tr("vos réglages", "your settings")], [SKY, tr("sans momentum, au pas de départ", "without momentum, at the starting step")]]} />
+      <Legend entries={[[CORAL, tr("vos réglages", "your settings")], [SKY, tr("sans momentum, au pas de départ", "without momentum, at the starting step"), "dashed"]]} />
     </>
   );
 }

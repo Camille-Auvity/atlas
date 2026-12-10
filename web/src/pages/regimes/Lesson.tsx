@@ -13,6 +13,7 @@ import { tr } from "../../lib/i18n";
 import { returnReading, sharpeReading, spellReading } from "../../lib/readings";
 import { Deeper } from "./Deeper";
 import { HINDSIGHT_OPTIONS, HINDSIGHT_QUESTION, KIND_QUESTION, KINDS, mixReading, pc, RETURN_QUESTION, STAY_QUESTION, when } from "./settings";
+import { legendKeys } from "../../components/lab/patterns";
 
 /** The lesson of regime detection: a return and two regimes, the filter and its memory, the backtest, the number of regimes. */
 export function RegimeLesson({ onGo }: { onGo: (layer: Layer) => void }): JSX.Element {
@@ -117,7 +118,7 @@ export function RegimeLesson({ onGo }: { onGo: (layer: Layer) => void }): JSX.El
             <WealthPlot series={wealth} count={returns.length - startOf(returns.length)} firstYear={results.from / 12} />
           </div>
           <div className="legend">
-            {wealth.map((w) => <span key={w.name}><i style={{ background: w.color }} /><b>{w.name}</b></span>)}
+            {wealth.map((w, k) => <span key={w.name}><i className={legendKeys(wealth)[k]} style={{ background: w.color }} /><b>{w.name}</b></span>)}
           </div>
         </>
       );

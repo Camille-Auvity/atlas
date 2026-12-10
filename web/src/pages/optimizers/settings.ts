@@ -1,4 +1,6 @@
 import { SKY, CORAL, AMBER } from "../../components/lab/view";
+import { legendKeys } from "../../components/lab/patterns";
+import type { PatternName } from "../../components/lab/patterns";
 import { stepper, type Optimizer } from "../../lib/demos/optimizers";
 import { LANG, tr } from "../../lib/i18n";
 
@@ -32,7 +34,8 @@ export const KINDS: Optimizer[] = ["sgd", "momentum", "adam"];
 export const NAMES: Record<Optimizer, string> = { sgd: tr("descente simple", "plain descent"), momentum: tr("momentum 0,9", "momentum 0.9"), adam: "Adam" };
 export const LABELS: Record<Optimizer, string> = { sgd: tr("Descente simple", "Plain descent"), momentum: tr("Momentum 0,9", "Momentum 0.9"), adam: "Adam" };
 export const COLORS: Record<Optimizer, string> = { sgd: SKY, momentum: CORAL, adam: AMBER };
-export const LEGEND = KINDS.map((kind): [string, string] => [COLORS[kind], NAMES[kind]]);
+/** The key of the three optimizers on a line chart, each with the pattern its line is drawn in. */
+export const LEGEND = KINDS.map((kind, k): [string, string, PatternName | undefined] => [COLORS[kind], NAMES[kind], legendKeys(KINDS.map(() => ({})))[k]]);
 
 /** A setting without needless zeros. */
 export const point = (text: string) => (LANG === "en" ? text : text.replace(".", ","));

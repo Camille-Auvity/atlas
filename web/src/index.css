@@ -423,6 +423,11 @@ a.stop:hover { border-color: var(--c); }
 .legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; color: var(--muted); padding: 0.6rem 0; }
 .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .legend i { width: 14px; height: 4px; border-radius: 2px; }
+/* The pattern of a line, drawn beside its name: lines are never told apart by colour alone (components/lab/patterns.ts). */
+.legend i.dashed { -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 7px); mask-image: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 7px); }
+.legend i.dotted { -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 5px); mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 5px); }
+.legend i.dashdotdot { -webkit-mask-image: linear-gradient(90deg, #000 0 5px, transparent 5px 6px, #000 6px 8px, transparent 8px 9px, #000 9px 11px, transparent 11px 12px, #000 12px 14px); mask-image: linear-gradient(90deg, #000 0 5px, transparent 5px 6px, #000 6px 8px, transparent 8px 9px, #000 9px 11px, transparent 11px 12px, #000 12px 14px); }
+.legend i.dashdot { -webkit-mask-image: linear-gradient(90deg, #000 0 6px, transparent 6px 8px, #000 8px 10px, transparent 10px 12px, #000 12px 14px); mask-image: linear-gradient(90deg, #000 0 6px, transparent 6px 8px, #000 8px 10px, transparent 10px 12px, #000 12px 14px); }
 .legend b { font-weight: 400; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.45rem; }
 .playbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.9rem; }

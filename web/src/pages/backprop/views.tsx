@@ -21,7 +21,7 @@ export function Challenged({ challenge, knobs }: { challenge: BackChallenge; kno
           { name: tr("vous", "you"), color: CORAL, values: run(challenge.id, knobs).losses },
           { name: tr("juste", "correct"), color: MINT, values: right(challenge.id, knobs.rate).losses, dashed: true },
         ]} />
-      <Legend entries={[[CORAL, tr("votre retour", "your backward pass")], [MINT, tr("le calcul juste au même pas (tirets)", "the correct calculation at the same step (dashes)")]]} />
+      <Legend entries={[[CORAL, tr("votre retour", "your backward pass")], [MINT, tr("le calcul juste au même pas (tirets)", "the correct calculation at the same step (dashes)"), "dashed"]]} />
       <p className="muted small-text">
         {tr(
           <>{POINTS.length} points en forme de V, une entrée, {HIDDEN} neurones ReLU, {EPOCHS} époques par mini-lots de {BATCH}. La perte, ½ (ŷ − y)² en moyenne, est tracée en échelle logarithmique.
@@ -77,7 +77,7 @@ export function Costs({ width, depth }: { width: number; depth: number }): JSX.E
           { name: tr("un par un", "one by one"), color: CORAL, values: counts.map((c) => c.oneByOne) },
           { name: tr("retour", "backward"), color: MINT, values: counts.map((c) => c.forward + c.backward) },
         ]} />
-      <Legend entries={[[CORAL, tr("un poids à la fois", "one weight at a time")], [MINT, tr("rétropropagation : un aller et un retour", "backpropagation: one forward and one backward pass")]]} />
+      <Legend entries={[[CORAL, tr("un poids à la fois", "one weight at a time")], [MINT, tr("rétropropagation : un aller et un retour", "backpropagation: one forward and one backward pass"), "dashed"]]} />
       <p className="muted small-text">
         {tr(
           <>Réseau de {INPUTS} entrées et une sortie, pour une observation ; seules les multiplications sont comptées. Un passage avant en fait une par poids.

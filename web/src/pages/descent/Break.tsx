@@ -49,7 +49,7 @@ function Replay({ challenge, knobs }: { challenge: Challenge; knobs: Knobs }): J
             ]} />
           <div className="legend">
             <span><i style={{ background: CORAL }} /><b>{tr("avec vos réglages", "with your settings")}</b></span>
-            <span><i style={{ background: MUTED }} /><b>{tr("au départ du défi", "at the start of the challenge")}</b></span>
+            <span><i className="dashed" style={{ background: MUTED }} /><b>{tr("au départ du défi", "at the start of the challenge")}</b></span>
           </div>
         </>
       )}

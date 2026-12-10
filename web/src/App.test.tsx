@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test } from "vitest";
 import App from "./App";
 import { FICHES, THEMES } from "./lib/catalog";
-import { PAGE_PATHS } from "./lib/paths";
+import { PAGE_PATHS, REDIRECTS } from "./lib/paths";
 
 const open = (path: string) => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
 const title = (name: RegExp) => screen.findByRole("heading", { level: 1, name });
@@ -44,6 +44,19 @@ describe("App routing", () => {
       view.unmount();
     }
   }, 90000);
+
+  test.each([
+    ["/pipeline", /train \/ test/i],
+    ["/regression", /régression linéaire/i],
+    ["/arbres", /arbre de décision/i],
+    ["/gradient-et-neurones", /descente de gradient/i],
+    ["/non-supervise", /non supervisé/i],
+  ])("the old address %s leads to the page that replaced it", async (path, heading) => {
+    expect(REDIRECTS[path]).toBeDefined();
+    expect(PAGE_PATHS).toContain(path);
+    open(path);
+    expect(await title(heading)).toBeInTheDocument();
+  });
 
   test("an unknown path redirects home", async () => {
     open("/inexistant");

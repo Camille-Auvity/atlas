@@ -24,13 +24,13 @@
 - [x] Sujets du cours pas encore couverts : autoencodeurs (session 6, partie E).
 - [ ] Essayer le site sur un vrai téléphone, surtout le déplacement des points au doigt.
 - [x] Rendre les tableaux lisibles sur téléphone sans défilement horizontal. Fait : sous 560 px les cellules passent à la ligne, aucun des 219 tableaux des 47 fiches (leçon, atelier, mémo) ne défile plus à 375 px.
-- [ ] Décider du sort des six anciennes pages, accessibles seulement par leur adresse.
+- [x] Décider du sort des six anciennes pages. Fait : cinq supprimées avec leurs démos et leurs tests (`/pipeline`, `/regression`, `/arbres`, `/gradient-et-neurones`, `/non-supervise`), leurs adresses redirigent vers la fiche qui les remplace ; `/ridge-lasso` est gardée (données du diabète et import de CSV).
 - [x] Mettre à jour `DESIGN.md`, qui décrivait un ancien design : réécrit pour la carte et le banc chaleureux.
 - [x] Retirer les deux copies en double suivies par git, `web/src/lib/demos/tsne 2.ts` et `tsne.test 2.ts` : anciennes versions des fichiers t-SNE, entrées par erreur avec la fiche propagation avant, supprimées.
 - [x] En thème clair, vérifier les légendes qui nomment un repère « blanc » alors qu’il suit la couleur du texte. Fait : régression logistique, t-SNE, UMAP et neurone seul parlent désormais d’« encre » (la couleur du texte), comme la vallée de la descente de gradient.
 - [x] Obtenir les mêmes chiffres sur toutes les machines. Fait : `web/src/lib/dmath.ts` refait `exp`, `log`, `log2`, `log10`, `log1p`, `sin`, `cos`, `tanh`, `atan2`, `hypot` et les puissances avec les seules opérations exactes (+, −, ×, ÷, racine), donc le résultat ne dépend plus du moteur ; tout le code de calcul les utilise (219 appels et 122 puissances remplacés). Un test échoue si un fichier du site utilise de nouveau `Math.exp`… ou l’opérateur `**`. Vérifié en faussant d’un cran le dernier chiffre de toutes les fonctions de `Math` : les 2298 tests donnent les mêmes résultats. Pas essayé sous Node 22 (le téléchargement a été refusé).
-- [ ] Lecteurs d’écran : les curseurs qui parcourent une liste de valeurs annoncent un numéro au lieu de la valeur affichée (par exemple ρ ou la taille du pas sur la fiche Optimiseurs).
-- [ ] Graphiques à plusieurs courbes : les distinguer autrement que par la seule couleur.
+- [x] Lecteurs d’écran : les curseurs annoncent la valeur affichée (`aria-valuetext`, lu dans la valeur affichée à côté du curseur). Fait pour tous les curseurs de `Slider` et celui de la grille d’alpha de `/ridge-lasso`.
+- [ ] Graphiques à plusieurs courbes : les distinguer autrement que par la seule couleur. En partie fait : les graphiques de courbes partagés (`Curves`, `SemiLog`, `LogLines`, richesse des régimes, pertes des fonctions d’activation) donnent à chaque courbe son motif (plein, tirets, pointillés, tiret-point…) et les légendes le dessinent (`components/lab/patterns.ts`). Reste : les graphiques faits à la main (frontières, familles de courbes de `BiasVariance`, pertes `ResidualCurves` / `MarginCurves`, trajectoires du bol) et le graphique en chemin de `/ridge-lasso`.
 
 ## Méthodes à ajouter plus tard
 

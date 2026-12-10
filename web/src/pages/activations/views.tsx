@@ -3,6 +3,7 @@ import { LossRuns, ShapePlot } from "../../components/lab/actCharts";
 import { Choice, Slider } from "../../components/lab/Controls";
 import { LogLines } from "../../components/lab/descentCharts";
 import { Legend } from "../../components/lab/lossCharts";
+import { legendKeys, type PatternName } from "../../components/lab/patterns";
 import { AMBER, CORAL, MINT, MUTED } from "../../components/lab/view";
 import { BROKEN, run, SCALES, RATES, type ActChallenge, type ActKnobs } from "../../lib/challenges/activations";
 import { BATCH, constantLoss, DATA, EPOCHS, FNS, GOAL, LATE, SMOOTH, USUAL, WIDTH, type Fn } from "../../lib/demos/activations";
@@ -19,7 +20,7 @@ export function Challenged({ challenge, knobs }: { challenge: ActChallenge; knob
           { name: tr("départ", "start"), color: MUTED, losses: run(challenge.id, BROKEN[challenge.id]).losses },
           { name: tr("vous", "you"), color: CORAL, losses: run(challenge.id, knobs).losses, dashed: true },
         ]} />
-      <Legend entries={[[CORAL, tr("vos réglages (tirets)", "your settings (dashed)")], [MUTED, tr("au départ du défi", "at the start of the challenge")]]} />
+      <Legend entries={[[CORAL, tr("vos réglages (tirets)", "your settings (dashed)"), "dashed"], [MUTED, tr("au départ du défi", "at the start of the challenge")]]} />
       <p className="muted small-text">{tr(`Chaque point des courbes est la perte moyenne sur les ${SMOOTH} dernières époques.`, `Each point of the curves is the mean loss over the last ${SMOOTH} epochs.`)}</p>
     </>
   );
@@ -30,30 +31,34 @@ export function Shape({ fn, z, onPick }: { fn: Fn; z: number; onPick: (v: number
   return (
     <>
       <ShapePlot fn={fn} z={z} onPick={onPick} label={tr("Le long de la somme z, la fonction et sa pente", "Along the sum z, the function and its slope")} />
-      <Legend entries={[[MINT, tr("la fonction g", "the function g")], [AMBER, tr("sa pente g′ (tirets)", "its slope g′ (dashed)")]]} />
+      <Legend entries={[[MINT, tr("la fonction g", "the function g")], [AMBER, tr("sa pente g′ (tirets)", "its slope g′ (dashed)"), "dashed"]]} />
     </>
   );
 }
 
 /** The slope each layer receives before any learning, for the four functions. */
 export function Layered({ layers, fn, depth }: { layers: Record<Fn, number[]>; fn: Fn; depth: number }): JSX.Element {
+  // The chosen function is the solid line; each of the three others is drawn in a pattern of its own.
+  const drawn = [...FNS.filter((k) => k !== fn), fn];
+  const keys = legendKeys(drawn.map((kind) => ({ dashed: kind !== fn })));
   return (
     <>
       <LogLines xName={tr("couche", "layer")} span={depth} floor={1e-14} label={tr("La pente de la perte, couche par couche, pour les quatre fonctions", "The slope of the loss, layer by layer, for the four functions")}
         ticks={Array.from({ length: depth + 1 }, (_, i) => [i, i === depth ? tr("sortie", "output") : String(i + 1)])}
-        series={[...FNS.filter((k) => k !== fn), fn].map((kind) => ({ name: kind, color: COLORS[kind], values: layers[kind], dashed: kind !== fn }))} />
-      <Legend entries={FNS.map((kind): [string, string] => [COLORS[kind], kind === fn ? tr(`${NAME_OF[kind]} (trait plein)`, `${NAME_OF[kind]} (solid line)`) : NAME_OF[kind]])} />
+        series={drawn.map((kind) => ({ name: kind, color: COLORS[kind], values: layers[kind], dashed: kind !== fn }))} />
+      <Legend entries={FNS.map((kind): [string, string, PatternName | undefined] => [COLORS[kind], kind === fn ? tr(`${NAME_OF[kind]} (trait plein)`, `${NAME_OF[kind]} (solid line)`) : NAME_OF[kind], keys[drawn.indexOf(kind)]])} />
     </>
   );
 }
 
 /** The loss of the four functions, trained on the same points. */
 export function Trained({ runs }: { runs: { kind: Fn; losses: number[] }[] }): JSX.Element {
+  const keys = legendKeys(runs.map((r) => ({ dashed: r.kind === "leaky" })));
   return (
     <>
       <LossRuns constant={constantLoss(DATA)} label={tr("La perte au fil des époques, pour les quatre fonctions", "The loss over the epochs, for the four functions")}
         runs={runs.map((r) => ({ name: r.kind, color: COLORS[r.kind], losses: r.losses, dashed: r.kind === "leaky" }))} />
-      <Legend entries={FNS.map((kind): [string, string] => [COLORS[kind], kind === "leaky" ? tr(`${NAME_OF[kind]} (tirets)`, `${NAME_OF[kind]} (dashed)`) : NAME_OF[kind]])} />
+      <Legend entries={FNS.map((kind): [string, string, PatternName | undefined] => [COLORS[kind], kind === "leaky" ? tr(`${NAME_OF[kind]} (tirets)`, `${NAME_OF[kind]} (dashed)`) : NAME_OF[kind], keys[runs.findIndex((r) => r.kind === kind)]])} />
     </>
   );
 }

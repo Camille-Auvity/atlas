@@ -3,6 +3,7 @@ import { Curves } from "../../components/lab/Curves";
 import { FeaturePlane } from "../../components/lab/FeaturePlane";
 import { fx, fy } from "../../components/lab/featureView";
 import { HeatCells } from "../../components/lab/HeatCells";
+import { legendKeys } from "../../components/lab/patterns";
 import type { SvgHandlers } from "../../components/lab/Plot";
 import { VoteGrid } from "../../components/lab/VoteGrid";
 import { AMBER, CORAL, MINT, SKY } from "../../components/lab/view";
@@ -80,20 +81,22 @@ export function TreeAndAverage({ rows, forest, maps, average, size, selected, ha
 export function ErrorCurves({ history, rival, selected, tries, onSelect }: {
   history: { test: number; oob: number; training: number }[]; rival?: { test: number }[] | null; selected?: number; tries: number; onSelect?: (size: number) => void;
 }): JSX.Element {
+  const lines = [
+    { name: "forest", color: CORAL, values: history.map((h) => h.test), dashed: false },
+    ...(rival ? [{ name: "rival", color: SKY, values: rival.map((h) => h.test), dashed: true }] : []),
+    { name: "oob", color: AMBER, values: history.map((h) => h.oob), dashed: false },
+    { name: "training", color: MINT, values: history.map((h) => h.training), dashed: false },
+  ];
+  const keys = Object.fromEntries(lines.map((l, k) => [l.name, legendKeys(lines)[k]]));
   return (
     <>
       <Curves xs={SIZES} selected={selected} xName={tr("nombre d'arbres", "number of trees")} label={tr("Erreur selon le nombre d'arbres", "Error by number of trees")} format={(v) => percent(v, 0)} onSelect={onSelect}
-        lines={[
-          { name: "forest", color: CORAL, values: history.map((h) => h.test) },
-          ...(rival ? [{ name: "rival", color: SKY, values: rival.map((h) => h.test), dashed: true }] : []),
-          { name: "oob", color: AMBER, values: history.map((h) => h.oob) },
-          { name: "training", color: MINT, values: history.map((h) => h.training) },
-        ]} />
+        lines={lines} />
       <div className="legend">
-        <span><i style={{ background: CORAL }} /><b>{tr(`sur du neuf, ${tries === 1 ? "forêt aléatoire" : "bagging"}`, `on new data, ${tries === 1 ? "random forest" : "bagging"}`)}</b></span>
-        {rival && <span><i style={{ background: SKY }} /><b>{tr(`sur du neuf, ${tries === 1 ? "bagging" : "forêt aléatoire"} (pointillés)`, `on new data, ${tries === 1 ? "bagging" : "random forest"} (dashed)`)}</b></span>}
-        <span><i style={{ background: AMBER }} /><b>{tr("hors du sac", "out of bag")}</b></span>
-        <span><i style={{ background: MINT }} /><b>{tr("entraînement", "training")}</b></span>
+        <span><i className={keys.forest} style={{ background: CORAL }} /><b>{tr(`sur du neuf, ${tries === 1 ? "forêt aléatoire" : "bagging"}`, `on new data, ${tries === 1 ? "random forest" : "bagging"}`)}</b></span>
+        {rival && <span><i className={keys.rival} style={{ background: SKY }} /><b>{tr(`sur du neuf, ${tries === 1 ? "bagging" : "forêt aléatoire"} (pointillés)`, `on new data, ${tries === 1 ? "bagging" : "random forest"} (dashed)`)}</b></span>}
+        <span><i className={keys.oob} style={{ background: AMBER }} /><b>{tr("hors du sac", "out of bag")}</b></span>
+        <span><i className={keys.training} style={{ background: MINT }} /><b>{tr("entraînement", "training")}</b></span>
       </div>
     </>
   );
@@ -118,18 +121,20 @@ export function Challenged({ challenge, knobs }: { challenge: ForestChallenge; k
   const run = forestRun(challenge.id === "bagging" ? knobs.tries : 1);
   const { average } = useMaps(run.forest, knobs.size);
   if (challenge.id === "train") {
+    const lines = [
+      { name: "test", color: CORAL, values: run.history.map((h) => h.test), dashed: false },
+      { name: "oob", color: AMBER, values: run.history.map((h) => h.oob), dashed: knobs.score !== "oob" },
+      { name: "training", color: MINT, values: run.history.map((h) => h.training), dashed: knobs.score !== "training" },
+    ];
+    const keys = legendKeys(lines);
     return (
       <>
         <Curves xs={SIZES} xName={tr("nombre d'arbres", "number of trees")} label={tr("Erreur selon le nombre d'arbres", "Error by number of trees")} format={(v) => percent(v, 0)}
-          lines={[
-            { name: "test", color: CORAL, values: run.history.map((h) => h.test) },
-            { name: "oob", color: AMBER, values: run.history.map((h) => h.oob), dashed: knobs.score !== "oob" },
-            { name: "training", color: MINT, values: run.history.map((h) => h.training), dashed: knobs.score !== "training" },
-          ]} />
+          lines={lines} />
         <div className="legend">
-          <span><i style={{ background: CORAL }} /><b>{tr("sur du neuf", "on new data")}</b></span>
-          <span><i style={{ background: AMBER }} /><b>{tr("hors du sac", "out of bag")}</b></span>
-          <span><i style={{ background: MINT }} /><b>{tr("entraînement", "training")}</b></span>
+          <span><i className={keys[0]} style={{ background: CORAL }} /><b>{tr("sur du neuf", "on new data")}</b></span>
+          <span><i className={keys[1]} style={{ background: AMBER }} /><b>{tr("hors du sac", "out of bag")}</b></span>
+          <span><i className={keys[2]} style={{ background: MINT }} /><b>{tr("entraînement", "training")}</b></span>
         </div>
       </>
     );

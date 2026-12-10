@@ -56,7 +56,7 @@ export function ErrorByTrees({ errors, selected, onSelect }: { errors: { train: 
         ]} />
       <div className="legend">
         <span><i style={{ background: MINT }} /><b>{tr("sur l’entraînement", "on the training points")}</b></span>
-        <span><i style={{ background: CORAL }} /><b>{tr("sur de nouveaux points", "on new points")}</b></span>
+        <span><i className="dashed" style={{ background: CORAL }} /><b>{tr("sur de nouveaux points", "on new points")}</b></span>
       </div>
     </>
   );

@@ -3,6 +3,7 @@ import { EPOCHS, slope, SMOOTH, smoothed, value, type Fn } from "../../lib/demos
 import { tr } from "../../lib/i18n";
 import { Frame } from "./neuronCharts";
 import { AMBER, LINE, MINT, MUTED, TEXT } from "./view";
+import { strokePatterns } from "./patterns";
 
 const STEPS = 240;
 const SUMS: [number, number] = [-6, 6];
@@ -41,14 +42,15 @@ export function LossRuns({ runs, constant, label }: {
   runs: { name: string; color: string; losses: number[]; dashed?: boolean }[]; constant: number; label: string;
 }): JSX.Element {
   const top = 0.8;
+  const patterns = strokePatterns(runs);
   return (
     <Frame xs={[0, EPOCHS]} ys={[0, top]} xTicks={[0, 25, 50, 75, 100]} yTicks={[0, 0.2, 0.4, 0.6, 0.8]} across={tr("époques", "epochs")} label={label}>
       {(x, y) => (
         <>
           <line x1={x(0)} x2={x(EPOCHS)} y1={y(constant)} y2={y(constant)} stroke={TEXT} strokeWidth={1.4} strokeDasharray="3 4" />
           <text x={x(EPOCHS)} y={y(constant) - 8} fill={MUTED} fontSize={12} textAnchor="end">{tr("répondre toujours pareil", "always answering the same")}</text>
-          {runs.map((r) => (
-            <polyline key={r.name} fill="none" stroke={r.color} strokeWidth={2.5} strokeDasharray={r.dashed ? "7 5" : undefined}
+          {runs.map((r, k) => (
+            <polyline key={r.name} fill="none" stroke={r.color} strokeWidth={2.5} strokeDasharray={patterns[k]}
               // A run that has blown up stops where its loss stops being a number.
               points={smoothed(r.losses, SMOOTH).map((v, i) => (Number.isFinite(v) ? `${x(i)},${y(Math.min(v, top * 1.2))}` : "")).join(" ")} />
           ))}

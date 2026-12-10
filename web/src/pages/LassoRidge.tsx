@@ -405,6 +405,7 @@ export default function LassoRidge(): JSX.Element {
             value={alphaIndex}
             onChange={(e) => setAlphaIndex(Number(e.target.value))}
             aria-label={tr("alpha (grille de 21 valeurs)", "alpha (21-value grid)")}
+            aria-valuetext={formatAlpha(ALPHAS[alphaIndex])}
           />
         </div>
       </div>

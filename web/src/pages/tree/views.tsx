@@ -28,8 +28,8 @@ export const PlaneLegend = ({ last = false }: { last?: boolean }): JSX.Element =
 export const DepthLegend = (): JSX.Element => (
   <div className="legend">
     <span><i style={{ background: CORAL }} /><b>{tr("validation croisée, ± une erreur type", "cross-validation, ± one standard error")}</b></span>
-    <span><i style={{ background: MINT }} /><b>{tr("entraînement", "training")}</b></span>
-    <span><i style={{ background: AMBER }} /><b>{tr("test, pour juger seulement (pointillés)", "test, for judging only (dashed)")}</b></span>
+    <span><i className="dotted" style={{ background: MINT }} /><b>{tr("entraînement", "training")}</b></span>
+    <span><i className="dashed" style={{ background: AMBER }} /><b>{tr("test, pour juger seulement (pointillés)", "test, for judging only (dashed)")}</b></span>
   </div>
 );
 

@@ -4,6 +4,7 @@ import { num } from "../../lib/format";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, TEXT } from "./view";
+import { strokePatterns } from "./patterns";
 import { tr } from "../../lib/i18n";
 import { dmath } from "../../lib/dmath";
 
@@ -164,6 +165,7 @@ export function LogLines({ series, count, xName, label, span, goal, ticks: named
     const e = v > 0 ? dmath.log10(v) : low;
     return T + ((high - Math.max(low, Math.min(high, Number.isFinite(e) ? e : high))) / (high - low)) * (H - T - B);
   };
+  const patterns = strokePatterns(series);
   const stride = Math.ceil((high - low) / 5);
   const ticks = Array.from({ length: Math.floor((high - low) / stride) + 1 }, (_, i) => low + i * stride);
   return (
@@ -179,8 +181,8 @@ export function LogLines({ series, count, xName, label, span, goal, ticks: named
       ))}
       <text x={W - R} y={H - 4} fill={MUTED} fontSize={12} textAnchor="end">{xName}</text>
       {count !== undefined && <line x1={x(count)} x2={x(count)} y1={T} y2={H - B} stroke={TEXT} strokeWidth={1.5} strokeDasharray="4 5" />}
-      {series.map((s) => (
-        <polyline key={s.name} points={join(s.values.map((v, i) => [x(i), y(v)]))} fill="none" stroke={s.color} strokeWidth={2.5} strokeDasharray={s.dashed ? "6 6" : undefined} />
+      {series.map((s, k) => (
+        <polyline key={s.name} points={join(s.values.map((v, i) => [x(i), y(v)]))} fill="none" stroke={s.color} strokeWidth={2.5} strokeDasharray={patterns[k]} />
       ))}
       {goal !== undefined && (
         <g>

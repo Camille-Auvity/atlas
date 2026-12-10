@@ -75,10 +75,10 @@ export function DegreeChart({ byDegree, degree, onSelect }: { byDegree: ByDegree
         ]} />
       <div className="legend">
         <span><i style={{ background: CORAL }} /><b>{tr("erreur attendue sur du neuf", "expected error on new data")}</b></span>
-        <span><i style={{ background: SKY }} /><b>{tr("biais²", "bias²")}</b></span>
-        <span><i style={{ background: AMBER }} /><b>variance</b></span>
-        <span><i style={{ background: MINT }} /><b>{tr("erreur d'entraînement", "training error")}</b></span>
-        <span><i style={{ background: MUTED }} /><b>{tr("bruit σ² (pointillés)", "noise σ² (dotted)")}</b></span>
+        <span><i className="dotted" style={{ background: SKY }} /><b>{tr("biais²", "bias²")}</b></span>
+        <span><i className="dashdot" style={{ background: AMBER }} /><b>variance</b></span>
+        <span><i className="dashdotdot" style={{ background: MINT }} /><b>{tr("erreur d'entraînement", "training error")}</b></span>
+        <span><i className="dashed" style={{ background: MUTED }} /><b>{tr("bruit σ² (pointillés)", "noise σ² (dotted)")}</b></span>
       </div>
       <p className="muted small-text">{tr(`Moyennes sur ${REFERENCE_DRAWS} échantillons et sur x entre −0,9 et 0,9.`, `Averages over ${REFERENCE_DRAWS} samples and over x between −0.9 and 0.9.`)}</p>
     </>

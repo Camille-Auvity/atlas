@@ -28,7 +28,6 @@ export function TrainTestMemo(): JSX.Element {
       see={[
         { to: "/biais-variance", name: tr("Biais et variance", "Bias and variance") },
         { to: "/validation-croisee", name: tr("Validation croisée", "Cross-validation") },
-        { to: "/pipeline", name: tr("Le pipeline ML complet", "The full ML pipeline") },
       ]}
       source={tr("Source : Introduction to Machine Learning, séance 1. Les défis, le découpage dans le temps et l’instabilité de la mesure vont au-delà des diapositives. Données simulées, calculs en JavaScript dans votre navigateur.",
         "Source: Introduction to Machine Learning, session 1. The challenges, the split in time and the instability of the measurement go beyond the slides. Simulated data, computed in JavaScript in your browser.")} />

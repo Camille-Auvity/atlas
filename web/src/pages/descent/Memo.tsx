@@ -31,7 +31,6 @@ export function DescentMemo(): JSX.Element {
         { to: "/montagne-du-gradient", name: tr("La montagne du gradient", "The gradient mountain") },
         { to: "/mise-a-l-echelle", name: tr("Mise à l’échelle", "Feature scaling") },
         { to: "/retropropagation", name: tr("Rétropropagation", "Backpropagation") },
-        { to: "/gradient-et-neurones", name: tr("Première fiche sur la descente", "First entry on the descent") },
       ]}
       source={tr("Source : Introduction to Machine Learning, séance 5. Données simulées, calculs en JavaScript dans votre navigateur.",
         "Source: Introduction to Machine Learning, session 5. Simulated data, computed in JavaScript in your browser.")} />

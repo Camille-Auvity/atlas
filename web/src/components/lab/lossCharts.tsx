@@ -9,9 +9,11 @@ import { Frame } from "./neuronCharts";
 import { Plot, type SvgHandlers } from "./Plot";
 import { AMBER, BG, CORAL, curve, cx, cy, LINE, MINT, MUTED, SKY, TEXT } from "./view";
 import { tr } from "../../lib/i18n";
+import type { PatternName } from "./patterns";
 
-export function Legend({ entries }: { entries: [colour: string, name: string][] }): JSX.Element {
-  return <div className="legend">{entries.map(([colour, name]) => <span key={name}><i style={{ background: colour }} /><b>{name}</b></span>)}</div>;
+/** The key of a chart: a swatch and a name for each line, the swatch drawn with the line's pattern when it is not solid. */
+export function Legend({ entries }: { entries: [colour: string, name: string, pattern?: PatternName][] }): JSX.Element {
+  return <div className="legend">{entries.map(([colour, name, pattern]) => <span key={name}><i className={pattern} style={{ background: colour }} /><b>{name}</b></span>)}</div>;
 }
 
 export type DrawnLine = { line: Line; colour: string; dashed?: boolean; thin?: boolean };

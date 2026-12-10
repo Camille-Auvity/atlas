@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useChartWidth } from "./components/lab/frame";
 import { Layout } from "./components/Layout";
 import { tr } from "./lib/i18n";
+import { REDIRECTS } from "./lib/paths";
 
 const Home = lazy(() => import("./pages/Home"));
 const Territory = lazy(() => import("./pages/Territory"));
@@ -40,10 +41,7 @@ const PAGES: Record<string, ComponentType> = {
   "/ridge": lazy(() => import("./pages/Ridge")),
   "/lasso": lazy(() => import("./pages/Lasso")),
   "/elastic-net": lazy(() => import("./pages/ElasticNet")),
-  "/pipeline": lazy(() => import("./pages/Pipeline")),
-  "/regression": lazy(() => import("./pages/Regression")),
   "/ridge-lasso": lazy(() => import("./pages/LassoRidge")),
-  "/arbres": lazy(() => import("./pages/Trees")),
   "/descente-de-gradient": lazy(() => import("./pages/DescentLab")),
   "/montagne-du-gradient": lazy(() => import("./pages/Mountain")),
   "/perceptron": lazy(() => import("./pages/Perceptron")),
@@ -56,13 +54,11 @@ const PAGES: Record<string, ComponentType> = {
   "/propagation-avant": lazy(() => import("./pages/Forward")),
   "/retropropagation": lazy(() => import("./pages/Backprop")),
   "/reseau-de-neurones": lazy(() => import("./pages/NeuralNet")),
-  "/gradient-et-neurones": lazy(() => import("./pages/GradientDescent")),
   "/acp": lazy(() => import("./pages/PcaLab")),
   "/melanges-gaussiens": lazy(() => import("./pages/Mixture")),
   "/k-means": lazy(() => import("./pages/KMeansLab")),
   "/detection-de-regimes": lazy(() => import("./pages/RegimeLab")),
   "/autoencodeur": lazy(() => import("./pages/Autoencoder")),
-  "/non-supervise": lazy(() => import("./pages/Unsupervised")),
 };
 
 export function App() {
@@ -75,6 +71,7 @@ export function App() {
           <Route path="/carte/:slug" element={<Territory />} />
           <Route path="/carte" element={<Navigate to="/fiches" replace />} />
           {Object.entries(PAGES).map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
+          {Object.entries(REDIRECTS).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

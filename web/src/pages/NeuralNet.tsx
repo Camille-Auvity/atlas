@@ -240,8 +240,8 @@ export default function NeuralNet(): JSX.Element {
                 ]} />
               <div className="legend">
                 <span><i style={{ background: CORAL }} /><b>{tr("sur du neuf", "on new data")}</b></span>
-                <span><i style={{ background: AMBER }} /><b>{tr("sur la validation (pointillés)", "on validation (dashed)")}</b></span>
-                <span><i style={{ background: MINT }} /><b>{tr("moyenne des dix réseaux, sur du neuf", "mean of the ten networks, on new data")}</b></span>
+                <span><i className="dashed" style={{ background: AMBER }} /><b>{tr("sur la validation (pointillés)", "on validation (dashed)")}</b></span>
+                <span><i className="dotted" style={{ background: MINT }} /><b>{tr("moyenne des dix réseaux, sur du neuf", "mean of the ten networks, on new data")}</b></span>
               </div>
               <h3>{tr("Les mêmes clients, dix réseaux", "The same clients, ten networks")}</h3>
               <p className="muted small-text">{tr("Probabilité de défaut des cinq clients choisis, du plus disputé au plus consensuel. Trait vert : la moyenne.", "Default probability for the five chosen clients, from the most disputed to the most agreed on. Green mark: the mean.")}</p>
@@ -269,7 +269,7 @@ export default function NeuralNet(): JSX.Element {
                 ]} />
               <div className="legend">
                 <span><i style={{ background: SKY }} /><b>{tr("entraînement", "training")}</b></span>
-                <span><i style={{ background: AMBER }} /><b>{tr("validation", "validation")}</b></span>
+                <span><i className="dashed" style={{ background: AMBER }} /><b>{tr("validation", "validation")}</b></span>
                 <span><b>{task === "regression" ? tr("perte ½(ŷ − y)²", "loss ½(ŷ − y)²") : tr("perte logarithmique", "log loss")}{tr(", coupée à 1", ", capped at 1")}</b></span>
               </div>
               <h3>{tr("Le réseau", "The network")}</h3>

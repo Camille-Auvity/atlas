@@ -26,7 +26,6 @@ export function LinearMemo(): JSX.Element {
         tr("R² mesure la part des variations de y que la droite reproduit, pas la qualité du modèle.", "R² measures the share of the variation in y that the line reproduces, not how good the model is."),
       ]}
       see={[
-        { to: "/regression", name: tr("Régression", "Regression") },
         { to: "/regression-logistique", name: tr("Régression logistique", "Logistic regression") },
         { to: "/descente-de-gradient", name: tr("Descente de gradient", "Gradient descent") },
         { to: "/fonctions-de-perte", name: tr("Fonctions de perte", "Loss functions") },

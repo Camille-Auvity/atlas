@@ -152,6 +152,8 @@ A deep teal room with one warm coral, and eight data colours borrowed from the c
 - **Sand** (`#d9b38c` / `#81542d`): the Texte territory.
 - Coral also names the Pénalisation territory. Beyond these eight, the charts draw from a longer set of series colours defined as custom properties in `index.css` (orange, ice, lilac, leaf); they exist for charts only.
 
+**Colour never works alone on a chart.** When one chart draws several lines, each has its own stroke pattern (solid, dashed, dotted, dash-dot, dash-dot-dot), chosen by `strokePatterns` in `components/lab/patterns.ts` (a line that asks to be `dashed` keeps the dashes), and its legend draws the same pattern beside the name (`.legend i.dashed`…, from `legendKeys` or the third item of an entry of `Legend`). A slider says the value shown beside it to a screen reader (`aria-valuetext`, set by `Slider`), not the position of its handle.
+
 ### Neutral
 - **Lagoon Ground** (`#06161a`) / **Warm Paper** (`#f4ede2`): the page.
 - **Surface** (`#0d2328` / `#ffffff`): panels, the menu, the map's plate.
