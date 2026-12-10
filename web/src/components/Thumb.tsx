@@ -46,6 +46,12 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [stroke("M14 62C34 54 40 20 58 26S84 74 104 60S122 22 146 22")],
       [[58, 84], [88, 84], [116, 84]].map(([x, y]) => <path key={`k${x}`} d={`M${x} ${y - 5}V${y + 5}`} stroke={AMBER} strokeWidth={2.4} strokeLinecap="round" />),
     ],
+    quantile: () => [
+      [[20, 60], [28, 52], [38, 58], [46, 44], [56, 50], [66, 34], [78, 46], [88, 22], [100, 40], [112, 14], [124, 44], [136, 18]].map(([x, y]) => dot(x, y, SKY, 3.2)),
+      [stroke("M16 56L144 8")],
+      [stroke("M16 62L144 46", MUTED, 2)],
+      [stroke("M16 68L144 82", AMBER, 2)],
+    ],
     model: () => [
       [[26, 70], [38, 62], [50, 66], [64, 50], [78, 52], [92, 40], [106, 38], [120, 26]].map(([x, y]) => dot(x, y, SKY, 3.2)),
       [stroke("M16 76L134 24")],

@@ -83,7 +83,7 @@ Inventaire des 48 sujets de [mlvisualization.com/visualizations](https://www.mlv
 Dans l'ordre de construction, une par étape, chacune avec ses trois couches, ses défis, son anglais et ses tests.
 
 - [x] Régression polynomiale et splines (Régression) : fiche faite, 3 couches, 3 défis (le polynôme qui se tord, une courbe qui s'envole hors des données, autant de coefficients que de points). Polynôme, spline cubique et spline naturelle comparés à nombre de coefficients égal.
-- [ ] Régression quantile (Régression)
+- [x] Régression quantile (Régression) : fiche faite, 3 couches, 3 défis (trois points aberrants, une bande qui rate, des droites qui se croisent)
 - [ ] Régression de Poisson, GLM (Régression)
 - [ ] Analyse discriminante LDA/QDA (Classification)
 - [ ] Extra-trees (Arbres)

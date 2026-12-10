@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { curveReading } from "./readings";
+import { curveReading, quantileReading, bandReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1067,5 +1067,21 @@ describe("a fitted curve", () => {
   test("close to the floor of the noise, the curve is just right; a little above, it is fine but not the best", () => {
     expect(curveReading({ size: 6, points: 24, train: 0.016, fresh: 0.058, floor })).toMatch(/^Juste : la courbe suit la forme sans suivre le bruit/);
     expect(curveReading({ size: 12, points: 24, train: 0.01, fresh: 0.09, floor })).toMatch(/^Correct, pas optimal : .* vaut 2,3 fois le plancher du bruit \(0,040\)\.$/);
+  });
+});
+
+describe("a quantile line", () => {
+  test("it says the share left under it, and whether its slope differs from the least squares one", () => {
+    expect(quantileReading({ tau: 0.9, under: 0.9, slope: 1.03, meanSlope: 0.56 })).toBe(
+      "La droite laisse 90 % des points en dessous d’elle, pour 90 % visés. Sa pente (1,03) s’écarte de celle des moindres carrés (0,56) : le bruit n’est pas le même partout.");
+    expect(quantileReading({ tau: 0.5, under: 0.5, slope: 0.55, meanSlope: 0.56 })).toMatch(/Sa pente \(0,55\) ressemble à celle des moindres carrés \(0,56\)\.$/);
+  });
+});
+
+describe("a band", () => {
+  test("close to the share aimed at everywhere, constant width that misses at the ends, or quantile lines that move", () => {
+    expect(bandReading({ method: "quantile", target: 0.8, shares: [0.85, 0.77, 0.78] })).toMatch(/^La bande tient 85 %, 77 % et 78 % des points neufs, de gauche à droite : près des 80 % visés partout\.$/);
+    expect(bandReading({ method: "mean", target: 0.8, shares: [0.98, 0.8, 0.65] })).toMatch(/^Largeur constante : 98 % des points neufs à gauche et 65 % à droite, pour 80 % visés\. Trop large/);
+    expect(bandReading({ method: "quantile", target: 0.8, shares: [0.55, 0.84, 0.93] })).toMatch(/^Les deux droites suivent le bruit, mais elles bougent/);
   });
 });

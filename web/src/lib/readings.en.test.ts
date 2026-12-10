@@ -152,6 +152,10 @@ function every(): void {
   // Polynomials and splines
   for (const [size, train, fresh] of [[2, 0.22, 0.3], [18, 0.003, 3.2], [20, 0.002, 739], [6, 0.016, 0.058], [12, 0.01, 0.09]]) say("curve", readings.curveReading({ size, points: 24, train, fresh, floor: 0.04 }));
 
+  // Quantile regression
+  for (const [tau, under, slope, meanSlope] of [[0.9, 0.9, 1.03, 0.56], [0.5, 0.5, 0.55, 0.56]]) say("quantile", readings.quantileReading({ tau, under, slope, meanSlope }));
+  for (const [method, shares] of [["quantile", [0.85, 0.77, 0.78]], ["mean", [0.98, 0.8, 0.65]], ["quantile", [0.55, 0.84, 0.93]]] as const) say("band", readings.bandReading({ method, target: 0.8, shares: [...shares] as [number, number, number] }));
+
   // Perceptron, neuron, forward and backward passes
   for (const [step, left] of [[0, 40], [3, 9], [6, 1], [12, 0]]) say("correction", readings.correctionReading({ step, total: 12, left }));
   say("corridor", readings.corridorReading({ corrections: 8, ceiling: 84 }));

@@ -71,6 +71,34 @@ export function curveReading({ size, points, train, fresh, floor }: { size: numb
     `Fine, not the best: the error on fresh points (${bad(fresh)}) is ${times(fresh / floor)} the floor of the noise (${bad(floor)}).`);
 }
 
+/** What a quantile line does: the share of points it leaves under it against the share asked, and how its slope compares to the least squares one. */
+export function quantileReading({ tau, under, slope, meanSlope }: { tau: number; under: number; slope: number; meanSlope: number }): string {
+  const asked = percentOf(tau, 0);
+  const left = tr(`La droite laisse ${percentOf(under, 0)} des points en dessous d’elle, pour ${asked} visés.`, `The line leaves ${percentOf(under, 0)} of the points under it, for ${asked} aimed at.`);
+  if (Math.abs(slope - meanSlope) > 0.15) {
+    return tr(`${left} Sa pente (${num(slope, 2)}) s’écarte de celle des moindres carrés (${num(meanSlope, 2)}) : le bruit n’est pas le même partout.`,
+      `${left} Its slope (${num(slope, 2)}) differs from the least squares one (${num(meanSlope, 2)}): the noise is not the same everywhere.`);
+  }
+  return tr(`${left} Sa pente (${num(slope, 2)}) ressemble à celle des moindres carrés (${num(meanSlope, 2)}).`, `${left} Its slope (${num(slope, 2)}) is close to the least squares one (${num(meanSlope, 2)}).`);
+}
+
+/** What a band holds in each third of the chart, against the share it was set to hold. */
+export function bandReading({ method, target, shares }: { method: "mean" | "quantile"; target: number; shares: [number, number, number] }): string {
+  const [l, m, r] = shares;
+  const goal = percentOf(target, 0);
+  const worst = Math.max(...shares.map((v) => Math.abs(v - target)));
+  const said = tr(`${percentOf(l, 0)}, ${percentOf(m, 0)} et ${percentOf(r, 0)}`, `${percentOf(l, 0)}, ${percentOf(m, 0)} and ${percentOf(r, 0)}`);
+  if (worst <= 0.08) {
+    return tr(`La bande tient ${said} des points neufs, de gauche à droite : près des ${goal} visés partout.`, `The band holds ${said} of the fresh points, from left to right: close to the ${goal} aimed at everywhere.`);
+  }
+  if (method === "mean") {
+    return tr(`Largeur constante : ${percentOf(l, 0)} des points neufs à gauche et ${percentOf(r, 0)} à droite, pour ${goal} visés. Trop large là où le bruit est faible, trop étroite là où il est fort.`,
+      `Constant width: ${percentOf(l, 0)} of the fresh points on the left and ${percentOf(r, 0)} on the right, for ${goal} aimed at. Too wide where the noise is weak, too narrow where it is strong.`);
+  }
+  return tr(`Les deux droites suivent le bruit, mais elles bougent d’un tirage à l’autre : ${said} des points neufs, de gauche à droite, pour ${goal} visés.`,
+    `The two lines follow the noise, but they move from one draw to the next: ${said} of the fresh points, from left to right, for ${goal} aimed at.`);
+}
+
 export function alertReading({ caught, missed, accuracy, baseline }: { caught: number; missed: number; accuracy: number; baseline: number }): string {
   const events = caught + missed;
   if (events === 0) return tr("Aucune récession dans ces données : il n’y a rien à détecter.", "No recession in this data: there is nothing to detect.");

@@ -24,6 +24,7 @@ import DescentLab from "./DescentLab";
 import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
+import Quantile from "./Quantile";
 import Splines from "./Splines";
 import LogisticRegression from "./LogisticRegression";
 import NaiveBayes from "./NaiveBayes";
@@ -110,6 +111,11 @@ const FICHES: Fiche[] = [
     name: "polynomial regression and splines", Page: Splines, route: "/?moment=atelier", headline: /^Erreur sur des points neufs$/,
     sliders: ["Combien de coefficients ?"],
     act: () => set("Combien de coefficients ?", 18), says: /Trop souple/,
+  },
+  {
+    name: "quantile regression", Page: Quantile, route: "/?moment=atelier", headline: /^Part des points neufs sous la droite$/,
+    sliders: ["Quelle part des points sous la droite (τ) ?"],
+    act: () => set("Quelle part des points sous la droite (τ) ?", 0.5), says: /La droite laisse/,
   },
   {
     name: "logistic regression", Page: LogisticRegression, route: "/?moment=atelier", headline: /^Exactitude$/,
