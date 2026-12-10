@@ -4,7 +4,7 @@ import { Quiz, SelfCheck } from "../../components/fiche/Quiz";
 import type { Layer } from "../../components/fiche/useLayer";
 import { Slider } from "../../components/lab/Controls";
 import { Legend, LinesPlot, MarginCurves, ProbabilityCurves, ResidualCurves } from "../../components/lab/lossCharts";
-import { LINE_COLORS, MARGIN_COLORS, PROBABILITY_COLORS } from "../../components/lab/lossColors";
+import { LINE_COLORS, LINE_PATTERNS, MARGIN_COLORS, MARGIN_PATTERNS, PROBABILITY_COLORS, PROBABILITY_PATTERNS } from "../../components/lab/lossColors";
 import { PairBars } from "../../components/lab/PairBars";
 import { AMBER } from "../../components/lab/view";
 import { lineRun, missOf, OPENING, THRESHOLDS } from "../../lib/challenges/losses";
@@ -131,21 +131,21 @@ export function LossesLesson({ onGo }: { onGo: (layer: Layer) => void }): JSX.El
       {active === 2 && (
         <>
           <LinesPlot points={run.points} label={tr("Les observations et les trois droites, une par perte", "The observations and the three lines, one per loss")}
-            lines={[{ line: run.lines.squared, colour: LINE_COLORS.squared }, { line: run.lines.absolute, colour: LINE_COLORS.absolute }, { line: run.lines.huber, colour: LINE_COLORS.huber, dashed: true }]} />
-          <Legend entries={[[LINE_COLORS.squared, tr("au carré", "squared")], [LINE_COLORS.absolute, tr("absolue", "absolute")], [LINE_COLORS.huber, "Huber"]]} />
+            lines={[{ line: run.lines.squared, colour: LINE_COLORS.squared }, { line: run.lines.absolute, colour: LINE_COLORS.absolute, pattern: LINE_PATTERNS.absolute }, { line: run.lines.huber, colour: LINE_COLORS.huber, pattern: LINE_PATTERNS.huber }]} />
+          <Legend entries={[[LINE_COLORS.squared, tr("au carré", "squared")], [LINE_COLORS.absolute, tr("absolue", "absolute"), LINE_PATTERNS.absolute], [LINE_COLORS.huber, "Huber", LINE_PATTERNS.huber]]} />
           <ResidualCurves miss={miss} delta={delta} label={tr("Le coût d’un écart selon les trois pertes", "The cost of a gap under the three losses")} />
         </>
       )}
       {active === 3 && (
         <>
           <MarginCurves m={m} onPick={(v) => setM(Math.round(clamp(v, -2, 3) * 10) / 10)} label={tr("Les quatre pertes selon la marge du point", "The four losses by margin of the point")} />
-          <Legend entries={[[MARGIN_COLORS.zeroOne, "0/1"], [MARGIN_COLORS.logistic, tr("logistique", "logistic")], [MARGIN_COLORS.hinge, tr("charnière", "hinge")], [MARGIN_COLORS.squared, tr("au carré", "squared")]]} />
+          <Legend entries={[[MARGIN_COLORS.zeroOne, "0/1", MARGIN_PATTERNS.zeroOne], [MARGIN_COLORS.logistic, tr("logistique", "logistic"), MARGIN_PATTERNS.logistic], [MARGIN_COLORS.hinge, tr("charnière", "hinge"), MARGIN_PATTERNS.hinge], [MARGIN_COLORS.squared, tr("au carré", "squared")]]} />
         </>
       )}
       {active >= 4 && (
         <>
           <ProbabilityCurves z={z} label={tr("Les deux pertes selon le score, et leurs tangentes", "The two losses by score, and their tangents")} />
-          <Legend entries={[[PROBABILITY_COLORS.cross, tr("entropie croisée", "cross-entropy")], [PROBABILITY_COLORS.squared, tr("erreur au carré", "squared error")], [AMBER, tr("tangentes", "tangents")]]} />
+          <Legend entries={[[PROBABILITY_COLORS.cross, tr("entropie croisée", "cross-entropy"), PROBABILITY_PATTERNS.cross], [PROBABILITY_COLORS.squared, tr("erreur au carré", "squared error")], [AMBER, tr("tangentes", "tangents")]]} />
         </>
       )}
     </>

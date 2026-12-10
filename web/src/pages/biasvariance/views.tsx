@@ -33,7 +33,7 @@ export function Curves({ fits, x0, handlers, withSample = true }: {
       <div className="legend">
         <span><i style={{ background: CORAL }} /><b>{tr("un ajustement par échantillon", "one fit per sample")}</b></span>
         <span><i style={{ background: TEXT }} /><b>{tr("leur moyenne", "their average")}</b></span>
-        <span><i style={{ background: MINT }} /><b>{tr("vraie relation", "true relationship")}</b></span>
+        <span><i className="dashed" style={{ background: MINT }} /><b>{tr("vraie relation", "true relationship")}</b></span>
         {withSample && <span><i style={{ background: SKY }} /><b>{tr("dernier échantillon", "latest sample")}</b></span>}
         <span><i style={{ background: AMBER }} /><b>{tr("prédictions en x₀", "predictions at x₀")}</b></span>
       </div>

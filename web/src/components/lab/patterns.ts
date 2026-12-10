@@ -34,6 +34,9 @@ export function strokePatterns(lines: { dashed?: boolean }[]): (string | undefin
   return chosen.map((k) => DASHES[k]);
 }
 
+/** The stroke-dasharray of a named pattern, for a series whose pattern is fixed from chart to chart, as its colour is. */
+export const dashOf = (name: PatternName | undefined): string | undefined => (name === undefined ? undefined : DASHES[PATTERN_NAMES.indexOf(name)]);
+
 /** The name of a pattern given its stroke-dasharray, for the class of a legend swatch. */
 export const patternName = (dash: string | undefined): PatternName => PATTERN_NAMES[Math.max(0, DASHES.indexOf(dash))];
 

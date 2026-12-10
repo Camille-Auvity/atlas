@@ -3,28 +3,28 @@ import type { BoundaryRun } from "../../lib/challenges/losses";
 import { lineAt, type Line } from "../../lib/demos/linear";
 import { marginLoss, probabilityLoss, probabilitySlope, residualLoss, type MarginLoss, type ProbabilityLoss, type RegressionLoss } from "../../lib/demos/losses";
 import type { Point } from "../../lib/demos/penalized";
-import { LINE_COLORS, MARGIN_COLORS, PROBABILITY_COLORS } from "./lossColors";
+import { LINE_COLORS, LINE_PATTERNS, MARGIN_COLORS, MARGIN_PATTERNS, PROBABILITY_COLORS, PROBABILITY_PATTERNS } from "./lossColors";
 import { isNarrow } from "./frame";
 import { Frame } from "./neuronCharts";
 import { Plot, type SvgHandlers } from "./Plot";
 import { AMBER, BG, CORAL, curve, cx, cy, LINE, MINT, MUTED, SKY, TEXT } from "./view";
 import { tr } from "../../lib/i18n";
-import type { PatternName } from "./patterns";
+import { dashOf, type PatternName } from "./patterns";
 
 /** The key of a chart: a swatch and a name for each line, the swatch drawn with the line's pattern when it is not solid. */
 export function Legend({ entries }: { entries: [colour: string, name: string, pattern?: PatternName][] }): JSX.Element {
   return <div className="legend">{entries.map(([colour, name, pattern]) => <span key={name}><i className={pattern} style={{ background: colour }} /><b>{name}</b></span>)}</div>;
 }
 
-export type DrawnLine = { line: Line; colour: string; dashed?: boolean; thin?: boolean };
+export type DrawnLine = { line: Line; colour: string; dashed?: boolean; thin?: boolean; pattern?: PatternName };
 
 /** The observations, the one set apart ringed, and the lines chosen on them. */
 export function LinesPlot({ points, lines, label, handlers }: { points: Point[]; lines: DrawnLine[]; label: string; handlers?: SvgHandlers }): JSX.Element {
   const lone = points[points.length - 1];
   return (
     <Plot label={label} handlers={handlers}>
-      {lines.map(({ line, colour, dashed, thin }, i) => (
-        <polyline key={i} points={curve((x) => lineAt(line, x))} fill="none" stroke={colour} strokeWidth={thin ? 1.8 : 3} strokeDasharray={dashed ? "8 6" : undefined} />
+      {lines.map(({ line, colour, dashed, thin, pattern }, i) => (
+        <polyline key={i} points={curve((x) => lineAt(line, x))} fill="none" stroke={colour} strokeWidth={thin ? 1.8 : 3} strokeDasharray={pattern ? dashOf(pattern) : dashed ? "8 6" : undefined} />
       ))}
       {points.slice(0, -1).map((p, i) => <circle key={i} cx={cx(p.x)} cy={cy(p.y)} r={6} fill={SKY} stroke={BG} strokeWidth={2} />)}
       <circle data-lone cx={cx(lone.x)} cy={cy(lone.y)} r={9} fill={SKY} stroke={TEXT} strokeWidth={3} cursor={handlers ? "grab" : undefined} />
@@ -46,7 +46,7 @@ export function ResidualCurves({ miss, delta, label }: { miss: number; delta: nu
       {(x, y) => (
         <>
           <line x1={x(miss)} x2={x(miss)} y1={y(0)} y2={y(TALLEST)} stroke={MUTED} strokeDasharray="5 5" />
-          {REGRESSION.map((loss) => <polyline key={loss} points={path(along(-3, 3), (r) => residualLoss(loss, r, delta), x, y)} fill="none" stroke={LINE_COLORS[loss]} strokeWidth={2.6} strokeDasharray={loss === "huber" ? "8 6" : undefined} />)}
+          {REGRESSION.map((loss) => <polyline key={loss} points={path(along(-3, 3), (r) => residualLoss(loss, r, delta), x, y)} fill="none" stroke={LINE_COLORS[loss]} strokeWidth={2.6} strokeDasharray={dashOf(LINE_PATTERNS[loss])} />)}
           {REGRESSION.map((loss) => <circle key={loss} cx={x(miss)} cy={y(Math.min(TALLEST, residualLoss(loss, miss, delta)))} r={5.5} fill={LINE_COLORS[loss]} stroke={BG} strokeWidth={1.5} />)}
         </>
       )}
@@ -66,7 +66,7 @@ export function MarginCurves({ m, onPick, label }: { m: number; onPick: (v: numb
           <text x={x(0) - 10} y={y(4.15)} fill={MUTED} fontSize={12} textAnchor="end">{tr("mal classé", "misclassified")}</text>
           <text x={x(0) + 10} y={y(4.15)} fill={MUTED} fontSize={12}>{tr("bien classé", "correctly classified")}</text>
           {MARGINS.map((loss) => (
-            <polyline key={loss} fill="none" stroke={MARGIN_COLORS[loss]} strokeWidth={2.6}
+            <polyline key={loss} fill="none" stroke={MARGIN_COLORS[loss]} strokeWidth={2.6} strokeDasharray={dashOf(MARGIN_PATTERNS[loss])}
               points={loss === "zeroOne" ? [[-2, 1], [0, 1], [0, 0], [3, 0]].map(([u, v]) => `${x(u)},${y(v)}`).join(" ") : path(along(-2, 3), (v) => marginLoss(loss, v), x, y)} />
           ))}
           <line x1={x(m)} x2={x(m)} y1={y(0)} y2={y(4.4)} stroke={AMBER} strokeWidth={1.6} />
@@ -116,7 +116,7 @@ export function ProbabilityCurves({ z, label }: { z: number; label: string }): J
     <Frame xs={[-8, 8]} ys={[-0.25, CEILING]} xTicks={[-8, -4, 0, 4, 8]} yTicks={[0, 2, 4, 6, 8]} across={tr("score z du modèle", "model score z")} label={label}>
       {(x, y) => (
         <>
-          {LOSSES.map((loss) => <polyline key={loss} points={path(SCORES, (v) => probabilityLoss(loss, v), x, y)} fill="none" stroke={PROBABILITY_COLORS[loss]} strokeWidth={2.4} />)}
+          {LOSSES.map((loss) => <polyline key={loss} points={path(SCORES, (v) => probabilityLoss(loss, v), x, y)} fill="none" stroke={PROBABILITY_COLORS[loss]} strokeWidth={2.4} strokeDasharray={dashOf(PROBABILITY_PATTERNS[loss])} />)}
           {LOSSES.map((loss) => {
             const here = probabilityLoss(loss, z);
             const slope = probabilitySlope(loss, z);

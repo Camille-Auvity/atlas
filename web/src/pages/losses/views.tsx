@@ -13,7 +13,7 @@ export function Challenged({ challenge, knobs }: { challenge: LossChallenge; kno
       <>
         <LinesPlot points={run.points} label={tr("Les observations, la droite choisie et celle des autres points", "The observations, the chosen line and the line of the other points")}
           lines={[{ line: run.others, colour: MUTED, dashed: true, thin: true }, { line: run.lines[knobs.line], colour: LINE_COLORS[knobs.line] }]} />
-        <Legend entries={[[LINE_COLORS[knobs.line], tr("droite choisie", "chosen line")], [MUTED, tr("droite des autres points", "line of the other points")]]} />
+        <Legend entries={[[LINE_COLORS[knobs.line], tr("droite choisie", "chosen line")], [MUTED, tr("droite des autres points", "line of the other points"), "dashed"]]} />
       </>
     );
   }

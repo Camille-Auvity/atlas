@@ -7,6 +7,7 @@ import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { niceCeiling, PLANE_B, PLANE_T, TICKS, unitPlane } from "./unitPlane";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, TEXT } from "./view";
+import { dashOf } from "./patterns";
 import { dmath } from "../../lib/dmath";
 
 const L = 52;
@@ -96,8 +97,8 @@ export function ErrorByK({ ks, train, validated, fresh, k, best, onSelect }: {
       {K_MARKS.map((v) => <text key={v} x={x(v)} y={height - 24} fill={MUTED} fontSize={12} textAnchor="middle">{v}</text>)}
       <text x={W - R} y={height - 6} fill={MUTED} fontSize={12} textAnchor="end">{tr("k, le nombre de voisins", "k, the number of neighbors")}</text>
       <line x1={x(best)} x2={x(best)} y1={T} y2={height - B} stroke={AMBER} strokeWidth={2} strokeDasharray="6 5" />
-      <polyline points={line(train)} fill="none" stroke={SKY} strokeWidth={2.5} strokeLinejoin="round" />
-      <polyline points={line(validated)} fill="none" stroke={AMBER} strokeWidth={2.5} strokeLinejoin="round" />
+      <polyline points={line(train)} fill="none" stroke={SKY} strokeWidth={2.5} strokeLinejoin="round" strokeDasharray={dashOf("dotted")} />
+      <polyline points={line(validated)} fill="none" stroke={AMBER} strokeWidth={2.5} strokeLinejoin="round" strokeDasharray={dashOf("dashed")} />
       <polyline points={line(fresh)} fill="none" stroke={CORAL} strokeWidth={3.5} strokeLinejoin="round" />
       <line x1={x(k)} x2={x(k)} y1={T} y2={height - B} stroke={TEXT} strokeWidth={2} strokeDasharray="4 5" />
       <circle cx={x(k)} cy={y(fresh[ks.indexOf(k)])} r={6} fill={TEXT} stroke="var(--bg)" strokeWidth={2} />

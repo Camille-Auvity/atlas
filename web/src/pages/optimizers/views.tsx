@@ -21,12 +21,12 @@ export function Valley({ rho, mu, note = false }: { rho: number; mu: number; not
   const surface = valley(rho);
   const eta = courseStep(rho);
   const without = walk(surface, "momentum", eta, 0);
-  const trails: Trail[] = [{ name: "sans momentum", points: without, color: SKY, width: 2 }];
+  const trails: Trail[] = [{ name: "sans momentum", points: without, color: SKY, width: 2, dashed: true }];
   if (mu > 0) trails.push({ name: "avec", points: walk(surface, "momentum", eta, mu), color: CORAL });
   return (
     <>
       {bowl(rho, trails)}
-      <Legend entries={[...(mu > 0 ? [[CORAL, tr("avec momentum", "with momentum")] as [string, string]] : []), [SKY, tr("sans momentum", "without momentum")], [TEXT, tr("départ, et solution à l’étoile", "start, and solution at the star")]]} />
+      <Legend entries={[...(mu > 0 ? [[CORAL, tr("avec momentum", "with momentum")] as [string, string]] : []), [SKY, tr("sans momentum", "without momentum"), "dashed"], [TEXT, tr("départ, et solution à l’étoile", "start, and solution at the star")]]} />
       {note && <p className="muted small-text">{tr(<>Les deux marches partent du même point avec le même pas η, 85 % du plus grand pas stable de la descente sans momentum. Arriver, c’est avoir les deux coefficients à moins de {plain(NEAR)} de la solution, et y rester.</>,
         <>Both walks start from the same point with the same step η, 85% of the largest stable step of the descent without momentum. Getting there means having both coefficients within {plain(NEAR)} of the solution, and staying there.</>)}</p>}
     </>

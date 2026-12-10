@@ -3,7 +3,7 @@ import { FicheLayers } from "../components/fiche/FicheLayers";
 import { Breaking } from "../components/lab/Breaking";
 import { Choice, Slider } from "../components/lab/Controls";
 import { Legend, LinesPlot, MarginCurves, ProbabilityCurves, ResidualCurves } from "../components/lab/lossCharts";
-import { LINE_COLORS, MARGIN_COLORS, PROBABILITY_COLORS } from "../components/lab/lossColors";
+import { LINE_COLORS, LINE_PATTERNS, MARGIN_COLORS, MARGIN_PATTERNS, PROBABILITY_COLORS, PROBABILITY_PATTERNS } from "../components/lab/lossColors";
 import { ResultCard } from "../components/lab/ResultCard";
 import { Workbench } from "../components/lab/Workbench";
 import { AMBER, cx, cy, dataX, dataY } from "../components/lab/view";
@@ -97,8 +97,8 @@ export default function Losses(): JSX.Element {
         <>
           <p className="hint">{tr("Tirez le point cerclé dans les deux directions, ou utilisez les réglages.", "Drag the circled point in either direction, or use the settings.")}</p>
           <LinesPlot points={run.points} handlers={handlers} label={tr("Les observations et les trois droites, une par perte", "The observations and the three lines, one per loss")}
-            lines={[{ line: run.lines.squared, colour: LINE_COLORS.squared }, { line: run.lines.absolute, colour: LINE_COLORS.absolute }, { line: run.lines.huber, colour: LINE_COLORS.huber, dashed: true }]} />
-          <Legend entries={[[LINE_COLORS.squared, tr("au carré", "squared")], [LINE_COLORS.absolute, tr("absolue", "absolute")], [LINE_COLORS.huber, "Huber"]]} />
+            lines={[{ line: run.lines.squared, colour: LINE_COLORS.squared }, { line: run.lines.absolute, colour: LINE_COLORS.absolute, pattern: LINE_PATTERNS.absolute }, { line: run.lines.huber, colour: LINE_COLORS.huber, pattern: LINE_PATTERNS.huber }]} />
+          <Legend entries={[[LINE_COLORS.squared, tr("au carré", "squared")], [LINE_COLORS.absolute, tr("absolue", "absolute"), LINE_PATTERNS.absolute], [LINE_COLORS.huber, "Huber", LINE_PATTERNS.huber]]} />
           <ResidualCurves miss={miss} delta={delta} label={tr("Le coût d’un écart selon les trois pertes", "The cost of a gap under the three losses")} />
           <p className="muted small-text">{tr("Ce que chaque perte fait payer pour un écart. Le trait marque celui du point à la droite des autres : plus rester là coûte cher, plus la droite s’en rapproche.", "What each loss charges for a gap. The bar marks the gap between the point and the others’ line: the more it costs to stay there, the closer the line moves to it.")}</p>
         </>
@@ -108,7 +108,7 @@ export default function Losses(): JSX.Element {
       return (
         <>
           <MarginCurves m={m} onPick={(v) => setM(Math.round(clamp(v, -2, 3) * 10) / 10)} label={tr("Les quatre pertes selon la marge du point", "The four losses by margin of the point")} />
-          <Legend entries={[[MARGIN_COLORS.zeroOne, "0/1"], [MARGIN_COLORS.logistic, tr("logistique", "logistic")], [MARGIN_COLORS.hinge, tr("charnière", "hinge")], [MARGIN_COLORS.squared, tr("au carré", "squared")]]} />
+          <Legend entries={[[MARGIN_COLORS.zeroOne, "0/1", MARGIN_PATTERNS.zeroOne], [MARGIN_COLORS.logistic, tr("logistique", "logistic"), MARGIN_PATTERNS.logistic], [MARGIN_COLORS.hinge, tr("charnière", "hinge"), MARGIN_PATTERNS.hinge], [MARGIN_COLORS.squared, tr("au carré", "squared")]]} />
           <p className="muted small-text">{tr("La marge est le score du modèle multiplié par la bonne réponse, +1 ou −1. Cliquez ou faites glisser sur le graphique pour déplacer le point.", "The margin is the model’s score times the right answer, +1 or −1. Click or drag on the chart to move the point.")}</p>
         </>
       );
@@ -116,7 +116,7 @@ export default function Losses(): JSX.Element {
     return (
       <>
         <ProbabilityCurves z={z} label={tr("Les deux pertes selon le score, et leurs tangentes", "The two losses by score, and their tangents")} />
-        <Legend entries={[[PROBABILITY_COLORS.cross, tr("entropie croisée", "cross-entropy")], [PROBABILITY_COLORS.squared, tr("erreur au carré", "squared error")], [AMBER, tr("tangentes", "tangents")]]} />
+        <Legend entries={[[PROBABILITY_COLORS.cross, tr("entropie croisée", "cross-entropy"), PROBABILITY_PATTERNS.cross], [PROBABILITY_COLORS.squared, tr("erreur au carré", "squared error")], [AMBER, tr("tangentes", "tangents")]]} />
         <p className="muted small-text">{tr(<>La probabilité vaut σ(z) = 1 / (1 + e<sup>−z</sup>), l’entropie croisée −ln σ(z), l’erreur au carré (1 − σ(z))². Plus une tangente est couchée, moins le modèle est corrigé.</>, <>The probability is σ(z) = 1 / (1 + e<sup>−z</sup>), the cross-entropy −ln σ(z), the squared error (1 − σ(z))². The flatter a tangent, the less the model is corrected.</>)}</p>
       </>
     );

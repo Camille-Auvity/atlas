@@ -37,8 +37,8 @@ export function ErrorsByK({ k, onSelect }: { k: number; onSelect: (k: number) =>
       <ErrorByK ks={ODD} train={train} validated={validated} fresh={fresh} k={k} best={best} onSelect={onSelect} />
       <div className="legend">
         <span><i style={{ background: CORAL }} /><b>{tr(`sur ${BORROWERS.test.length} nouveaux clients`, `on ${BORROWERS.test.length} new clients`)}</b></span>
-        <span><i style={{ background: AMBER }} /><b>{tr("par validation croisée, et le k qu’elle choisit", "by cross-validation, and the k it chooses")}</b></span>
-        <span><i style={{ background: SKY }} /><b>{tr("sur l’entraînement", "on the training set")}</b></span>
+        <span><i className="dashed" style={{ background: AMBER }} /><b>{tr("par validation croisée, et le k qu’elle choisit", "by cross-validation, and the k it chooses")}</b></span>
+        <span><i className="dotted" style={{ background: SKY }} /><b>{tr("sur l’entraînement", "on the training set")}</b></span>
         <span><i style={{ background: TEXT }} /><b>{tr("votre k", "your k")}</b></span>
       </div>
       <p className="muted small-text">{tr(`La validation croisée en 5 plis n’utilise que les ${BORROWERS.train.length} clients d’entraînement. L’axe des k est logarithmique.`, `The 5-fold cross-validation uses only the ${BORROWERS.train.length} training clients. The k axis is logarithmic.`)}</p>

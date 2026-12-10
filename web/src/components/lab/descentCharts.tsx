@@ -80,7 +80,7 @@ const LEVELS = [0.03, 0.15, 0.4, 0.9, 1.7, 3, 4.8, 7, 10];
 const B1 = { min: -3, max: 4.2 };
 const B2 = { min: -1.9, max: 2.5 };
 
-export type Trail = { name: string; points: Beta[]; color: string; width?: number; dots?: boolean };
+export type Trail = { name: string; points: Beta[]; color: string; width?: number; dots?: boolean; dashed?: boolean };
 
 /** The loss over (β₁, β₂) seen from above, with the paths walked on it. */
 export function BowlPlot({ design, axes, trails, onStart, top = B2.max }: {
@@ -120,7 +120,7 @@ export function BowlPlot({ design, axes, trails, onStart, top = B2.max }: {
         {axis(axes.flat, TEXT)}
         {trails.map((t) => (
           <g key={t.name}>
-            <polyline points={join(t.points.map(([a, b]) => [hold(x(a)), hold(y(b))]))} fill="none" stroke={t.color} strokeWidth={t.width ?? 2.5} strokeLinejoin="round" />
+            <polyline points={join(t.points.map(([a, b]) => [hold(x(a)), hold(y(b))]))} fill="none" stroke={t.color} strokeWidth={t.width ?? 2.5} strokeLinejoin="round" strokeDasharray={t.dashed ? "6 6" : undefined} />
             {t.dots && t.points.map(([a, b], i) => <circle key={i} cx={hold(x(a))} cy={hold(y(b))} r={3} fill={t.color} />)}
             <circle cx={hold(x(t.points[t.points.length - 1][0]))} cy={hold(y(t.points[t.points.length - 1][1]))} r={7} fill={t.color} stroke={BG} strokeWidth={2} />
           </g>

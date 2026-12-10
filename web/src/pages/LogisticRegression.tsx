@@ -153,9 +153,9 @@ export default function LogisticRegression(): JSX.Element {
               <RatesChart obs={obs} model={model} threshold={threshold} onSelect={setThreshold} />
               <div className="legend">
                 <span><i style={{ background: SKY }} /><b>{tr("fausses alertes, en % des mois calmes", "false alarms, in % of quiet months")}</b></span>
-                <span><i style={{ background: AMBER }} /><b>{tr("récessions manquées, en % des récessions", "missed recessions, in % of recessions")}</b></span>
-                <span><i style={{ background: MINT }} /><b>{tr("exactitude", "accuracy")}</b></span>
-                <span><i style={{ background: MUTED }} /><b>{tr("exactitude sans jamais alerter (pointillés)", "accuracy without ever alerting (dotted)")}</b></span>
+                <span><i className="dotted" style={{ background: AMBER }} /><b>{tr("récessions manquées, en % des récessions", "missed recessions, in % of recessions")}</b></span>
+                <span><i className="dashdot" style={{ background: MINT }} /><b>{tr("exactitude", "accuracy")}</b></span>
+                <span><i className="dashed" style={{ background: MUTED }} /><b>{tr("exactitude sans jamais alerter (pointillés)", "accuracy without ever alerting (dotted)")}</b></span>
               </div>
               <h3>{tr("Les décisions au seuil ", "The decisions at threshold ")}{num(threshold, 2)}</h3>
               <div className="panel hand">

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { strokePatterns, PATTERN_NAMES } from "./patterns";
+import { dashOf, legendKeys, PATTERN_NAMES, patternName, strokePatterns } from "./patterns";
+import { LINE_PATTERNS, MARGIN_PATTERNS, PROBABILITY_PATTERNS } from "./lossColors";
 
 describe("every line of a chart with several lines has a pattern of its own", () => {
   test("a lone line stays solid", () => {
@@ -28,5 +29,22 @@ describe("every line of a chart with several lines has a pattern of its own", ()
 
   test("there are as many names for the legend as patterns", () => {
     expect(PATTERN_NAMES).toHaveLength(5);
+  });
+
+  test("a named pattern and its dasharray go both ways", () => {
+    for (const name of PATTERN_NAMES) expect(patternName(dashOf(name))).toBe(name);
+    expect(dashOf(undefined)).toBeUndefined();
+  });
+
+  test("the legend keys follow the lines: nothing for a solid line, the pattern name for the others", () => {
+    expect(legendKeys([{}, { dashed: true }, {}])).toEqual([undefined, "dashed", "dotted"]);
+  });
+
+  test("each loss keeps one pattern from chart to chart, and the losses of a chart never share one", () => {
+    for (const patterns of [LINE_PATTERNS, MARGIN_PATTERNS, PROBABILITY_PATTERNS]) {
+      const used = Object.values(patterns);
+      expect(new Set(used).size).toBe(used.length);
+      expect(patterns.squared).toBeUndefined();
+    }
   });
 });

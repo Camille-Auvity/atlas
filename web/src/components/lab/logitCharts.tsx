@@ -5,6 +5,7 @@ import { svgPoint } from "../../lib/svg";
 import { B, H, height, HIGH, L, LOW, py, R, sx, T, W } from "./logitView";
 import type { SvgHandlers } from "./Plot";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, TEXT } from "./view";
+import { dashOf, type PatternName } from "./patterns";
 import { dmath } from "../../lib/dmath";
 
 /** A number written with the decimal mark of the language. */
@@ -64,10 +65,11 @@ export function RatesChart({ obs, model, threshold, onSelect }: {
   obs: Obs[]; model: Logit; threshold: number; onSelect: (threshold: number) => void;
 }): JSX.Element {
   const results = CUTS.map((t) => confusion(obs, model, t));
-  const series: [string, number[]][] = [
-    [SKY, results.map((r) => r.falsePositiveRate)],
-    [AMBER, results.map((r) => r.falseNegativeRate)],
-    [MINT, results.map((r) => r.accuracy)],
+  // The patterns are kept off the dashes of the baseline, and the legend beside the chart draws the same ones.
+  const series: [string, number[], PatternName | undefined][] = [
+    [SKY, results.map((r) => r.falsePositiveRate), undefined],
+    [AMBER, results.map((r) => r.falseNegativeRate), "dotted"],
+    [MINT, results.map((r) => r.accuracy), "dashdot"],
   ];
   const pick = (event: PointerEvent<SVGSVGElement>) => {
     const [x] = svgPoint(event.currentTarget, event);
@@ -85,8 +87,8 @@ export function RatesChart({ obs, model, threshold, onSelect }: {
       {[0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => <text key={t} x={tx(t)} y={H - 22} fill={MUTED} fontSize={12} textAnchor="middle">{point(String(t))}</text>)}
       <text x={W - R} y={H - 5} fill={MUTED} fontSize={12} textAnchor="end">{tr("seuil d'alerte", "alert threshold")}</text>
       <line x1={L} x2={W - R} y1={ry(results[0].baseline)} y2={ry(results[0].baseline)} stroke={MUTED} strokeDasharray="6 6" />
-      {series.map(([color, values]) => (
-        <polyline key={color} points={join(CUTS.map((t, i) => [tx(t), ry(values[i])]))} fill="none" stroke={color} strokeWidth={2.5} />
+      {series.map(([color, values, pattern]) => (
+        <polyline key={color} points={join(CUTS.map((t, i) => [tx(t), ry(values[i])]))} fill="none" stroke={color} strokeWidth={2.5} strokeDasharray={dashOf(pattern)} />
       ))}
       <line x1={tx(threshold)} x2={tx(threshold)} y1={T} y2={H - B} stroke={TEXT} strokeWidth={2} strokeDasharray="4 5" />
     </svg>
