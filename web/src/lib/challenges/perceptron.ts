@@ -2,6 +2,7 @@ import { repaired, type Challenge } from "../challenge";
 import { corridor, exclusive, margin, mingled, mistakes, perceptron, reach, type Labelled, type Line } from "../demos/perceptron";
 import { percentOf } from "../format";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The data of the three parts of the fiche, and the three ways it breaks a perceptron.
 
@@ -52,7 +53,7 @@ const gaps = memo((gap): GapRun => {
   const data = corridor(Number(gap));
   const run = perceptron(data, { passes: ENOUGH });
   const widest = margin(data);
-  return { data, line: run.line, corrections: run.corrections, passes: run.errors.length, margin: widest, ceiling: Math.floor((reach(data) / widest) ** 2) };
+  return { data, line: run.line, corrections: run.corrections, passes: run.errors.length, margin: widest, ceiling: Math.floor(dmath.pow(reach(data) / widest, 2)) };
 });
 export const gapRun = (gap: number): GapRun => gaps(String(gap));
 

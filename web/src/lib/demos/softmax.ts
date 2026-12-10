@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import { sigmoid } from "./regression";
+import { dmath } from "../dmath";
 
 // More than two classes (beyond the course slides): one score per class, and
 // softmax turns the scores into probabilities that add up to one. The model is
@@ -12,7 +13,7 @@ export type Labelled = { x: number[]; y: number };
 export function softmax(scores: number[], temperature = 1): number[] {
   // Measured from the largest score, no exponential overflows.
   const top = Math.max(...scores);
-  const weights = scores.map((z) => Math.exp((z - top) / temperature));
+  const weights = scores.map((z) => dmath.exp((z - top) / temperature));
   const total = weights.reduce((a, b) => a + b, 0);
   return weights.map((v) => v / total);
 }
@@ -29,7 +30,7 @@ const CLASSES = 3;
 
 export function untrained(rows: Labelled[]): Multi {
   const mean = rows[0].x.map((_, j) => rows.reduce((t, r) => t + r.x[j], 0) / rows.length);
-  const sd = mean.map((m, j) => Math.sqrt(rows.reduce((t, r) => t + (r.x[j] - m) ** 2, 0) / rows.length) || 1);
+  const sd = mean.map((m, j) => Math.sqrt(rows.reduce((t, r) => t + dmath.pow(r.x[j] - m, 2), 0) / rows.length) || 1);
   return { w: Array.from({ length: CLASSES }, () => mean.map(() => 0)), b: Array(CLASSES).fill(0), mean, sd };
 }
 
@@ -97,7 +98,7 @@ export function fitOneVsRest(rows: Labelled[]): Multi {
 }
 
 export const crossEntropy = (model: Multi, rows: Labelled[], temperature = 1): number =>
-  rows.reduce((t, r) => t - Math.log(Math.max(1e-12, probabilities(model, r.x, temperature)[r.y])), 0) / rows.length;
+  rows.reduce((t, r) => t - dmath.log(Math.max(1e-12, probabilities(model, r.x, temperature)[r.y])), 0) / rows.length;
 
 export const errorRate = (model: Multi, rows: Labelled[]): number => rows.filter((r) => winner(model, r.x) !== r.y).length / rows.length;
 

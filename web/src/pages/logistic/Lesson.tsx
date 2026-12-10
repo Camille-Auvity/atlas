@@ -11,6 +11,7 @@ import { tr } from "../../lib/i18n";
 import { Deeper } from "./Deeper";
 import { CURVE_OPTIONS, CURVE_Q, FLAT, likelihood, percent, THRESHOLD_Q } from "./settings";
 import { Curve } from "./views";
+import { dmath } from "../../lib/dmath";
 
 const OBS = recessionSample(SAMPLE.seed, SAMPLE.n);
 const PATH = newtonPath(OBS, FLAT, MAX_STEPS);
@@ -39,7 +40,7 @@ export function LogisticLesson({ onGo }: { onGo: (layer: Layer) => void }): JSX.
   const iterations = PATH.length - 1;
   const rightSearch = iterations <= 1 ? 0 : iterations < 10 ? 1 : 2;
 
-  const factor = Math.exp(FITTED.b1);
+  const factor = dmath.exp(FITTED.b1);
 
   const events = RARE.filter((o) => o.y === 1).length;
   const atHalf = confusion(RARE, RARE_FIT, 0.5);

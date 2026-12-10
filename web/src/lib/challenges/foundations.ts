@@ -6,13 +6,14 @@ import {
 import type { Point } from "../demos/penalized";
 import { num } from "../format";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The broken models of the three Foundations fiches, each on the data its fiche opens with.
 
 const average = (values: number[]) => values.reduce((s, v) => s + v, 0) / values.length;
 const spread = (values: number[]) => {
   const mean = average(values);
-  return Math.sqrt(average(values.map((v) => (v - mean) ** 2)));
+  return Math.sqrt(average(values.map((v) => dmath.pow(v - mean, 2))));
 };
 
 /* --- Train / test --- */

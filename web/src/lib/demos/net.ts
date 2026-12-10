@@ -1,4 +1,5 @@
 import { createRng, gaussian } from "../rng";
+import { dmath } from "../dmath";
 
 // A small fully connected network, as in Session 5: layers of weighted sums
 // followed by an activation, a linear output, trained by backpropagation with
@@ -12,7 +13,7 @@ export type Sample = { x: number[]; y: number };
 export type Task = "regression" | "classification";
 export type Activation = "relu" | "none";
 
-const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
+const sigmoid = (z: number) => 1 / (1 + dmath.exp(-z));
 
 /** Random starting weights (He scaling); `equal` gives every weight the same value instead. */
 export function initNet(inputs: number, hidden: number[], seed: number, equal = false): Net {
@@ -53,9 +54,9 @@ export function predict(net: Net, x: number[], task: Task, activation: Activatio
 }
 
 export function lossOf(prediction: number, y: number, task: Task): number {
-  if (task === "regression") return 0.5 * (prediction - y) ** 2;
+  if (task === "regression") return 0.5 * dmath.pow(prediction - y, 2);
   const p = Math.min(1 - 1e-12, Math.max(1e-12, prediction));
-  return -(y * Math.log(p) + (1 - y) * Math.log(1 - p));
+  return -(y * dmath.log(p) + (1 - y) * dmath.log(1 - p));
 }
 
 export const meanLoss = (net: Net, data: Sample[], task: Task, activation: Activation = "relu"): number =>
@@ -130,7 +131,7 @@ export function train(data: Sample[], held: Sample[], task: Task, options: Optio
     const k = kind === "w" ? i : j;
     mean[k] = 0.9 * mean[k] + 0.1 * g;
     square[k] = 0.999 * square[k] + 0.001 * g * g;
-    return value - (eta * (mean[k] / (1 - 0.9 ** t))) / (Math.sqrt(square[k] / (1 - 0.999 ** t)) + 1e-8);
+    return value - (eta * (mean[k] / (1 - dmath.pow(0.9, t)))) / (Math.sqrt(square[k] / (1 - dmath.pow(0.999, t))) + 1e-8);
   };
 
   for (let epoch = 1; epoch <= epochs; epoch++) {
@@ -187,6 +188,6 @@ export function waveSample(seed: number, n: number, noise = 0.15): Sample[] {
   const rng = createRng(seed);
   return Array.from({ length: n }, (_, i) => {
     const x = -3 + (6 * (i + rng())) / n;
-    return { x: [x], y: Math.sin(x) + noise * gaussian(rng) };
+    return { x: [x], y: dmath.sin(x) + noise * gaussian(rng) };
   });
 }

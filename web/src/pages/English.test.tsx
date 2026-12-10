@@ -56,7 +56,7 @@ async function leaks(path: string): Promise<string[]> {
   return [...found];
 }
 
-// Every fiche, with its three moments. ENGLISH_PATHS=/k-means,/lasso narrows the run to just those fiches.
+// Every fiche, in each of its layers. ENGLISH_PATHS=/k-means,/lasso narrows the run to just those fiches.
 const EVERY = [...FICHES.flatMap((f) => (f.status === "bientot" ? [] : [f.to])), ...OLD_PATHS];
 const TRANSLATED: string[] = process.env.ENGLISH_PATHS?.split(",").filter(Boolean) ?? EVERY;
 

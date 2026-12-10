@@ -1,5 +1,6 @@
 import { accuracy, init, linksOf, look, trainer, type Cnn, type Example, type Image, type Seen, type Shape } from "./cnn";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // Handwritten digits from MNIST (see public/data/mnist.LICENSE.txt), and the
 // network that learns to name them, in the browser.
@@ -108,7 +109,7 @@ function raster(strokes: Stroke[]): Image {
       for (let r = top; r <= bottom; r++) for (let c = left; c <= right; c++) {
         const [px, py] = [c + 0.5 - ax, r + 0.5 - ay];
         const along = long ? Math.max(0, Math.min(1, (px * dx + py * dy) / long)) : 0;
-        const away = Math.hypot(px - along * dx, py - along * dy);
+        const away = dmath.hypot(px - along * dx, py - along * dy);
         const v = Math.max(0, Math.min(1, PEN + 0.5 - away));
         if (v > image[r][c]) image[r][c] = v;
       }

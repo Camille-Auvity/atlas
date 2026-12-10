@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import type { Labelled } from "./perceptron";
+import { dmath } from "../dmath";
 
 // One neuron, as in Session 5: a weighted sum plus a bias, z = b + w·x, then a
 // function g. It learns by gradient descent on all the observations at once,
@@ -11,7 +12,7 @@ export type Loss = "squared" | "log";
 export type Neuron = { w: number[]; b: number };
 export type Sample = { x: number[]; y: number };
 
-const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
+const sigmoid = (z: number) => 1 / (1 + dmath.exp(-z));
 
 export const activate = (g: Activation, z: number): number => (g === "sigmoid" ? sigmoid(z) : g === "relu" ? Math.max(0, z) : z);
 
@@ -26,11 +27,11 @@ export const total = ({ w, b }: Neuron, x: number[]): number => w.reduce((t, v, 
 export const output = (neuron: Neuron, x: number[], g: Activation): number => activate(g, total(neuron, x));
 
 /** log(1 + e^z), without overflowing. */
-const softplus = (z: number) => (z > 0 ? z + Math.log1p(Math.exp(-z)) : Math.log1p(Math.exp(z)));
+const softplus = (z: number) => (z > 0 ? z + dmath.log1p(dmath.exp(-z)) : dmath.log1p(dmath.exp(z)));
 
 /** The loss of one observation, given the sum the neuron reached. */
 export const lossOf = (loss: Loss, g: Activation, z: number, y: number): number =>
-  loss === "log" ? softplus(z) - y * z : 0.5 * (activate(g, z) - y) ** 2;
+  loss === "log" ? softplus(z) - y * z : 0.5 * dmath.pow(activate(g, z) - y, 2);
 
 export type Chain = {
   a: number;

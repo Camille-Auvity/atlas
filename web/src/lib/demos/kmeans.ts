@@ -4,10 +4,11 @@
 import { createRng, gaussian } from "../rng";
 import { covariance, symmetricEigen } from "./pca";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 export type Pt = number[];
 
-const square = (a: Pt, b: Pt) => a.reduce((t, v, i) => t + (v - b[i]) ** 2, 0);
+const square = (a: Pt, b: Pt) => a.reduce((t, v, i) => t + dmath.pow(v - b[i], 2), 0);
 
 export function nearest(point: Pt, centres: Pt[]): number {
   let best = 0;
@@ -194,7 +195,7 @@ export function industries(seed = 7, months = 687): Industries {
       const noise = Math.sqrt(Math.max(0.05, 1 - m * m - o * o));
       const raw = market.map((v, t) => m * v + o * own[f][t] + noise * gaussian(rng));
       const mean = raw.reduce((t, v) => t + v, 0) / months;
-      const sd = Math.sqrt(raw.reduce((t, v) => t + (v - mean) ** 2, 0) / (months - 1));
+      const sd = Math.sqrt(raw.reduce((t, v) => t + dmath.pow(v - mean, 2), 0) / (months - 1));
       series.push(raw.map((v) => (v - mean) / sd));
       names.push(family.n === 1 ? family.name : `${family.name} ${i + 1}`);
       truth.push(f);

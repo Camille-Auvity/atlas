@@ -3,6 +3,7 @@ import type { Image } from "../../lib/demos/cnn";
 import { SIDE } from "../../lib/demos/digits";
 import { fixed, percentOf } from "../../lib/format";
 import { LOCALE, tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 export const PARTS = [{ id: "draw", name: tr("Dessinez", "Draw") }, { id: "layers", name: tr("Couche après couche", "Layer by layer") }, { id: "learn", name: tr("L’apprentissage", "The learning") }] as const;
 export type Part = (typeof PARTS)[number]["id"];
@@ -35,5 +36,5 @@ export const BLANK: Image = Array.from({ length: SIDE }, () => Array.from({ leng
 
 /** The softmax of the sheet, worked on three scores only. */
 const SCORES: [string, number][] = [["7", 3], ["1", 1], ["9", 0]];
-export const TOTAL = SCORES.reduce((t, [, s]) => t + Math.exp(s), 0);
-export const SOFTMAX = SCORES.map(([digit, score]) => [digit, String(score), two(Math.exp(score)), two(Math.exp(score) / TOTAL)]);
+export const TOTAL = SCORES.reduce((t, [, s]) => t + dmath.exp(s), 0);
+export const SOFTMAX = SCORES.map(([digit, score]) => [digit, String(score), two(dmath.exp(score)), two(dmath.exp(score) / TOTAL)]);

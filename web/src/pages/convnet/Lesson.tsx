@@ -9,6 +9,7 @@ import { tr } from "../../lib/i18n";
 import { Deeper } from "./Deeper";
 import { percent, written } from "./settings";
 import { BarChoice, BarSliders, Chain, Challenged, FieldChoice, LayerControls, Learn, OnceChoice, PlaceChoice, View } from "./views";
+import { dmath } from "../../lib/dmath";
 
 const challenge = (id: string) => CNN_CHALLENGES.find((c) => c.id === id)!;
 const ONCE = challenge("once");
@@ -33,7 +34,7 @@ export function ConvNetLesson({ onGo }: { onGo: (layer: Layer) => void }): JSX.E
 
   // Every answer below is read from the networks themselves, not written down.
   const chain = chainRun(shape, row, column);
-  const places = Array.from({ length: (SIDE - 2) ** 2 }, (_, i) => [Math.floor(i / (SIDE - 2)), i % (SIDE - 2)]);
+  const places = Array.from({ length: dmath.pow(SIDE - 2, 2) }, (_, i) => [Math.floor(i / (SIDE - 2)), i % (SIDE - 2)]);
   const found = places.filter(([r, c]) => chainRun(0, r, c).answer === 0).length;
   const options0 = [...new Set([places.length / 2, found, places.length / 8])];
 

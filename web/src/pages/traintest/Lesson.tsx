@@ -14,6 +14,7 @@ import { Deeper } from "./Deeper";
 import type { SplitMode } from "../../lib/challenges/foundations";
 import { DEGREE_ENDS, DEGREE_Q, HELD_ENDS, HELD_Q, LEAK_Q, LEAKS, MODE_Q, MODES, N, NOISE, SEED, SPLITS, split } from "./settings";
 import { Split } from "./views";
+import { dmath } from "../../lib/dmath";
 
 const POINTS = makeSample(SEED, N, NOISE);
 const HELD = 12;
@@ -23,7 +24,7 @@ const DEGREES = Array.from({ length: 12 }, (_, i) => i + 1);
 
 const spread = (values: number[]) => {
   const mean = values.reduce((s, v) => s + v, 0) / values.length;
-  return Math.sqrt(values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length);
+  return Math.sqrt(values.reduce((s, v) => s + dmath.pow(v - mean, 2), 0) / values.length);
 };
 
 /** The lesson of train / test: the error on the points learned lies, so set points aside; how many; and in what order. */

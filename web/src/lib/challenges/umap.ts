@@ -4,6 +4,7 @@ import { components, fuzzyGraph, umap } from "../demos/umap";
 import { num, percentOf } from "../format";
 import { tr } from "../i18n";
 import { mapPieces, NEAR, PLANE, SHAPES, UNFOLD, versusRun, type Shape } from "./tsne";
+import { dmath } from "../dmath";
 
 // The data of the three parts of the fiche, and the three ways it breaks a UMAP map.
 
@@ -79,7 +80,7 @@ export function clumpRadius(map: number[][], groups: number[]): number {
   return median([...new Set(groups)].map((g) => {
     const own = map.filter((_, i) => groups[i] === g);
     const centre = [0, 1].map((a) => own.reduce((t, p) => t + p[a], 0) / own.length);
-    return median(own.map((p) => Math.hypot(p[0] - centre[0], p[1] - centre[1])));
+    return median(own.map((p) => dmath.hypot(p[0] - centre[0], p[1] - centre[1])));
   }));
 }
 

@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import type { Row } from "./cart";
+import { dmath } from "../dmath";
 
 // The support vector machine (cited in Session 1, with no session of its own):
 // of all the boundaries between two classes, keep the one with the widest empty
@@ -14,11 +15,11 @@ export type Kernel = { kind: "linear" } | { kind: "poly" } | { kind: "rbf"; gamm
 export function kernelValue(kernel: Kernel, a: number[], b: number[]): number {
   let total = 0;
   if (kernel.kind === "rbf") {
-    for (let j = 0; j < a.length; j++) total += (a[j] - b[j]) ** 2;
-    return Math.exp(-kernel.gamma * total);
+    for (let j = 0; j < a.length; j++) total += dmath.pow(a[j] - b[j], 2);
+    return dmath.exp(-kernel.gamma * total);
   }
   for (let j = 0; j < a.length; j++) total += a[j] * b[j];
-  return kernel.kind === "linear" ? total : (1 + total) ** 2;
+  return kernel.kind === "linear" ? total : dmath.pow(1 + total, 2);
 }
 
 export type Support = { index: number; x: number[]; sign: 1 | -1; alpha: number };
@@ -66,7 +67,7 @@ export function fitSvm(rows: Row[], kernel: Kernel, C: number, weight = 1): Svm 
       if (value < low) low = value;
       if (i < 0 || value >= high) continue;
       const curve = Math.max(FLOOR, K[i][i] + K[t][t] - 2 * K[i][t]);
-      const better = (high - value) ** 2 / curve;
+      const better = dmath.pow(high - value, 2) / curve;
       if (better > gain) {
         gain = better;
         j = t;
@@ -113,7 +114,7 @@ export const svmError = (model: Svm, rows: Row[]): number =>
   rows.reduce((t, r) => t + ((decision(model, r.x) > 0 ? 1 : 0) === r.y ? 0 : 1), 0) / rows.length;
 
 /** The width of the empty strip of a straight boundary, in the units of the columns. */
-export const marginWidth = (model: Svm): number => (model.w ? 2 / Math.hypot(...model.w) : NaN);
+export const marginWidth = (model: Svm): number => (model.w ? 2 / dmath.hypot(...model.w) : NaN);
 
 /**
  * Two clouds on the unit square, the classes in equal numbers, on either side of the falling diagonal.

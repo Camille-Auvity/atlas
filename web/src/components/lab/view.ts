@@ -1,6 +1,7 @@
 import type { Point } from "../../lib/demos/penalized";
 import { chartWidth } from "./frame";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 // Colours, scales and hit-testing shared by the lab's charts.
 export const CORAL = "var(--coral)";
@@ -34,7 +35,7 @@ export const tx = (t: number) => VIEW.l + (t / 100) * innerW();
 
 /** Index of the training point under the pointer, or -1. */
 export const nearestPoint = (points: Point[], px: number, py: number): number =>
-  points.findIndex((p) => Math.hypot(cx(p.x) - px, cy(p.y) - py) < 16);
+  points.findIndex((p) => dmath.hypot(cx(p.x) - px, cy(p.y) - py) < 16);
 
 /**
  * Where a note beside a vertical line starts: on the roomier side, and never
@@ -47,7 +48,7 @@ export function noteStart(text: string, at: number, from: number, to: number): n
 }
 
 export const join = (points: [number, number][]) => points.map((p) => p.join(",")).join(" ");
-export const symlog = (v: number) => Math.sign(v) * Math.log10(1 + Math.abs(v));
+export const symlog = (v: number) => Math.sign(v) * dmath.log10(1 + Math.abs(v));
 
 const XS = Array.from({ length: 241 }, (_, i) => -1.08 + (2.16 * i) / 240);
 

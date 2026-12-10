@@ -1,6 +1,7 @@
 import { cellMap } from "../cells";
 import { createRng, gaussian } from "../rng";
 import type { Row } from "./cart";
+import { dmath } from "../dmath";
 
 // k nearest neighbours (Session 1): no shape is imposed. A new case gets what
 // its k most similar past cases got. It assumes only that close inputs give
@@ -11,7 +12,7 @@ type Located = { x: number[] };
 
 const squared = (a: number[], b: number[]) => {
   let total = 0;
-  for (let j = 0; j < a.length; j++) total += (a[j] - b[j]) ** 2;
+  for (let j = 0; j < a.length; j++) total += dmath.pow(a[j] - b[j], 2);
   return total;
 };
 
@@ -54,7 +55,7 @@ export function crossValidatedErrors(rows: Row[], ks: number[], folds: number): 
 export function standardiser<T extends Located>(train: T[]): (rows: T[]) => T[] {
   const columns = train[0].x.map((_, j) => {
     const mean = train.reduce((t, r) => t + r.x[j], 0) / train.length;
-    const sd = Math.sqrt(train.reduce((t, r) => t + (r.x[j] - mean) ** 2, 0) / train.length) || 1;
+    const sd = Math.sqrt(train.reduce((t, r) => t + dmath.pow(r.x[j] - mean, 2), 0) / train.length) || 1;
     return { mean, sd };
   });
   return (rows) => rows.map((r) => ({ ...r, x: r.x.map((v, j) => (v - columns[j].mean) / columns[j].sd) }));
@@ -124,8 +125,8 @@ export const regressNearest = (train: Month[], point: number[], k: number): numb
 /** The share of the variance of the test values that the predictions explain; negative when worse than their mean. */
 export function r2(actual: number[], predicted: number[]): number {
   const mean = actual.reduce((a, b) => a + b, 0) / actual.length;
-  const missed = actual.reduce((t, v, i) => t + (v - predicted[i]) ** 2, 0);
-  const total = actual.reduce((t, v) => t + (v - mean) ** 2, 0);
+  const missed = actual.reduce((t, v, i) => t + dmath.pow(v - predicted[i], 2), 0);
+  const total = actual.reduce((t, v) => t + dmath.pow(v - mean, 2), 0);
   return 1 - missed / total;
 }
 

@@ -3,6 +3,7 @@ import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, join, LINE, MUTED, noteStart, TEXT } from "./view";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 const H = 320;
 const L = 62;
@@ -21,7 +22,7 @@ export function Curves({ xs, lines, selected, xName, label, format, zero = true,
   const bottom = zero ? 0 : Math.max(0, Math.min(...all) - 0.01);
   const top = Math.max(bottom + 0.05, ...all);
   // Gridlines fall on round values: steps of 1, 2 or 5 times a power of ten.
-  const unit = 10 ** Math.floor(Math.log10((top - bottom) / 4));
+  const unit = dmath.pow(10, Math.floor(dmath.log10((top - bottom) / 4)));
   const step = unit * [1, 2, 5, 10].find((m) => m * unit >= (top - bottom) / 4)!;
   const low = Math.floor(bottom / step) * step;
   const high = Math.ceil(top / step) * step;

@@ -1,4 +1,5 @@
 import { createRng, gaussian } from "../rng";
+import { dmath } from "../dmath";
 
 // Penalized least squares on standardized features, with the objectives as
 // written in the course (Session 3):
@@ -9,7 +10,7 @@ export type Point = { x: number; y: number };
 export type Design = { n: number; powers: number[]; mu: number[]; sd: number[]; yMean: number; A: number[][]; b: number[] };
 
 export const POWERS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-export const truth = (x: number): number => Math.sin(2.6 * x) + 0.25 * x;
+export const truth = (x: number): number => dmath.sin(2.6 * x) + 0.25 * x;
 
 export function makeCurveData(seed: number): { train: Point[]; test: Point[] } {
   const rng = createRng(seed);
@@ -22,9 +23,9 @@ export function makeCurveData(seed: number): { train: Point[]; test: Point[] } {
 
 export function design(points: Point[], powers: number[]): Design {
   const n = points.length;
-  const raw = points.map((p) => powers.map((k) => p.x ** k));
+  const raw = points.map((p) => powers.map((k) => dmath.pow(p.x, k)));
   const mu = powers.map((_, j) => raw.reduce((s, r) => s + r[j], 0) / n);
-  const sd = powers.map((_, j) => Math.sqrt(raw.reduce((s, r) => s + (r[j] - mu[j]) ** 2, 0) / n) || 1);
+  const sd = powers.map((_, j) => Math.sqrt(raw.reduce((s, r) => s + dmath.pow(r[j] - mu[j], 2), 0) / n) || 1);
   const Z = raw.map((r) => r.map((v, j) => (v - mu[j]) / sd[j]));
   const yMean = points.reduce((s, p) => s + p.y, 0) / n;
   const A = powers.map((_, i) => powers.map((_, j) => Z.reduce((s, r) => s + r[i] * r[j], 0) / n));
@@ -98,10 +99,10 @@ export function regularizationPath(d: Design, method: Method, lambdas: number[])
 }
 
 export const predict = (d: Design, w: number[], x: number): number =>
-  d.powers.reduce((s, k, j) => s + (w[j] * (x ** k - d.mu[j])) / d.sd[j], d.yMean);
+  d.powers.reduce((s, k, j) => s + (w[j] * (dmath.pow(x, k) - d.mu[j])) / d.sd[j], d.yMean);
 
 export const meanSquaredError = (d: Design, w: number[], points: Point[]): number =>
-  points.reduce((s, p) => s + (p.y - predict(d, w, p.x)) ** 2, 0) / points.length;
+  points.reduce((s, p) => s + dmath.pow(p.y - predict(d, w, p.x), 2), 0) / points.length;
 
 /** The elastic-net penalty α‖w‖₁ + (1−α)/2 ‖w‖²; its level sets for α = 0 are the Ridge circles. */
 export const penaltyValue = (w: number[], alpha: number): number =>
@@ -111,11 +112,11 @@ export const penaltyValue = (w: number[], alpha: number): number =>
 export function ballBoundary(level: number, alpha: number, steps: number): [number, number][] {
   return Array.from({ length: steps + 1 }, (_, i) => {
     const angle = (i / steps) * 2 * Math.PI;
-    const c = Math.cos(angle);
-    const s = Math.sin(angle);
+    const c = dmath.cos(angle);
+    const s = dmath.sin(angle);
     const linear = alpha * (Math.abs(c) + Math.abs(s));
     const quadratic = (1 - alpha) / 2;
-    const radius = quadratic === 0 ? level / linear : (-linear + Math.sqrt(linear ** 2 + 4 * quadratic * level)) / (2 * quadratic);
+    const radius = quadratic === 0 ? level / linear : (-linear + Math.sqrt(dmath.pow(linear, 2) + 4 * quadratic * level)) / (2 * quadratic);
     return [radius * c, radius * s];
   });
 }

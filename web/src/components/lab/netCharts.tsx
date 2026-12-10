@@ -5,6 +5,7 @@ import { tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, SURFACE, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 const H = 430;
 const L = 46;
@@ -41,7 +42,7 @@ export function WavePlot({ data, net, activation, scale, reach, covered = 3, sel
   const read = (event: PointerEvent<SVGSVGElement> | MouseEvent<SVGSVGElement>) => {
     const [px, py] = svgPoint(event.currentTarget, event);
     return {
-      index: data.findIndex((p) => Math.hypot(x(p.x[0]) - px, y(p.y) - py) < 14),
+      index: data.findIndex((p) => dmath.hypot(x(p.x[0]) - px, y(p.y) - py) < 14),
       x: within(((px - L) / (W - L - R)) * 2 * reach - reach, 3),
       y: within(2 - ((py - T) / (H - T - B)) * 4, 2),
     };
@@ -75,7 +76,7 @@ export function WavePlot({ data, net, activation, scale, reach, covered = 3, sel
             {Number.isFinite(n.at) && <line x1={x(n.at / scale)} x2={x(n.at / scale)} y1={H - B - 14} y2={H - B} stroke={j === selected ? AMBER : MUTED} strokeWidth={j === selected ? 4 : 2} />}
           </g>
         ))}
-        <polyline points={line(Math.sin)} fill="none" stroke={MINT} strokeWidth={2} strokeDasharray="6 6" />
+        <polyline points={line(dmath.sin)} fill="none" stroke={MINT} strokeWidth={2} strokeDasharray="6 6" />
         <polyline points={line((v) => predict(net, [v * scale], "regression", activation))} fill="none" stroke={CORAL} strokeWidth={3.5} />
         {data.map((p, i) => {
           const held = pending?.index === i ? pending : null;

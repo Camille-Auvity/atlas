@@ -5,6 +5,7 @@ import { svgPoint } from "../../lib/svg";
 import { B, H, height, HIGH, L, LOW, py, R, sx, T, W } from "./logitView";
 import type { SvgHandlers } from "./Plot";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 /** A number written with the decimal mark of the language. */
 const point = (text: string) => (LANG === "en" ? text : text.replace(".", ","));
@@ -16,7 +17,7 @@ export function LogitChart({ obs, model, threshold, truth, straight, handlers }:
   obs: Obs[]; model: Logit; threshold: number; truth: Logit | null; straight: { a: number; b: number } | null; handlers: SvgHandlers;
 }): JSX.Element {
   // The spread where the probability equals the threshold; alarms lie on one side of it.
-  const cut = model.b1 === 0 ? Number.NaN : (Math.log(threshold / (1 - threshold)) - model.b0) / model.b1;
+  const cut = model.b1 === 0 ? Number.NaN : (dmath.log(threshold / (1 - threshold)) - model.b0) / model.b1;
   const edge = sx(Math.max(LOW, Math.min(HIGH, cut)));
   const alarm = model.b1 < 0 ? { x: sx(LOW), width: edge - sx(LOW) } : { x: edge, width: sx(HIGH) - edge };
 

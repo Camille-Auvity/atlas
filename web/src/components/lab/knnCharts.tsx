@@ -7,6 +7,7 @@ import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { niceCeiling, PLANE_B, PLANE_T, TICKS, unitPlane } from "./unitPlane";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 const L = 52;
 const R = 16;
@@ -75,12 +76,12 @@ export function ErrorByK({ ks, train, validated, fresh, k, best, onSelect }: {
   const top = niceCeiling(Math.max(...fresh, ...validated));
   const most = ks[ks.length - 1];
   // On a logarithmic axis: what matters happens among the small numbers of neighbours.
-  const x = (v: number) => L + (Math.log(v) / Math.log(most)) * (W - L - R);
+  const x = (v: number) => L + (dmath.log(v) / dmath.log(most)) * (W - L - R);
   const y = (v: number) => T + (1 - v / top) * (height - T - B);
   const line = (values: number[]) => join(ks.map((v, i) => [x(v), y(values[i])]));
   const pick = (event: PointerEvent<SVGSVGElement>) => {
     const [px] = svgPoint(event.currentTarget, event);
-    const wanted = Math.exp(within((px - L) / (W - L - R)) * Math.log(most));
+    const wanted = dmath.exp(within((px - L) / (W - L - R)) * dmath.log(most));
     onSelect(ks.reduce((near, v) => (Math.abs(v - wanted) < Math.abs(near - wanted) ? v : near)));
   };
 

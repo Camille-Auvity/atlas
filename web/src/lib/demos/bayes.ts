@@ -2,13 +2,14 @@ import { createRng, gaussian } from "../rng";
 import type { Row } from "./cart";
 import type { Scored } from "./roc";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // Naive Bayes: Bayes' rule, with the columns taken to be independent inside
 // each class. The probability of a class is its prior times one factor per
 // clue, so each factor can be estimated on its own. Not in the course slides.
 
-const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
-const logit = (p: number) => Math.log(p / (1 - p));
+const sigmoid = (z: number) => 1 / (1 + dmath.exp(-z));
+const logit = (p: number) => dmath.log(p / (1 - p));
 
 // Words in headlines
 
@@ -78,7 +79,7 @@ export type Verdict = {
 
 export function badness(model: WordModel, words: number[]): Verdict {
   const prior = logit(model.prior);
-  const weights = words.map((w) => (model.p.bad[w] === 0 && model.p.good[w] === 0 ? 0 : Math.log(model.p.bad[w] / model.p.good[w])));
+  const weights = words.map((w) => (model.p.bad[w] === 0 && model.p.good[w] === 0 ? 0 : dmath.log(model.p.bad[w] / model.p.good[w])));
   const total = weights.reduce((t, v) => t + v, prior);
   return { prior, weights, total, p: sigmoid(total) };
 }
@@ -92,7 +93,7 @@ export const wordError = (model: WordModel, docs: Headline[]): number =>
 export type Bell = { mean: number; sd: number };
 export type GaussianModel = { prior: number; classes: [Bell[], Bell[]] };
 
-export const density = ({ mean, sd }: Bell, v: number): number => Math.exp(-(((v - mean) / sd) ** 2) / 2) / (sd * Math.sqrt(2 * Math.PI));
+export const density = ({ mean, sd }: Bell, v: number): number => dmath.exp(-(dmath.pow((v - mean) / sd, 2)) / 2) / (sd * Math.sqrt(2 * Math.PI));
 
 /** The prior is the share of class 1 in the training rows, unless another one is given. */
 export function fitGaussian(rows: Row[], prior?: number): GaussianModel {
@@ -100,13 +101,13 @@ export function fitGaussian(rows: Row[], prior?: number): GaussianModel {
     const own = rows.filter((r) => r.y === y);
     return rows[0].x.map((_, j) => {
       const mean = own.reduce((t, r) => t + r.x[j], 0) / own.length;
-      return { mean, sd: Math.sqrt(own.reduce((t, r) => t + (r.x[j] - mean) ** 2, 0) / own.length) };
+      return { mean, sd: Math.sqrt(own.reduce((t, r) => t + dmath.pow(r.x[j] - mean, 2), 0) / own.length) };
     });
   };
   return { prior: prior ?? rows.filter((r) => r.y === 1).length / rows.length, classes: [bells(0), bells(1)] };
 }
 
-const logDensity = ({ mean, sd }: Bell, v: number) => -(((v - mean) / sd) ** 2) / 2 - Math.log(sd);
+const logDensity = ({ mean, sd }: Bell, v: number) => -(dmath.pow((v - mean) / sd, 2)) / 2 - dmath.log(sd);
 
 /** Summed in logarithms: with many columns the product of the densities would underflow. */
 export const gaussianProbability = (model: GaussianModel, x: number[]): number =>

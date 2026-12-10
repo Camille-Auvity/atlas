@@ -2,6 +2,7 @@ import { createRng, gaussian } from "../rng";
 import { fitPolynomial, type Model } from "./foundations";
 import type { Point } from "./penalized";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // What a model is: a rule with knobs (here a line, a parabola, a curve) whose knobs are found by
 // making the rule's error on known cases as small as it can be. The cases are rents of flats, a
@@ -63,7 +64,7 @@ export function bestLine(points: Point[]): Line {
   const mx = average(points.map((p) => p.x));
   const my = average(points.map((p) => p.y));
   const sxy = points.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0);
-  const sxx = points.reduce((s, p) => s + (p.x - mx) ** 2, 0);
+  const sxx = points.reduce((s, p) => s + dmath.pow(p.x - mx, 2), 0);
   const slope = sxx === 0 ? 0 : sxy / sxx;
   return { slope, start: my - slope * mx };
 }
@@ -85,7 +86,7 @@ export function fitFamily(points: Point[], degree: Degree): Model {
 }
 
 /** The root mean squared error of a rule on cases, in euros. */
-export const rmse = (rule: Model, points: Point[]): number => Math.sqrt(average(points.map((p) => (p.y - rule(p.x)) ** 2)));
+export const rmse = (rule: Model, points: Point[]): number => Math.sqrt(average(points.map((p) => dmath.pow(p.y - rule(p.x), 2))));
 
 /** The error of the best constant: always answering the mean rent of the cases it was made on. */
 export const baselineRule = (points: Point[]): Model => fitFamily(points, 0);

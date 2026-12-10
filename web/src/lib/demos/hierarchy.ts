@@ -1,6 +1,7 @@
 import { tr } from "../i18n";
 import { createRng, gaussian } from "../rng";
 import { agreement } from "./kmeans";
+import { dmath } from "../dmath";
 
 // Hierarchical clustering (beyond the course slides): every observation starts
 // alone, and the two closest groups are merged, again and again, until one is
@@ -13,7 +14,7 @@ export type Linkage = (typeof LINKAGES)[number];
 /** Leaves are numbered 0 to n − 1; the group born of the i-th merge is n + i. */
 export type Merge = { a: number; b: number; height: number; size: number };
 
-const between = (p: number[], q: number[]) => Math.sqrt(p.reduce((t, v, i) => t + (v - q[i]) ** 2, 0));
+const between = (p: number[], q: number[]) => Math.sqrt(p.reduce((t, v, i) => t + dmath.pow(v - q[i], 2), 0));
 export const distances = (points: number[][]): number[][] => points.map((p) => points.map((q) => between(p, q)));
 
 /** The distance from a third group to the two just merged, from the three distances known (Lance and Williams). */

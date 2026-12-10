@@ -4,6 +4,7 @@ import { SKY, TEXT } from "../../components/lab/view";
 import type { evaluate } from "../../lib/challenges/foundations";
 import { num } from "../../lib/format";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 /** What lies beyond the lesson: the formula of the test error live, and the calculation redone by hand on the points set aside. */
 export function Deeper({ now }: { now: ReturnType<typeof evaluate> }): JSX.Element {
@@ -40,7 +41,7 @@ export function Deeper({ now }: { now: ReturnType<typeof evaluate> }): JSX.Eleme
             <thead><tr><th scope="col">x</th><th scope="col">{tr("y observé", "observed y")}</th><th scope="col">f̂(x)</th><th scope="col">(y − f̂(x))²</th></tr></thead>
             <tbody>
               {shown.map((p, i) => (
-                <tr key={i}><td>{num(p.x, 2)}</td><td>{num(p.y, 2)}</td><td>{num(now.f(p.x), 2)}</td><td>{num((p.y - now.f(p.x)) ** 2)}</td></tr>
+                <tr key={i}><td>{num(p.x, 2)}</td><td>{num(p.y, 2)}</td><td>{num(now.f(p.x), 2)}</td><td>{num(dmath.pow(p.y - now.f(p.x), 2))}</td></tr>
               ))}
               {m > shown.length && <tr><td colSpan={4}>{tr(`… et ${m - shown.length} autres points, calculés de la même façon`, `… and ${m - shown.length} more points, computed the same way`)}</td></tr>}
               <tr><th scope="row" colSpan={3}>{tr(`Somme des ${m} carrés, divisée par ${m}`, `Sum of the ${m} squares, divided by ${m}`)}</th><td>{num(now.testError * m)} / {m} = {num(now.testError)}</td></tr>

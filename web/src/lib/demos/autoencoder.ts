@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import { pca, rebuild, rebuildError, yieldChanges } from "./pca";
+import { dmath } from "../dmath";
 
 // Autoencoders (Session 6, part E): a network whose target is its own input.
 // An encoder squeezes each observation into a few numbers (the bottleneck), a
@@ -48,7 +49,7 @@ function pass(net: { layers: Layer[]; bend: boolean }, input: number[], from = 0
     values.push(w.map((row, j) => {
       let s = b[j];
       for (let i = 0; i < row.length; i++) s += row[i] * before[i];
-      return net.bend && bends(l) ? Math.tanh(s) : s;
+      return net.bend && bends(l) ? dmath.tanh(s) : s;
     }));
   }
   return values;
@@ -112,7 +113,7 @@ export function trainAutoencoder(rows: number[][], options: AutoOptions): AutoTr
   const { seed, epochs, bend, eta = 0.02, batch = 16, keep = [] } = options;
   const d = rows[0].length;
   const mean = Array.from({ length: d }, (_, j) => rows.reduce((t, r) => t + r[j], 0) / rows.length);
-  const scale = Math.sqrt(rows.reduce((t, r) => t + r.reduce((s, v, j) => s + (v - mean[j]) ** 2, 0), 0) / (rows.length * d)) || 1;
+  const scale = Math.sqrt(rows.reduce((t, r) => t + r.reduce((s, v, j) => s + dmath.pow(v - mean[j], 2), 0), 0) / (rows.length * d)) || 1;
   const net: Autoencoder = { layers: start(d, options), mean, scale, bend };
   const data = rows.map((row) => inward(net, row));
   const first = zeros(net.layers);
@@ -128,7 +129,7 @@ export function trainAutoencoder(rows: number[][], options: AutoOptions): AutoTr
       const g = slopes[i] / size;
       m[i] = 0.9 * m[i] + 0.1 * g;
       v[i] = 0.999 * v[i] + 0.001 * g * g;
-      values[i] -= (eta * (m[i] / (1 - 0.9 ** t))) / (Math.sqrt(v[i] / (1 - 0.999 ** t)) + 1e-8);
+      values[i] -= (eta * (m[i] / (1 - dmath.pow(0.9, t)))) / (Math.sqrt(v[i] / (1 - dmath.pow(0.999, t))) + 1e-8);
     }
   };
 

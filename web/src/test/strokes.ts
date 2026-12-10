@@ -1,9 +1,10 @@
 import type { Stroke } from "../lib/demos/digits";
+import { dmath } from "../lib/dmath";
 
 // The ten digits as a hand could trace them in the drawing square, whose sides run from 0 to 1.
 
 const oval = (x: number, y: number, across: number, down: number): Stroke =>
-  Array.from({ length: 25 }, (_, i) => [x + across * Math.sin((i / 24) * 2 * Math.PI), y - down * Math.cos((i / 24) * 2 * Math.PI)]);
+  Array.from({ length: 25 }, (_, i) => [x + across * dmath.sin((i / 24) * 2 * Math.PI), y - down * dmath.cos((i / 24) * 2 * Math.PI)]);
 
 export const STROKES: Stroke[][] = [
   [oval(0.5, 0.5, 0.2, 0.3)],

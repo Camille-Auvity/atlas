@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // A small convolutional network, trained by backpropagation with Adam: layers of filters followed by
 // a ReLU and possibly a max pooling of 2 × 2, then one maximum per map (or per half of a map, or every
@@ -109,7 +110,7 @@ function run(cnn: Cnn, image: Image): Trace {
   }
   const scores = Array.from({ length: cnn.classes }, (_, k) => trace.features.reduce((t, x, i) => t + p[plan.v + k * plan.features + i] * x, p[plan.c + k]));
   const top = Math.max(...scores);
-  const exps = scores.map((s) => Math.exp(s - top));
+  const exps = scores.map((s) => dmath.exp(s - top));
   const total = exps.reduce((a, b) => a + b, 0);
   trace.probabilities = exps.map((e) => e / total);
   return trace;
@@ -195,7 +196,7 @@ export function gradient(cnn: Cnn, { image, label }: Example, grad: Float64Array
     }
     slopes = below;
   }
-  return { loss: -Math.log(Math.max(1e-12, trace.probabilities[label])), grad };
+  return { loss: -dmath.log(Math.max(1e-12, trace.probabilities[label])), grad };
 }
 
 export type Trainer = {
@@ -238,7 +239,7 @@ export function trainer(start: Cnn, data: Example[], { epochs, seed, rate = 0.02
         const g = grad[k] / chosen.length;
         first[k] = 0.9 * first[k] + 0.1 * g;
         second[k] = 0.999 * second[k] + 0.001 * g * g;
-        net.params[k] -= (rate * (first[k] / (1 - 0.9 ** t))) / (Math.sqrt(second[k] / (1 - 0.999 ** t)) + 1e-8);
+        net.params[k] -= (rate * (first[k] / (1 - dmath.pow(0.9, t)))) / (Math.sqrt(second[k] / (1 - dmath.pow(0.999, t))) + 1e-8);
       }
       self.seen += chosen.length;
       from = (from + chosen.length) % data.length;

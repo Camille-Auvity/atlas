@@ -12,6 +12,7 @@ import { groundReading, landingReading } from "../../lib/readings";
 import { Deeper } from "./Deeper";
 import { NARROW_ETA, OPENING, OTHER_SIDE, pair, PERIOD, START_X, START_Y, STEPS, WIDE_ETA } from "./settings";
 import { Challenged, Eta, Ground, Positions } from "./views";
+import { dmath } from "../../lib/dmath";
 
 const [, NARROW, WIDE] = MOUNTAIN_CHALLENGES;
 const RELIEF = PRESETS[0].relief;
@@ -48,7 +49,7 @@ export function MountainLesson({ onGo }: { onGo: (layer: Layer) => void }): JSX.
 
   const otherRun = run(RELIEF, start, OPENING.eta, STEPS);
   const other = run(RELIEF, OTHER_SIDE, OPENING.eta, STEPS);
-  const sameEnd = Math.hypot(other.end[0] - opening.end[0], other.end[1] - opening.end[1]) < 0.05;
+  const sameEnd = dmath.hypot(other.end[0] - opening.end[0], other.end[1] - opening.end[1]) < 0.05;
   const rightStart = sameEnd ? 0 : other.altitude < floor.altitude + NEAR ? 2 : 1;
   const startFrame = restarting.step - 1;
   const startAt = otherRun.path[startFrame];

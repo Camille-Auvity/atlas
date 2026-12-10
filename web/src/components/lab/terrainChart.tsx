@@ -6,6 +6,7 @@ import { Slider } from "./Controls";
 import { chartWidth as W, isNarrow } from "./frame";
 import { STEEPEST } from "./mountainCharts";
 import { AMBER, BG, CORAL, MUTED, SKY, SURFACE, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 // The relief in three dimensions, read-only: the same ground, the same ball, slope arrow and path as the map,
 // seen from an angle that is turned and tilted with two sliders. Each patch is tinted by its altitude (amber
@@ -88,7 +89,7 @@ export function Terrain3D({ relief, label, walker, here, path, low, slope = true
       const reach = 0.05 + 0.17 * t;
       const tip: Point = [now[0] + (g[0] / s) * reach, now[1] + (g[1] / s) * reach];
       const [tx, ty, td] = on(tip);
-      const length = Math.hypot(tx - bx, ty - by);
+      const length = dmath.hypot(tx - bx, ty - by);
       const [ux, uy] = length > 0 ? [(tx - bx) / length, (ty - by) / length] : [0, 0];
       const head = Math.min(7 + 6 * t, length * 0.6);
       const colour = `color-mix(in srgb, ${CORAL} ${Math.round(30 + 70 * t)}%, ${MUTED})`;

@@ -1,5 +1,6 @@
 import { LANG, tr } from "../i18n";
 import { createRng } from "../rng";
+import { dmath } from "../dmath";
 
 // Word vectors on a small French corpus written by the code: counting who stands near whom, weighing
 // the counts (PPMI), comparing vectors, and learning short vectors by predicting the neighbours of each
@@ -91,7 +92,7 @@ export function ppmi(counts: number[][]): number[][] {
   const rows = counts.map((r) => r.reduce((a, b) => a + b, 0));
   const columns = counts[0].map((_, j) => counts.reduce((t, r) => t + r[j], 0));
   const total = rows.reduce((a, b) => a + b, 0);
-  return counts.map((r, i) => r.map((c, j) => (c === 0 ? 0 : Math.max(0, Math.log2((c * total) / (rows[i] * columns[j]))))));
+  return counts.map((r, i) => r.map((c, j) => (c === 0 ? 0 : Math.max(0, dmath.log2((c * total) / (rows[i] * columns[j]))))));
 }
 
 const dot = (a: number[], b: number[]) => a.reduce((t, v, i) => t + v * b[i], 0);
@@ -138,8 +139,8 @@ export type Run = {
   losses: number[];
 };
 
-const sigmoid = (v: number) => 1 / (1 + Math.exp(-v));
-const logSigmoid = (v: number) => (v > 0 ? -Math.log1p(Math.exp(-v)) : v - Math.log1p(Math.exp(v)));
+const sigmoid = (v: number) => 1 / (1 + dmath.exp(-v));
+const logSigmoid = (v: number) => (v > 0 ? -dmath.log1p(dmath.exp(-v)) : v - dmath.log1p(dmath.exp(v)));
 
 export function skipgram(sentences: string[][], { dim, epochs, seed, window = 2, negatives = 5, rate = 0.05 }: {
   dim: number; epochs: number; seed: number; window?: number; negatives?: number; rate?: number;
@@ -149,7 +150,7 @@ export function skipgram(sentences: string[][], { dim, epochs, seed, window = 2,
   const size = words.length;
   const pairs: [number, number][] = counts.flatMap((row, i) => row.flatMap((c, j) => Array.from({ length: c }, (): [number, number] => [i, j])));
   // Negative words are drawn as often as they occur, raised to the power 3/4.
-  const often = counts.map((row) => row.reduce((a, b) => a + b, 0) ** 0.75);
+  const often = counts.map((row) => dmath.pow(row.reduce((a, b) => a + b, 0), 0.75));
   const sum = often.reduce((a, b) => a + b, 0);
   const chance = often.map((v) => v / sum);
   const cumulated = chance.map(((t) => (v: number) => (t += v))(0));

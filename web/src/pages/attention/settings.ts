@@ -3,6 +3,7 @@ import { DIM, HAND_SENTENCES, PHRASES, READINGS, UNSEEN } from "../../lib/challe
 import { attend, QUESTIONS, said, SENTENCES, shown, type Question } from "../../lib/demos/attention";
 import { fixed, percentOf } from "../../lib/format";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 /** A sentence as it is written: the article elided before « avocat » takes no space. */
 export const joined = (words: string[]) => words.map(shown).join(" ").replace("’ ", "’");
@@ -42,7 +43,7 @@ export const quoted = (word: string) => tr(`« ${word} »`, `“${shown(word)}�
 
 /** The example of the sheet: one question, three keys of four numbers, and a number for each value. */
 export const BY_HAND = attend([1, 1, 1, 1], [[1, 1, 1, 1], [1, 1, 0, 0], [0, 0, 0, 0]], [[10], [4], [0]]);
-export const HAND = ["A", "B", "C"].map((name, i) => [name, String(BY_HAND.scores[i]), two(Math.exp(BY_HAND.scores[i])), two(BY_HAND.weights[i]), ["10", "4", "0"][i]]);
+export const HAND = ["A", "B", "C"].map((name, i) => [name, String(BY_HAND.scores[i]), two(dmath.exp(BY_HAND.scores[i])), two(BY_HAND.weights[i]), ["10", "4", "0"][i]]);
 
 export const learnNote = tr(`Une seule tête d’attention, ${DIM} nombres par mot et par place, entraînée sur ${SENTENCES.length - UNSEEN} phrases ; chaque question compte pour un seul mot.`,
   `A single attention head, ${DIM} numbers per word and per place, trained on ${SENTENCES.length - UNSEEN} sentences; each question counts as a single word.`);

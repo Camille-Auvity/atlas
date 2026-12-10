@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import { truth, type Point } from "./penalized";
+import { dmath } from "../dmath";
 
 // Train / test, bias–variance (Session 1) and cross-validation (Session 3),
 // all on polynomial regression fitted by least squares.
@@ -57,13 +58,13 @@ export function fitPolynomial(points: Point[], degree: number): Model {
 
 const average = (values: number[]) => values.reduce((s, v) => s + v, 0) / values.length;
 
-export const losses = (f: Model, points: Point[]): number[] => points.map((p) => (p.y - f(p.x)) ** 2);
+export const losses = (f: Model, points: Point[]): number[] => points.map((p) => dmath.pow(p.y - f(p.x), 2));
 export const meanLoss = (f: Model, points: Point[]): number => average(losses(f, points));
 
 export function standardError(values: number[]): number {
   if (values.length < 2) return Number.NaN;
   const mean = average(values);
-  return Math.sqrt(values.reduce((s, v) => s + (v - mean) ** 2, 0) / (values.length - 1) / values.length);
+  return Math.sqrt(values.reduce((s, v) => s + dmath.pow(v - mean, 2), 0) / (values.length - 1) / values.length);
 }
 
 /* --- Train / test --- */
@@ -105,9 +106,9 @@ export const repeatedFits = (count: number, n: number, noise: number, degree: nu
 export function decomposeAt(fits: Fit[], x: number, noise: number) {
   const predictions = fits.map((r) => r.f(x));
   const mean = average(predictions);
-  const bias2 = (mean - truth(x)) ** 2;
-  const variance = average(predictions.map((p) => (p - mean) ** 2));
-  return { predictions, mean, bias2, variance, noise2: noise ** 2, total: noise ** 2 + bias2 + variance };
+  const bias2 = dmath.pow(mean - truth(x), 2);
+  const variance = average(predictions.map((p) => dmath.pow(p - mean, 2)));
+  return { predictions, mean, bias2, variance, noise2: dmath.pow(noise, 2), total: dmath.pow(noise, 2) + bias2 + variance };
 }
 
 // Averaged away from the edges, where every fit would be extrapolating.
@@ -120,7 +121,7 @@ export function errorByDegree(degrees: number[], count: number, n: number, noise
     const bias2 = average(parts.map((p) => p.bias2));
     const variance = average(parts.map((p) => p.variance));
     const training = average(fits.map((r) => meanLoss(r.f, r.sample)));
-    return { degree, bias2, variance, noise2: noise ** 2, total: noise ** 2 + bias2 + variance, training };
+    return { degree, bias2, variance, noise2: dmath.pow(noise, 2), total: dmath.pow(noise, 2) + bias2 + variance, training };
   });
 }
 

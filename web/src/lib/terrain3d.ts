@@ -1,4 +1,5 @@
 import { altitude, type Relief } from "./demos/mountain";
+import { dmath } from "./dmath";
 
 // The relief seen in three dimensions, with no 3D library: each point of the ground (x, y, altitude) is
 // carried to the screen by a turn about the vertical and a tilt, and the ground is cut into small
@@ -35,7 +36,7 @@ export type Camera = (x: number, y: number, altitude: number) => [px: number, py
 export function camera(view: Angle, width: number, height: number, margin = 14): Camera {
   const a = rad(view.turn);
   const t = rad(view.tilt);
-  const [sa, ca, st, ct] = [Math.sin(a), Math.cos(a), Math.sin(t), Math.cos(t)];
+  const [sa, ca, st, ct] = [dmath.sin(a), dmath.cos(a), dmath.sin(t), dmath.cos(t)];
   const place = (x: number, y: number, z: number): [number, number, number] => {
     const [u, v] = [x - 0.5, y - 0.5];
     const across = u * ca - v * sa;
@@ -72,7 +73,7 @@ export type Facet = {
 /** Where the sun is, in the frame of the map: from the north-west and fairly high. It does not move with the view. */
 const SUN = (() => {
   const [x, y, z] = [-0.5, 0.5, 0.75];
-  const length = Math.hypot(x, y, z);
+  const length = dmath.hypot(x, y, z);
   return [x / length, y / length, z / length] as const;
 })();
 const LEVEL_LIGHT = SUN[2];
@@ -87,7 +88,7 @@ export function facets(grid: number[][], side: number, cam: Camera): Facet[] {
       // The slope of the patch, in the same units as the width of the map, gives its normal and so its light.
       const east = (((z10 - z00) + (z11 - z01)) / 2) * side * Z_SCALE;
       const north = (((z01 - z00) + (z11 - z10)) / 2) * side * Z_SCALE;
-      const norm = Math.hypot(east, north, 1);
+      const norm = dmath.hypot(east, north, 1);
       const lit = (-east * SUN[0] - north * SUN[1] + SUN[2]) / norm;
       all.push({
         column, row,

@@ -2,6 +2,7 @@
 // the two-rate cloud of the course and a simulated 30-maturity yield curve.
 
 import { createRng, gaussian } from "../rng";
+import { dmath } from "../dmath";
 
 export type Eig = {
   /** Eigenvalues, largest first. */
@@ -26,8 +27,8 @@ export function symmetricEigen(matrix: number[][]): Eig {
       for (let j = i + 1; j < p; j++) {
         if (Math.abs(a[i][j]) < 1e-14 * scale) continue;
         const theta = (a[j][j] - a[i][i]) / (2 * a[i][j]);
-        const t = (theta >= 0 ? 1 : -1) / (Math.abs(theta) + Math.hypot(theta, 1));
-        const c = 1 / Math.hypot(t, 1);
+        const t = (theta >= 0 ? 1 : -1) / (Math.abs(theta) + dmath.hypot(theta, 1));
+        const c = 1 / dmath.hypot(t, 1);
         const s = t * c;
         for (let k = 0; k < p; k++) {
           const x = a[k][i];
@@ -139,17 +140,17 @@ export type Plane = {
 export function planePca(points: Point2[]): Plane {
   const { mean, cov } = covariance(points);
   const [a, b, d] = [cov[0][0], cov[0][1], cov[1][1]];
-  const radius = Math.hypot((a - d) / 2, b);
+  const radius = dmath.hypot((a - d) / 2, b);
   const big = (a + d) / 2 + radius;
   const small = (a + d) / 2 - radius;
-  const angle = ((Math.atan2(2 * b, a - d) / 2) * 180) / Math.PI;
+  const angle = ((dmath.atan2(2 * b, a - d) / 2) * 180) / Math.PI;
   return { mean: [mean[0], mean[1]], a, b, d, big, small, angle: (angle + 180) % 180, share: a + d > 0 ? big / (a + d) : 0 };
 }
 
 /** Variance of the scores along the direction (cos θ, sin θ): φᵀΣφ. */
 export function varianceAlong(plane: { a: number; b: number; d: number }, degrees: number): number {
   const t = (degrees * Math.PI) / 180;
-  const [c, s] = [Math.cos(t), Math.sin(t)];
+  const [c, s] = [dmath.cos(t), dmath.sin(t)];
   return c * c * plane.a + 2 * c * s * plane.b + s * s * plane.d;
 }
 
@@ -166,9 +167,9 @@ export const MATURITIES = Array.from({ length: 30 }, (_, i) => i + 1);
 /** Orthonormal shapes of the three movements the simulation is built from. */
 const SHAPES: number[][] = (() => {
   const raw = [
-    MATURITIES.map((m) => 1 - 0.45 * Math.exp(-(m - 1) / 2.5) - 0.006 * Math.max(0, m - 10)),
-    MATURITIES.map((m) => 1 - 2.3 * Math.exp(-(m - 1) / 7)),
-    MATURITIES.map((m) => Math.exp(-(((m - 9) / 7) ** 2)) - 0.35),
+    MATURITIES.map((m) => 1 - 0.45 * dmath.exp(-(m - 1) / 2.5) - 0.006 * Math.max(0, m - 10)),
+    MATURITIES.map((m) => 1 - 2.3 * dmath.exp(-(m - 1) / 7)),
+    MATURITIES.map((m) => dmath.exp(-(dmath.pow((m - 9) / 7, 2))) - 0.35),
   ];
   const out: number[][] = [];
   for (const shape of raw) {
@@ -211,7 +212,7 @@ export function yieldChanges(seed: number, n = 492, era: "usual" | "new" = "usua
  * drifts down by six points over the sample.
  */
 export function yieldLevels(changes: number[][]): number[][] {
-  const base = MATURITIES.map((m) => 850 + 170 * (1 - Math.exp(-(m - 1) / 6)));
+  const base = MATURITIES.map((m) => 850 + 170 * (1 - dmath.exp(-(m - 1) / 6)));
   const level = [...base];
   return changes.map((row, t) => {
     row.forEach((v, j) => {

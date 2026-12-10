@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import { pca, scoreOf } from "./pca";
+import { dmath } from "../dmath";
 
 // t-SNE (van der Maaten and Hinton, 2008; beyond the course slides): a map in the
 // plane of observations with many variables. Every point gives its neighbours a
@@ -7,7 +8,7 @@ import { pca, scoreOf } from "./pca";
 // step by step, until its own weights, read with a heavy-tailed curve, resemble
 // the first ones.
 
-const square = (p: number[], q: number[]) => p.reduce((t, v, i) => t + (v - q[i]) ** 2, 0);
+const square = (p: number[], q: number[]) => p.reduce((t, v, i) => t + dmath.pow(v - q[i], 2), 0);
 
 export const squaredDistances = (rows: number[][]): number[][] => rows.map((p) => rows.map((q) => square(p, q)));
 
@@ -27,7 +28,7 @@ export type Affinities = {
 export function affinities(d2: number[][], i: number, perplexity: number): Affinities {
   const row = d2[i];
   const closest = Math.min(...row.filter((_, j) => j !== i));
-  const target = Math.log(perplexity);
+  const target = dmath.log(perplexity);
   const p = row.map(() => 0);
   let beta = 1 / (row.reduce((a, b) => a + b, 0) / row.length || 1);
   let low = 0;
@@ -36,13 +37,13 @@ export function affinities(d2: number[][], i: number, perplexity: number): Affin
     let sum = 0;
     let moment = 0;
     for (let j = 0; j < row.length; j++) {
-      const w = j === i ? 0 : settled(Math.exp(-beta * (row[j] - closest)));
+      const w = j === i ? 0 : settled(dmath.exp(-beta * (row[j] - closest)));
       p[j] = w;
       sum += w;
       moment += w * (row[j] - closest);
     }
     for (let j = 0; j < row.length; j++) p[j] /= sum;
-    const entropy = Math.log(sum) + (beta * moment) / sum;
+    const entropy = dmath.log(sum) + (beta * moment) / sum;
     if (Math.abs(entropy - target) < 1e-7) break;
     if (entropy > target) low = beta;
     else high = beta;
@@ -78,7 +79,7 @@ function descend(P: Float64Array, Y: Float64Array, slope: Float64Array, stretch:
       const w = kernel[i * n + j];
       const p = P[i * n + j];
       const q = Math.max(w / sum, 1e-300);
-      if (p > 0) kl += 2 * p * Math.log(p / q);
+      if (p > 0) kl += 2 * p * dmath.log(p / q);
       const pull = 4 * (stretch * p - q) * w;
       const gx = pull * (Y[2 * i] - Y[2 * j]);
       const gy = pull * (Y[2 * i + 1] - Y[2 * j + 1]);
@@ -234,7 +235,7 @@ export function ballInShell(seed = 2): Cloud {
   const ball = Array.from({ length: 60 }, () => around(rng, [0, 0, 0], 0.12));
   const shell = Array.from({ length: 120 }, () => {
     const v = around(rng, [0, 0, 0], 1);
-    const length = Math.hypot(...v);
+    const length = dmath.hypot(...v);
     return around(rng, v.map((x) => x / length), 0.03);
   });
   return { points: [...ball, ...shell], truth: [...ball.map(() => 0), ...shell.map(() => 1)] };

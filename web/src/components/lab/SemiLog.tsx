@@ -3,6 +3,7 @@ import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { AMBER, join, LINE, MUTED, noteStart, TEXT } from "./view";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 const H = 430;
 const L = 62;
@@ -17,11 +18,11 @@ export function SemiLog({ degrees, series, selected, marks = [], label, onSelect
   degrees: number[]; series: Series[]; selected: number; marks?: { degree: number; text: string }[]; label: string; onSelect?: (degree: number) => void;
 }): JSX.Element {
   const all = series.flatMap((s) => s.values).filter((v) => Number.isFinite(v) && v > 0);
-  const low = Math.floor(Math.log10(Math.max(Math.min(...all), 1e-5)));
-  const high = Math.max(low + 1, Math.ceil(Math.log10(Math.max(...all))));
+  const low = Math.floor(dmath.log10(Math.max(Math.min(...all), 1e-5)));
+  const high = Math.max(low + 1, Math.ceil(dmath.log10(Math.max(...all))));
   const x = (d: number) => L + ((d - degrees[0] + 0.4) / (degrees.length - 0.2)) * (W - L - R);
   const y = (v: number) => {
-    const e = Math.min(high, Math.max(low, Math.log10(Math.max(v, 10 ** low))));
+    const e = Math.min(high, Math.max(low, dmath.log10(Math.max(v, dmath.pow(10, low)))));
     return T + ((high - e) / (high - low)) * (H - T - B);
   };
   const stride = Math.ceil((high - low) / 7);
@@ -37,8 +38,8 @@ export function SemiLog({ degrees, series, selected, marks = [], label, onSelect
     <svg className={onSelect ? "viz clickable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} onPointerDown={onSelect ? pick : undefined}>
       {ticks.map((e) => (
         <g key={e}>
-          <line x1={L} y1={y(10 ** e)} x2={W - R} y2={y(10 ** e)} stroke={LINE} />
-          <text x={L - 8} y={y(10 ** e) + 4} fill={MUTED} fontSize={12} textAnchor="end">10<tspan dy={-5} fontSize={9}>{e}</tspan></text>
+          <line x1={L} y1={y(dmath.pow(10, e))} x2={W - R} y2={y(dmath.pow(10, e))} stroke={LINE} />
+          <text x={L - 8} y={y(dmath.pow(10, e)) + 4} fill={MUTED} fontSize={12} textAnchor="end">10<tspan dy={-5} fontSize={9}>{e}</tspan></text>
         </g>
       ))}
       {degrees.map((d) => <text key={d} x={x(d)} y={H - 18} fill={d === selected ? TEXT : MUTED} fontSize={12} textAnchor="middle">{d}</text>)}

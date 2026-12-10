@@ -23,6 +23,7 @@ import {
   type Part,
 } from "./linear/settings";
 import { Challenged, Cloud } from "./linear/views";
+import { dmath } from "../lib/dmath";
 
 export default function LinearRegression(): JSX.Element {
   useDocumentTitle(tr("Atlas — Régression linéaire", "Atlas — Linear regression"));
@@ -64,7 +65,7 @@ export default function LinearRegression(): JSX.Element {
     onPointerDown: (event: PointerEvent<SVGSVGElement>) => {
       stepper.stop();
       const [px, py] = svgPoint(event.currentTarget, event);
-      const handle = HANDLES.findIndex((x) => Math.hypot(cx(x) - px, cy(lineAt(line, x)) - py) < 18);
+      const handle = HANDLES.findIndex((x) => dmath.hypot(cx(x) - px, cy(lineAt(line, x)) - py) < 18);
       const index = handle >= 0 ? handle : nearestPoint(points, px, py);
       if (index < 0) return;
       event.currentTarget.setPointerCapture(event.pointerId);

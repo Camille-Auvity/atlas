@@ -7,6 +7,7 @@ import { FeaturePlane } from "./FeaturePlane";
 import { fh, FL, FR, FT, FB, FW, fx, fy, unitX, unitY } from "./featureView";
 import { Legend } from "./lossCharts";
 import { AMBER, BG, CORAL, MUTED, SKY, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 // The map of a relief seen from above: the ground tinted by its height (amber high,
 // blue low), level lines over it, then the walker, its slope and its path.
@@ -83,7 +84,7 @@ export function MountainMap({ relief, label, walker, onWalker, here, path, bumps
   };
   const grab = (event: PointerEvent<SVGSVGElement>) => {
     const [px, py] = svgPoint(event.currentTarget, event);
-    const near = (p: Point) => Math.hypot(fx(p[0]) - px, fy(p[1]) - py);
+    const near = (p: Point) => dmath.hypot(fx(p[0]) - px, fy(p[1]) - py);
     let best: { t: Target; d: number } | null = onWalker && near(walker) < GRAB ? { t: { kind: "walker" }, d: near(walker) } : null;
     relief.forEach((b, i) => {
       const d = bumps ? near([b.x, b.y]) : Infinity;

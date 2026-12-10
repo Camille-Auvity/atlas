@@ -1,5 +1,6 @@
 import { tr } from "../i18n";
 import { createRng, gaussian } from "../rng";
+import { dmath } from "../dmath";
 
 // Attention as its formula says it, and one head of it small enough to learn in the browser: each word
 // has a vector (and one for its place), a question and the keys and values are made from those vectors,
@@ -7,7 +8,7 @@ import { createRng, gaussian } from "../rng";
 
 export function softmax(scores: number[]): number[] {
   const top = Math.max(...scores);
-  const powers = scores.map((s) => Math.exp(s - top));
+  const powers = scores.map((s) => dmath.exp(s - top));
   const total = powers.reduce((a, b) => a + b, 0);
   return powers.map((p) => p / total);
 }
@@ -152,7 +153,7 @@ export function meanLoss(model: Model, batch: Example[], { causal = false } = {}
   let loss = 0;
   for (const { ids, asks } of batch) {
     const ready = prepare(model, ids);
-    for (const [at, target] of asks) loss -= Math.log(ask(model, ready, at, causal).probs[target]);
+    for (const [at, target] of asks) loss -= dmath.log(ask(model, ready, at, causal).probs[target]);
   }
   return loss / asked(batch);
 }
@@ -182,7 +183,7 @@ export function lossOf(model: Model, batch: Example[], { causal = false } = {}):
     };
     for (const [at, target] of asks) {
       const { question, weights, hidden, probs } = ask(model, ready, at, causal);
-      loss -= Math.log(probs[target]) / count;
+      loss -= dmath.log(probs[target]) / count;
       const dh = zeros();
       for (let c = 0; c < SIZE; c++) {
         const slope = (probs[c] - (c === target ? 1 : 0)) / count;
@@ -250,8 +251,8 @@ export function train(model: Model, examples: Example[], { epochs, seed, causal 
       steps++;
       for (let i = 0; i < grad.length; i++) {
         first[i] = 0.9 * first[i] + 0.1 * grad[i];
-        second[i] = 0.999 * second[i] + 0.001 * grad[i] ** 2;
-        own.params[i] -= (rate * (first[i] / (1 - 0.9 ** steps))) / (Math.sqrt(second[i] / (1 - 0.999 ** steps)) + 1e-8);
+        second[i] = 0.999 * second[i] + 0.001 * dmath.pow(grad[i], 2);
+        own.params[i] -= (rate * (first[i] / (1 - dmath.pow(0.9, steps)))) / (Math.sqrt(second[i] / (1 - dmath.pow(0.999, steps))) + 1e-8);
       }
     }
     snapshots.push(own.params.slice());

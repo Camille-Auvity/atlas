@@ -14,6 +14,7 @@ import { Deeper } from "./Deeper";
 import { B, CLIENT_Q, MEASURE_Q, percent, SIZE_ENDS, SIZE_Q, TRIES_OPTIONS, TRIES_Q } from "./settings";
 import { averageOf, useMaps } from "./maps";
 import { Boundary, ErrorCurves, Importance, PointsLegend, TreeAndAverage, Votes } from "./views";
+import { dmath } from "../../lib/dmath";
 
 const noiseShare = (by: "impurity" | "permutation", w: ReturnType<typeof forestWeights>) => {
   if (by === "impurity") return w.impurity[2] + w.impurity[3];
@@ -63,7 +64,7 @@ export function ForestLesson({ onGo }: { onGo: (layer: Layer) => void }): JSX.El
   const shownNoise = noiseShare(measure, weights);
 
   const absent = rows.reduce((s, _, i) => s + outOfBag(forest, rows, B, i).trees, 0) / rows.length;
-  const missing = (1 - 1 / rows.length) ** rows.length;
+  const missing = dmath.pow(1 - 1 / rows.length, rows.length);
   const rightAbsent = absent < 15 ? 0 : absent < 50 ? 1 : 2;
   const rises = Math.max(...history.slice(29).map((h) => h.test)) - final.test;
 

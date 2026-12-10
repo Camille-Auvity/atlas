@@ -7,6 +7,7 @@ import { num } from "../../lib/format";
 import { tr } from "../../lib/i18n";
 import { NOISE } from "./settings";
 import type { Fits } from "./views";
+import { dmath } from "../../lib/dmath";
 
 /** What lies beyond the lesson: the decomposition as a formula, live, the calculation by hand, and noise. */
 export function Deeper({ fits, x0 }: { fits: Fits; x0: number }): JSX.Element {
@@ -37,7 +38,7 @@ export function Deeper({ fits, x0 }: { fits: Fits; x0: number }): JSX.Element {
             <thead><tr><th scope="col">{tr("Tirage", "Draw")}</th><th scope="col">f̂(x₀)</th><th scope="col">{tr("écart à la moyenne", "gap to the average")}</th><th scope="col">{tr("écart au carré", "squared gap")}</th></tr></thead>
             <tbody>
               {byHand.predictions.map((v, i) => (
-                <tr key={i}><th scope="row">{i + 1}</th><td>{num(v)}</td><td>{num(v - byHand.mean)}</td><td>{num((v - byHand.mean) ** 2, 4)}</td></tr>
+                <tr key={i}><th scope="row">{i + 1}</th><td>{num(v)}</td><td>{num(v - byHand.mean)}</td><td>{num(dmath.pow(v - byHand.mean, 2), 4)}</td></tr>
               ))}
               <tr><th scope="row">{tr("Moyenne", "Average")}</th><td>{num(byHand.mean)}</td><td colSpan={2}>{tr(`variance = moyenne des carrés = ${num(byHand.variance, 4)}`, `variance = average of the squares = ${num(byHand.variance, 4)}`)}</td></tr>
               <tr><th scope="row">{tr("Biais²", "Bias²")}</th><td colSpan={3}>({num(f0)} − {num(byHand.mean)})² = {num(byHand.bias2, 4)}</td></tr>

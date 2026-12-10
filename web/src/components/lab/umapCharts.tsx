@@ -3,6 +3,7 @@ import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { PLANE_B, PLANE_T, TICKS, unitPlane } from "./unitPlane";
 import { BG, GROUP_COLORS, LINE, MUTED, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 const decimal = (v: number) => String(v).replace(".", ",");
 
@@ -20,7 +21,7 @@ export function GraphPlane({ points, links, piece, at, onSelect, label }: {
   const reached = new Set(links.filter(own).flatMap(([i, j]) => [i, j]));
   const pick = (event: PointerEvent<SVGSVGElement>) => {
     const [px, py] = svgPoint(event.currentTarget, event);
-    const away = points.map((p) => Math.hypot(x(p[0]) - px, y(p[1]) - py));
+    const away = points.map((p) => dmath.hypot(x(p[0]) - px, y(p[1]) - py));
     const nearest = away.indexOf(Math.min(...away));
     if (away[nearest] < 24) onSelect(nearest);
   };

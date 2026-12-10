@@ -3,15 +3,16 @@ import { leafOrder, type Merge } from "../../lib/demos/hierarchy";
 import { chartWidth as W, isNarrow } from "./frame";
 import { PLANE_B, PLANE_T, TICKS, unitPlane } from "./unitPlane";
 import { BG, LINE, MUTED, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 const decimal = (v: number) => String(v).replace(".", ",");
 
 /** The direction leading away from the neighbours of a point, where its name crosses fewer links. */
 function outward(points: number[][], i: number): [number, number] {
-  const near = points.filter((p) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]) < 0.2);
+  const near = points.filter((p) => dmath.hypot(p[0] - points[i][0], p[1] - points[i][1]) < 0.2);
   const dx = points[i][0] - near.reduce((t, p) => t + p[0], 0) / near.length;
   const dy = points[i][1] - near.reduce((t, p) => t + p[1], 0) / near.length;
-  const length = Math.hypot(dx, dy);
+  const length = dmath.hypot(dx, dy);
   return length < 1e-9 ? [0, 1] : [dx / length, dy / length];
 }
 

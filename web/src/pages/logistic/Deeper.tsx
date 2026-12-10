@@ -5,6 +5,7 @@ import { contribution, COURSE, logLikelihood, probability, type Logit, type Obs 
 import { num, percentOf } from "../../lib/format";
 import { tr } from "../../lib/i18n";
 import { likelihood } from "./settings";
+import { dmath } from "../../lib/dmath";
 
 const percent0 = (v: number) => percentOf(v, 0);
 
@@ -21,7 +22,7 @@ export function Deeper({ obs, model }: { obs: Obs[]; model: Logit }): JSX.Elemen
           e<sup>β₁</sup>{tr(" est le rapport des cotes : quand l'écart de taux augmente d'un point, la cote p / (1 − p) est multipliée par e", " is the odds ratio: when the rate spread rises by one point, the odds p / (1 − p) are multiplied by e")}<sup>β₁</sup>
           {Math.abs(model.b1) > 12
             ? tr(". Ici β₁ s'emballe et ce rapport n'a plus de sens.", ". Here β₁ runs away and this ratio no longer means anything.")
-            : tr(`, soit ${num(Math.exp(model.b1))} pour ce modèle.`, `, that is ${num(Math.exp(model.b1))} for this model.`)}
+            : tr(`, soit ${num(dmath.exp(model.b1))} pour ce modèle.`, `, that is ${num(dmath.exp(model.b1))} for this model.`)}
         </p>
         <p>{tr("Le modèle suppose des observations indépendantes, une relation linéaire sur l'échelle logit, aucune séparation parfaite et assez d'événements. Dans les données mensuelles du cours, 869 mois ne contiennent qu'une dizaine de récessions et les horizons de 12 mois se chevauchent : la précision réelle est bien plus faible que la taille de l'échantillon ne le suggère.",
           "The model assumes independent observations, a linear relationship on the logit scale, no perfect separation and enough events. In the course’s monthly data, 869 months contain only about ten recessions and the 12-month horizons overlap: the real precision is much lower than the sample size suggests.")}</p>

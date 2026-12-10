@@ -11,6 +11,7 @@ import { FLAT, NEAR, type Spot } from "./demos/mountain";
 import { SIZES, type Degree as RuleDegree, type Input as RuleInput } from "./demos/model";
 import type { Order as EncodingOrder, Scheme as EncodingScheme, TargetScheme as EncodingTarget } from "./demos/encoding";
 import { LOCALE, tr } from "./i18n";
+import { dmath } from "./dmath";
 
 const several = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 /** An English count: "1 entry", "0 entries", "3 entries". */
@@ -706,7 +707,7 @@ export function digitReading({ answer, p, second, truth, learning }: { answer: n
 /** What a lead in scores means once the softmax has turned scores into probabilities. */
 export function leadReading({ answer, second, lead }: { answer: number; second: number; lead: number }): string {
   if (lead < 0.1) return tr(`Le ${answer} et le ${second} sont presque à égalité : leurs scores se touchent.`, `The ${answer} and the ${second} are almost tied: their scores are neck and neck.`);
-  const ratio = Math.exp(lead);
+  const ratio = dmath.exp(lead);
   const times = tr(
     ratio > 1000 ? "plus de 1 000" : ratio < 10 ? String(Math.round(ratio * 10) / 10).replace(".", ",") : String(Math.round(ratio)),
     ratio > 1000 ? "over 1,000" : ratio < 10 ? String(Math.round(ratio * 10) / 10) : String(Math.round(ratio)),

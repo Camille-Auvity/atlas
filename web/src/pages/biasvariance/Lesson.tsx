@@ -11,6 +11,7 @@ import { biasReading } from "../../lib/readings";
 import { Deeper } from "./Deeper";
 import { DEGREE_ENDS, DEGREE_Q, DEGREES, DRAWS, NOISE, REFERENCE_DRAWS, SHOWN_AT_START, SIZE_ENDS, SIZE_Q, X0, X0_Q } from "./settings";
 import { Curves, DegreeChart, Pieces } from "./views";
+import { dmath } from "../../lib/dmath";
 
 /** The degree the first and third steps hold fixed: the one at which the bias is gone, so that what moves is the variance. */
 const STEADY = 3;
@@ -168,10 +169,10 @@ export function BiasVarianceLesson({ onGo }: { onGo: (layer: Layer) => void }): 
             `The bias² goes from ${num(rigid.bias2, 4)} to ${num(rigidLarge.bias2, 4)}: more points calm the variance (${num(rigid.variance, 4)} to ${num(rigidLarge.variance, 4)}), not the flaw of a model that is too rigid.`),
         },
         {
-          question: tr(`Le bruit vaut σ² = ${num(NOISE ** 2, 4)}. Un degré assez élevé peut-il le faire disparaître ?`, `The noise is σ² = ${num(NOISE ** 2, 4)}. Can a high enough degree make it vanish?`),
+          question: tr(`Le bruit vaut σ² = ${num(dmath.pow(NOISE, 2), 4)}. Un degré assez élevé peut-il le faire disparaître ?`, `The noise is σ² = ${num(dmath.pow(NOISE, 2), 4)}. Can a high enough degree make it vanish?`),
           options: [tr("Oui, avec assez de souplesse", "Yes, with enough flexibility"), tr("Non : il reste quel que soit le modèle", "No: it stays whatever the model")], right: 1,
-          why: tr(`L’erreur attendue ne descend pas sous ${num(NOISE ** 2, 4)}, et trop de souplesse la fait remonter : en x₀, ${num(loose.total, 4)} au degré 10 contre ${num(calm.total, 4)} au degré ${STEADY}.`,
-            `The expected error does not fall below ${num(NOISE ** 2, 4)}, and too much flexibility pushes it back up: at x₀, ${num(loose.total, 4)} at degree 10 against ${num(calm.total, 4)} at degree ${STEADY}.`),
+          why: tr(`L’erreur attendue ne descend pas sous ${num(dmath.pow(NOISE, 2), 4)}, et trop de souplesse la fait remonter : en x₀, ${num(loose.total, 4)} au degré 10 contre ${num(calm.total, 4)} au degré ${STEADY}.`,
+            `The expected error does not fall below ${num(dmath.pow(NOISE, 2), 4)}, and too much flexibility pushes it back up: at x₀, ${num(loose.total, 4)} at degree 10 against ${num(calm.total, 4)} at degree ${STEADY}.`),
         },
       ]} />
 

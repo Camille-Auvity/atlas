@@ -5,6 +5,7 @@ import { LOCALE, tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, SKY, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 /** A percentage as the language writes it: a space before the sign in French, none in English. */
 const pc = (v: number | string) => tr(`${v} %`, `${v}%`);
@@ -137,12 +138,12 @@ export type Wealth = { name: string; color: string; values: number[]; dashed?: b
 export function WealthPlot({ series, count, firstYear }: { series: Wealth[]; count: number; firstYear: number }): JSX.Element {
   const H = 380;
   const all = series.flatMap((s) => s.values);
-  const low = Math.floor(Math.log10(Math.min(...all)) * 2) / 2;
-  const high = Math.max(low + 0.5, Math.ceil(Math.log10(Math.max(...all)) * 2) / 2);
+  const low = Math.floor(dmath.log10(Math.min(...all)) * 2) / 2;
+  const high = Math.max(low + 0.5, Math.ceil(dmath.log10(Math.max(...all)) * 2) / 2);
   const length = series[0].values.length - 1;
   const x = (i: number) => L + (i / length) * (W - L - R);
-  const y = (v: number) => T + ((high - Math.log10(v)) / (high - low)) * (H - T - B);
-  const marks = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].filter((v) => Math.log10(v) >= low && Math.log10(v) <= high);
+  const y = (v: number) => T + ((high - dmath.log10(v)) / (high - low)) * (H - T - B);
+  const marks = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].filter((v) => dmath.log10(v) >= low && dmath.log10(v) <= high);
   const years = length / 12;
   const stride = years > 30 ? 10 : 1;
   return (

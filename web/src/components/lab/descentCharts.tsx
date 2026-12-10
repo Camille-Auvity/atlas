@@ -5,6 +5,7 @@ import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, MINT, MUTED, TEXT } from "./view";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 const L = 46;
 const R = 16;
@@ -46,7 +47,7 @@ export function ParabolaPlot({ path, count, onStart }: { path: number[]; count: 
   const shown = path.slice(0, count + 1);
   const here = shown[shown.length - 1];
   const slope = 2 * (here - TARGET);
-  const reach = 1.4 / Math.hypot(1, slope / 5);
+  const reach = 1.4 / dmath.hypot(1, slope / 5);
   return (
     <svg className={onStart ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("La perte selon b et les pas de la descente", "The loss as a function of b, and the steps of the descent")} {...(onStart ? handlers : {})}>
       <defs><clipPath id={clip}><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
@@ -155,12 +156,12 @@ export function LogLines({ series, count, xName, label, span, goal, ticks: named
   const H = 400;
   const left = 62;
   const all = [...series.flatMap((s) => s.values), goal ?? 0].filter((v) => Number.isFinite(v) && v > 0);
-  const low = Math.floor(Math.log10(Math.max(floor, Math.min(...all, 1))));
-  const high = Math.max(low + 1, Math.ceil(Math.log10(Math.min(ceiling, Math.max(...all, 1e-5)))));
+  const low = Math.floor(dmath.log10(Math.max(floor, Math.min(...all, 1))));
+  const high = Math.max(low + 1, Math.ceil(dmath.log10(Math.min(ceiling, Math.max(...all, 1e-5)))));
   const length = Math.max(...series.map((s) => s.values.length)) - 1;
   const x = (i: number) => left + (i / length) * (W - left - R);
   const y = (v: number) => {
-    const e = v > 0 ? Math.log10(v) : low;
+    const e = v > 0 ? dmath.log10(v) : low;
     return T + ((high - Math.max(low, Math.min(high, Number.isFinite(e) ? e : high))) / (high - low)) * (H - T - B);
   };
   const stride = Math.ceil((high - low) / 5);
@@ -169,8 +170,8 @@ export function LogLines({ series, count, xName, label, span, goal, ticks: named
     <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       {ticks.map((e) => (
         <g key={e}>
-          <line x1={left} y1={y(10 ** e)} x2={W - R} y2={y(10 ** e)} stroke={LINE} />
-          <text x={left - 8} y={y(10 ** e) + 4} fill={MUTED} fontSize={12} textAnchor="end">10<tspan dy={-5} fontSize={9}>{e}</tspan></text>
+          <line x1={left} y1={y(dmath.pow(10, e))} x2={W - R} y2={y(dmath.pow(10, e))} stroke={LINE} />
+          <text x={left - 8} y={y(dmath.pow(10, e)) + 4} fill={MUTED} fontSize={12} textAnchor="end">10<tspan dy={-5} fontSize={9}>{e}</tspan></text>
         </g>
       ))}
       {(named ?? [0, 0.25, 0.5, 0.75, 1].map((t): [number, string] => [t * length, num(t * span, Number.isInteger(t * span) ? 0 : 1)])).map(([i, name]) => (

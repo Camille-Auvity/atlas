@@ -1,11 +1,12 @@
 import { createRng, gaussian } from "../rng";
+import { dmath } from "../dmath";
 
 // DBSCAN (Ester and others, 1996; beyond the course slides): a group is a region
 // where observations are dense. A point with enough neighbours within a radius
 // is at the core of a group, which spreads from core point to core point; a
 // point merely within reach of a core point is on the border; the rest is noise.
 
-const square = (p: number[], q: number[]) => p.reduce((t, v, i) => t + (v - q[i]) ** 2, 0);
+const square = (p: number[], q: number[]) => p.reduce((t, v, i) => t + dmath.pow(v - q[i], 2), 0);
 
 /** The points within the radius of the i-th one, itself included. */
 export const neighbours = (points: number[][], i: number, eps: number): number[] =>
@@ -108,7 +109,7 @@ const blob = (x: number, y: number, sx: number, sy = sx) => (rng: () => number) 
 
 const arc = (x: number, y: number, radius: number, from: number, to: number, jitter: number) => (rng: () => number) => {
   const angle = from + (to - from) * rng();
-  return [x + radius * Math.cos(angle) + jitter * gaussian(rng), y + radius * Math.sin(angle) + jitter * gaussian(rng)];
+  return [x + radius * dmath.cos(angle) + jitter * gaussian(rng), y + radius * dmath.sin(angle) + jitter * gaussian(rng)];
 };
 
 /** Two interlocking crescents. */

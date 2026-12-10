@@ -1,4 +1,5 @@
 import { createRng, gaussian } from "../rng";
+import { dmath } from "../dmath";
 
 /** Two-feature logistic regression, trained by gradient descent (home demo). */
 export type Labelled = { u: number; v: number; cls: 0 | 1 };
@@ -16,7 +17,7 @@ export function startCloud(): Labelled[] {
 }
 
 export const probability = ([b, a, c]: Weights, u: number, v: number): number =>
-  1 / (1 + Math.exp(-(b + a * u + c * v)));
+  1 / (1 + dmath.exp(-(b + a * u + c * v)));
 
 export function descend(weights: Weights, points: Labelled[], steps: number): Weights {
   let [b, a, c] = weights;

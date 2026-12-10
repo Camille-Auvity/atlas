@@ -3,6 +3,7 @@ import { softThreshold } from "../../lib/demos/penalized";
 import { num } from "../../lib/format";
 import { Term } from "./Term";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 export type Kind = "ridge" | "lasso" | "elastic";
 
@@ -80,7 +81,7 @@ export function HandCalculation({ kind, n, lambda, alpha }: { kind: Kind; n: num
                   <th scope="row">{name}</th>
                   <td>{steps(Z1, l)} = {num(w1)}</td>
                   <td>{steps(Z2, l)} = {w2 === 0 ? "0" : num(w2)}</td>
-                  <td>{num((Z1 - w1) ** 2 + (Z2 - w2) ** 2)}</td>
+                  <td>{num(dmath.pow(Z1 - w1, 2) + dmath.pow(Z2 - w2, 2))}</td>
                 </tr>
               );
             })}

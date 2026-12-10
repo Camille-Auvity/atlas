@@ -9,6 +9,7 @@ import { datasetFromCsv, loadDiabetesDataset, type Dataset } from "../lib/datase
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { HeaderBand, TickValue } from "../components/FicheHeader";
 import { tr } from "../lib/i18n";
+import { dmath } from "../lib/dmath";
 
 // Penalized objectives (Ridge / LASSO), pre-rendered to KaTeX's HTML once at
 // module load rather than on every component render — the LaTeX source
@@ -130,7 +131,7 @@ const DEFAULT_LIVE_ALPHA = 1.0;
 
 // Fixed range of regularization strengths shown on the path chart, shared
 // by every dataset/method combination (log-spaced from 0.01 to 100).
-const ALPHAS: number[] = Array.from({ length: 21 }, (_, i) => Number((10 ** (-2 + i * 0.2)).toFixed(4)));
+const ALPHAS: number[] = Array.from({ length: 21 }, (_, i) => Number((dmath.pow(10, -2 + i * 0.2)).toFixed(4)));
 // Index into ALPHAS whose value is exactly 1.0 — a reasonable default alpha.
 const DEFAULT_ALPHA_INDEX = ALPHAS.findIndex((a) => a === 1);
 

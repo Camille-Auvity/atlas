@@ -8,12 +8,13 @@ import type { Activation, Net, Sample } from "../../lib/demos/net";
 import { num } from "../../lib/format";
 import { LOCALE, tr } from "../../lib/i18n";
 import { ACTIVATION, EPOCHS, EQUAL, PICK, RANGE, RAW } from "./settings";
+import { dmath } from "../../lib/dmath";
 
 /** Where the step size sits on its log slider. */
 export function EtaSlider({ value, onChange }: { value: number; onChange: (eta: number) => void }): JSX.Element {
   return (
-    <Slider question={tr("Quelle taille de pas (η, Adam) ?", "What step size (η, Adam)?")} value={Math.log10(value)} output={num(value)} min={-3} max={0} step={0.01} ends={[tr("0,001", "0.001"), "1"]}
-      onChange={(v) => onChange(Math.round(10 ** v * 1000) / 1000)} />
+    <Slider question={tr("Quelle taille de pas (η, Adam) ?", "What step size (η, Adam)?")} value={dmath.log10(value)} output={num(value)} min={-3} max={0} step={0.01} ends={[tr("0,001", "0.001"), "1"]}
+      onChange={(v) => onChange(Math.round(dmath.pow(10, v) * 1000) / 1000)} />
   );
 }
 export const DecaySlider = ({ value, onChange }: { value: number; onChange: (v: number) => void }): JSX.Element => (

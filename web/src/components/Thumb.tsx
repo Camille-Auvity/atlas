@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from "react";
 import type { ThumbKind } from "../lib/catalog";
 import { createRng } from "../lib/rng";
+import { dmath } from "../lib/dmath";
 
 const SKY = "var(--sky)";
 const AMBER = "var(--amber)";
@@ -147,7 +148,7 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       dot(x, 28, color, 7), dot(x - 15, 62, SKY, 5), dot(x + 15, 62, AMBER, 5),
     ]),
     boosting: () => [
-      scatter(16, (x) => 70 - 40 * Math.sin(x / 40)),
+      scatter(16, (x) => 70 - 40 * dmath.sin(x / 40)),
       stroke("M14 52H80V36H146", MUTED, 1.5), stroke("M14 62H46V38H80V30H112V44H146", SKY, 1.8),
       stroke("M14 66H30V50H46V32H66V28H90V34H112V46H128V58H146"),
     ],

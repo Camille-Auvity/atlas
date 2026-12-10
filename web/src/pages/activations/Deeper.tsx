@@ -6,6 +6,7 @@ import { DATA, FNS, outcome, slope, slopes, start, USUAL, value, WIDTH, type Fn 
 import { num, powers } from "../../lib/format";
 import { tr } from "../../lib/i18n";
 import { DEPTH, NAME_OF, OFF, OTHER, plain, SCALES, SEED, steep, WHICH } from "./settings";
+import { dmath } from "../../lib/dmath";
 
 /** What lies beyond the lesson: the idea in plain words, the formula live, the tables, the calculation by hand, and the pitfalls. */
 export function Deeper({ fn, z }: { fn: Fn; z: number }): JSX.Element {
@@ -68,7 +69,7 @@ export function Deeper({ fn, z }: { fn: Fn; z: number }): JSX.Element {
           </table>
         </div>
         <p>{tr("Avec la ReLU du cours, ce neurone est éteint : cette observation ne lui apporte aucune correction.", "With the course’s ReLU, this neuron is off: this observation brings it no correction.")}</p>
-        <p>{tr(`Six sigmoïdes à la suite multiplient l’erreur par au plus ${num(0.25, 2)}⁶ = ${powers(0.25 ** 6)}, avant même de compter les poids.`, `Six sigmoids in a row multiply the error by at most ${num(0.25, 2)}⁶ = ${powers(0.25 ** 6)}, before even counting the weights.`)}</p>
+        <p>{tr(`Six sigmoïdes à la suite multiplient l’erreur par au plus ${num(0.25, 2)}⁶ = ${powers(dmath.pow(0.25, 6))}, avant même de compter les poids.`, `Six sigmoids in a row multiply the error by at most ${num(0.25, 2)}⁶ = ${powers(dmath.pow(0.25, 6))}, before even counting the weights.`)}</p>
       </section>
       <section>
         <h2>{tr("Les pièges", "The pitfalls")}</h2>

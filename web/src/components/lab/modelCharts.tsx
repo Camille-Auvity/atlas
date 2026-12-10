@@ -3,6 +3,7 @@ import { tr } from "../../lib/i18n";
 import { errorMap, SLOPE_RANGE, START_RANGE, type Line, type Model } from "../../lib/demos/model";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, CORAL, LINE, MINT, MUTED, SKY, TEXT, join } from "./view";
+import { dmath } from "../../lib/dmath";
 
 // The rents of flats against their surface, with the rules drawn over them, and the map of the
 // errors of every setting of a line's two knobs.
@@ -81,7 +82,7 @@ export function ErrorMap({ line, best, noise, label }: { line: Line; best?: Line
   return (
     <svg className="viz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       {map.map((row, r) => row.map((e, c) => {
-        const t = Math.min(1, Math.log(e / floor) / Math.log(DEEPEST));
+        const t = Math.min(1, dmath.log(e / floor) / dmath.log(DEEPEST));
         return <rect key={`${r}-${c}`} x={L + c * w} y={base - (r + 1) * h} width={w + 0.5} height={h + 0.5} fill={CORAL} opacity={0.08 + 0.82 * t} />;
       }))}
       {[0, 5, 10, 15, 20].map((v) => <text key={v} x={px(v)} y={H - 16} fill={MUTED} fontSize={12} textAnchor={v === 0 ? "start" : v === 20 ? "end" : "middle"}>{v}</text>)}

@@ -2,6 +2,7 @@
 // smoother, maximum likelihood by EM and the backtest of the course.
 
 import { createRng, gaussian } from "../rng";
+import { dmath } from "../dmath";
 
 /** Index 0 is the calm regime, index 1 the turbulent one. */
 export type Params = { mu: [number, number]; sigma: [number, number]; stay: [number, number] };
@@ -45,13 +46,13 @@ export function fatTails(n: number, seed: number, freedom = 4): number[] {
   return Array.from({ length: n }, () => {
     const z = gaussian(rng);
     let chi = 0;
-    for (let i = 0; i < freedom; i++) chi += gaussian(rng) ** 2;
+    for (let i = 0; i < freedom; i++) chi += dmath.pow(gaussian(rng), 2);
     return 0.7 + 4.3 * (z / Math.sqrt(chi / freedom)) * Math.sqrt((freedom - 2) / freedom);
   });
 }
 
 export const density = (x: number, mu: number, sigma: number): number =>
-  Math.exp(-(((x - mu) / sigma) ** 2) / 2) / (sigma * Math.sqrt(2 * Math.PI));
+  dmath.exp(-(dmath.pow((x - mu) / sigma, 2)) / 2) / (sigma * Math.sqrt(2 * Math.PI));
 
 /** One month of Bayes' rule, from yesterday's probability of turbulence. */
 export function step(r: number, previous: number, params: Params): { predicted: number; calm: number; turbulent: number; filtered: number; likelihood: number } {
@@ -73,7 +74,7 @@ export function filter(returns: number[], params: Params): { predicted: number[]
     const s = step(r, previous, params);
     predicted.push(s.predicted);
     filtered.push(s.filtered);
-    loglik += Math.log(Math.max(s.likelihood, 1e-300));
+    loglik += dmath.log(Math.max(s.likelihood, 1e-300));
     previous = s.filtered;
   }
   return { predicted, filtered, loglik };
@@ -116,7 +117,7 @@ function em(returns: number[], start: Params, iterations: number): { params: Par
       const weight = smoothed.map((p) => (i === 1 ? p : 1 - p));
       const total = Math.max(1e-12, weight.reduce((a, b) => a + b, 0));
       const mean = returns.reduce((a, r, t) => a + weight[t] * r, 0) / total;
-      const variance = returns.reduce((a, r, t) => a + weight[t] * (r - mean) ** 2, 0) / total;
+      const variance = returns.reduce((a, r, t) => a + weight[t] * dmath.pow(r - mean, 2), 0) / total;
       return { mean, sd: Math.max(0.4, Math.sqrt(variance)) };
     });
     const keep = (i: number) => Math.max(0.01, Math.min(0.995, pairs[i] / Math.max(1e-12, from[i])));
@@ -132,7 +133,7 @@ const ordered = (p: Params): Params =>
 /** Maximum likelihood estimate of the six parameters, from several starting points. */
 export function fit(returns: number[], warm?: Params, iterations = 150): { params: Params; loglik: number } {
   const mean = returns.reduce((a, b) => a + b, 0) / returns.length;
-  const sd = Math.sqrt(returns.reduce((a, r) => a + (r - mean) ** 2, 0) / returns.length);
+  const sd = Math.sqrt(returns.reduce((a, r) => a + dmath.pow(r - mean, 2), 0) / returns.length);
   const starts: Params[] = warm ? [warm] : [
     { mu: [mean + 0.3, mean - 0.8], sigma: [0.7 * sd, 1.4 * sd], stay: [0.95, 0.9] },
     { mu: [mean, mean], sigma: [0.9 * sd, 2 * sd], stay: [0.98, 0.7] },
@@ -163,7 +164,7 @@ export function realTime(returns: number[], from = 240, every = 12): number[] {
 export function sharpe(returns: number[]): number {
   const n = returns.length;
   const mean = returns.reduce((a, b) => a + b, 0) / n;
-  const sd = Math.sqrt(returns.reduce((a, r) => a + (r - mean) ** 2, 0) / (n - 1));
+  const sd = Math.sqrt(returns.reduce((a, r) => a + dmath.pow(r - mean, 2), 0) / (n - 1));
   return sd > 0 ? (mean / sd) * Math.sqrt(12) : 0;
 }
 

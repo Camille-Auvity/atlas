@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import { COURSE_NET, COURSE_SAMPLE, forward, initNet, lossOf, type Activation, type Net, type Sample } from "./net";
+import { dmath } from "../dmath";
 
 // The forward pass, as in Session 5: computing the answer from the observation,
 // layer after layer. Weighted sums, then the ReLU on the hidden layers; the
@@ -78,4 +79,4 @@ export function vee(seed = 1, n = 40): Sample[] {
 }
 
 export type Final = "relu" | "sigmoid" | "none";
-export const apply = (g: Final, z: number): number => (g === "relu" ? Math.max(0, z) : g === "sigmoid" ? 1 / (1 + Math.exp(-z)) : z);
+export const apply = (g: Final, z: number): number => (g === "relu" ? Math.max(0, z) : g === "sigmoid" ? 1 / (1 + dmath.exp(-z)) : z);

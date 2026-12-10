@@ -47,7 +47,7 @@ export function Deeper(): JSX.Element {
     <section>
       <h2>{tr("Ce que l’on règle, et ce que l’ordinateur trouve", "What you set, and what the computer finds")}</h2>
       <div className="panel hand">
-        <table aria-label={tr("Paramètres et réglages", "Parameters and settings")}>
+        <table className="words" aria-label={tr("Paramètres et réglages", "Parameters and settings")}>
           <thead><tr><th scope="col">{tr("Quoi", "What")}</th><th scope="col">{tr("ici", "here")}</th><th scope="col">{tr("qui le fixe", "who sets it")}</th><th scope="col">{tr("comment", "how")}</th></tr></thead>
           <tbody>
             <tr><th scope="row">{tr("Un paramètre", "A parameter")}</th><td>{tr("la pente, le départ", "the slope, the intercept")}</td><td>{tr("l’ordinateur", "the computer")}</td><td>{tr("en rendant l’erreur petite sur les cas connus", "by making the error small on the known cases")}</td></tr>

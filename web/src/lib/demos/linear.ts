@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import type { Point } from "./penalized";
+import { dmath } from "../dmath";
 
 // Simple linear regression y = α + βx + ε as in the course (Session 2):
 // β̂ = Cov(x, y) / Var(x), α̂ = ȳ − β̂x̄, with classic and White standard errors.
@@ -17,20 +18,20 @@ export function fitLine(points: Point[]): Ols {
   const n = points.length;
   const xMean = sum(points.map((p) => p.x)) / n;
   const yMean = sum(points.map((p) => p.y)) / n;
-  const sxx = sum(points.map((p) => (p.x - xMean) ** 2));
+  const sxx = sum(points.map((p) => dmath.pow(p.x - xMean, 2)));
   const sxy = sum(points.map((p) => (p.x - xMean) * (p.y - yMean)));
   const b = sxx > 1e-12 ? sxy / sxx : 0;
   const a = yMean - b * xMean;
   const residuals = points.map((p) => p.y - a - b * p.x);
   const ssr = sum(residuals.map((e) => e * e));
-  const sst = sum(points.map((p) => (p.y - yMean) ** 2));
+  const sst = sum(points.map((p) => dmath.pow(p.y - yMean, 2)));
   const se = Math.sqrt(ssr / (n - 2) / sxx);
-  const seWhite = Math.sqrt(sum(points.map((p, i) => ((p.x - xMean) * residuals[i]) ** 2))) / sxx;
+  const seWhite = Math.sqrt(sum(points.map((p, i) => dmath.pow((p.x - xMean) * residuals[i], 2)))) / sxx;
   return { a, b, n, xMean, yMean, sxx, sxy, ssr, sst, r2: sst > 0 ? 1 - ssr / sst : 0, se, seWhite };
 }
 
 /** Empirical risk with squared loss: (1/n) Σ (yᵢ − α − βxᵢ)². */
-export const lineLoss = (points: Point[], l: Line): number => sum(points.map((p) => (p.y - lineAt(l, p.x)) ** 2)) / points.length;
+export const lineLoss = (points: Point[], l: Line): number => sum(points.map((p) => dmath.pow(p.y - lineAt(l, p.x), 2))) / points.length;
 
 export function gradientStep(points: Point[], l: Line, rate: number): Line {
   let ga = 0;
@@ -55,8 +56,8 @@ export function lossEllipse(points: Point[], level: number, steps: number): Line
   const spread = Math.sqrt(Math.max(best.sxx / best.n, 1e-9));
   return Array.from({ length: steps + 1 }, (_, i) => {
     const angle = (i / steps) * 2 * Math.PI;
-    const db = (Math.sqrt(level) * Math.sin(angle)) / spread;
-    return { a: best.a + Math.sqrt(level) * Math.cos(angle) - best.xMean * db, b: best.b + db };
+    const db = (Math.sqrt(level) * dmath.sin(angle)) / spread;
+    return { a: best.a + Math.sqrt(level) * dmath.cos(angle) - best.xMean * db, b: best.b + db };
   });
 }
 

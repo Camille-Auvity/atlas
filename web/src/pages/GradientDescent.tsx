@@ -6,6 +6,7 @@ import { LANG, tr } from "../lib/i18n";
 import { fixed } from "../lib/format";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { HeaderBand, TickValue } from "../components/FicheHeader";
+import { dmath } from "../lib/dmath";
 
 // Update rule (S05_IML.pdf, "Why we need an algorithm": β_{k+1} = β_k − η∇L(β_k))
 // and the gradient vector (same slide), pre-rendered to KaTeX's HTML once at
@@ -269,7 +270,7 @@ function GradientDescentChart({ surface, path }: GradientDescentChartProps): JSX
     const ry = Math.sqrt(level / surface.k);
     return Array.from({ length: 73 }, (_, i) => {
       const theta = (i / 72) * 2 * Math.PI;
-      return { a: surface.a0 + rx * Math.cos(theta), b: surface.b0 + ry * Math.sin(theta) };
+      return { a: surface.a0 + rx * dmath.cos(theta), b: surface.b0 + ry * dmath.sin(theta) };
     });
   };
 

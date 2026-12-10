@@ -7,6 +7,7 @@ import { forestProbability, outOfBag, probabilityOf, type Forest, type Row } fro
 import { num } from "../../lib/format";
 import { tr } from "../../lib/i18n";
 import { B, percent, points } from "./settings";
+import { dmath } from "../../lib/dmath";
 
 /** What lies beyond the lesson: the idea in plain words, the formula live, a vote counted by hand, and the pitfalls with their figures. */
 export function Deeper({ rows, forest, rho, size, chosen }: { rows: Row[]; forest: Forest; rho: number; size: number; chosen: number }): JSX.Element {
@@ -49,7 +50,7 @@ export function Deeper({ rows, forest, rho, size, chosen }: { rows: Row[]; fores
             </tbody>
           </table>
         </div>
-        <p className="muted small-text">{tr("Probabilité qu'un point manque à un tirage : ", "Probability that a point is missing from a draw: ")}(1 − 1/{rows.length})<sup>{rows.length}</sup> = {num((1 - 1 / rows.length) ** rows.length)}.</p>
+        <p className="muted small-text">{tr("Probabilité qu'un point manque à un tirage : ", "Probability that a point is missing from a draw: ")}(1 − 1/{rows.length})<sup>{rows.length}</sup> = {num(dmath.pow(1 - 1 / rows.length, rows.length))}.</p>
       </section>
       <section>
         <h2>{tr("Les pièges", "Pitfalls")}</h2>

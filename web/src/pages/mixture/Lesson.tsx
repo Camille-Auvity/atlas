@@ -13,6 +13,7 @@ import { blendReading, collapseReading, criterionReading, stepReading } from "..
 import { Deeper } from "./Deeper";
 import { COMPONENTS_Q, FLOOR_OPTIONS, FLOOR_Q, KIND_OPTIONS, KIND_Q, OPENING_SEED, fitFor, share, SHAPE_OPTIONS, SHAPE_Q, STARTS_OPTIONS, STARTS_Q } from "./settings";
 import { BicCurves } from "./views";
+import { dmath } from "../../lib/dmath";
 
 /** The lesson of Gaussian mixtures and EM: shares instead of a choice, the start, k-means as a limit, how many components, a component on one point. */
 export function MixtureLesson({ onGo }: { onGo: (layer: Layer) => void }): JSX.Element {
@@ -51,7 +52,7 @@ export function MixtureLesson({ onGo }: { onGo: (layer: Layer) => void }): JSX.E
   const doubt = useMemo(() => {
     const fit = topFit();
     const i = fit.resp.reduce((low, r, j) => (Math.max(...r) < Math.max(...fit.resp[low]) ? j : low), 0);
-    const parts = fit.comps.map((c, j) => ({ j, value: c.weight * Math.exp(logDensity(c, MIXED.points[i])) }));
+    const parts = fit.comps.map((c, j) => ({ j, value: c.weight * dmath.exp(logDensity(c, MIXED.points[i])) }));
     const total = parts.reduce((t, p) => t + p.value, 0);
     return { parts: [...parts].sort((a, b) => b.value - a.value), total };
   }, []);

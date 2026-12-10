@@ -1,6 +1,7 @@
 import { createRng } from "../rng";
 import { solveLinear } from "./penalized";
 import { sigmoid } from "./regression";
+import { dmath } from "../dmath";
 
 // CART classification trees, bagging and random forests as in the course
 // (Session 4): Gini impurity 2p(1 − p), greedy binary splits, cost-complexity
@@ -187,7 +188,7 @@ export function crossValidatedError(rows: Row[], k: number, build: (train: Row[]
     return errorRate(rows.filter((_, i) => fold[i] === f), (x) => probabilityOf(tree, x));
   });
   const mean = errors.reduce((s, e) => s + e, 0) / k;
-  const sd = Math.sqrt(errors.reduce((s, e) => s + (e - mean) ** 2, 0) / (k - 1));
+  const sd = Math.sqrt(errors.reduce((s, e) => s + dmath.pow(e - mean, 2), 0) / (k - 1));
   return { mean, se: sd / Math.sqrt(k) };
 }
 
@@ -197,7 +198,7 @@ export type World = "blocks" | "diagonal" | "disk";
 export const WORLDS: Record<World, (a: number, b: number) => number> = {
   blocks: (a, b) => (a > 0.55 ? (b > 0.3 ? 0.9 : 0.45) : b < 0.35 ? 0.75 : 0.08),
   diagonal: (a, b) => (b > a ? 0.96 : 0.04),
-  disk: (a, b) => (Math.hypot(a - 0.56, b - 0.46) < 0.31 ? 0.88 : 0.12),
+  disk: (a, b) => (dmath.hypot(a - 0.56, b - 0.46) < 0.31 ? 0.88 : 0.12),
 };
 
 export function sampleRows(world: World, seed: number, n: number): Row[] {

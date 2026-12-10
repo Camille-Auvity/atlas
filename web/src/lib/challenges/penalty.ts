@@ -2,6 +2,7 @@ import { repaired, type Challenge } from "../challenge";
 import { design, fit, makeCurveData, meanSquaredError, POWERS, type Design, type Method, type Point } from "../demos/penalized";
 import { num } from "../format";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The broken models of the three penalization fiches (Ridge, LASSO, Elastic Net), each on the data its fiche opens with.
 
@@ -19,7 +20,7 @@ export const methodOf = (kind: PenaltyKind, alpha = DEFAULT_ALPHA): Method =>
   kind === "ridge" ? { kind: "ridge" } : { kind: "elastic", alpha: kind === "lasso" ? 1 : alpha };
 
 /** λ runs from 10^min (t = 0) to 10^max (t = 100). */
-export const lambdaAt = (exponents: [number, number], t: number) => 10 ** (exponents[0] + ((exponents[1] - exponents[0]) * t) / 100);
+export const lambdaAt = (exponents: [number, number], t: number) => dmath.pow(10, exponents[0] + ((exponents[1] - exponents[0]) * t) / 100);
 
 export const DATA = makeCurveData(SAMPLE.seed);
 export const OTHER = makeCurveData(SAMPLE.other);

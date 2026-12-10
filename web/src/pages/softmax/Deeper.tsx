@@ -6,6 +6,7 @@ import { softmax } from "../../lib/demos/softmax";
 import { num, percentOf } from "../../lib/format";
 import { tr } from "../../lib/i18n";
 import { APPLIED, type Done, mostLikely, percent, written } from "./settings";
+import { dmath } from "../../lib/dmath";
 
 /** What lies beyond the lesson: the idea in plain words, the formula live, the reader's scores by hand, and the pitfalls. */
 export function Deeper({ given, done }: { given: number[]; done: Done }): JSX.Element {
@@ -27,7 +28,7 @@ export function Deeper({ given, done }: { given: number[]; done: Done }): JSX.El
           <span>,</span>
           <Term expr={<>zₖ = wₖ · x + bₖ</>} name={tr("le score de la classe en tête", "the score of the top class")} value={num(z[top], 1)} color={AMBER} />
           <span>,</span>
-          <Term expr={<>{tr("perte", "loss")} = −ln p({tr("vraie classe", "true class")})</>} name={tr("si la classe en tête est la bonne", "if the top class is the right one")} value={num(-Math.log(shares[top]), 3)} color={CORAL} />
+          <Term expr={<>{tr("perte", "loss")} = −ln p({tr("vraie classe", "true class")})</>} name={tr("si la classe en tête est la bonne", "if the top class is the right one")} value={num(-dmath.log(shares[top]), 3)} color={CORAL} />
         </div>
         <p>{tr("La température T ne change jamais la classe en tête : elle règle seulement l’assurance avec laquelle on l’annonce. C’est le même réglage que celui des modèles de langage.", "The temperature T never changes the top class: it only sets how confidently it is announced. It is the same setting as in language models.")}</p>
       </section>
@@ -38,8 +39,8 @@ export function Deeper({ given, done }: { given: number[]; done: Done }): JSX.El
           <table className="fit" aria-label={tr("Le calcul à la main", "The calculation by hand")}>
             <thead><tr><th scope="col">{tr("classe", "class")}</th><th scope="col">z</th><th scope="col">exp(z)</th><th scope="col">p</th></tr></thead>
             <tbody>
-              {CLASSES.map((name, k) => <tr key={name}><th scope="row">{name}</th><td>{num(z[k], 1)}</td><td>{written(Math.exp(z[k]))}</td><td>{percent(shares[k], 1)}</td></tr>)}
-              <tr><th scope="row">{tr("somme", "sum")}</th><td /><td>{written(z.reduce((t, v) => t + Math.exp(v), 0))}</td><td>{percentOf(1)}</td></tr>
+              {CLASSES.map((name, k) => <tr key={name}><th scope="row">{name}</th><td>{num(z[k], 1)}</td><td>{written(dmath.exp(z[k]))}</td><td>{percent(shares[k], 1)}</td></tr>)}
+              <tr><th scope="row">{tr("somme", "sum")}</th><td /><td>{written(z.reduce((t, v) => t + dmath.exp(v), 0))}</td><td>{percentOf(1)}</td></tr>
             </tbody>
           </table>
         </div>

@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import type { Row } from "./cart";
+import { dmath } from "../dmath";
 
 // Boosting: small trees added one after another, each correcting the ones
 // before it. Gradient boosting (Friedman, 2001) fits every tree to what is
@@ -12,7 +13,7 @@ import type { Row } from "./cart";
 export type Pair = { x: number; y: number };
 
 /** The relation behind the simulated points: a wave, then a jump. */
-export const truth = (x: number): number => Math.sin(2 * Math.PI * x) + (x > 0.65 ? 0.8 : 0);
+export const truth = (x: number): number => dmath.sin(2 * Math.PI * x) + (x > 0.65 ? 0.8 : 0);
 export const NOISE = 0.3;
 
 export function curvePoints(seed: number, n: number): Pair[] {
@@ -92,7 +93,7 @@ export function predictAt(model: Boosted, x: number, count = model.trees.length)
 /** Mean squared errors after 0, 1, 2, … trees. */
 export function errorsByRound(model: Boosted, train: Pair[], test: Pair[]): { train: number; test: number }[] {
   const sets = [train, test].map((points) => ({ points, fitted: points.map(() => model.base) }));
-  const mse = (set: (typeof sets)[number]) => sum(set.points.map((p, i) => (p.y - set.fitted[i]) ** 2)) / set.points.length;
+  const mse = (set: (typeof sets)[number]) => sum(set.points.map((p, i) => dmath.pow(p.y - set.fitted[i], 2))) / set.points.length;
   const out = [{ train: mse(sets[0]), test: mse(sets[1]) }];
   for (const tree of model.trees) {
     for (const set of sets) set.points.forEach((p, i) => { set.fitted[i] += model.eta * treeValue(tree, p.x); });
@@ -111,7 +112,7 @@ export function diskPoints(seed: number, n: number, flip: number): Row[] {
   const wrong = createRng(seed + 500);
   return Array.from({ length: n }, () => {
     const x = [where(), where()];
-    const inside = Math.hypot(x[0] - DISK.x, x[1] - DISK.y) < DISK.radius;
+    const inside = dmath.hypot(x[0] - DISK.x, x[1] - DISK.y) < DISK.radius;
     return { x, y: (inside !== wrong() < flip ? 1 : 0) as 0 | 1 };
   });
 }
@@ -148,9 +149,9 @@ export function adaBoost(rows: Row[], rounds: number): Ada {
     const found = best as Omit<Stump, "alpha"> | null;
     if (!found || found.error >= 0.5 - 1e-12) break;
     const error = Math.max(found.error, 1e-10);
-    const stump: Stump = { ...found, error, alpha: 0.5 * Math.log((1 - error) / error) };
+    const stump: Stump = { ...found, error, alpha: 0.5 * dmath.log((1 - error) / error) };
     model.stumps.push(stump);
-    const raised = w.map((v, i) => v * Math.exp(-stump.alpha * signs[i] * stumpSays(stump, rows[i].x)));
+    const raised = w.map((v, i) => v * dmath.exp(-stump.alpha * signs[i] * stumpSays(stump, rows[i].x)));
     const total = sum(raised);
     model.weights.push(raised.map((v) => v / total));
   }

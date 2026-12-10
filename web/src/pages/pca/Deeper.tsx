@@ -5,6 +5,7 @@ import type { Sets } from "../../lib/challenges/pca";
 import { rebuildError, scoreOf, varianceAlong, type Pca, type Plane } from "../../lib/demos/pca";
 import { num, percentOf } from "../../lib/format";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 const percent = (v: number, digits = 1) => percentOf(v, digits);
 const degrees = (v: number) => `${num(v, 0)}°`;
@@ -30,7 +31,7 @@ export function Deeper({ plane, angle, model, actual, month, kept, sets }: {
         <div className="formula panel">
           <Term expr={<>Var(φ<sup>⊤</sup>x)</>} name={tr("variance des projections", "variance of the projections")} value={num(varianceAlong(plane, angle), plane.big > 20 ? 0 : 2)} color={AMBER} />
           <span>=</span>
-          <Term expr={<>φ<sup>⊤</sup>Σ φ</>} name="direction φ" value={`(${num(Math.cos(radians), 2)}${tr(" ; ", ", ")}${num(Math.sin(radians), 2)})`} color={TEXT} />
+          <Term expr={<>φ<sup>⊤</sup>Σ φ</>} name="direction φ" value={`(${num(dmath.cos(radians), 2)}${tr(" ; ", ", ")}${num(dmath.sin(radians), 2)})`} color={TEXT} />
           <span>≤</span>
           <Term expr={<>λ<sub>1</sub></>} name={tr("plus grande valeur propre", "largest eigenvalue")} value={num(plane.big, plane.big > 20 ? 0 : 2)} color={CORAL} />
         </div>
@@ -53,7 +54,7 @@ export function Deeper({ plane, angle, model, actual, month, kept, sets }: {
             <tbody>
               <tr><th scope="row">{tr("Matrice Σ", "Matrix Σ")}</th><td>{tr("variances a et d, covariance b", "variances a and d, covariance b")}</td><td>a = {num(plane.a, 2)}{tr(" ; ", ", ")}d = {num(plane.d, 2)}{tr(" ; ", ", ")}b = {num(plane.b, 2)}</td></tr>
               <tr><th scope="row">{tr("Valeurs propres", "Eigenvalues")}</th><td>(a + d)/2 ± √(((a − d)/2)² + b²)</td><td>λ₁ = {num(plane.big, 2)}{tr(" ; ", ", ")}λ₂ = {num(plane.small, 2)}</td></tr>
-              <tr><th scope="row">{tr("Poids de PC1", "PC1 weights")}</th><td>(cos θ{tr(" ; ", ", ")}sin θ), θ = {degrees(plane.angle)}</td><td>({num(Math.cos(theta), 2)}{tr(" ; ", ", ")}{num(Math.sin(theta), 2)})</td></tr>
+              <tr><th scope="row">{tr("Poids de PC1", "PC1 weights")}</th><td>(cos θ{tr(" ; ", ", ")}sin θ), θ = {degrees(plane.angle)}</td><td>({num(dmath.cos(theta), 2)}{tr(" ; ", ", ")}{num(dmath.sin(theta), 2)})</td></tr>
               <tr><th scope="row">{tr("Part de PC1", "PC1 share")}</th><td>λ₁ / (λ₁ + λ₂)</td><td>{percent(plane.share)}</td></tr>
             </tbody>
           </table>

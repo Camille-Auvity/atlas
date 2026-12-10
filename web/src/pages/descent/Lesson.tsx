@@ -12,6 +12,7 @@ import { num } from "../../lib/format";
 import { tr } from "../../lib/i18n";
 import { GENTLE, type Settings } from "./settings";
 import { Deeper } from "./Course";
+import { dmath } from "../../lib/dmath";
 
 const SHOWN = 15;
 const slope = (b: number) => 2 * (b - TARGET);
@@ -43,7 +44,7 @@ export function DescentLesson({ settings, onGo }: { settings: Settings; onGo: (l
 
   const place = (b: number) => { setStart(b); replay.show(0); };
   const choose = (value: number) => { setEta(value); replay.play(); };
-  const ahead = Math.abs(factor) < 1 - 1e-9 && Math.abs(factor) >= 0.005 ? Math.abs(factor) ** SHOWN : null;
+  const ahead = Math.abs(factor) < 1 - 1e-9 && Math.abs(factor) >= 0.005 ? dmath.pow(Math.abs(factor), SHOWN) : null;
 
   const stage = (
     <>

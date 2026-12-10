@@ -2,6 +2,7 @@ import { repaired, type Challenge } from "../challenge";
 import { confusion, linearProbability, logLikelihood, newtonPath, probability, rareSample, recessionSample, separableSample, type Logit, type Obs } from "../demos/logit";
 import { num, percentOf } from "../format";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The broken models of the logistic regression fiche, each on the data its fiche opens with.
 
@@ -31,7 +32,7 @@ const fitted = (obs: Obs[], steps = MAX_STEPS) => {
 /** Maximum likelihood with a penalty λ·β₁²/2 on the slope: the same idea as ridge. */
 export function penalizedFit(obs: Obs[], lambda: number, steps = MAX_STEPS): Logit {
   if (lambda === 0) return fitted(obs, steps);
-  const objective = (m: Logit) => logLikelihood(obs, m) - (lambda * m.b1 ** 2) / 2;
+  const objective = (m: Logit) => logLikelihood(obs, m) - (lambda * dmath.pow(m.b1, 2)) / 2;
   let m = FLAT;
   for (let i = 0; i < steps; i++) {
     let g0 = 0, g1 = -lambda * m.b1, h00 = 1e-9, h01 = 0, h11 = 1e-9 + lambda;
@@ -47,7 +48,7 @@ export function penalizedFit(obs: Obs[], lambda: number, steps = MAX_STEPS): Log
     const det = h00 * h11 - h01 * h01;
     let d0 = (h11 * g0 - h01 * g1) / det;
     let d1 = (h00 * g1 - h01 * g0) / det;
-    const length = Math.hypot(d0, d1);
+    const length = dmath.hypot(d0, d1);
     if (length > 3) { d0 *= 3 / length; d1 *= 3 / length; }
     const before = objective(m);
     for (let t = 1; t > 1e-6; t /= 2) {

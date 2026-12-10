@@ -5,6 +5,7 @@ import {
 } from "../demos/pca";
 import { num, percentOf } from "../format";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The principal components fiche: what the page computes, and the broken analyses of its second moment.
 
@@ -35,7 +36,7 @@ export function sharesOn(model: Pca, rows: number[][], count = 8): number[] {
   return Array.from({ length: count }, (_, k) => {
     const scores = rows.map((r) => scoreOf(model, r, k));
     const mean = scores.reduce((t, v) => t + v, 0) / scores.length;
-    return scores.reduce((t, v) => t + (v - mean) ** 2, 0) / (scores.length - 1) / total;
+    return scores.reduce((t, v) => t + dmath.pow(v - mean, 2), 0) / (scores.length - 1) / total;
   });
 }
 

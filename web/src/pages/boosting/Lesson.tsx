@@ -15,6 +15,7 @@ import {
   count, DEFAULTS, DEPTH_Q, ETA_ENDS, ETA_Q, GAMMA_ENDS, GAMMA_Q, LABELS_Q, LAMBDA_ENDS, LAMBDA_Q, MOST_STUMPS, MOST_TREES, percent, retouch, STUMPS_Q, TREES_Q,
 } from "./settings";
 import { ErrorByTrees, Residuals, Retouched, VoteLegend } from "./views";
+import { dmath } from "../../lib/dmath";
 
 const SOME = 5;
 const grown = (depth: number, eta: number) => boost(CURVE.train, { depth, eta, lambda: 0, gamma: 0, trees: MOST_TREES + 1 });
@@ -41,7 +42,7 @@ export function BoostingLesson({ onGo }: { onGo: (layer: Layer) => void }): JSX.
   const calm = useMemo(() => scored(DEFAULTS.depth, DEFAULTS.eta), []);
   const bold = useMemo(() => scored(DEFAULTS.depth, 1), []);
   const deep = useMemo(() => scored(3, DEFAULTS.eta), []);
-  const noise = NOISE ** 2;
+  const noise = dmath.pow(NOISE, 2);
 
   const rightStart = calm[SOME].test >= 0.28 ? 0 : calm[SOME].test >= 0.12 ? 1 : 2;
   const stepRatio = bold[MOST_TREES].test / calm[MOST_TREES].test;

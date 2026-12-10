@@ -4,6 +4,7 @@ import {
   type FilterId, type Grid,
 } from "../demos/convolution";
 import { LOCALE, tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The data of the three parts of the fiche, and the three ways it breaks a filter.
 
@@ -13,7 +14,7 @@ export const DIGIT = 28;
 export const OPENING = { slide: "vertical" as FilterId, step: 14, applied: "vertical" as FilterId, size: 3, stride: 1, pad: 0 };
 
 /** How many places a filter of three takes on the square. */
-export const PLACES = outputSide(SQUARE.length, 3, 1, 0) ** 2;
+export const PLACES = dmath.pow(outputSide(SQUARE.length, 3, 1, 0), 2);
 
 export function slideRun(id: FilterId, step: number) {
   const map = convolve(SQUARE, FILTERS[id]);
@@ -102,7 +103,7 @@ function still(image: Grid, filters: Grid[], shapes: Place[], on: number, thresh
   const { best, places } = signal(image, filters, threshold);
   const right = places.filter((p) => shapes.some(same(p)));
   const elsewhere = Math.max(...best.flatMap((row, r) => row.filter((_, c) => !shapes.some(same([r, c])))));
-  return { image, filters, found: right.length, total: shapes.length, right, wrong: places.filter((p) => !shapes.some(same(p))), on, elsewhere, placed: [], windows: best.length ** 2 };
+  return { image, filters, found: right.length, total: shapes.length, right, wrong: places.filter((p) => !shapes.some(same(p))), on, elsewhere, placed: [], windows: dmath.pow(best.length, 2) };
 }
 
 function moved(filter: Grid, threshold: number, stride: number): Trial {
@@ -114,7 +115,7 @@ function moved(filter: Grid, threshold: number, stride: number): Trial {
     return places.some(same([row, column]));
   }));
   const found = placed.flat().filter(Boolean).length;
-  return { image: draw(FIELD, [[PLUS, [0, 0]]]), filters: [filter], found, total: side * side, right: [], wrong, on: answerOn(filter, PLUS), elsewhere: 0, placed, windows: outputSide(FIELD, 3, stride, 0) ** 2 };
+  return { image: draw(FIELD, [[PLUS, [0, 0]]]), filters: [filter], found, total: side * side, right: [], wrong, on: answerOn(filter, PLUS), elsewhere: 0, placed, windows: dmath.pow(outputSide(FIELD, 3, stride, 0), 2) };
 }
 
 const known = new Map<string, Trial>();

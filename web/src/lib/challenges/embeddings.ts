@@ -5,6 +5,7 @@ import {
 } from "../demos/embeddings";
 import { pca, scoreOf } from "../demos/pca";
 import { LOCALE, tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The data of the three parts of the fiche, and the three ways it breaks word vectors.
 
@@ -59,7 +60,7 @@ const learnt = memo((key): Run => {
 export const learntRun = (dim: number, n = PHRASES, epochs = EPOCHS): Run => learnt(`${dim} ${n} ${epochs}`);
 
 const unit = (v: number[]) => {
-  const length = Math.hypot(...v) || 1;
+  const length = dmath.hypot(...v) || 1;
   return v.map((x) => x / length);
 };
 

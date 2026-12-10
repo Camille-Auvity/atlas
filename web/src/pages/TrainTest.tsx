@@ -20,6 +20,7 @@ import { ASK, DEGREE_ENDS, DEGREE_Q, HELD_ENDS, HELD_Q, LEAK_Q, LEAKS, MODE_Q, M
 import { TrainTestLesson } from "./traintest/Lesson";
 import { TrainTestMemo } from "./traintest/Memo";
 import { Challenged, Split } from "./traintest/views";
+import { dmath } from "../lib/dmath";
 
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 
@@ -90,7 +91,7 @@ export default function TrainTest(): JSX.Element {
       const grip = drag.current;
       if (!grip) return;
       const [px, py] = svgPoint(event.currentTarget, event);
-      if (!grip.moved && Math.hypot(px - grip.x, py - grip.y) < 4) return;
+      if (!grip.moved && dmath.hypot(px - grip.x, py - grip.y) < 4) return;
       if (!grip.moved) {
         grip.moved = true;
         setManual(mask); // keep each point on its side while it moves

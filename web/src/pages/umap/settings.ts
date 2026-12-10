@@ -2,6 +2,7 @@ import { GROUP_COLORS } from "../../components/lab/view";
 import { localScale } from "../../lib/demos/umap";
 import { percentOf } from "../../lib/format";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 export const percent = (v: number) => percentOf(v);
 export const tenth = (v: number) => percentOf(v, 1);
@@ -9,8 +10,8 @@ export const groupColour = (truth: number[]) => (i: number) => GROUP_COLORS[trut
 
 /** A point with three neighbours at distances 1, 2 and 3, weighed by hand; four are counted, itself included. */
 export const HAND = [1, 2, 3];
-export const HAND_SCALE = localScale(HAND, Math.log2(HAND.length + 1));
-export const HAND_WEIGHTS = HAND.map((d) => Math.exp(-(d - HAND_SCALE.rho) / HAND_SCALE.sigma));
+export const HAND_SCALE = localScale(HAND, dmath.log2(HAND.length + 1));
+export const HAND_WEIGHTS = HAND.map((d) => dmath.exp(-(d - HAND_SCALE.rho) / HAND_SCALE.sigma));
 /** What the second neighbour gives back, to join both ways into one link. */
 export const BACK = 0.3;
 export const HAND_LINK = HAND_WEIGHTS[1] + BACK - HAND_WEIGHTS[1] * BACK;

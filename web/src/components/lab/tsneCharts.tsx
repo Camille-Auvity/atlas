@@ -4,6 +4,7 @@ import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { PLANE_B, PLANE_T, TICKS, unitPlane } from "./unitPlane";
 import { BG, CORAL, LINE, MUTED, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 const decimal = (v: number) => String(v).replace(".", ",");
 
@@ -16,7 +17,7 @@ export function AffinityPlane({ points, weights, at, sigma, onSelect, label }: {
   const heaviest = Math.max(...weights);
   const pick = (event: PointerEvent<SVGSVGElement>) => {
     const [px, py] = svgPoint(event.currentTarget, event);
-    const away = points.map((p) => Math.hypot(x(p[0]) - px, y(p[1]) - py));
+    const away = points.map((p) => dmath.hypot(x(p[0]) - px, y(p[1]) - py));
     const nearest = away.indexOf(Math.min(...away));
     if (away[nearest] < 24) onSelect(nearest);
   };
@@ -57,7 +58,7 @@ function Points({ map, colour, groups, left, top, side }: Drawing & { left: numb
   const names = groups ? Array.from({ length: Math.max(...groups) + 1 }, (_, g) => {
     const own = placed.filter((_, i) => groups[i] === g);
     const [a, b] = [0, 1].map((k) => own.reduce((t, p) => t + p[k], 0) / own.length);
-    if (Math.max(...own.map((p) => Math.hypot(p[0] - a, p[1] - b))) >= SMALL) return [a, b];
+    if (Math.max(...own.map((p) => dmath.hypot(p[0] - a, p[1] - b))) >= SMALL) return [a, b];
     // A number would hide a group this small: it goes just above, or below at the top of the frame.
     const above = Math.min(...own.map((p) => p[1])) - BESIDE;
     return [a, above >= top + BADGE ? above : Math.max(...own.map((p) => p[1])) + BESIDE];

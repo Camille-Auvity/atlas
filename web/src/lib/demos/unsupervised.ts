@@ -4,6 +4,7 @@
 // hardcoded illustration (project rule: never fake a computation).
 
 import { createRng, gaussian } from "../rng";
+import { dmath } from "../dmath";
 
 /**
  * A synthetic 2D point cloud for the PCA demo: `n` points with a tunable
@@ -138,8 +139,8 @@ export function generateClusterDataset(
   const points: Array<[number, number]> = [];
   for (let c = 0; c < clustersCount; c++) {
     const angle = (2 * Math.PI * c) / clustersCount;
-    const cx = radius * Math.cos(angle);
-    const cy = radius * Math.sin(angle);
+    const cx = radius * dmath.cos(angle);
+    const cy = radius * dmath.sin(angle);
     for (let i = 0; i < pointsPerCluster; i++) {
       points.push([cx + gaussian(rng) * std, cy + gaussian(rng) * std]);
     }

@@ -10,6 +10,7 @@ import { tr } from "../../lib/i18n";
 import { Deeper } from "./Deeper";
 import { ALPHA_Q, BETA_Q, CHANGES_OPTIONS, CHANGES_Q, DROP_OPTIONS, DROP_Q, GUESS, HEIGHT_Q, near, percent, ROBUST_OPTIONS, ROBUST_Q, SQUARE_OPTIONS, SQUARE_Q } from "./settings";
 import { Cloud } from "./views";
+import { dmath } from "../../lib/dmath";
 
 const POINTS = lineSample(LINE.seed, LINE.n);
 const BEST = fitLine(POINTS);
@@ -17,7 +18,7 @@ const FLOOR = lineLoss(POINTS, BEST);
 const OUTLIER = -1.9;
 /** The index of the option whose value is nearest to `value`, on a log scale. */
 const nearest = (value: number, targets: number[]) => {
-  const gaps = targets.map((t) => Math.abs(Math.log(value / t)));
+  const gaps = targets.map((t) => Math.abs(dmath.log(value / t)));
   return gaps.indexOf(Math.min(...gaps));
 };
 const tidy = (v: number) => (v < 0.005 ? 0 : v);

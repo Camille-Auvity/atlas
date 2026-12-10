@@ -6,6 +6,7 @@ import { lloyd } from "../../lib/demos/kmeans";
 import { num } from "../../lib/format";
 import { tr } from "../../lib/i18n";
 import type { Groups } from "./useGroups";
+import { dmath } from "../../lib/dmath";
 
 const LINE_POINTS = [1, 2, 3, 8, 10];
 
@@ -16,7 +17,7 @@ export function Deeper({ groups }: { groups: Groups }): JSX.Element {
   const line = lloyd(LINE_POINTS.map((v) => [v]), [[hand[0]], [hand[1]]]);
   const lineFrames = line.frames.slice(1);
   const groupSums = frame.labels
-    ? frame.centres.map((c, g) => points.reduce((t, p, i) => (frame.labels![i] === g ? t + p.reduce((u, v, j) => u + (v - c[j]) ** 2, 0) : t), 0))
+    ? frame.centres.map((c, g) => points.reduce((t, p, i) => (frame.labels![i] === g ? t + p.reduce((u, v, j) => u + dmath.pow(v - c[j], 2), 0) : t), 0))
     : [];
 
   return (

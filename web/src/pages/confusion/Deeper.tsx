@@ -28,7 +28,7 @@ function OneByOne({ digits }: { digits: DigitReading }): JSX.Element {
           <tbody>
             {m.map((_, k) => {
               const c = oneVsRest(m, k);
-              return <tr key={k}><th scope="row">{k}</th><td>{c.tp}</td><td>{c.fn}</td><td>{c.fp}</td><td>{share(recallOf(m, k))}</td><td>{share(precisionOf(m, k))}</td></tr>;
+              return <tr key={k}><th scope="row">{k}</th><td>{c.tp}</td><td>{c.fn}</td><td>{c.fp}</td><td className="nobreak">{share(recallOf(m, k))}</td><td className="nobreak">{share(precisionOf(m, k))}</td></tr>;
             })}
           </tbody>
         </table>

@@ -2,6 +2,7 @@ import { repaired, type Challenge } from "../challenge";
 import { cheapest, clients, countsAt, POPULATION, rankAuc, rocCurve, scored, SEPARATION, totalCost, type RocPoint, type Scored } from "../demos/roc";
 import { num, percentOf } from "../format";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The broken evaluations of the ROC fiche, on the credit clients its fiche opens with.
 
@@ -31,7 +32,7 @@ export const testSamples = (size: number): Scored[][] =>
 
 const spread = (values: number[]) => {
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  return { mean, sd: Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length), low: Math.min(...values), high: Math.max(...values) };
+  return { mean, sd: Math.sqrt(values.reduce((a, b) => a + dmath.pow(b - mean, 2), 0) / values.length), low: Math.min(...values), high: Math.max(...values) };
 };
 
 /** What a challenge draws: the curve, the faint curves of other samples, and the dot of the chosen threshold. */

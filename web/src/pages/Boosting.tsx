@@ -21,6 +21,7 @@ import {
   retouch, STUMP_STOPS, TREE_STOPS, type Part,
 } from "./boosting/settings";
 import { Challenged, Residuals, Retouched, VoteLegend } from "./boosting/views";
+import { dmath } from "../lib/dmath";
 
 export default function Boosting(): JSX.Element {
   useDocumentTitle("Atlas — Boosting");
@@ -59,7 +60,7 @@ export default function Boosting(): JSX.Element {
       figures={[
         [tr("Sur l’entraînement", "On training"), tiny(errors[added].train)],
         [tr("Meilleur nombre d’arbres", "Best number of trees"), String(best)],
-        [tr("Le bruit seul", "The noise alone"), num(NOISE ** 2, 3)],
+        [tr("Le bruit seul", "The noise alone"), num(dmath.pow(NOISE, 2), 3)],
       ]} />
   ) : part === "ada" ? (
     <ResultCard wide headline={[tr("Nouveaux points mal classés", "New points misclassified"), percent(votes[used].test)]} reading={adaReading({ count: used, train: votes[used].train })}

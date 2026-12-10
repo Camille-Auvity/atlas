@@ -6,6 +6,7 @@ import type { Point } from "../../lib/demos/penalized";
 import { num } from "../../lib/format";
 import { tr } from "../../lib/i18n";
 import { near } from "./settings";
+import { dmath } from "../../lib/dmath";
 
 /** What lies beyond the lesson: the idea in plain words, the formula live, and the calculation redone by hand. */
 export function Deeper({ points, line }: { points: Point[]; line: Line }): JSX.Element {
@@ -43,7 +44,7 @@ export function Deeper({ points, line }: { points: Point[]; line: Line }): JSX.E
             <tbody>
               {rows.map((p, i) => (
                 <tr key={i}>
-                  <td>{num(p.x)}</td><td>{num(p.y)}</td><td>{num((p.x - best.xMean) * (p.y - best.yMean))}</td><td>{num((p.x - best.xMean) ** 2)}</td><td>{num(residuals[i])}</td>
+                  <td>{num(p.x)}</td><td>{num(p.y)}</td><td>{num((p.x - best.xMean) * (p.y - best.yMean))}</td><td>{num(dmath.pow(p.x - best.xMean, 2))}</td><td>{num(residuals[i])}</td>
                 </tr>
               ))}
               <tr><th scope="row">{tr("Sommes", "Sums")}</th><td /><td>{num(best.sxy)}</td><td>{num(best.sxx)}</td><td>{near(residuals.reduce((s, e) => s + e, 0))}</td></tr>

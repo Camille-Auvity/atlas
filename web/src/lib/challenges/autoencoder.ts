@@ -3,6 +3,7 @@ import { rebuildGap, rebuildOne, shapeCloud, trainAutoencoder, type Autoencoder 
 import { pca, rebuildError } from "../demos/pca";
 import { num, tiny } from "../format";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The broken autoencoders of the fiche, all on points that nearly follow a parabola.
 
@@ -48,7 +49,7 @@ export function autoRun(id: AutoId, k: AutoKnobs): AutoRun {
 /** How far a point is from the version the network rebuilds. */
 export function miss(net: Autoencoder, point: number[]): number {
   const back = rebuildOne(net, point);
-  return Math.hypot(point[0] - back[0], point[1] - back[1]);
+  return dmath.hypot(point[0] - back[0], point[1] - back[1]);
 }
 
 const alarms = (net: Autoencoder, points: number[][]) => points.filter((p) => miss(net, p) > ALARM).length;

@@ -5,6 +5,7 @@ import { tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { AMBER, BG, CORAL, join, LINE, LOADING_COLORS, MINT, MUTED, SKY, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 const L = 52;
 const R = 16;
@@ -13,7 +14,7 @@ const B = 40;
 
 /** Round tick values covering [low, high] in about `count` steps. */
 function ticks(low: number, high: number, count = 4): number[] {
-  const unit = 10 ** Math.floor(Math.log10((high - low) / count));
+  const unit = dmath.pow(10, Math.floor(dmath.log10((high - low) / count)));
   const step = unit * [1, 2, 5, 10].find((m) => m * unit >= (high - low) / count)!;
   const first = Math.ceil(low / step);
   return Array.from({ length: Math.floor(high / step) - first + 1 }, (_, i) => Number(((first + i) * step).toFixed(6)));
@@ -48,13 +49,13 @@ export function CloudPlot({ points, mean, angle, first, reach, names, onTurn, on
     const vx = (px - x(0)) / unit;
     const vy = (y(0) - py) / unit;
     return {
-      index: points.findIndex((p) => Math.hypot(x(p[0]) - px, y(p[1]) - py) < 10),
+      index: points.findIndex((p) => dmath.hypot(x(p[0]) - px, y(p[1]) - py) < 10),
       x: round(vx, wide), y: round(vy, reach),
-      degrees: ((Math.atan2(vy - mean[1], vx - mean[0]) * 180) / Math.PI + 360) % 180,
+      degrees: ((dmath.atan2(vy - mean[1], vx - mean[0]) * 180) / Math.PI + 360) % 180,
     };
   };
   const t = (angle * Math.PI) / 180;
-  const u: Point2 = [Math.cos(t), Math.sin(t)];
+  const u: Point2 = [dmath.cos(t), dmath.sin(t)];
   const on = (p: Point2): Point2 => {
     const along = (p[0] - mean[0]) * u[0] + (p[1] - mean[1]) * u[1];
     return [mean[0] + along * u[0], mean[1] + along * u[1]];
@@ -62,7 +63,7 @@ export function CloudPlot({ points, mean, angle, first, reach, names, onTurn, on
   const line = (degrees: number, color: string, width: number, dash?: string) => {
     const a = (degrees * Math.PI) / 180;
     const far = 4 * (wide + reach);
-    return <line x1={x(mean[0] - far * Math.cos(a))} y1={y(mean[1] - far * Math.sin(a))} x2={x(mean[0] + far * Math.cos(a))} y2={y(mean[1] + far * Math.sin(a))} stroke={color} strokeWidth={width} strokeDasharray={dash} />;
+    return <line x1={x(mean[0] - far * dmath.cos(a))} y1={y(mean[1] - far * dmath.sin(a))} x2={x(mean[0] + far * dmath.cos(a))} y2={y(mean[1] + far * dmath.sin(a))} stroke={color} strokeWidth={width} strokeDasharray={dash} />;
   };
   return (
     <svg className={onTurn ? "viz draggable" : "viz"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Le nuage des deux variables et la direction de projection", "The cloud of the two variables and the projection direction")}

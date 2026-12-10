@@ -1,6 +1,7 @@
 import { fitLine, lineAt, type Line } from "./linear";
 import { activate, lossOf } from "./neuron";
 import type { Point } from "./penalized";
+import { dmath } from "../dmath";
 
 // What an error costs. Session 1 defines the loss L(y, ŷ) and the empirical
 // risk (1/n) Σ L; Session 2 gives the squared loss of least squares and the
@@ -92,7 +93,7 @@ const sigmoid = (z: number) => activate("sigmoid", z);
 export function marginLoss(loss: MarginLoss, m: number): number {
   if (loss === "zeroOne") return m <= 0 ? 1 : 0;
   if (loss === "hinge") return Math.max(0, 1 - m);
-  if (loss === "squared") return (1 - m) ** 2;
+  if (loss === "squared") return dmath.pow(1 - m, 2);
   // log(1 + e^(−m)), the log-loss of the sum −m for an answer of nothing.
   return lossOf("log", "sigmoid", -m, 0);
 }
@@ -107,10 +108,10 @@ export function marginPush(loss: MarginLoss, m: number): number {
 
 /** The cost of the score z for an answer that is yes, read as the probability σ(z). */
 export const probabilityLoss = (loss: ProbabilityLoss, z: number): number =>
-  loss === "cross" ? marginLoss("logistic", z) : sigmoid(-z) ** 2;
+  loss === "cross" ? marginLoss("logistic", z) : dmath.pow(sigmoid(-z), 2);
 
 export const probabilitySlope = (loss: ProbabilityLoss, z: number): number =>
-  loss === "cross" ? -sigmoid(-z) : -2 * sigmoid(-z) ** 2 * sigmoid(z);
+  loss === "cross" ? -sigmoid(-z) : -2 * dmath.pow(sigmoid(-z), 2) * sigmoid(z);
 
 /** The score before the first step down the slope, and after each one. */
 export function follow(loss: ProbabilityLoss, start: number, rate: number, steps: number): number[] {

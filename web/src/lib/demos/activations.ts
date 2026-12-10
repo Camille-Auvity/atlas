@@ -1,5 +1,6 @@
 import { createRng } from "../rng";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The function a neuron applies to its sum, and what it does to a deep network.
 // Session 5 gives the sigmoid, the ReLU and its derivative, and a neuron that is
@@ -79,7 +80,7 @@ export function disc(seed = 1, n = 200): Point[] {
 /** The log-loss of a network that answers the share of ones whatever the point. */
 export function constantLoss(data: Point[]): number {
   const p = data.reduce((s, d) => s + d.y, 0) / data.length;
-  return -(p * Math.log(p) + (1 - p) * Math.log(1 - p));
+  return -(p * dmath.log(p) + (1 - p) * dmath.log(1 - p));
 }
 
 export type Layer = { w: number[][]; b: number[] }; // w[neuron][input]
@@ -183,7 +184,7 @@ function judge(net: Net, data: Point[], fn: Fn, at: Room): { loss: number; right
   for (const { x, y } of data) {
     const z = forward(net, x, fn, at);
     // log(1 + e^z) − y z, without overflowing.
-    loss += (z > 0 ? z + Math.log1p(Math.exp(-z)) : Math.log1p(Math.exp(z))) - y * z;
+    loss += (z > 0 ? z + dmath.log1p(dmath.exp(-z)) : dmath.log1p(dmath.exp(z))) - y * z;
     if ((z > 0 ? 1 : 0) === y) right += 1;
   }
   return { loss: loss / data.length, right: right / data.length };

@@ -7,6 +7,7 @@ import {
 import { num, percentOf } from "../format";
 import { tr } from "../i18n";
 import { createRng, gaussian } from "../rng";
+import { dmath } from "../dmath";
 
 // The neural network fiche: what the page computes, and the broken networks of its second moment.
 
@@ -43,7 +44,7 @@ export const TEST = sampleRows("disk", 902, 600);
 export const CLIENTS = 150;
 export const CLIENTS_SEED = 2;
 
-const frames = (epochs: number) => Array.from({ length: FRAMES }, (_, i) => Math.max(1, Math.round(epochs * ((i + 1) / FRAMES) ** 2)));
+const frames = (epochs: number) => Array.from({ length: FRAMES }, (_, i) => Math.max(1, Math.round(epochs * dmath.pow((i + 1) / FRAMES, 2))));
 const options = (s: Settings) => ({ ...s, hidden: hiddenOf(s), keep: frames(s.epochs) });
 export const fitWave = (rows: Sample[], held: Sample[], s: Settings): Training =>
   train(encodeWave(rows, s.raw), encodeWave(held, s.raw), "regression", options(s));
@@ -100,7 +101,7 @@ const sine = (range: number) => {
     const rng = createRng(seed);
     return Array.from({ length: n }, (_, i) => {
       const x = -range + (2 * range * (i + rng())) / n;
-      return { x: [x], y: Math.sin(x) + WAVE.noise * gaussian(rng) };
+      return { x: [x], y: dmath.sin(x) + WAVE.noise * gaussian(rng) };
     });
   };
   return { rows: sample(WAVE.seed, 20 * range), held: sample(900 + WAVE.seed, 50 * range) };
@@ -138,7 +139,7 @@ const finalLoss = (id: NetId, k: NetKnobs) => {
 const loss = (v: number) => (Number.isFinite(v) ? num(v) : tr("explose", "blows up"));
 const reach = (k: NetKnobs) => {
   const net = waveRun("outside", k).run.net;
-  return [-6, 6].map((x) => ({ x, predicted: predict(net, [x], "regression"), truth: Math.sin(x) }));
+  return [-6, 6].map((x) => ({ x, predicted: predict(net, [x], "regression"), truth: dmath.sin(x) }));
 };
 
 export const NET_CHALLENGES: NetChallenge[] = [

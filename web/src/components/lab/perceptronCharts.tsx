@@ -4,6 +4,7 @@ import { chartWidth as W } from "./frame";
 import { niceCeiling, PLANE_B, PLANE_T, unitPlane } from "./unitPlane";
 import { AMBER, BG, CORAL, LINE, MINT, MUTED, SKY, TEXT } from "./view";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 const TICKS = [-1, -0.5, 0, 0.5, 1];
 const CELLS = 48;
@@ -15,7 +16,7 @@ export type Drawn = { line: Line; colour: string; dashed?: boolean; faint?: bool
 function ends({ w: [a, b], b: c }: Line): [number, number][] {
   const found: [number, number][] = [];
   const keep = (x: number, y: number) => {
-    if (Math.abs(x) <= 1 + 1e-9 && Math.abs(y) <= 1 + 1e-9 && !found.some(([u, v]) => Math.hypot(u - x, v - y) < 1e-6)) found.push([x, y]);
+    if (Math.abs(x) <= 1 + 1e-9 && Math.abs(y) <= 1 + 1e-9 && !found.some(([u, v]) => dmath.hypot(u - x, v - y) < 1e-6)) found.push([x, y]);
   };
   for (const side of [-1, 1]) {
     if (b !== 0) keep(side, -(c + a * side) / b);

@@ -1,5 +1,6 @@
 import { SPREAD, type Obs } from "../../lib/demos/logit";
 import { chartWidth as W } from "./frame";
+import { dmath } from "../../lib/dmath";
 
 // Scales and hit-testing of the logistic fiche's chart.
 export { W };
@@ -18,4 +19,4 @@ export const dataProbability = (y: number) => 1.25 - ((y - T) / (H - T - B)) * 1
 /** A small fixed offset, so months with the same outcome do not hide each other. */
 export const height = (o: Obs, i: number) => py(o.y + (((i * 7) % 9) - 4) * 0.018);
 export const nearestObs = (obs: Obs[], x: number, y: number): number =>
-  obs.findIndex((o, i) => Math.hypot(sx(o.s) - x, height(o, i) - y) < 13);
+  obs.findIndex((o, i) => dmath.hypot(sx(o.s) - x, height(o, i) - y) < 13);

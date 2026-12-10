@@ -3,6 +3,7 @@ import { grow, probabilityOf, type Row } from "./cart";
 import { errorsByK, standardiser } from "./knn";
 import { solveLinear } from "./penalized";
 import { fitLogistic, predictProba, sigmoid } from "./regression";
+import { dmath } from "../dmath";
 
 // Rewriting columns before a model sees them (Session 1, step 3b): which methods
 // mind it, what one client far from the others does, and whose numbers new
@@ -16,7 +17,7 @@ export const trueRisk = ([income, ratio]: number[]): number => sigmoid(-1.8 + (1
 export function borrowers(seed: number, n: number, rise = 0): Row[] {
   const rng = createRng(seed);
   return Array.from({ length: n }, () => {
-    const income = Math.round(Math.exp(10.5 + 0.4 * gaussian(rng)) / 100) * 100;
+    const income = Math.round(dmath.exp(10.5 + 0.4 * gaussian(rng)) / 100) * 100;
     const ratio = Math.round(Math.min(0.9, Math.max(0.02, 0.35 + 0.1 * gaussian(rng) + rise)) * 1000) / 1000;
     const x = [income, ratio];
     return { x, y: rng() < trueRisk(x) ? 1 : 0 };
@@ -61,7 +62,7 @@ function columnOf(values: number[], writing: Writing): Column {
   const bounds = writing === "clipped" ? { floor: quantile(values, CLIP), ceiling: quantile(values, 1 - CLIP) } : open;
   const kept = values.map((v) => held(v, bounds));
   const centre = mean(kept);
-  return { ...bounds, shift: centre, scale: Math.sqrt(mean(kept.map((v) => (v - centre) ** 2))) || 1 };
+  return { ...bounds, shift: centre, scale: Math.sqrt(mean(kept.map((v) => dmath.pow(v - centre, 2)))) || 1 };
 }
 
 /** The numbers of a writing, estimated on the training rows, and applied as they are to any rows. */
@@ -173,7 +174,7 @@ export function methods(unit: Unit, standard: boolean): Methods {
       if (!standard) return 1;
       const values = inUnit(TRAIN).map((r) => r.x[j]);
       const centre = mean(values);
-      return Math.sqrt(mean(values.map((v) => (v - centre) ** 2)));
+      return Math.sqrt(mean(values.map((v) => dmath.pow(v - centre, 2))));
     });
     const per = (slopes: number[]): [number, number] => [(slopes[0] / spread[0]) * (10000 / unit), (slopes[1] / spread[1]) * 0.1];
     found = {

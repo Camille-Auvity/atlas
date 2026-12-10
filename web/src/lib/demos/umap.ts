@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import { squaredDistances, type Cloud } from "./tsne";
+import { dmath } from "../dmath";
 
 // UMAP (McInnes, Healy and Melville, 2018; beyond the course slides): a map in
 // the plane built in two steps. First a graph: every point is linked to its
@@ -30,7 +31,7 @@ export function localScale(distances: number[], target: number): Scale {
   let high = Infinity;
   let sigma = 1;
   for (let round = 0; round < 64; round++) {
-    const found = sum(distances.map((d) => Math.exp(-Math.max(0, d - near) / sigma)));
+    const found = sum(distances.map((d) => dmath.exp(-Math.max(0, d - near) / sigma)));
     if (Math.abs(found - target) < 1e-7) break;
     if (found > target) high = sigma;
     else low = sigma;
@@ -51,9 +52,9 @@ export type Graph = {
 export function fuzzyGraph(rows: number[][], neighbours: number): Graph {
   const d = squaredDistances(rows).map((row) => row.map((v) => settled(Math.sqrt(v))));
   const reached = d.map((row, i) => row.map((_, j) => j).filter((j) => j !== i).sort((a, b) => row[a] - row[b]).slice(0, neighbours - 1));
-  const scales = d.map((row, i) => localScale(reached[i].map((j) => row[j]), Math.log2(neighbours)));
+  const scales = d.map((row, i) => localScale(reached[i].map((j) => row[j]), dmath.log2(neighbours)));
   const given = d.map((row) => row.map(() => 0));
-  reached.forEach((near, i) => near.forEach((j) => { given[i][j] = settled(Math.exp(-Math.max(0, d[i][j] - scales[i].rho) / scales[i].sigma)); }));
+  reached.forEach((near, i) => near.forEach((j) => { given[i][j] = settled(dmath.exp(-Math.max(0, d[i][j] - scales[i].rho) / scales[i].sigma)); }));
   // Linked when either point says so: the union of two uncertain statements.
   const weights = given.map((row, i) => row.map((a, j) => a + given[j][i] - a * given[j][i]));
   return { weights, reached, scales };
@@ -86,8 +87,8 @@ export type Curve = { a: number; b: number };
 /** On the map two points are linked with the weight 1 / (1 + a d^2b), fitted to stay near one up to the minimal distance. */
 export function fitCurve(minDist: number, spread = 1): Curve {
   const xs = Array.from({ length: 300 }, (_, i) => (3 * spread * i) / 299);
-  const goal = xs.map((x) => (x <= minDist ? 1 : Math.exp(-(x - minDist) / spread)));
-  const miss = (a: number, b: number) => xs.reduce((t, x, i) => t + (1 / (1 + a * x ** (2 * b)) - goal[i]) ** 2, 0);
+  const goal = xs.map((x) => (x <= minDist ? 1 : dmath.exp(-(x - minDist) / spread)));
+  const miss = (a: number, b: number) => xs.reduce((t, x, i) => t + dmath.pow(1 / (1 + a * dmath.pow(x, 2 * b)) - goal[i], 2), 0);
   let a = 1;
   let b = 1;
   let damping = 1e-3;
@@ -96,10 +97,10 @@ export function fitCurve(minDist: number, spread = 1): Curve {
     let [aa, ab, bb, ra, rb] = [0, 0, 0, 0, 0];
     xs.forEach((x, i) => {
       if (x === 0) return;
-      const power = x ** (2 * b);
+      const power = dmath.pow(x, 2 * b);
       const f = 1 / (1 + a * power);
       const da = -power * f * f;
-      const db = -a * power * 2 * Math.log(x) * f * f;
+      const db = -a * power * 2 * dmath.log(x) * f * f;
       const r = goal[i] - f;
       aa += da * da; ab += da * db; bb += db * db; ra += da * r; rb += db * r;
     });
@@ -199,7 +200,7 @@ export function umap(rows: number[][], { neighbours, minDist, epochs, seed = 1, 
       let dy = p[1] - q[1];
       let d2 = dx * dx + dy * dy;
       if (d2 > 0) {
-        const pull = (-2 * a * b * settled(d2 ** (b - 1))) / (1 + a * settled(d2 ** b));
+        const pull = (-2 * a * b * settled(dmath.pow(d2, b - 1))) / (1 + a * settled(dmath.pow(d2, b)));
         const gx = clipped(pull * dx) * rate;
         const gy = clipped(pull * dy) * rate;
         p[0] += gx; p[1] += gy;
@@ -211,7 +212,7 @@ export function umap(rows: number[][], { neighbours, minDist, epochs, seed = 1, 
         dx = p[0] - Y[other][0];
         dy = p[1] - Y[other][1];
         d2 = dx * dx + dy * dy;
-        const push = (2 * b) / ((0.001 + d2) * (1 + a * settled(d2 ** b)));
+        const push = (2 * b) / ((0.001 + d2) * (1 + a * settled(dmath.pow(d2, b))));
         p[0] += clipped(push * dx) * rate;
         p[1] += clipped(push * dy) * rate;
       }

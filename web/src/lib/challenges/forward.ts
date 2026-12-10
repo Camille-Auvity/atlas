@@ -3,6 +3,7 @@ import { apply, corners, cutAt, linearPieces, randomDeep, vee, VEE_NET, wrongOn,
 import { forward, parameterCount, train, type Activation, type Net, type Sample } from "../demos/net";
 import { fixed, num } from "../format";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // The data of the three parts of the fiche, and the three ways it breaks a forward pass.
 
@@ -51,7 +52,7 @@ export const FLAT_EPOCHS = 300;
 const recorded = (x: number[]) => x.map((v) => 50 + 20 * v);
 const spreadOf = (rows: number[][]) => [0, 1].map((a) => {
   const mean = rows.reduce((t, r) => t + r[a], 0) / rows.length;
-  return { mean, sd: Math.sqrt(rows.reduce((t, r) => t + (r[a] - mean) ** 2, 0) / rows.length) };
+  return { mean, sd: Math.sqrt(rows.reduce((t, r) => t + dmath.pow(r[a] - mean, 2), 0) / rows.length) };
 });
 const standard = (stats: ReturnType<typeof spreadOf>) => (u: number[]) => u.map((v, a) => (v - stats[a].mean) / stats[a].sd);
 /** The mean and the spread of the observations the network was set on. */
@@ -94,7 +95,7 @@ const trials = memo((key): Trial => {
     return { data: BATCH, answer, wrong: misses(BATCH, answer), loss: 0 };
   }
   const answer = (x: number[]) => apply(value as Final, forward(VEE_NET, x).output);
-  return { data: VEE, answer, wrong: [], loss: VEE.reduce((t, d) => t + (answer(d.x) - d.y) ** 2, 0) / VEE.length };
+  return { data: VEE, answer, wrong: [], loss: VEE.reduce((t, d) => t + dmath.pow(answer(d.x) - d.y, 2), 0) / VEE.length };
 });
 export const trialRun = (id: ForwardId, k: ForwardKnobs): Trial => trials(`${id} ${k[id]}`);
 

@@ -1,6 +1,7 @@
 import { tr } from "../i18n";
 import { createRng, gaussian } from "../rng";
 import { agreement, best, longGroups, manyStarts, randomStart, strayPoint, unequalGroups, type Cloud, type Pt } from "./kmeans";
+import { dmath } from "../dmath";
 
 // Gaussian mixtures in the unit square, fitted by EM. The course meets the algorithm in
 // Session 6 (the two-regime model, whose parameters are estimated by EM) and k-means in the
@@ -24,7 +25,7 @@ export const TINY = 1e-6;
 /** A component this narrow (a standard deviation, in the unit square) sits on a single point. */
 export const COLLAPSED = 0.015;
 
-const LOG_TWO_PI = Math.log(2 * Math.PI);
+const LOG_TWO_PI = dmath.log(2 * Math.PI);
 
 const det = ([a, b, c]: Cov) => a * c - b * b;
 
@@ -34,14 +35,14 @@ export function logDensity(c: Component, p: Pt): number {
   const dx = p[0] - c.mean[0];
   const dy = p[1] - c.mean[1];
   const q = (d * dx * dx - 2 * b * dx * dy + a * dy * dy) / det(c.cov);
-  return -LOG_TWO_PI - 0.5 * Math.log(det(c.cov)) - 0.5 * q;
+  return -LOG_TWO_PI - 0.5 * dmath.log(det(c.cov)) - 0.5 * q;
 }
 
 /** The standard deviations along the two axes of a component, and the angle of the long one (radians). */
 export function axes({ cov: [a, b, c] }: Component): { long: number; short: number; angle: number } {
   const mid = (a + c) / 2;
-  const gap = Math.sqrt(((a - c) / 2) ** 2 + b * b);
-  return { long: Math.sqrt(mid + gap), short: Math.sqrt(Math.max(0, mid - gap)), angle: 0.5 * Math.atan2(2 * b, a - c) };
+  const gap = Math.sqrt(dmath.pow((a - c) / 2, 2) + b * b);
+  return { long: Math.sqrt(mid + gap), short: Math.sqrt(Math.max(0, mid - gap)), angle: 0.5 * dmath.atan2(2 * b, a - c) };
 }
 
 /** Components that sit on very few points: their narrowest direction is under COLLAPSED. */
@@ -55,11 +56,11 @@ export type Soft = { resp: number[][]; loglik: number };
 export function expectation(points: Pt[], comps: Component[]): Soft {
   let loglik = 0;
   const resp = points.map((p) => {
-    const logs = comps.map((c) => Math.log(Math.max(c.weight, 1e-300)) + logDensity(c, p));
+    const logs = comps.map((c) => dmath.log(Math.max(c.weight, 1e-300)) + logDensity(c, p));
     const top = Math.max(...logs);
-    const terms = logs.map((l) => Math.exp(l - top));
+    const terms = logs.map((l) => dmath.exp(l - top));
     const sum = terms.reduce((a, b) => a + b, 0);
-    loglik += top + Math.log(sum);
+    loglik += top + dmath.log(sum);
     return terms.map((t) => t / sum);
   });
   return { resp, loglik };
@@ -148,7 +149,7 @@ export const PARAMETERS: Record<CovKind, number> = { spherical: 1, diagonal: 2, 
 export const parameters = (k: number, kind: CovKind): number => k * (2 + PARAMETERS[kind]) + (k - 1);
 
 /** Bayesian information criterion: the lower, the better. Rewards the fit, charges each parameter by the log of the sample size. */
-export const bic = (loglik: number, k: number, n: number, kind: CovKind): number => -2 * loglik + parameters(k, kind) * Math.log(n);
+export const bic = (loglik: number, k: number, n: number, kind: CovKind): number => -2 * loglik + parameters(k, kind) * dmath.log(n);
 
 export const KS = [1, 2, 3, 4, 5, 6, 7, 8];
 export const RUNS = 10;
@@ -181,7 +182,7 @@ function ellipses(seed: number, blobs: Blob[]): Cloud {
     for (let i = 0; i < blob.n; i++) {
       const u = blob.sd[0] * gaussian(rng);
       const v = blob.sd[1] * gaussian(rng);
-      points.push([clamp(blob.at[0] + u * Math.cos(t) - v * Math.sin(t)), clamp(blob.at[1] + u * Math.sin(t) + v * Math.cos(t))]);
+      points.push([clamp(blob.at[0] + u * dmath.cos(t) - v * dmath.sin(t)), clamp(blob.at[1] + u * dmath.sin(t) + v * dmath.cos(t))]);
       truth.push(k);
     }
   });

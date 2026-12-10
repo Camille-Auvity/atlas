@@ -6,6 +6,7 @@ import {
 import { AMBER, BG, CORAL, cx, cy, INNER_H, join, LINE, MINT, MUTED, SERIES, SKY, symlog, TEXT, tx, VIEW, curve } from "./view";
 import { Plot, type SvgHandlers } from "./Plot";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 export function CurveChart({ train, test, model, weights, label, handlers }: {
   train: Point[]; test: Point[]; model: Design; weights: number[]; label: string; handlers: SvgHandlers;
@@ -28,8 +29,8 @@ export function PathChart({ lambdas, path, t, current, selected, label, handlers
   const sizes = [0, 1, 10, 100, 1000, 10000, 100000].filter((v) => symlog(v) <= max);
   const yTicks = sizes.filter((_, i) => sizes.length <= 4 || i % 2 === 0).flatMap((v) => (v ? [v, -v] : [0]));
 
-  const low = Math.log10(lambdas[0]);
-  const high = Math.log10(lambdas[lambdas.length - 1]);
+  const low = dmath.log10(lambdas[0]);
+  const high = dmath.log10(lambdas[lambdas.length - 1]);
   const stride = high - low > 6 ? 2 : 1;
   const exponents: number[] = [];
   for (let e = Math.ceil(low); e <= Math.floor(high); e += stride) exponents.push(e);
@@ -78,14 +79,14 @@ export function GeometryChart({ train, lambda, method, name }: {
 
   const [[a, b], [, d]] = model.A;
   const mid = (a + d) / 2;
-  const gap = Math.hypot((a - d) / 2, b);
+  const gap = dmath.hypot((a - d) / 2, b);
   const eig = [mid + gap, Math.max(mid - gap, 1e-9)];
-  const angle = 0.5 * Math.atan2(2 * b, a - d);
+  const angle = 0.5 * dmath.atan2(2 * b, a - d);
   const du = w[0] - ols[0];
   const dv = w[1] - ols[1];
   const level = a * du * du + 2 * b * du * dv + d * dv * dv;
 
-  const reach = Math.max(Math.hypot(...ols), ...region.map((p) => Math.hypot(...p)).filter(Number.isFinite), 0.2);
+  const reach = Math.max(dmath.hypot(...ols), ...region.map((p) => dmath.hypot(...p)).filter(Number.isFinite), 0.2);
   const scale = 100 / reach;
   const ox = 150 - (ols[0] * scale) / 2;
   const oy = 130 + (ols[1] * scale) / 2;
@@ -93,9 +94,9 @@ export function GeometryChart({ train, lambda, method, name }: {
   const ellipse = (q: number) =>
     join(Array.from({ length: 73 }, (_, i) => {
       const theta = (i / 72) * 2 * Math.PI;
-      const m = Math.sqrt(q / eig[0]) * Math.cos(theta);
-      const n = Math.sqrt(q / eig[1]) * Math.sin(theta);
-      return at(ols[0] + m * Math.cos(angle) - n * Math.sin(angle), ols[1] + m * Math.sin(angle) + n * Math.cos(angle));
+      const m = Math.sqrt(q / eig[0]) * dmath.cos(theta);
+      const n = Math.sqrt(q / eig[1]) * dmath.sin(theta);
+      return at(ols[0] + m * dmath.cos(angle) - n * dmath.sin(angle), ols[1] + m * dmath.sin(angle) + n * dmath.cos(angle));
     }));
   const base = ols.reduce((s, v) => s + v * v, 0) * eig[1] + 1e-3;
   const [ax, ay] = at(ols[0], ols[1]);
@@ -112,7 +113,7 @@ export function GeometryChart({ train, lambda, method, name }: {
         {[0.15, 0.7, 2.2].map((k) => <polyline key={k} points={ellipse(base * k)} fill="none" stroke={AMBER} opacity={0.35} />)}
         {level > 1e-6 && <polyline points={ellipse(level)} fill="none" stroke={AMBER} strokeWidth={2.2} />}
         <circle cx={ax} cy={ay} r={5} fill={AMBER} />
-        {Math.hypot(ax - wx, ay - wy) > 18 && <text x={ax} y={below ? ay + 18 : ay - 10} fill={MUTED} fontSize={12} textAnchor="middle">{tr("sans pénalité", "no penalty")}</text>}
+        {dmath.hypot(ax - wx, ay - wy) > 18 && <text x={ax} y={below ? ay + 18 : ay - 10} fill={MUTED} fontSize={12} textAnchor="middle">{tr("sans pénalité", "no penalty")}</text>}
         <circle cx={wx} cy={wy} r={6} fill={CORAL} stroke={TEXT} strokeWidth={2} />
         <text x={wx} y={below ? wy - 12 : wy + 20} fill={MUTED} fontSize={12} textAnchor="middle">{name}</text>
         <text x={296} y={oy - 6} fill={MUTED} fontSize={12} textAnchor="end">w(x)</text>

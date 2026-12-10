@@ -1,6 +1,7 @@
 import { COSTS } from "../../lib/challenges/roc";
 import { num, percentOf } from "../../lib/format";
 import { tr } from "../../lib/i18n";
+import { dmath } from "../../lib/dmath";
 
 export const PARTS = [{ id: "roc", name: tr("La courbe ROC", "The ROC curve") }, { id: "cost", name: tr("Le seuil et le coût", "Threshold and cost") }] as const;
 export type Part = (typeof PARTS)[number]["id"];
@@ -34,5 +35,5 @@ export const grouped = (v: number) => num(v, 0);
 /** The mean, the standard deviation and the range of a list of AUCs. */
 export const spread = (values: number[]) => {
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  return { mean, sd: Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length), low: Math.min(...values), high: Math.max(...values) };
+  return { mean, sd: Math.sqrt(values.reduce((a, b) => a + dmath.pow(b - mean, 2), 0) / values.length), low: Math.min(...values), high: Math.max(...values) };
 };

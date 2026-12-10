@@ -13,6 +13,7 @@ import { foldsReading } from "../../lib/readings";
 import { Deeper } from "./Deeper";
 import { DEGREE_ENDS, DEGREE_Q, K_ENDS, K_Q, MODE_NAMES, MODE_Q, MODES, N, NOISE, SEED } from "./settings";
 import { DegreeScores, Folding } from "./views";
+import { dmath } from "../../lib/dmath";
 
 const POINTS = makeSample(SEED, N, NOISE);
 const { k: K, degree: DEGREE } = FOLDS;
@@ -21,7 +22,7 @@ const MODE_ORDER: FoldChoice[] = ["shuffled", "blocked", "expanding"];
 const average = (values: number[]) => values.reduce((s, v) => s + v, 0) / values.length;
 const spread = (values: number[]) => {
   const mean = average(values);
-  const sd = Math.sqrt(average(values.map((v) => (v - mean) ** 2)));
+  const sd = Math.sqrt(average(values.map((v) => dmath.pow(v - mean, 2))));
   return sd < 1e-9 ? 0 : sd; // one fold per point leaves nothing to shuffle: the scores are equal, up to rounding
 };
 

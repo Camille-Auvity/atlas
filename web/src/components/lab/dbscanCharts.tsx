@@ -4,6 +4,7 @@ import { svgPoint } from "../../lib/svg";
 import { chartWidth as W } from "./frame";
 import { PLANE_B, PLANE_T, TICKS, unitPlane } from "./unitPlane";
 import { BG, LINE, MUTED, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 const decimal = (v: number) => (LANG === "en" ? String(v) : String(v).replace(".", ","));
 
@@ -30,7 +31,7 @@ export function DensityPlane({ points, mark, colour, circle, ringed = [], onSele
   const { side, x, y } = unitPlane();
   const pick = onSelect && ((event: PointerEvent<SVGSVGElement>) => {
     const [px, py] = svgPoint(event.currentTarget, event);
-    const away = points.map((p) => Math.hypot(x(p[0]) - px, y(p[1]) - py));
+    const away = points.map((p) => dmath.hypot(x(p[0]) - px, y(p[1]) - py));
     const nearest = away.indexOf(Math.min(...away));
     if (away[nearest] < 24) onSelect(nearest);
   });

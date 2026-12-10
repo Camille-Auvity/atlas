@@ -22,6 +22,7 @@ import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { KMeansLesson } from "./kmeans/Lesson";
 import { KMeansMemo } from "./kmeans/Memo";
 import { fresh, shapeReading, useGroups } from "./kmeans/useGroups";
+import { dmath } from "../lib/dmath";
 
 const PARTS = [
   { id: "steps", name: tr("Pas à pas", "Step by step") },
@@ -121,7 +122,7 @@ export default function KMeansLab(): JSX.Element {
     const [a, b] = picked.map((i) => data.series[i]);
     const months = a.length;
     const rho = a.reduce((t, v, i) => t + v * b[i], 0) / (months - 1);
-    const distance = coords[picked[0]].reduce((t, v, i) => t + (v - coords[picked[1]][i]) ** 2, 0);
+    const distance = coords[picked[0]].reduce((t, v, i) => t + dmath.pow(v - coords[picked[1]][i], 2), 0);
     return { months, rho, distance };
   }, [data, coords, picked]);
 

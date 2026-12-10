@@ -1,5 +1,6 @@
 import { FICHES, THEMES, type Fiche, type Theme } from "./catalog";
 import { createRng } from "./rng";
+import { dmath } from "./dmath";
 
 // The gallery is drawn as a map: each theme is a territory with contour lines,
 // each fiche a point in its territory, and a dashed route links the fiches in
@@ -57,7 +58,7 @@ function rowsOf(count: number): { rows: Row[]; pitch: number } {
     const y = first + i * pitch;
     // The row is as wide as the ellipse where the cell reaches furthest from the middle.
     const far = Math.max(Math.abs(y - INNER.y), Math.abs(y + 45 - INNER.y));
-    const half = INNER.rx * Math.sqrt(Math.max(0, 1 - (far / INNER.ry / 1.12) ** 2));
+    const half = INNER.rx * Math.sqrt(Math.max(0, 1 - dmath.pow(far / INNER.ry / 1.12, 2)));
     return { y, half, room: Math.floor((2 * half) / CELL.width) };
   });
   return { rows, pitch };
@@ -109,7 +110,7 @@ export const countAt = ({ centre: [x, y], ry }: Shape): Pt => [x, y + ry * 0.7];
 /** How much the marks must shrink so that the closest two of these points keep their rings apart. */
 export function markScale(points: Pt[]): number {
   let closest = Infinity;
-  points.forEach(([x, y], i) => points.slice(i + 1).forEach(([u, v]) => (closest = Math.min(closest, Math.hypot(x - u, y - v)))));
+  points.forEach(([x, y], i) => points.slice(i + 1).forEach(([u, v]) => (closest = Math.min(closest, dmath.hypot(x - u, y - v)))));
   return Math.min(1, closest / (2 * MARK.ring));
 }
 
@@ -167,7 +168,7 @@ export function outlineOf({ centre, rx, ry, seed, wobble: [low, span] = [0.86, 0
   return Array.from({ length: count }, (_, k) => {
     const angle = (2 * Math.PI * k) / count;
     const wobble = low + span * rng();
-    return [centre[0] + Math.cos(angle) * rx * wobble, centre[1] + Math.sin(angle) * ry * wobble] as Pt;
+    return [centre[0] + dmath.cos(angle) * rx * wobble, centre[1] + dmath.sin(angle) * ry * wobble] as Pt;
   });
 }
 

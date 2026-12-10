@@ -8,6 +8,7 @@
 // is always the intercept term.
 
 import { createRng, gaussian } from "../rng";
+import { dmath } from "../dmath";
 
 export type RegressionDataset = { X: number[][]; y: number[] };
 
@@ -114,11 +115,11 @@ function solveLinearSystem(a: number[][], b: number[]): number[] {
 /** The logistic (sigmoid) function, numerically safe at large |z|. */
 export function sigmoid(z: number): number {
   if (z >= 0) {
-    const e = Math.exp(-z);
+    const e = dmath.exp(-z);
     return 1 / (1 + e);
   }
   // Avoid overflow in exp(-z) for very negative z: rewrite as e^z / (1 + e^z).
-  const e = Math.exp(z);
+  const e = dmath.exp(z);
   return e / (1 + e);
 }
 

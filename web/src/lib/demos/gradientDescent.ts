@@ -1,3 +1,4 @@
+import { dmath } from "../dmath";
 // Gradient descent demo for the Session 5 fiche (S05_IML.pdf, "Why we need
 // an algorithm" / "One variable: the step size decides everything"). The
 // loss surface is a fixed, deterministic quadratic bowl — there is no
@@ -11,7 +12,7 @@ export type LossSurface = { a0: number; b0: number; k: number };
 /** The loss at `(a, b)`: `(a - a0)^2 + k * (b - b0)^2`. */
 export function lossValue(surface: LossSurface, a: number, b: number): number {
   const { a0, b0, k } = surface;
-  return (a - a0) ** 2 + k * (b - b0) ** 2;
+  return dmath.pow(a - a0, 2) + k * dmath.pow(b - b0, 2);
 }
 
 /** The analytic gradient of `lossValue` at `(a, b)`: `[2(a - a0), 2k(b - b0)]`. */

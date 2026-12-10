@@ -1,5 +1,6 @@
 import { exp } from "./activations";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // A landscape to walk down: the loss of a model with two parameters, drawn as a map.
 // The ground is a sum of bells (Gaussian bumps), so its altitude, its slope and its
@@ -103,7 +104,7 @@ const WORDS = tr(
 /** A direction in words and in degrees, from the east, anticlockwise (the north is up on the map). */
 export function heading(g: Vec): { word: string; degrees: number } {
   if (g[0] === 0 && g[1] === 0) return { word: tr("aucune", "none"), degrees: 0 };
-  const degrees = ((Math.atan2(g[1], g[0]) * 180) / Math.PI + 360) % 360;
+  const degrees = ((dmath.atan2(g[1], g[0]) * 180) / Math.PI + 360) % 360;
   return { word: WORDS[Math.round(degrees / 45) % 8], degrees };
 }
 

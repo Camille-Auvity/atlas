@@ -5,6 +5,7 @@ import { LOCALE, tr } from "../../lib/i18n";
 import { chartWidth as W, isNarrow } from "./frame";
 import { PLANE_B, PLANE_T, TICKS, unitPlane } from "./unitPlane";
 import { AMBER, BG, CORAL, join, LINE, MUTED, SKY, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 const decimal = (v: number) => v.toLocaleString(LOCALE);
 /** The log-odds shown at each side of the evidence chart; anything beyond sits on the edge. */
@@ -31,7 +32,7 @@ export function EvidenceChart({ words, verdict }: { words: string[]; verdict: Ve
       <text x={L} y={13} fill={SKY} fontSize={12}>{isNarrow() ? tr("← bonne", "← good") : tr("← bonne nouvelle", "← good news")}</text>
       <text x={W - R} y={13} fill={CORAL} fontSize={12} textAnchor="end">{isNarrow() ? tr("mauvaise →", "bad →") : tr("mauvaise nouvelle →", "bad news →")}</text>
       {MARKS.map((p) => {
-        const at = x(Math.log(p / (1 - p)));
+        const at = x(dmath.log(p / (1 - p)));
         return (
           <g key={p}>
             <line x1={at} x2={at} y1={T} y2={height - 30} stroke={p === 0.5 ? MUTED : LINE} strokeDasharray={p === 0.5 ? "5 5" : undefined} />
@@ -47,7 +48,7 @@ export function EvidenceChart({ words, verdict }: { words: string[]; verdict: Ve
         const weight = verdict.weights[i];
         const known = !Number.isNaN(from) && !Number.isNaN(to);
         const rises = weight > 0;
-        const factor = Math.exp(Math.abs(weight));
+        const factor = dmath.exp(Math.abs(weight));
         const left = known ? Math.min(x(from), x(to)) : 0;
         const wide = known ? Math.max(2, Math.abs(x(to) - x(from))) : 0;
         // The factor is written past the end of the bar, or before it when there is no room left.

@@ -1,6 +1,7 @@
 import { createRng } from "../rng";
 import { fitLine } from "./linear";
 import { sigmoid } from "./regression";
+import { dmath } from "../dmath";
 
 // Logistic regression P(Y = 1 | s) = σ(β₀ + β₁s), estimated by maximum
 // likelihood (Session 2). `s` is the term spread of the course's recession
@@ -16,7 +17,7 @@ export const SPREAD = { min: -2, max: 4 };
 export const probability = (m: Logit, s: number): number => sigmoid(m.b0 + m.b1 * s);
 
 /** log σ(z), without overflow. */
-const logSigmoid = (z: number) => (z > 0 ? -Math.log1p(Math.exp(-z)) : z - Math.log1p(Math.exp(z)));
+const logSigmoid = (z: number) => (z > 0 ? -dmath.log1p(dmath.exp(-z)) : z - dmath.log1p(dmath.exp(z)));
 
 /** What one observation adds to the log-likelihood. */
 export const contribution = (m: Logit, o: Obs): number => logSigmoid((o.y === 1 ? 1 : -1) * (m.b0 + m.b1 * o.s));
@@ -42,7 +43,7 @@ export function newtonStep(obs: Obs[], m: Logit): Logit {
   const det = h00 * h11 - h01 * h01;
   let d0 = (h11 * g0 - h01 * g1) / det;
   let d1 = (h00 * g1 - h01 * g0) / det;
-  const length = Math.hypot(d0, d1);
+  const length = dmath.hypot(d0, d1);
   if (length > 3) {
     d0 *= 3 / length;
     d1 *= 3 / length;
@@ -60,7 +61,7 @@ export function newtonPath(obs: Obs[], start: Logit, maxSteps: number): Logit[] 
   const path = [start];
   for (let i = 0; i < maxSteps; i++) {
     const next = newtonStep(obs, path[i]);
-    if (Math.hypot(next.b0 - path[i].b0, next.b1 - path[i].b1) < 1e-4) break;
+    if (dmath.hypot(next.b0 - path[i].b0, next.b1 - path[i].b1) < 1e-4) break;
     path.push(next);
   }
   return path;

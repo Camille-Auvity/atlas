@@ -6,10 +6,11 @@ import { SHAPE, SIDE, type Weighed } from "../../lib/demos/digits";
 import { chance } from "../../lib/readings";
 import { tr } from "../../lib/i18n";
 import { SOFTMAX, TOTAL, two, written } from "./settings";
+import { dmath } from "../../lib/dmath";
 
 /** What lies beyond the lesson: the idea in plain words, the formula live, a softmax and a count by hand, the traps and the data. */
 export function Deeper({ seen, truth }: { seen: Weighed | null; truth: number | null }): JSX.Element {
-  const loss = seen && truth !== null ? two(-Math.log(Math.max(1e-12, seen.probabilities[truth]))) : "—";
+  const loss = seen && truth !== null ? two(-dmath.log(Math.max(1e-12, seen.probabilities[truth]))) : "—";
   return (
     <div className="explain course">
       <section>

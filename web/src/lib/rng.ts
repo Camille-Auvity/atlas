@@ -1,3 +1,4 @@
+import { dmath } from "./dmath";
 // Deterministic pseudo-random generator for synthetic-data demos (reproducible
 // across renders/seeds, never for anything security-sensitive).
 
@@ -19,5 +20,5 @@ export function gaussian(rng: () => number): number {
   // Avoid log(0): u1 excludes 0 by construction (uses 1 - r instead of r).
   const u1 = 1 - rng();
   const u2 = rng();
-  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  return Math.sqrt(-2 * dmath.log(u1)) * dmath.cos(2 * Math.PI * u2);
 }

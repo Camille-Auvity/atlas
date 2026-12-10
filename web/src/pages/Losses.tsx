@@ -22,6 +22,7 @@ import {
   type Part,
 } from "./losses/settings";
 import { Challenged } from "./losses/views";
+import { dmath } from "../lib/dmath";
 
 export default function Losses(): JSX.Element {
   useDocumentTitle(tr("Atlas — Fonctions de perte", "Atlas — Loss functions"));
@@ -41,7 +42,7 @@ export default function Losses(): JSX.Element {
   const handlers = {
     onPointerDown: (event: PointerEvent<SVGSVGElement>) => {
       const [px, py] = svgPoint(event.currentTarget, event);
-      if (Math.hypot(cx(point.x) - px, cy(point.y) - py) > 24) return;
+      if (dmath.hypot(cx(point.x) - px, cy(point.y) - py) > 24) return;
       event.currentTarget.setPointerCapture(event.pointerId);
       held.current = true;
     },

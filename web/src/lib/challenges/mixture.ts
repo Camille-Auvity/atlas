@@ -6,6 +6,7 @@ import {
   aloneGroups, axes, bestOf, collapsed, em, labelsOf, mixedGroups, selection, startFrom, TINY,
   type Choice, type Fit,
 } from "../demos/mixture";
+import { dmath } from "../dmath";
 
 // Three ways a mixture goes wrong: an unlucky start that stops on a poor fit, a number of
 // components chosen by the likelihood, which only rises, and a component that shrinks onto
@@ -32,7 +33,7 @@ const ALONE_START = startFrom([ALONE.points[0], ALONE.points[20], ALONE.points[A
 
 const percent = (v: number) => percentOf(v);
 /** A floor as one writes it: 0,000001, 0,0001, 0,001, 0,01 (a point in English). */
-export const floorName = (floor: number): string => `0${LANG === "en" ? "." : ","}${"0".repeat(Math.round(-Math.log10(floor)) - 1)}1`;
+export const floorName = (floor: number): string => `0${LANG === "en" ? "." : ","}${"0".repeat(Math.round(-dmath.log10(floor)) - 1)}1`;
 const KNOBS: MixtureKnobs = { starts: 1, k: 3, floor: TINY };
 
 /** The fit of the unlucky start, and of the best of ten starts from the first seed, which is the reference. */

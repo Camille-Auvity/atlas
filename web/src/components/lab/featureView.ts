@@ -1,6 +1,7 @@
 import type { Row } from "../../lib/demos/cart";
 import { chartWidth as FW, isNarrow } from "./frame";
 import { AMBER, SKY } from "./view";
+import { dmath } from "../../lib/dmath";
 
 // Scales of the (x₁, x₂) unit square shared by the tree and forest fiches.
 export { FW };
@@ -17,7 +18,7 @@ export const unitX = (px: number) => clamp((px - FL) / (FW - FL - FR));
 export const unitY = (py: number) => clamp(1 - (py - FT) / (fh() - FT - FB));
 
 export const nearestRow = (rows: Row[], px: number, py: number): number =>
-  rows.findIndex((r) => Math.hypot(fx(r.x[0]) - px, fy(r.x[1]) - py) < 14);
+  rows.findIndex((r) => dmath.hypot(fx(r.x[0]) - px, fy(r.x[1]) - py) < 14);
 
 /** Amber leans to default, blue to repayment; the paler, the less sure. */
 export const tint = (p: number) => ({ fill: p > 0.5 ? AMBER : SKY, fillOpacity: 0.04 + Math.abs(p - 0.5) * 0.62 });

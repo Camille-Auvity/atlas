@@ -1,5 +1,6 @@
 import { createRng, gaussian } from "../rng";
 import { tr } from "../i18n";
+import { dmath } from "../dmath";
 
 // Writing a category as numbers before a model sees it (Session 1, step 3b: a sector with K
 // values becomes K binary columns; Sessions 4 and 5: categories one-hot encoded for the
@@ -21,7 +22,7 @@ export const RARE = 4;
 export const UNSEEN = 5;
 
 const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
-const sd = (v: number[]) => Math.sqrt(mean(v.map((x) => (x - mean(v)) ** 2)));
+const sd = (v: number[]) => Math.sqrt(mean(v.map((x) => dmath.pow(x - mean(v), 2))));
 const rmse = (errors: number[]) => Math.sqrt(mean(errors.map((e) => e * e)));
 
 export type Sale = { cat: number; price: number };

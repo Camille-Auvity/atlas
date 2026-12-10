@@ -5,6 +5,7 @@ import { tr } from "../../lib/i18n";
 import { svgPoint } from "../../lib/svg";
 import { chartWidth as W, isNarrow } from "./frame";
 import { BG, GROUP_COLORS, join, LINE, MUTED, TEXT } from "./view";
+import { dmath } from "../../lib/dmath";
 
 const P = 14;
 const tall = () => (isNarrow() ? W : 500);
@@ -38,7 +39,7 @@ export function GroupPlot({ points, labels, centres, trails, claim, onCentre, on
       {...(onCentre && onToggle ? {
         onPointerDown: (e: PointerEvent<SVGSVGElement>) => {
           const at = read(e);
-          const hit = centres.findIndex((c) => Math.hypot(gx(c[0]) - at.px, gy(c[1]) - at.py) < 18);
+          const hit = centres.findIndex((c) => dmath.hypot(gx(c[0]) - at.px, gy(c[1]) - at.py) < 18);
           if (hit < 0) return;
           drag.current = hit;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -47,7 +48,7 @@ export function GroupPlot({ points, labels, centres, trails, claim, onCentre, on
         onPointerUp: () => { drag.current = null; }, onPointerCancel: () => { drag.current = null; },
         onDoubleClick: (e: MouseEvent<SVGSVGElement>) => {
           const at = read(e);
-          onToggle(points.findIndex((p) => Math.hypot(gx(p[0]) - at.px, gy(p[1]) - at.py) < 9), at.x, at.y);
+          onToggle(points.findIndex((p) => dmath.hypot(gx(p[0]) - at.px, gy(p[1]) - at.py) < 9), at.x, at.y);
         },
       } : {})}>
       {labels && Array.from({ length: COLS * ROWS }, (_, i) => {
