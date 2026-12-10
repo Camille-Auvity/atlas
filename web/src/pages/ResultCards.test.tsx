@@ -25,6 +25,7 @@ import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import Discriminant from "./Discriminant";
+import ExtraTrees from "./ExtraTrees";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -128,6 +129,11 @@ const FICHES: Fiche[] = [
     name: "discriminant analysis", Page: Discriminant, route: "/?moment=atelier", headline: /^Erreur sur des points neufs$/,
     sliders: [],
     act: () => press("QDA (une forme par classe)"), says: /QDA se trompe/,
+  },
+  {
+    name: "extra-trees", Page: ExtraTrees, route: "/?moment=atelier", headline: /^Erreur sur des clients neufs$/,
+    sliders: ["Combien d’arbres (B) ?"],
+    act: () => set("Combien d’arbres (B) ?", 100), says: /Les extra-trees se trompent/,
   },
   {
     name: "logistic regression", Page: LogisticRegression, route: "/?moment=atelier", headline: /^Exactitude$/,

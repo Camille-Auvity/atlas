@@ -26,6 +26,7 @@ import ElasticNet from "./ElasticNet";
 import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import Discriminant from "./Discriminant";
+import ExtraTrees from "./ExtraTrees";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -109,6 +110,7 @@ const LAYERED: [name: string, Page: ComponentType][] = [
   ["quantile regression", Quantile],
   ["poisson regression", Poisson],
   ["discriminant analysis", Discriminant],
+  ["extra-trees", ExtraTrees],
   ["logistic regression", LogisticRegression],
   ["confusion matrix", ConfusionMatrix],
   ["precision, recall and F1", PrecisionRecall],

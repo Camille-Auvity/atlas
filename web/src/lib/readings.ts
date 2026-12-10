@@ -178,6 +178,29 @@ export function priorsReading({ priors, error, always, recall }: { priors: "esti
     : tr(`${head}. Les proportions des classes ne suffisent pas ici à faire mieux qu’une réponse constante.`, `${head}. The proportions of the classes are not enough here to do better than a constant answer.`);
 }
 
+/** What the recipe does against the other one: the error, the leaves, and the cuts compared. */
+export function extraReading({ recipe, error, other, leaves, cuts, otherCuts, n }: { recipe: "forest" | "extra"; error: number; other: number; leaves: number; cuts: number; otherCuts: number; n: number }): string {
+  const times = Math.round(Math.max(cuts, otherCuts) / Math.max(1, Math.min(cuts, otherCuts)));
+  if (recipe === "extra") {
+    const head = tr(`Les extra-trees se trompent ${percentOf(error, 0)} du temps, la forêt aléatoire ${percentOf(other, 0)}, avec ${times} fois moins de coupes comparées`, `The extra-trees are wrong ${percentOf(error, 0)} of the time, the random forest ${percentOf(other, 0)}, with ${times} times fewer cuts compared`);
+    if (leaves > 0.4 * n) return tr(`${head}. Mais ${Math.round(leaves)} feuilles par arbre pour ${n} clients : presque une par client. Les arbres collent au bruit ; une feuille minimale plus grande les raccourcit.`, `${head}. But ${Math.round(leaves)} leaves per tree for ${n} clients: almost one per client. The trees stick to the noise; a larger minimum leaf makes them shorter.`);
+    if (error <= other + 0.015) return tr(`${head} : autant d’erreur pour bien moins de calcul, les coupes tirées au hasard se compensent dans la moyenne.`, `${head}: as much error for far less work, the cuts drawn at random average out.`);
+    return tr(`${head} : le hasard coûte un peu d’exactitude à chaque arbre, que la moyenne ne rattrape pas tout à fait.`, `${head}: chance costs each tree a little accuracy, which the average does not quite make up.`);
+  }
+  const head = tr(`La forêt aléatoire se trompe ${percentOf(error, 0)} du temps, les extra-trees ${percentOf(other, 0)}`, `The random forest is wrong ${percentOf(error, 0)} of the time, the extra-trees ${percentOf(other, 0)}`);
+  return tr(`${head}. Elle compare ${times} fois plus de coupes : à chaque nœud, toutes celles de la variable tirée.`, `${head}. It compares ${times} times more cuts: at each node, all those of the drawn feature.`);
+}
+
+/** What two columns of pure chance do to the extra-trees, by the number of features drawn at each node. */
+export function noiseTreesReading({ noise, tries, error, clean }: { noise: boolean; tries: number; error: number; clean: number }): string {
+  if (!noise) return tr(`Sans colonne de hasard, les extra-trees se trompent ${percentOf(error, 0)} du temps. Ajoutez-en deux pour voir ce que devient une coupe tirée au hasard sur une colonne qui ne dit rien.`, `Without a column of chance, the extra-trees are wrong ${percentOf(error, 0)} of the time. Add two to see what a cut drawn at random becomes on a column that says nothing.`);
+  const head = tr(`Avec deux colonnes de hasard, l’erreur passe de ${percentOf(clean, 0)} à ${percentOf(error, 0)}`, `With two columns of chance, the error goes from ${percentOf(clean, 0)} to ${percentOf(error, 0)}`);
+  if (error <= clean + 0.015) return tr(`${head} : à peine un changement. Chaque nœud a pu choisir parmi assez de coupes pour éviter le hasard.`, `${head}: hardly a change. Each node could choose among enough cuts to avoid chance.`);
+  return tries === 1
+    ? tr(`${head}. Une seule variable tirée à chaque nœud : une fois sur deux, la coupe est tirée sur du hasard, sans autre choix. Tirer plus de variables laisse écarter les pires coupes.`, `${head}. A single feature drawn at each node: one time in two, the cut is drawn on chance, with no other choice. Drawing more features lets the worst cuts be set aside.`)
+    : tr(`${head}. Plusieurs variables tirées aident à écarter les pires coupes, mais les colonnes de hasard prennent encore une place.`, `${head}. Several features drawn help set aside the worst cuts, but the columns of chance still take up room.`);
+}
+
 export function alertReading({ caught, missed, accuracy, baseline }: { caught: number; missed: number; accuracy: number; baseline: number }): string {
   const events = caught + missed;
   if (events === 0) return tr("Aucune récession dans ces données : il n’y a rien à détecter.", "No recession in this data: there is nothing to detect.");

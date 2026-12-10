@@ -86,7 +86,7 @@ Dans l'ordre de construction, une par étape, chacune avec ses trois couches, se
 - [x] Régression quantile (Régression) : fiche faite, 3 couches, 3 défis (trois points aberrants, une bande qui rate, des droites qui se croisent)
 - [x] Régression de Poisson, GLM (Régression) : fiche faite, 3 couches, 3 défis (un compte négatif, des intervalles trop sûrs, des durées d'observation différentes)
 - [x] Analyse discriminante LDA/QDA (Classification) : fiche faite, 3 couches, 3 défis (une frontière droite pour des formes différentes, trop peu de points pour QDA, des classes déséquilibrées réglées à 50 / 50)
-- [ ] Extra-trees (Arbres)
+- [x] Extra-trees (Arbres) : fiche faite, 3 couches, 3 défis (des feuilles d’une observation, des colonnes de hasard avec une seule variable tirée, un budget de coupes que la recherche dépasse)
 - [ ] Isolation forest (Arbres)
 - [ ] Détection d'anomalies, LOF (Non supervisé)
 - [ ] Gradient boosting : taux d'apprentissage et régularisation, en prolongeant la fiche Boosting (Arbres)

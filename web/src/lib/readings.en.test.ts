@@ -167,6 +167,10 @@ function every(): void {
 
   for (const [priors, error, recall] of [["equal", 0.13, 0.89], ["equal", 0.08, 0.95], ["estimated", 0.054, 0.64], ["estimated", 0.11, 0.5]] as const) say("priors", readings.priorsReading({ priors, error, always: 0.1, recall }));
 
+  // Extra-trees
+  for (const [recipe, error, other, leaves, cuts, otherCuts] of [["extra", 0.152, 0.16, 29, 2843, 71068], ["extra", 0.225, 0.185, 83, 8205, 74229], ["extra", 0.22, 0.17, 29, 8205, 74229], ["forest", 0.16, 0.152, 21, 71068, 2843]] as const) say("extra", readings.extraReading({ recipe, error, other, leaves, cuts, otherCuts, n: 150 }));
+  for (const [noise, tries, error, clean] of [[false, 1, 0.22, 0.22], [true, 1, 0.247, 0.225], [true, 2, 0.28, 0.22], [true, 4, 0.2, 0.195]] as const) say("noise trees", readings.noiseTreesReading({ noise, tries, error, clean }));
+
   // Perceptron, neuron, forward and backward passes
   for (const [step, left] of [[0, 40], [3, 9], [6, 1], [12, 0]]) say("correction", readings.correctionReading({ step, total: 12, left }));
   say("corridor", readings.corridorReading({ corrections: 8, ceiling: 84 }));

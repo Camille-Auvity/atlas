@@ -41,6 +41,7 @@ const PAGES: Record<string, ComponentType> = {
   "/arbre-de-decision": lazy(() => import("./pages/DecisionTree")),
   "/bagging": lazy(() => import("./pages/Bagging")),
   "/foret-aleatoire": lazy(() => import("./pages/RandomForest")),
+  "/extra-trees": lazy(() => import("./pages/ExtraTrees")),
   "/boosting": lazy(() => import("./pages/Boosting")),
   "/ridge": lazy(() => import("./pages/Ridge")),
   "/lasso": lazy(() => import("./pages/Lasso")),

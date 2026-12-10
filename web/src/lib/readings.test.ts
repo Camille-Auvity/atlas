@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { bandReading, countReading, discriminantReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
+import { bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1139,5 +1139,23 @@ describe("the priors of the classes", () => {
     expect(priorsReading({ priors: "equal", error: 0.08, always: 0.1, recall: 0.95 })).toMatch(/fausses alertes sur la grande\.$/);
     expect(priorsReading({ priors: "estimated", error: 0.054, always: 0.1, recall: 0.64 })).toMatch(/une part de la petite classe est manquée/);
     expect(priorsReading({ priors: "estimated", error: 0.11, always: 0.1, recall: 0.5 })).toMatch(/qu’une réponse constante\.$/);
+  });
+});
+
+describe("extra-trees", () => {
+  test("a recipe against the other: the leaves, the error and the cuts compared", () => {
+    expect(extraReading({ recipe: "extra", error: 0.152, other: 0.16, leaves: 29, cuts: 2843, otherCuts: 71068, n: 150 })).toBe(
+      "Les extra-trees se trompent 15 % du temps, la forêt aléatoire 16 %, avec 25 fois moins de coupes comparées : autant d’erreur pour bien moins de calcul, les coupes tirées au hasard se compensent dans la moyenne.");
+    expect(extraReading({ recipe: "extra", error: 0.225, other: 0.185, leaves: 83, cuts: 8205, otherCuts: 74229, n: 150 })).toMatch(/Mais 83 feuilles par arbre pour 150 clients : presque une par client/);
+    expect(extraReading({ recipe: "extra", error: 0.22, other: 0.17, leaves: 29, cuts: 8205, otherCuts: 74229, n: 150 })).toMatch(/que la moyenne ne rattrape pas tout à fait\.$/);
+    expect(extraReading({ recipe: "forest", error: 0.16, other: 0.152, leaves: 21, cuts: 71068, otherCuts: 2843, n: 150 })).toBe(
+      "La forêt aléatoire se trompe 16 % du temps, les extra-trees 15 %. Elle compare 25 fois plus de coupes : à chaque nœud, toutes celles de la variable tirée.");
+  });
+
+  test("two columns of chance, by the number of features drawn", () => {
+    expect(noiseTreesReading({ noise: false, tries: 1, error: 0.22, clean: 0.22 })).toMatch(/^Sans colonne de hasard, les extra-trees se trompent 22 % du temps/);
+    expect(noiseTreesReading({ noise: true, tries: 1, error: 0.247, clean: 0.225 })).toMatch(/passe de 23 % à 25 %\. Une seule variable tirée à chaque nœud/);
+    expect(noiseTreesReading({ noise: true, tries: 2, error: 0.28, clean: 0.22 })).toMatch(/Plusieurs variables tirées aident/);
+    expect(noiseTreesReading({ noise: true, tries: 4, error: 0.2, clean: 0.195 })).toMatch(/à peine un changement/);
   });
 });
