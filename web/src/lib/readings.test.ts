@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { alertsReading, isolationReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
+import { alertsReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1176,5 +1176,23 @@ describe("isolation forest readings", () => {
     expect(alertsReading({ alerts: 42, precision: 0.36, recall: 1, planted: 15 })).toMatch(/noyées : seule une alerte sur 3 est juste\.$/);
     expect(alertsReading({ alerts: 6, precision: 1, recall: 0.4, planted: 15 })).toMatch(/la moitié des anomalies passe sans alerte\.$/);
     expect(alertsReading({ alerts: 24, precision: 0.63, recall: 1, planted: 15 })).toMatch(/Ni trop, ni trop peu/);
+  });
+});
+
+describe("local outlier factor readings", () => {
+  test("a score by method is read against the world it is on", () => {
+    expect(lofReading({ method: "lof", world: "densities", k: 10, hits: 9, planted: 10 })).toMatch(/^9 sur 10 parmi les scores les plus hauts : chaque point est jugé contre ses voisins/);
+    expect(lofReading({ method: "distance", world: "densities", k: 10, hits: 0, planted: 10 })).toMatch(/^Seulement 0 sur 10 parmi les scores les plus hauts : les bords du nuage clairsemé/);
+    expect(lofReading({ method: "distance", world: "densities", k: 2, hits: 8, planted: 10 })).toMatch(/étonnamment/);
+    expect(lofReading({ method: "distance", world: "round", k: 10, hits: 9, planted: 10 })).toMatch(/même densité, une distance suffit/);
+    expect(lofReading({ method: "lof", world: "round", k: 10, hits: 9, planted: 10 })).toMatch(/à peu près comme la distance/);
+    expect(lofReading({ method: "lof", world: "group", k: 5, hits: 4, planted: 10 })).toMatch(/avec k = 5, une anomalie du petit groupe de 6/);
+    expect(lofReading({ method: "lof", world: "group", k: 10, hits: 5, planted: 10 })).toBe("Seulement 5 sur 10 parmi les scores les plus hauts. Essayez un autre k, ou l’autre score.");
+  });
+  test("k is read from the AUC of the two scores", () => {
+    expect(kReading({ world: "densities", k: 30, lofAuc: 0.998, distanceAuc: 0.72 })).toMatch(/^À k = 30, AUC 1,00 pour le facteur local, 0,72 pour la distance\. Plus k grandit/);
+    expect(kReading({ world: "group", k: 5, lofAuc: 0.6, distanceAuc: 0.57 })).toMatch(/inférieur à la taille du petit groupe/);
+    expect(kReading({ world: "round", k: 2, lofAuc: 0.78, distanceAuc: 1 })).toMatch(/pas encore stable/);
+    expect(kReading({ world: "round", k: 20, lofAuc: 1, distanceAuc: 1 })).toMatch(/change peu\.$/);
   });
 });

@@ -173,6 +173,8 @@ function every(): void {
 
   for (const [score, meanPath, average, trees] of [[0.74, 3.1, 10.2, 100], [0.38, 14.5, 10.2, 100], [0.5, 10.2, 10.2, 100], [0.6, 7, 10.2, 1], [0.6, 7, 10.2, 3]] as const) say("isolation", readings.isolationReading({ score, meanPath, average, trees }));
   for (const [alerts, precision, recall] of [[0, 1, 0], [15, 1, 1], [42, 0.36, 1], [6, 1, 0.4], [24, 0.63, 1]] as const) say("alerts", readings.alertsReading({ alerts, precision, recall, planted: 15 }));
+  for (const [method, world, k, hits] of [["lof", "densities", 10, 9], ["distance", "densities", 10, 0], ["distance", "densities", 2, 8], ["distance", "round", 10, 9], ["lof", "round", 10, 9], ["lof", "group", 5, 4], ["lof", "group", 10, 5]] as const) say("lof", readings.lofReading({ method, world, k, hits, planted: 10 }));
+  for (const [world, k, lofAuc, distanceAuc] of [["densities", 30, 0.998, 0.72], ["group", 5, 0.6, 0.57], ["round", 2, 0.78, 1], ["round", 20, 1, 1]] as const) say("lof k", readings.kReading({ world, k, lofAuc, distanceAuc }));
   // Perceptron, neuron, forward and backward passes
   for (const [step, left] of [[0, 40], [3, 9], [6, 1], [12, 0]]) say("correction", readings.correctionReading({ step, total: 12, left }));
   say("corridor", readings.corridorReading({ corrections: 8, ceiling: 84 }));

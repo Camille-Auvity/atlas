@@ -220,6 +220,30 @@ export function alertsReading({ alerts, precision, recall, planted }: { alerts: 
   return tr(`${head}. Ni trop, ni trop peu : monter le seuil écarte de fausses alertes, le baisser retrouve plus d’anomalies.`, `${head}. Neither too many nor too few: raising the threshold drops false alerts, lowering it finds more anomalies.`);
 }
 
+/** What a score by distance or by local factor finds, on one world, at one k. */
+export function lofReading({ method, world, k, hits, planted }: { method: "distance" | "lof"; world: "round" | "densities" | "group"; k: number; hits: number; planted: number }): string {
+  const found = tr(`${hits} sur ${planted} parmi les scores les plus hauts`, `${hits} out of ${planted} among the highest scores`);
+  if (hits >= 0.8 * planted) {
+    if (method === "lof" && world === "densities") return tr(`${found} : chaque point est jugé contre ses voisins, pas contre tout le monde, et le nuage clairsemé n’accuse plus personne.`, `${found}: each point is judged against its neighbours, not against everyone, and the loose cloud no longer accuses anyone.`);
+    if (method === "distance" && world === "densities") return tr(`${found}, étonnamment : avec un k aussi petit, la distance voit encore les anomalies. Montez k pour la voir perdre pied.`, `${found}, surprisingly: with a k that small, the distance still sees the anomalies. Raise k to watch it lose its footing.`);
+    return method === "distance"
+      ? tr(`${found} : ici tous les points ont la même densité, une distance suffit. Le facteur local sert quand les densités diffèrent.`, `${found}: here all the points have the same density, a distance is enough. The local factor is for when the densities differ.`)
+      : tr(`${found} : le facteur local retrouve les anomalies, à peu près comme la distance quand les densités sont les mêmes partout.`, `${found}: the local factor finds the anomalies, about as well as the distance when the densities are the same everywhere.`);
+  }
+  if (world === "densities" && method === "distance") return tr(`Seulement ${found} : les bords du nuage clairsemé sont plus loin de leurs voisins que les anomalies voisines du nuage serré, qui ne sont qu’à quelques écarts de lui. Une distance ne sait pas que ce nuage est naturellement clairsemé.`, `Only ${found}: the edges of the loose cloud are farther from their neighbours than the anomalies near the tight cloud, which are only a few spreads away from it. A distance does not know that this cloud is naturally loose.`);
+  if (world === "group" && k < 7) return tr(`Seulement ${found} : avec k = ${k}, une anomalie du petit groupe de 6 a ses voisins parmi les autres, qui lui ressemblent. Il faut que k dépasse la taille du groupe.`, `Only ${found}: with k = ${k}, an anomaly of the small group of 6 has its neighbours among the others, which are like itself. k has to exceed the size of the group.`);
+  return tr(`Seulement ${found}. Essayez un autre k, ou l’autre score.`, `Only ${found}. Try another k, or the other score.`);
+}
+
+/** What changes with k: the AUC of the two scores, side by side. */
+export function kReading({ world, k, lofAuc, distanceAuc }: { world: "round" | "densities" | "group"; k: number; lofAuc: number; distanceAuc: number }): string {
+  const head = tr(`À k = ${k}, AUC ${num(lofAuc, 2)} pour le facteur local, ${num(distanceAuc, 2)} pour la distance`, `At k = ${k}, AUC ${num(lofAuc, 2)} for the local factor, ${num(distanceAuc, 2)} for the distance`);
+  if (world === "densities" && distanceAuc < lofAuc - 0.05) return tr(`${head}. Plus k grandit, plus la distance compare chaque point à un large voisinage, où le nuage clairsemé fait des distances longues : le facteur, lui, divise par la densité des voisins.`, `${head}. The larger k, the more the distance compares each point with a wide neighbourhood, where the loose cloud makes long distances: the factor divides by the density of the neighbours.`);
+  if (world === "group" && k < 7 && lofAuc < 0.9) return tr(`${head}. k est inférieur à la taille du petit groupe d’anomalies : elles se jugent entre elles.`, `${head}. k is below the size of the small group of anomalies: they judge one another.`);
+  if (lofAuc < 0.9) return tr(`${head}. À ce k, le classement n’est pas encore stable : essayez plus de voisins.`, `${head}. At this k, the ranking is not yet stable: try more neighbours.`);
+  return tr(`${head}. Au-delà d’un k assez grand, le classement change peu.`, `${head}. Beyond a large enough k, the ranking changes little.`);
+}
+
 export function alertReading({ caught, missed, accuracy, baseline }: { caught: number; missed: number; accuracy: number; baseline: number }): string {
   const events = caught + missed;
   if (events === 0) return tr("Aucune récession dans ces données : il n’y a rien à détecter.", "No recession in this data: there is nothing to detect.");

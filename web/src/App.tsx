@@ -43,6 +43,7 @@ const PAGES: Record<string, ComponentType> = {
   "/foret-aleatoire": lazy(() => import("./pages/RandomForest")),
   "/extra-trees": lazy(() => import("./pages/ExtraTrees")),
   "/isolation-forest": lazy(() => import("./pages/IsolationForest")),
+  "/detection-anomalies": lazy(() => import("./pages/AnomalyDetection")),
   "/boosting": lazy(() => import("./pages/Boosting")),
   "/ridge": lazy(() => import("./pages/Ridge")),
   "/lasso": lazy(() => import("./pages/Lasso")),

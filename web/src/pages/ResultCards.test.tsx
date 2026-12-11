@@ -27,6 +27,7 @@ import LinearRegression from "./LinearRegression";
 import Discriminant from "./Discriminant";
 import ExtraTrees from "./ExtraTrees";
 import IsolationForest from "./IsolationForest";
+import AnomalyDetection from "./AnomalyDetection";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -140,6 +141,11 @@ const FICHES: Fiche[] = [
     name: "isolation forest", Page: IsolationForest, route: "/?moment=atelier", headline: /^Score du point$/,
     sliders: ["Combien d’arbres (B) ?"],
     act: () => press("au centre du nuage"), says: /au cœur du nuage/,
+  },
+  {
+    name: "anomaly detection", Page: AnomalyDetection, route: "/?moment=atelier", headline: /^Anomalies parmi les scores les plus hauts$/,
+    sliders: ["Combien de voisins (k) ?"],
+    act: () => press("facteur local (LOF)"), says: /chaque point est jugé contre ses voisins/,
   },
   {
     name: "logistic regression", Page: LogisticRegression, route: "/?moment=atelier", headline: /^Exactitude$/,
