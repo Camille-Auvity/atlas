@@ -40,13 +40,20 @@ function Frame({ height, low, high, step, label, children }: {
 }
 
 /** The points, the relation they come from, and what the trees added so far predict. */
-export function FitChart({ points, predict }: { points: Pair[]; predict: (x: number) => number }): JSX.Element {
+export function FitChart({ points, predict, low = -2, high = 2.5, wild = [] }: {
+  points: Pair[]; predict: (x: number) => number;
+  /** The vertical bounds of the chart. */
+  low?: number; high?: number;
+  /** The points pushed away on purpose, drawn in another colour. */
+  wild?: Pair[];
+}): JSX.Element {
   return (
-    <Frame height={isNarrow() ? 280 : 340} low={-2} high={2.5} step={1} label={tr("Les points et la prédiction des arbres additionnés", "The points and the prediction of the added trees")}>
+    <Frame height={isNarrow() ? 280 : 340} low={low} high={high} step={1} label={tr("Les points et la prédiction des arbres additionnés", "The points and the prediction of the added trees")}>
       {(x, y) => (
         <>
           <polyline points={join(XS.map((v) => [x(v), y(truth(v))]))} fill="none" stroke={MINT} strokeWidth={2} strokeDasharray="7 6" />
           {points.map((p, i) => <circle key={i} cx={x(p.x)} cy={y(p.y)} r={3.8} fill={SKY} stroke={BG} strokeWidth={1.2} />)}
+          {wild.map((p, i) => <circle key={`wild${i}`} cx={x(p.x)} cy={y(p.y)} r={4.6} fill={AMBER} stroke={BG} strokeWidth={1.2} />)}
           <polyline points={join(XS.map((v) => [x(v), y(predict(v))]))} fill="none" stroke={CORAL} strokeWidth={3} strokeLinejoin="round" />
         </>
       )}
@@ -55,9 +62,9 @@ export function FitChart({ points, predict }: { points: Pair[]; predict: (x: num
 }
 
 /** What the model still misses at each point, and the tree that is about to be added to it. */
-export function ResidualChart({ points, next }: { points: { x: number; r: number }[]; next: (x: number) => number }): JSX.Element {
+export function ResidualChart({ points, next, low = -2, high = 2 }: { points: { x: number; r: number }[]; next: (x: number) => number; low?: number; high?: number }): JSX.Element {
   return (
-    <Frame height={isNarrow() ? 200 : 220} low={-2} high={2} step={1} label={tr("Ce qui reste à expliquer, et le prochain arbre", "What is left to explain, and the next tree")}>
+    <Frame height={isNarrow() ? 200 : 220} low={low} high={high} step={1} label={tr("Ce qui reste à expliquer, et le prochain arbre", "What is left to explain, and the next tree")}>
       {(x, y) => (
         <>
           {points.map((p, i) => <line key={i} x1={x(p.x)} x2={x(p.x)} y1={y(0)} y2={y(p.r)} stroke={MUTED} opacity={0.35} />)}

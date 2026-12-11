@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { alertsReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
+import { alertsReading, lossReading, shrinkReading, stopReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1194,5 +1194,25 @@ describe("local outlier factor readings", () => {
     expect(kReading({ world: "group", k: 5, lofAuc: 0.6, distanceAuc: 0.57 })).toMatch(/inférieur à la taille du petit groupe/);
     expect(kReading({ world: "round", k: 2, lofAuc: 0.78, distanceAuc: 1 })).toMatch(/pas encore stable/);
     expect(kReading({ world: "round", k: 20, lofAuc: 1, distanceAuc: 1 })).toMatch(/change peu\.$/);
+  });
+});
+
+describe("gradient boosting readings", () => {
+  test("a loss is read with and without wild points", () => {
+    expect(lossReading({ loss: "squared", wild: false, distance: 0.04, clean: 0.04 })).toMatch(/^Sans points aberrants, les trois pertes/);
+    expect(lossReading({ loss: "squared", wild: true, distance: 0.5, clean: 0.04 })).toMatch(/^La perte au carré apprend les points aberrants.*Distance 0,50, contre 0,04 sans eux\.$/);
+    expect(lossReading({ loss: "absolute", wild: true, distance: 0.03, clean: 0.04 })).toMatch(/médianes.*Distance 0,03\.$/);
+    expect(lossReading({ loss: "huber", wild: true, distance: 0.27, clean: 0.04 })).toMatch(/borne le tirage des points aberrants à δ/);
+  });
+  test("a number of trees is read against the best one", () => {
+    expect(shrinkReading({ eta: 0.03, trees: 0, best: 100, error: 1, lowest: 0.1 })).toMatch(/répond la moyenne/);
+    expect(shrinkReading({ eta: 0.03, trees: 100, best: 100, error: 0.11, lowest: 0.11 })).toMatch(/^Au meilleur point : avec un pas de 0,03, il faut environ 100 arbres/);
+    expect(shrinkReading({ eta: 0.03, trees: 30, best: 100, error: 0.15, lowest: 0.11 })).toMatch(/^Il manque des arbres.*vers 100\./);
+    expect(shrinkReading({ eta: 0.3, trees: 200, best: 7, error: 0.17, lowest: 0.11 })).toMatch(/Au-delà du meilleur point \(7 arbres\)/);
+  });
+  test("a patience is read against the best validation point", () => {
+    expect(stopReading({ patience: 0, kept: 300, best: 25, test: 0.16, lowest: 0.11 })).toMatch(/^Sans arrêt anticipé.*300 arbres/);
+    expect(stopReading({ patience: 5, kept: 30, best: 25, test: 0.113, lowest: 0.111 })).toMatch(/^Arrêté à 30 arbres, près du meilleur point/);
+    expect(stopReading({ patience: 60, kept: 85, best: 25, test: 0.13, lowest: 0.111 })).toMatch(/en garder 60 de trop/);
   });
 });

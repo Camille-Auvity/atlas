@@ -28,6 +28,7 @@ import Discriminant from "./Discriminant";
 import ExtraTrees from "./ExtraTrees";
 import IsolationForest from "./IsolationForest";
 import AnomalyDetection from "./AnomalyDetection";
+import GradientBoosting from "./GradientBoosting";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -146,6 +147,11 @@ const FICHES: Fiche[] = [
     name: "anomaly detection", Page: AnomalyDetection, route: "/?moment=atelier", headline: /^Anomalies parmi les scores les plus hauts$/,
     sliders: ["Combien de voisins (k) ?"],
     act: () => press("facteur local (LOF)"), says: /chaque point est jugé contre ses voisins/,
+  },
+  {
+    name: "gradient boosting", Page: GradientBoosting, route: "/?moment=atelier", headline: /^Distance à la vraie courbe$/,
+    sliders: ["Combien d’arbres ajouter ?"],
+    act: () => press("absolue"), says: /La perte absolue donne le même tirage/,
   },
   {
     name: "logistic regression", Page: LogisticRegression, route: "/?moment=atelier", headline: /^Exactitude$/,

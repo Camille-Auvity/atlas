@@ -148,7 +148,7 @@ describe("the route through the fiches", () => {
   test("the classifiers and their comparison share a territory of their own, walked in a row between the trees and the networks", () => {
     const route_ = FICHES.map((f) => f.name);
     const at = route_.indexOf("k plus proches voisins");
-    expect(route_.slice(at - 1, at + 7)).toEqual(["Boosting", "k plus proches voisins", "Bayes naïf", "Analyse discriminante (LDA et QDA)", "Vecteurs de support (SVM)", "Softmax", "Frontières de décision", "Descente de gradient"]);
+    expect(route_.slice(at - 1, at + 7)).toEqual(["Gradient boosting", "k plus proches voisins", "Bayes naïf", "Analyse discriminante (LDA et QDA)", "Vecteurs de support (SVM)", "Softmax", "Frontières de décision", "Descente de gradient"]);
     expect(FICHES.filter((f) => f.theme === "Classification").map((f) => f.name)).toEqual(route_.slice(at, at + 6));
   });
 

@@ -452,6 +452,29 @@ export function boostReading({ count, best, error, lowest }: { count: number; be
   return tr("Trop d’arbres : le modèle apprend maintenant le bruit.", "Too many trees: the model is now learning the noise.");
 }
 
+/** What a loss does to the curve of a gradient boosting model, with and without wild points. */
+export function lossReading({ loss, wild, distance, clean }: { loss: "squared" | "absolute" | "huber"; wild: boolean; distance: number; clean: number }): string {
+  if (!wild) return tr("Sans points aberrants, les trois pertes tombent près de la vraie courbe : la perte ne change presque rien tant que les écarts restent petits.", "Without wild points, all three losses end near the true curve: the loss changes little while the gaps stay small.");
+  if (loss === "squared") return tr(`La perte au carré apprend les points aberrants comme les autres, et plus fort : un écart de 3 tire trois fois plus qu’un écart de 1. Distance ${num(distance, 2)}, contre ${num(clean, 2)} sans eux.`, `The squared loss learns the wild points like the others, and harder: a gap of 3 pulls three times as much as a gap of 1. Distance ${num(distance, 2)}, against ${num(clean, 2)} without them.`);
+  if (loss === "absolute") return tr(`La perte absolue donne le même tirage à tout écart, petit ou grand, et ses feuilles valent des médianes : les points aberrants ne déplacent presque rien. Distance ${num(distance, 2)}.`, `The absolute loss gives every gap the same pull, small or large, and its leaves are medians: the wild points hardly move anything. Distance ${num(distance, 2)}.`);
+  return tr(`La perte de Huber est un carré près de la courbe et une droite loin : elle borne le tirage des points aberrants à δ, sans l’annuler. Distance ${num(distance, 2)}, entre le carré et l’absolue.`, `The Huber loss is a square near the curve and a line far from it: it caps the pull of wild points at δ without cancelling it. Distance ${num(distance, 2)}, between the square and the absolute.`);
+}
+
+/** Where a number of trees stands against the best one for a step. */
+export function shrinkReading({ eta, trees, best, error, lowest }: { eta: number; trees: number; best: number; error: number; lowest: number }): string {
+  if (trees === 0) return tr("Sans aucun arbre, le modèle répond la moyenne partout.", "With no tree at all, the model answers the average everywhere.");
+  if (error <= lowest * 1.05) return tr(`Au meilleur point : avec un pas de ${num(eta, 2)}, il faut environ ${best} arbres, et chaque arbre en plus n’apporte plus que du bruit.`, `At the best point: with a step of ${num(eta, 2)}, about ${best} trees are needed, and each tree more brings only noise.`);
+  if (trees < best) return tr(`Il manque des arbres : avec un pas de ${num(eta, 2)}, le meilleur point est vers ${best}. Un pas plus petit fait moins de chemin par arbre.`, `Trees are missing: with a step of ${num(eta, 2)}, the best point is around ${best}. A smaller step covers less ground per tree.`);
+  return tr(`Au-delà du meilleur point (${best} arbres) : le modèle apprend maintenant le bruit.`, `Past the best point (${best} trees): the model is now learning the noise.`);
+}
+
+/** What waiting a number of trees for the validation set to improve costs, against stopping at the best point. */
+export function stopReading({ patience, kept, best, test, lowest }: { patience: number; kept: number; best: number; test: number; lowest: number }): string {
+  if (patience === 0) return tr(`Sans arrêt anticipé, l’entraînement va jusqu’au bout, ${kept} arbres, bien au-delà du meilleur point de validation (${best}).`, `With no early stopping, training goes all the way, ${kept} trees, well past the best validation point (${best}).`);
+  if (test <= lowest * 1.05) return tr(`Arrêté à ${kept} arbres, près du meilleur point de validation (${best}) : l’erreur sur de nouveaux points est presque la plus basse que ce pas atteigne.`, `Stopped at ${kept} trees, close to the best validation point (${best}): the error on new points is almost the lowest this step reaches.`);
+  return tr(`Arrêté à ${kept} arbres : attendre ${patience} arbres sans progrès, c’est en garder ${patience} de trop après le meilleur point de validation (${best}).`, `Stopped at ${kept} trees: waiting ${patience} trees without progress means keeping ${patience} too many past the best validation point (${best}).`);
+}
+
 /** AdaBoost after `count` stumps. */
 export function adaReading({ count, train }: { count: number; train: number }): string {
   if (count === 0) return tr("Aucune souche encore : tous les points pèsent autant.", "No stump yet: all the points weigh the same.");

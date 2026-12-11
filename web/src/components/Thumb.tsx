@@ -190,6 +190,13 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       stroke("M14 52H80V36H146", MUTED, 1.5), stroke("M14 62H46V38H80V30H112V44H146", SKY, 1.8),
       stroke("M14 66H30V50H46V32H66V28H90V34H112V46H128V58H146"),
     ],
+    gradient: () => [
+      scatter(16, (x) => 66 - 30 * dmath.sin(x / 40)),
+      stroke("M14 66H46V52H80V38H112V46H146", MUTED, 1.5),
+      stroke("M14 62H30V56H46V46H62V40H80V34H96V32H112V38H128V44H146", SKY, 1.8),
+      stroke("M14 70L60 60L100 44L146 34"),
+      dot(120, 22, AMBER, 4.5),
+    ],
     descent: () => [
       stroke("M18 16Q80 130 142 16", MUTED, 2),
       [[30, 33], [44, 50], [57, 63], [69, 70], [80, 73]].map(([x, y], i) => dot(x, y, color, 3 + i * 0.8)),

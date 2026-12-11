@@ -4,7 +4,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "spline" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "lof" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
+  | "spline" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "lof" | "boosting" | "gradient" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -114,6 +114,8 @@ export const FICHES: Fiche[] = [
     blurb: tr("Repérer les points inhabituels : ceux que quelques coupes au hasard suffisent à isoler.", "Spot unusual points: those that a few random cuts are enough to isolate.") },
   { name: tr("Boosting", "Boosting"), theme: "Arbres", level: "Avancé", thumb: "boosting", status: "nouvelle", to: "/boosting",
     blurb: tr("Ajouter de petits arbres qui corrigent les précédents : AdaBoost, XGBoost.", "Add small trees that correct the previous ones: AdaBoost, XGBoost.") },
+  { name: tr("Gradient boosting", "Gradient boosting"), theme: "Arbres", level: "Avancé", thumb: "gradient", status: "nouvelle", to: "/gradient-boosting",
+    blurb: tr("Chaque arbre apprend la pente de la perte : changer de perte, de pas, ou s’arrêter à temps.", "Each tree learns the slope of the loss: change the loss, the step, or stop in time.") },
   { name: tr("k plus proches voisins", "k-nearest neighbors"), theme: "Classification", level: "Débutant", thumb: "knn", status: "nouvelle", to: "/k-plus-proches-voisins",
     blurb: tr("Juger un cas nouveau d'après les cas passés qui lui ressemblent.", "Judge a new case by the past cases that look like it.") },
   { name: tr("Bayes naïf", "Naive Bayes"), theme: "Classification", level: "Débutant", thumb: "bayes", status: "nouvelle", to: "/bayes-naif",

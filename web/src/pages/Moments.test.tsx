@@ -29,6 +29,7 @@ import Discriminant from "./Discriminant";
 import ExtraTrees from "./ExtraTrees";
 import IsolationForest from "./IsolationForest";
 import AnomalyDetection from "./AnomalyDetection";
+import GradientBoosting from "./GradientBoosting";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -115,6 +116,7 @@ const LAYERED: [name: string, Page: ComponentType][] = [
   ["extra-trees", ExtraTrees],
   ["isolation forest", IsolationForest],
   ["anomaly detection", AnomalyDetection],
+  ["gradient boosting", GradientBoosting],
   ["logistic regression", LogisticRegression],
   ["confusion matrix", ConfusionMatrix],
   ["precision, recall and F1", PrecisionRecall],
