@@ -29,6 +29,7 @@ import ExtraTrees from "./ExtraTrees";
 import IsolationForest from "./IsolationForest";
 import AnomalyDetection from "./AnomalyDetection";
 import GradientBoosting from "./GradientBoosting";
+import KernelSvm from "./KernelSvm";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -152,6 +153,11 @@ const FICHES: Fiche[] = [
     name: "gradient boosting", Page: GradientBoosting, route: "/?moment=atelier", headline: /^Distance à la vraie courbe$/,
     sliders: ["Combien d’arbres ajouter ?"],
     act: () => press("absolue"), says: /La perte absolue donne le même tirage/,
+  },
+  {
+    name: "kernel svm", Page: KernelSvm, route: "/?moment=atelier", headline: /^Erreur sur de nouveaux points$/,
+    sliders: ["Quelle portée (γ) ?"],
+    act: () => press("linéaire"), says: /Une droite ne peut pas séparer cette forme/,
   },
   {
     name: "logistic regression", Page: LogisticRegression, route: "/?moment=atelier", headline: /^Exactitude$/,

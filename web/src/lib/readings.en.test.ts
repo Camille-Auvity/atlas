@@ -178,6 +178,9 @@ function every(): void {
   for (const [loss, wild] of [["squared", false], ["squared", true], ["absolute", true], ["huber", true]] as const) say("gradient loss", readings.lossReading({ loss, wild, distance: 0.3, clean: 0.04 }));
   for (const [trees, error] of [[0, 1], [100, 0.11], [30, 0.15], [200, 0.17]] as const) say("gradient step", readings.shrinkReading({ eta: 0.03, trees, best: 100, error, lowest: 0.11 }));
   for (const [patience, kept, test] of [[0, 300, 0.16], [5, 30, 0.113], [60, 85, 0.13]] as const) say("gradient stop", readings.stopReading({ patience, kept, best: 25, test, lowest: 0.111 }));
+  for (const [kernel, shape, error, train, support] of [["rbf", "ring", 0, 0, 11], ["poly", "xor", 0.01, 0.02, 56], ["linear", "xor", 0.48, 0.36, 116], ["linear", "ring", 0.3, 0.28, 40], ["rbf", "moons", 0.1, 0.01, 30], ["poly", "moons", 0.1, 0.08, 30]] as const) say("shape machine", readings.shapeReading({ kernel, shape, error, train, support, points: 120 }));
+  for (const kernel of ["rbf", "linear"] as const) say("similarity", readings.similarityReading({ kernel, near: 0.9, far: 1 }));
+  for (const [valid, test, isChosen] of [[0, 0.037, true], [0.1, 0.13, false], [0.03, 0.04, false]] as const) say("grid pair", readings.gridReading({ valid, test, chosenTest: 0.037, bestTest: 0.031, isChosen }));
   // Perceptron, neuron, forward and backward passes
   for (const [step, left] of [[0, 40], [3, 9], [6, 1], [12, 0]]) say("correction", readings.correctionReading({ step, total: 12, left }));
   say("corridor", readings.corridorReading({ corrections: 8, ceiling: 84 }));

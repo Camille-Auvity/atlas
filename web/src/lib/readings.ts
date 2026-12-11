@@ -475,6 +475,30 @@ export function stopReading({ patience, kept, best, test, lowest }: { patience: 
   return tr(`Arrêté à ${kept} arbres : attendre ${patience} arbres sans progrès, c’est en garder ${patience} de trop après le meilleur point de validation (${best}).`, `Stopped at ${kept} trees: waiting ${patience} trees without progress means keeping ${patience} too many past the best validation point (${best}).`);
 }
 
+/** What a kernel machine does on a shape: the error on new points, in words. */
+export function shapeReading({ kernel, shape, error, train, support, points }: { kernel: "linear" | "poly" | "rbf"; shape: "xor" | "moons" | "ring"; error: number; train: number; support: number; points: number }): string {
+  const sv = support > 0.7 * points;
+  if (error <= 0.03) return kernel === "rbf"
+    ? tr("Le noyau gaussien suit la forme : la frontière fait le tour de ce qu’il faut, et peu de points suffisent à la porter.", "The Gaussian kernel follows the shape: the boundary goes around what it must, and few points are enough to carry it.")
+    : tr("Ce noyau sait écrire la forme : la frontière est une courbe, pas une droite.", "This kernel can write the shape: the boundary is a curve, not a straight line.");
+  if (kernel === "linear" && shape !== "moons") return tr(`Une droite ne peut pas séparer cette forme : ${sv ? "presque tous les points sont des vecteurs de support, signe que la machine ne s’appuie sur rien de net" : "la machine s’en tient à la meilleure droite"}.`, `A straight line cannot separate this shape: ${sv ? "nearly all the points are support vectors, a sign that the machine rests on nothing clear" : "the machine settles for the best line"}.`);
+  if (train < 0.4 * error) return tr("Bien plus juste sur l’entraînement que sur de nouveaux points : la frontière colle aux points vus, bruit compris.", "Far more accurate on training than on new points: the boundary hugs the points seen, noise included.");
+  return tr("Le bruit des points fixe un plancher : aucun noyau ne le passe. Comparez plutôt l’écart avec la droite.", "The noise of the points sets a floor: no kernel gets past it. Compare instead the gap with the straight line.");
+}
+
+/** What the similarity of two points says about the kernel. */
+export function similarityReading({ kernel, near, far }: { kernel: "linear" | "poly" | "rbf"; near: number; far: number }): string {
+  if (kernel === "rbf") return tr(`Ici la ressemblance ne dépend que de la distance : ${num(near, 2)} près du coin, ${num(far, 2)} loin du coin, la même.`, `Here similarity depends only on distance: ${num(near, 2)} near the corner, ${num(far, 2)} far from the corner, the same.`);
+  return tr(`La ressemblance dépend aussi de l’endroit : ${num(near, 2)} près du coin, ${num(far, 2)} loin du coin, pour la même distance. Les points loin de l’origine se ressemblent plus.`, `Similarity depends on where the points are too: ${num(near, 2)} near the corner, ${num(far, 2)} far from the corner, for the same distance. Points far from the origin look more alike.`);
+}
+
+/** Where a pair (C, gamma) stands against the best of the grid, on validation and on new points. */
+export function gridReading({ valid, test, chosenTest, bestTest, isChosen }: { valid: number; test: number; chosenTest: number; bestTest: number; isChosen: boolean }): string {
+  if (isChosen) return tr(`Le couple que la validation retient : ${percentOf(valid, 0)} d’erreur de validation, ${percentOf(test, 1)} sur de nouveaux points. La validation compte peu de points : plusieurs couples y font aussi bien.`, `The pair that validation keeps: ${percentOf(valid, 0)} validation error, ${percentOf(test, 1)} on new points. Validation has few points: several pairs do as well on it.`);
+  if (test > bestTest * 1.5) return tr(`Loin du meilleur de la grille sur de nouveaux points (${percentOf(bestTest, 1)}). Le couple retenu par la validation fait ${percentOf(chosenTest, 1)}.`, `Far from the best of the grid on new points (${percentOf(bestTest, 1)}). The pair kept by validation makes ${percentOf(chosenTest, 1)}.`);
+  return tr(`Proche du meilleur de la grille (${percentOf(bestTest, 1)} sur de nouveaux points) : sur cette zone, les couples se valent presque.`, `Close to the best of the grid (${percentOf(bestTest, 1)} on new points): in this area, the pairs are nearly equal.`);
+}
+
 /** AdaBoost after `count` stumps. */
 export function adaReading({ count, train }: { count: number; train: number }): string {
   if (count === 0) return tr("Aucune souche encore : tous les points pèsent autant.", "No stump yet: all the points weigh the same.");

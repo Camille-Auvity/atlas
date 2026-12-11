@@ -10,7 +10,7 @@ import { dmath } from "../dmath";
 // A kernel replaces the dot product, which bends the boundary without ever
 // writing the extra columns.
 
-export type Kernel = { kind: "linear" } | { kind: "poly" } | { kind: "rbf"; gamma: number };
+export type Kernel = { kind: "linear" } | { kind: "poly"; /** The degree of (1 + a·b)^d; 2 when left out. */ degree?: number } | { kind: "rbf"; gamma: number };
 
 export function kernelValue(kernel: Kernel, a: number[], b: number[]): number {
   let total = 0;
@@ -19,7 +19,7 @@ export function kernelValue(kernel: Kernel, a: number[], b: number[]): number {
     return dmath.exp(-kernel.gamma * total);
   }
   for (let j = 0; j < a.length; j++) total += a[j] * b[j];
-  return kernel.kind === "linear" ? total : dmath.pow(1 + total, 2);
+  return kernel.kind === "linear" ? total : dmath.pow(1 + total, kernel.degree ?? 2);
 }
 
 export type Support = { index: number; x: number[]; sign: 1 | -1; alpha: number };

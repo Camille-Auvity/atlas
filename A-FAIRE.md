@@ -90,7 +90,7 @@ Dans l'ordre de construction, une par étape, chacune avec ses trois couches, se
 - [x] Isolation forest (Arbres) : fiche faite, 3 couches, 3 défis (un groupe d’anomalies serrées qui se cache dans de grands échantillons, trop peu d’arbres, un seuil d’alerte à 0,5)
 - [x] Détection d’anomalies, LOF (Non supervisé) : fiche faite, 3 couches, 3 défis (un nuage clairsemé que la distance accuse, un petit groupe d’anomalies qui se cache quand k est trop petit, un seuil d’alerte à 1)
 - [x] Gradient boosting (Arbres) : fiche faite, 3 couches, 3 défis (des points aberrants que la perte au carré suit, un petit pas avec trop peu d’arbres, aucun arrêt anticipé), en prolongeant la fiche Boosting
-- [ ] SVM à noyau (Classification)
+- [x] SVM à noyau (Classification) : fiche faite, 3 couches, 3 défis (un noyau linéaire sur des quartiers croisés, un noyau trop large, une colonne en grandes unités). Prolonge la fiche Vecteurs de support sans la refaire : le noyau comme des colonnes de plus qu’on n’écrit jamais, la ressemblance qu’il mesure, C et γ réglés ensemble sur de la validation, la mise à l’échelle. Rangée après Vecteurs de support.
 - [ ] Processus gaussien (Régression)
 - [ ] Clustering spectral (Non supervisé)
 - [ ] NMF, et analyse de facteurs en « pour aller plus loin » (Non supervisé)

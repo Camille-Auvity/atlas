@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { alertsReading, lossReading, shrinkReading, stopReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
+import { alertsReading, shapeReading, similarityReading, gridReading, lossReading, shrinkReading, stopReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1214,5 +1214,25 @@ describe("gradient boosting readings", () => {
     expect(stopReading({ patience: 0, kept: 300, best: 25, test: 0.16, lowest: 0.11 })).toMatch(/^Sans arrêt anticipé.*300 arbres/);
     expect(stopReading({ patience: 5, kept: 30, best: 25, test: 0.113, lowest: 0.111 })).toMatch(/^Arrêté à 30 arbres, près du meilleur point/);
     expect(stopReading({ patience: 60, kept: 85, best: 25, test: 0.13, lowest: 0.111 })).toMatch(/en garder 60 de trop/);
+  });
+});
+
+describe("kernel readings", () => {
+  test("a machine on a shape is read from its error and its kernel", () => {
+    expect(shapeReading({ kernel: "rbf", shape: "ring", error: 0, train: 0, support: 11, points: 120 })).toMatch(/^Le noyau gaussien suit la forme/);
+    expect(shapeReading({ kernel: "poly", shape: "xor", error: 0.01, train: 0.02, support: 56, points: 120 })).toMatch(/^Ce noyau sait écrire la forme/);
+    expect(shapeReading({ kernel: "linear", shape: "xor", error: 0.48, train: 0.36, support: 116, points: 120 })).toMatch(/^Une droite ne peut pas séparer cette forme : presque tous les points/);
+    expect(shapeReading({ kernel: "linear", shape: "ring", error: 0.3, train: 0.28, support: 40, points: 120 })).toMatch(/la machine s’en tient à la meilleure droite/);
+    expect(shapeReading({ kernel: "rbf", shape: "moons", error: 0.1, train: 0.01, support: 30, points: 120 })).toMatch(/^Bien plus juste sur l’entraînement/);
+    expect(shapeReading({ kernel: "poly", shape: "moons", error: 0.1, train: 0.08, support: 30, points: 120 })).toMatch(/^Le bruit des points fixe un plancher/);
+  });
+  test("the similarity of two points is read for each kind of kernel", () => {
+    expect(similarityReading({ kernel: "rbf", near: 0.89, far: 0.89 })).toBe("Ici la ressemblance ne dépend que de la distance : 0,89 près du coin, 0,89 loin du coin, la même.");
+    expect(similarityReading({ kernel: "linear", near: 0.9, far: 1 })).toMatch(/dépend aussi de l’endroit : 0,90 près du coin, 1,00 loin du coin/);
+  });
+  test("a pair of the grid is read against the best of the grid", () => {
+    expect(gridReading({ valid: 0, test: 0.037, chosenTest: 0.037, bestTest: 0.031, isChosen: true })).toMatch(/^Le couple que la validation retient : 0 % d’erreur de validation, 3,7 % sur de nouveaux points/);
+    expect(gridReading({ valid: 0.1, test: 0.13, chosenTest: 0.037, bestTest: 0.031, isChosen: false })).toMatch(/^Loin du meilleur de la grille.*3,1 %.*3,7 %\./);
+    expect(gridReading({ valid: 0.03, test: 0.04, chosenTest: 0.037, bestTest: 0.031, isChosen: false })).toMatch(/^Proche du meilleur de la grille/);
   });
 });

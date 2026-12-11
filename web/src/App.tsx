@@ -21,6 +21,7 @@ const PAGES: Record<string, ComponentType> = {
   "/k-plus-proches-voisins": lazy(() => import("./pages/NearestNeighbours")),
   "/bayes-naif": lazy(() => import("./pages/NaiveBayes")),
   "/svm": lazy(() => import("./pages/SupportVectors")),
+  "/svm-noyau": lazy(() => import("./pages/KernelSvm")),
   "/softmax": lazy(() => import("./pages/Multiclass")),
   "/frontieres-de-decision": lazy(() => import("./pages/Boundaries")),
   "/classification-hierarchique": lazy(() => import("./pages/Hierarchy")),

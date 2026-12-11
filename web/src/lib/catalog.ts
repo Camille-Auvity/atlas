@@ -4,7 +4,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "spline" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "lof" | "boosting" | "gradient" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
+  | "spline" | "kernel" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "lof" | "boosting" | "gradient" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -124,6 +124,8 @@ export const FICHES: Fiche[] = [
     blurb: tr("Résumer chaque classe par un nuage gaussien : une droite quand ils ont la même forme, une courbe quand ils diffèrent.", "Sum up each class as a Gaussian cloud: a line when they share a shape, a curve when they differ.") },
   { name: tr("Vecteurs de support (SVM)", "Support vector machines (SVM)"), theme: "Classification", level: "Intermédiaire", thumb: "svm", status: "nouvelle", to: "/svm",
     blurb: tr("Séparer deux classes par la marge la plus large, puis la courber avec un noyau.", "Separate two classes with the widest margin, then bend it with a kernel.") },
+  { name: tr("SVM à noyau", "Kernel SVM"), theme: "Classification", level: "Avancé", thumb: "kernel", status: "nouvelle", to: "/svm-noyau",
+    blurb: tr("Mesurer autrement la ressemblance de deux points, pour courber la frontière sans écrire de colonnes de plus.", "Measure how alike two points are in another way, to bend the boundary without writing more columns.") },
   { name: tr("Softmax", "Softmax"), theme: "Classification", level: "Intermédiaire", thumb: "softmax", status: "nouvelle", to: "/softmax",
     blurb: tr("Partager 100 % entre trois classes ou plus, un score pour chacune.", "Share 100% among three or more classes, one score for each.") },
   { name: tr("Frontières de décision", "Decision boundaries"), theme: "Classification", level: "Intermédiaire", thumb: "boundary", status: "nouvelle", to: "/frontieres-de-decision",

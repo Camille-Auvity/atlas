@@ -864,3 +864,12 @@ input[type="range"]:disabled { opacity: 0.45; cursor: default; }
 .maps.twelve { grid-template-columns: repeat(4, 1fr); }
 .maps.filters { max-width: 22rem; margin-inline: auto; }
 @media (max-width: 600px) { .maps.twelve { grid-template-columns: repeat(3, 1fr); } }
+
+/* The grid of C and γ of the kernel fiche */
+.pick-grid td { text-align: center; padding: 0.2rem 0.3rem; border: 1px solid var(--line); white-space: nowrap; }
+.pick-grid td button, .pick-grid td span { display: inline-block; }
+.pick-grid td .kept-mark { color: var(--mint); margin-left: 0.15rem; }
+.pick-grid td button { all: unset; cursor: pointer; padding: 0.35rem 0.3rem; font-variant-numeric: tabular-nums; }
+.pick-grid td button:focus-visible { outline: 2px solid var(--text); }
+.pick-grid td.picked { outline: 2px solid var(--text); outline-offset: -2px; }
+.pick-grid td span { padding: 0.35rem 0.3rem; }
