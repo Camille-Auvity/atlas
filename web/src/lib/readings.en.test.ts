@@ -181,6 +181,9 @@ function every(): void {
   for (const [kernel, shape, error, train, support] of [["rbf", "ring", 0, 0, 11], ["poly", "xor", 0.01, 0.02, 56], ["linear", "xor", 0.48, 0.36, 116], ["linear", "ring", 0.3, 0.28, 40], ["rbf", "moons", 0.1, 0.01, 30], ["poly", "moons", 0.1, 0.08, 30]] as const) say("shape machine", readings.shapeReading({ kernel, shape, error, train, support, points: 120 }));
   for (const kernel of ["rbf", "linear"] as const) say("similarity", readings.similarityReading({ kernel, near: 0.9, far: 1 }));
   for (const [valid, test, isChosen] of [[0, 0.037, true], [0.1, 0.13, false], [0.03, 0.04, false]] as const) say("grid pair", readings.gridReading({ valid, test, chosenTest: 0.037, bestTest: 0.031, isChosen }));
+  for (const [seen, atSeen, inGap, beyond] of [[0, 1.02, 1.02, 1.02], [16, 0.22, 0.48, 0.94], [16, 0.2, 0.3, 0.6]] as const) say("process uncertainty", readings.uncertaintyReading({ seen, atSeen, inGap, beyond, prior: 1.02 }));
+  for (const [length, amplitude, noise, rmse, coverage] of [[0.8, 1, 0.2, 0.15, 0.96], [0.8, 1, 0.01, 1.07, 0.04], [0.1, 1, 0.2, 0.52, 0.99], [3.2, 1, 0.2, 0.52, 0.56], [0.8, 0.2, 0.2, 0.36, 0.74], [0.8, 1, 0.2, 0.15, 0.7]] as const) say("process settings", readings.processReading({ length, amplitude, noise, rmse, coverage }));
+  for (const [evidence, coverage, rmse, isChosen] of [[-9.3, 0.96, 0.15, true], [-36.3, 0.77, 0.08, false], [-10.1, 1, 0.09, false], [-16.1, 1, 0.3, false]] as const) say("process evidence", readings.evidenceReading({ evidence, best: -9.3, coverage, rmse, isChosen }));
   // Perceptron, neuron, forward and backward passes
   for (const [step, left] of [[0, 40], [3, 9], [6, 1], [12, 0]]) say("correction", readings.correctionReading({ step, total: 12, left }));
   say("corridor", readings.corridorReading({ corrections: 8, ceiling: 84 }));

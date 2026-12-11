@@ -499,6 +499,33 @@ export function gridReading({ valid, test, chosenTest, bestTest, isChosen }: { v
   return tr(`Proche du meilleur de la grille (${percentOf(bestTest, 1)} sur de nouveaux points) : sur cette zone, les couples se valent presque.`, `Close to the best of the grid (${percentOf(bestTest, 1)} on new points): in this area, the pairs are nearly equal.`);
 }
 
+/** What the band says, after `seen` points: how sure the process is on a point seen, in the gap and past the data. */
+export function uncertaintyReading({ seen, atSeen, inGap, beyond, prior }: { seen: number; atSeen: number; inGap: number; beyond: number; prior: number }): string {
+  if (seen === 0) return tr(`Aucun point vu : l’incertitude est la même partout, celle du prior (${num(prior, 2)}), et la courbe moyenne reste à zéro.`, `No point seen: the uncertainty is the same everywhere, the prior’s (${num(prior, 2)}), and the mean curve stays at zero.`);
+  if (beyond < 0.8 * prior) return tr(`Sur un point vu, l’incertitude tombe à ${num(atSeen, 2)} ; dans le trou, ${num(inGap, 2)} ; au-delà des points, ${num(beyond, 2)}, encore sous celle du prior (${num(prior, 2)}) : la portée est longue, l’influence des points aussi.`, `On a point seen, the uncertainty falls to ${num(atSeen, 2)}; in the gap, ${num(inGap, 2)}; past the points, ${num(beyond, 2)}, still under the prior’s (${num(prior, 2)}): the reach is long, and so is the influence of the points.`);
+  return tr(`Sur un point vu, l’incertitude tombe à ${num(atSeen, 2)} ; dans le trou elle remonte à ${num(inGap, 2)} ; au-delà des points elle revient à ${num(beyond, 2)}, presque celle du prior (${num(prior, 2)}).`, `On a point seen, the uncertainty falls to ${num(atSeen, 2)}; in the gap it rises to ${num(inGap, 2)}; past the points it is back to ${num(beyond, 2)}, nearly the prior’s (${num(prior, 2)}).`);
+}
+
+/** What the three settings of a Gaussian process (reach, amplitude, noise) have done to the curve and its band. */
+export function processReading({ length, amplitude, noise, rmse, coverage }: { length: number; amplitude: number; noise: number; rmse: number; coverage: number }): string {
+  if (noise <= 0.05 && coverage < 0.85) return tr(`Le bruit supposé (${num(noise, 2)}) est trop petit : le modèle croit chaque point exact, et sa bande ne contient que ${percentOf(coverage, 0)} des nouveaux points.`, `The noise assumed (${num(noise, 2)}) is too small: the model believes each point exact, and its band holds only ${percentOf(coverage, 0)} of new points.`);
+  if (rmse > 0.3) {
+    if (length < 0.5) return tr(`La portée (${num(length, 1)}) est trop courte : entre deux points la courbe retombe à sa moyenne, à ${num(rmse, 2)} de la vraie courbe.`, `The reach (${num(length, 1)}) is too short: between two points the curve falls back to its mean, ${num(rmse, 2)} from the true curve.`);
+    if (length > 2) return tr(`La portée (${num(length, 1)}) est trop longue : la courbe est trop lisse pour suivre les creux, à ${num(rmse, 2)} de la vraie courbe.`, `The reach (${num(length, 1)}) is too long: the curve is too smooth to follow the dips, ${num(rmse, 2)} from the true curve.`);
+    if (amplitude < 0.5) return tr(`L’amplitude (${num(amplitude, 1)}) est trop faible : la courbe est tirée vers zéro, à ${num(rmse, 2)} de la vraie courbe.`, `The amplitude (${num(amplitude, 1)}) is too weak: the curve is pulled towards zero, ${num(rmse, 2)} from the true curve.`);
+  }
+  if (coverage < 0.85) return tr(`La bande est trop étroite : ${percentOf(coverage, 0)} seulement des nouveaux points y tombent.`, `The band is too narrow: only ${percentOf(coverage, 0)} of new points fall in it.`);
+  return tr(`La courbe suit la vraie à ${num(rmse, 2)} près, et la bande de 95 % contient ${percentOf(coverage, 0)} des nouveaux points : la courbe et son incertitude tiennent ensemble.`, `The curve follows the true one to within ${num(rmse, 2)}, and the 95% band holds ${percentOf(coverage, 0)} of new points: the curve and its uncertainty hold together.`);
+}
+
+/** Where a pair (reach, noise) stands on the evidence, which needs no validation point. */
+export function evidenceReading({ evidence, best, coverage, rmse, isChosen }: { evidence: number; best: number; coverage: number; rmse: number; isChosen: boolean }): string {
+  if (isChosen) return tr(`Le couple de plus forte vraisemblance, trouvé sans aucun point de validation : ${num(rmse, 2)} de la vraie courbe, et ${percentOf(coverage, 0)} des nouveaux points dans la bande.`, `The pair with the highest evidence, found without any validation point: ${num(rmse, 2)} from the true curve, and ${percentOf(coverage, 0)} of new points inside the band.`);
+  if (coverage < 0.85) return tr(`La bande est trop étroite : ${percentOf(coverage, 0)} seulement des nouveaux points y tombent. La vraisemblance (${num(evidence, 1)}) le disait déjà, sans point de validation.`, `The band is too narrow: only ${percentOf(coverage, 0)} of new points fall in it. The evidence (${num(evidence, 1)}) already said so, without any validation point.`);
+  if (evidence >= best - 3) return tr(`Presque aussi vraisemblable que le meilleur couple (${num(evidence, 1)} contre ${num(best, 1)}) : les deux se valent.`, `Almost as likely as the best pair (${num(evidence, 1)} against ${num(best, 1)}): the two are worth the same.`);
+  return tr(`Bien moins vraisemblable que le meilleur couple (${num(evidence, 1)} contre ${num(best, 1)}).`, `Far less likely than the best pair (${num(evidence, 1)} against ${num(best, 1)}).`);
+}
+
 /** AdaBoost after `count` stumps. */
 export function adaReading({ count, train }: { count: number; train: number }): string {
   if (count === 0) return tr("Aucune souche encore : tous les points pèsent autant.", "No stump yet: all the points weigh the same.");

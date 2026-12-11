@@ -57,6 +57,11 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [stroke("M16 86C50 84 76 74 100 54S130 22 146 12")],
       [stroke("M16 92H146", MUTED, 1.4)],
     ],
+    gp: () => [
+      <path key="band" d="M14 60C34 40 50 36 66 56C78 72 92 70 104 44C118 18 132 30 146 22L146 54C132 62 118 46 104 74C92 98 78 96 66 82C50 62 34 66 14 84Z" fill={SKY} fillOpacity={0.22} />,
+      stroke("M14 72C34 52 50 50 66 69C78 84 92 83 104 59C118 33 132 40 146 38"),
+      [[22, 62], [44, 55], [60, 66], [96, 62], [112, 38]].map(([x, y]) => dot(x, y, AMBER, 4)),
+    ],
     discriminant: () => [
       [[44, 62, 26, 10, -28, SKY], [104, 40, 26, 10, -28, AMBER]].map(([x, y, rx, ry, a, c]) => (
         <ellipse key={`${x}${y}`} cx={x as number} cy={y as number} rx={rx as number} ry={ry as number} transform={`rotate(${a} ${x} ${y})`} fill={c as string} fillOpacity={0.14} stroke={c as string} strokeWidth={1.8} />

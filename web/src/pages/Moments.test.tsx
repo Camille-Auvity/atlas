@@ -31,6 +31,7 @@ import IsolationForest from "./IsolationForest";
 import AnomalyDetection from "./AnomalyDetection";
 import GradientBoosting from "./GradientBoosting";
 import KernelSvm from "./KernelSvm";
+import GaussianProcess from "./GaussianProcess";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -119,6 +120,7 @@ const LAYERED: [name: string, Page: ComponentType][] = [
   ["anomaly detection", AnomalyDetection],
   ["gradient boosting", GradientBoosting],
   ["kernel svm", KernelSvm],
+  ["gaussian process", GaussianProcess],
   ["logistic regression", LogisticRegression],
   ["confusion matrix", ConfusionMatrix],
   ["precision, recall and F1", PrecisionRecall],

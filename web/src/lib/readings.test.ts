@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { alertsReading, shapeReading, similarityReading, gridReading, lossReading, shrinkReading, stopReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
+import { alertsReading, evidenceReading, processReading, uncertaintyReading, shapeReading, similarityReading, gridReading, lossReading, shrinkReading, stopReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1234,5 +1234,28 @@ describe("kernel readings", () => {
     expect(gridReading({ valid: 0, test: 0.037, chosenTest: 0.037, bestTest: 0.031, isChosen: true })).toMatch(/^Le couple que la validation retient : 0 % d’erreur de validation, 3,7 % sur de nouveaux points/);
     expect(gridReading({ valid: 0.1, test: 0.13, chosenTest: 0.037, bestTest: 0.031, isChosen: false })).toMatch(/^Loin du meilleur de la grille.*3,1 %.*3,7 %\./);
     expect(gridReading({ valid: 0.03, test: 0.04, chosenTest: 0.037, bestTest: 0.031, isChosen: false })).toMatch(/^Proche du meilleur de la grille/);
+  });
+});
+
+describe("Gaussian process readings", () => {
+  test("the uncertainty is read on a point seen, in the gap and past the data", () => {
+    expect(uncertaintyReading({ seen: 0, atSeen: 1.02, inGap: 1.02, beyond: 1.02, prior: 1.02 })).toBe("Aucun point vu : l’incertitude est la même partout, celle du prior (1,02), et la courbe moyenne reste à zéro.");
+    expect(uncertaintyReading({ seen: 16, atSeen: 0.22, inGap: 0.48, beyond: 0.94, prior: 1.02 })).toBe("Sur un point vu, l’incertitude tombe à 0,22 ; dans le trou elle remonte à 0,48 ; au-delà des points elle revient à 0,94, presque celle du prior (1,02).");
+    expect(uncertaintyReading({ seen: 16, atSeen: 0.2, inGap: 0.3, beyond: 0.6, prior: 1.02 })).toMatch(/encore sous celle du prior/);
+  });
+  test("the three settings are read from what they did", () => {
+    const fit = { length: 0.8, amplitude: 1, noise: 0.2, rmse: 0.15, coverage: 0.96 };
+    expect(processReading(fit)).toMatch(/^La courbe suit la vraie à 0,15 près.*96 %/);
+    expect(processReading({ ...fit, noise: 0.01, rmse: 1.07, coverage: 0.04 })).toMatch(/^Le bruit supposé \(0,01\) est trop petit.*4 %/);
+    expect(processReading({ ...fit, length: 0.1, rmse: 0.52 })).toMatch(/^La portée \(0,1\) est trop courte/);
+    expect(processReading({ ...fit, length: 3.2, rmse: 0.52 })).toMatch(/^La portée \(3,2\) est trop longue/);
+    expect(processReading({ ...fit, amplitude: 0.2, rmse: 0.36, coverage: 0.74 })).toMatch(/^L’amplitude \(0,2\) est trop faible/);
+    expect(processReading({ ...fit, coverage: 0.7 })).toMatch(/^La bande est trop étroite : 70 %/);
+  });
+  test("a pair of the grid is read against the evidence", () => {
+    expect(evidenceReading({ evidence: -9.3, best: -9.3, coverage: 0.96, rmse: 0.15, isChosen: true })).toMatch(/^Le couple de plus forte vraisemblance, trouvé sans aucun point de validation : 0,15/);
+    expect(evidenceReading({ evidence: -36.3, best: -9.3, coverage: 0.77, rmse: 0.08, isChosen: false })).toMatch(/^La bande est trop étroite : 77 %.*−36,3/);
+    expect(evidenceReading({ evidence: -10.1, best: -9.3, coverage: 1, rmse: 0.09, isChosen: false })).toMatch(/^Presque aussi vraisemblable/);
+    expect(evidenceReading({ evidence: -16.1, best: -9.3, coverage: 1, rmse: 0.3, isChosen: false })).toMatch(/^Bien moins vraisemblable/);
   });
 });

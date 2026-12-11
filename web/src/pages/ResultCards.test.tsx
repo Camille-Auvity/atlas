@@ -30,6 +30,7 @@ import IsolationForest from "./IsolationForest";
 import AnomalyDetection from "./AnomalyDetection";
 import GradientBoosting from "./GradientBoosting";
 import KernelSvm from "./KernelSvm";
+import GaussianProcess from "./GaussianProcess";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -153,6 +154,11 @@ const FICHES: Fiche[] = [
     name: "gradient boosting", Page: GradientBoosting, route: "/?moment=atelier", headline: /^Distance à la vraie courbe$/,
     sliders: ["Combien d’arbres ajouter ?"],
     act: () => press("absolue"), says: /La perte absolue donne le même tirage/,
+  },
+  {
+    name: "gaussian process", Page: GaussianProcess, route: "/?moment=atelier", headline: /^Incertitude dans le trou$/,
+    sliders: ["Combien de points a-t-on vus ?", "Quelle portée (ℓ) ?"],
+    act: () => press("Les trois réglages"), says: /La courbe suit la vraie à/,
   },
   {
     name: "kernel svm", Page: KernelSvm, route: "/?moment=atelier", headline: /^Erreur sur de nouveaux points$/,

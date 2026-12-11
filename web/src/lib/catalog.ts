@@ -4,7 +4,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "spline" | "kernel" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "lof" | "boosting" | "gradient" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
+  | "spline" | "kernel" | "gp" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "lof" | "boosting" | "gradient" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -88,6 +88,8 @@ export const FICHES: Fiche[] = [
     blurb: tr("Ajuster un quantile plutôt que la moyenne : une médiane qui résiste aux points aberrants, et une bande qui suit le bruit.", "Fit a quantile rather than the mean: a median that resists outliers, and a band that follows the noise.") },
   { name: tr("Régression de Poisson", "Poisson regression"), theme: "Régression", level: "Intermédiaire", thumb: "poisson", status: "nouvelle", to: "/regression-poisson",
     blurb: tr("Modéliser un compte : une moyenne toujours positive, un taux multiplié à chaque pas, des comptes plus dispersés que prévu.", "Model a count: an always positive mean, a rate multiplied at each step, counts more dispersed than expected.") },
+  { name: tr("Processus gaussien", "Gaussian process"), theme: "Régression", level: "Avancé", thumb: "gp", status: "nouvelle", to: "/processus-gaussien",
+    blurb: tr("Une loi sur toutes les courbes qui vont avec les points : une prédiction, et la confiance qu’on peut lui accorder, qui s’effondre hors des données.", "A distribution over all the curves that go with the points: a prediction, and how far it can be trusted, which collapses outside the data.") },
   { name: tr("Régression logistique", "Logistic regression"), theme: "Régression", level: "Débutant", thumb: "sigmoid", status: "nouvelle", to: "/regression-logistique",
     blurb: tr("Prédire une probabilité avec une courbe en S.", "Predict a probability with an S-shaped curve.") },
   { name: tr("Matrice de confusion", "Confusion matrix"), theme: "Régression", level: "Débutant", thumb: "confusion", status: "nouvelle", to: "/matrice-de-confusion",
