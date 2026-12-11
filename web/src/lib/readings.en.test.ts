@@ -187,6 +187,9 @@ function every(): void {
   for (const [neighbours, pieces, cross] of [[3, 12, 0], [10, 2, 0], [40, 1, 0.0438], [10, 1, 0.0016]] as const) say("links", readings.linksReading({ neighbours, pieces, groups: 2, cross }));
   for (const [near, groups, suggested] of [[3, 3, 3], [2, 2, 5], [1, 2, 6]] as const) say("spectrum", readings.spectrumReading({ near, groups, suggested }));
   for (const [right, plain, neighbours, pieces, groups, asked] of [[1, 0.63, 10, 2, 2, 2], [1, 1, 10, 3, 3, 3], [0.59, 0.63, 3, 12, 2, 2], [0.58, 0.63, 40, 1, 2, 2], [0.67, 0.67, 10, 3, 2, 3]] as const) say("partition", readings.partitionReading({ right, plain, neighbours, pieces, groups, asked }));
+  for (const [r, readable, recovered, rounds] of [[4, 0, 0, 0], [4, 1, 1, 300], [2, 0, 0, 300], [1, 0, 0, 300], [8, 0.5, 1, 300], [4, 0.5, 0.5, 10]] as const) say("nmf parts", readings.partsReading({ r, parts: 4, readable, recovered, rounds }));
+  for (const [nmfError, pcaError, nmfReadable, pcaReadable] of [[0.0616, 0.06, 1, 0], [0.06, 0.06, 0.4, 0]] as const) say("nmf versus", readings.versusReading({ nmfError, pcaError, negative: 0.34, nmfReadable, pcaReadable }));
+  for (const [r, error, before, readable] of [[1, 0.53, null, 0], [4, 0.0616, 0.28, 1], [5, 0.0611, 0.0616, 0.8], [5, 0.0611, 0.0616, 1]] as const) say("nmf rank", readings.rankReading({ r, error, before, last: 0.0586, readable }));
   // Perceptron, neuron, forward and backward passes
   for (const [step, left] of [[0, 40], [3, 9], [6, 1], [12, 0]]) say("correction", readings.correctionReading({ step, total: 12, left }));
   say("corridor", readings.corridorReading({ corrections: 8, ceiling: 84 }));

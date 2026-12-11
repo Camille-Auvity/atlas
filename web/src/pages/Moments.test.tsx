@@ -33,6 +33,7 @@ import GradientBoosting from "./GradientBoosting";
 import KernelSvm from "./KernelSvm";
 import GaussianProcess from "./GaussianProcess";
 import SpectralClustering from "./SpectralClustering";
+import Nmf from "./Nmf";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -123,6 +124,7 @@ const LAYERED: [name: string, Page: ComponentType][] = [
   ["kernel svm", KernelSvm],
   ["gaussian process", GaussianProcess],
   ["spectral clustering", SpectralClustering],
+  ["nmf", Nmf],
   ["logistic regression", LogisticRegression],
   ["confusion matrix", ConfusionMatrix],
   ["precision, recall and F1", PrecisionRecall],

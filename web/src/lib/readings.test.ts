@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { alertsReading, evidenceReading, processReading, uncertaintyReading, shapeReading, similarityReading, gridReading, lossReading, shrinkReading, stopReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading, linksReading, spectrumReading, partitionReading } from "./readings";
+import { alertsReading, evidenceReading, processReading, uncertaintyReading, shapeReading, similarityReading, gridReading, lossReading, shrinkReading, stopReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading, linksReading, spectrumReading, partitionReading, partsReading, versusReading, rankReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1279,5 +1279,26 @@ describe("spectral clustering readings", () => {
     expect(partitionReading({ ...base, right: 0.59, neighbours: 3, pieces: 12 })).toMatch(/^59 % seulement : avec 3 voisins le graphe se défait en 12 morceaux/);
     expect(partitionReading({ ...base, right: 0.58, neighbours: 40, pieces: 1 })).toMatch(/^58 % seulement \(k-means : 63 %\) : avec 40 voisins, des liens traversent/);
     expect(partitionReading({ ...base, right: 0.67, asked: 3, groups: 2 })).toMatch(/^On demande 3 groupes pour 2 réels : 67 %/);
+  });
+});
+
+describe("NMF readings", () => {
+  test("the parts found are read against the parts there are", () => {
+    expect(partsReading({ r: 4, parts: 4, readable: 0, recovered: 0, rounds: 0 })).toBe("Aucune mise à jour encore : les composantes sont des taches au hasard.");
+    expect(partsReading({ r: 4, parts: 4, readable: 1, recovered: 1, rounds: 300 })).toBe("Chaque composante est une barre, lue proprement : les 4 parties sont retrouvées.");
+    expect(partsReading({ r: 2, parts: 4, readable: 0, recovered: 0, rounds: 300 })).toMatch(/^2 composantes pour 4 parties : chacune doit en mêler plusieurs, 0 % des parties/);
+    expect(partsReading({ r: 1, parts: 4, readable: 0, recovered: 0, rounds: 300 })).toMatch(/^Une seule composante pour 4 parties/);
+    expect(partsReading({ r: 8, parts: 4, readable: 0.5, recovered: 1, rounds: 300 })).toMatch(/^50 % des composantes seulement sont une barre : avec 8 pour 4 parties/);
+    expect(partsReading({ r: 4, parts: 4, readable: 0.5, recovered: 0.5, rounds: 10 })).toMatch(/^Après 10 mises à jour, 50 % des composantes/);
+  });
+  test("NMF is read beside PCA", () => {
+    expect(versusReading({ nmfError: 0.0616, pcaError: 0.06, negative: 0.34, nmfReadable: 1, pcaReadable: 0 })).toMatch(/^PCA reconstruit un peu mieux \(0,060 contre 0,062\), c’est son rôle, mais 34 % du poids de ses composantes est négatif et aucune n’est une partie/);
+    expect(versusReading({ nmfError: 0.06, pcaError: 0.06, negative: 0.3, nmfReadable: 0.4, pcaReadable: 0 })).toMatch(/^Les deux reconstruisent aussi bien \(0,060\) ; 30 %.*40 %/);
+  });
+  test("the number of components is read on the error", () => {
+    expect(rankReading({ r: 1, error: 0.53, before: null, last: 0.06, readable: 0 })).toMatch(/^Une composante : l’erreur est de 0,530/);
+    expect(rankReading({ r: 4, error: 0.0616, before: 0.28, last: 0.0586, readable: 1 })).toMatch(/^Passer à 4 composantes fait chuter l’erreur de 0,280 à 0,062/);
+    expect(rankReading({ r: 5, error: 0.0611, before: 0.0616, last: 0.0586, readable: 0.8 })).toMatch(/^L’erreur ne baisse presque plus.*80 % des composantes sont lisibles/);
+    expect(rankReading({ r: 5, error: 0.0611, before: 0.0616, last: 0.0586, readable: 1 })).toMatch(/^L’erreur \(0,061\) est déjà presque à son plus bas.*le bon nombre/);
   });
 });

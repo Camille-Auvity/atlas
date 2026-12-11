@@ -32,6 +32,7 @@ import GradientBoosting from "./GradientBoosting";
 import KernelSvm from "./KernelSvm";
 import GaussianProcess from "./GaussianProcess";
 import SpectralClustering from "./SpectralClustering";
+import Nmf from "./Nmf";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -155,6 +156,11 @@ const FICHES: Fiche[] = [
     name: "gradient boosting", Page: GradientBoosting, route: "/?moment=atelier", headline: /^Distance à la vraie courbe$/,
     sliders: ["Combien d’arbres ajouter ?"],
     act: () => press("absolue"), says: /La perte absolue donne le même tirage/,
+  },
+  {
+    name: "nmf", Page: Nmf, route: "/?moment=atelier", headline: /^Composantes lisibles$/,
+    sliders: ["Combien de composantes ?", "Combien de mises à jour ?"],
+    act: () => press("NMF ou PCA"), says: /PCA reconstruit un peu mieux/,
   },
   {
     name: "spectral clustering", Page: SpectralClustering, route: "/?moment=atelier", headline: /^Poids qui relie deux groupes$/,

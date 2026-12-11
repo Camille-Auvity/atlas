@@ -551,6 +551,32 @@ export function partitionReading({ right, plain, neighbours, pieces, groups, ask
   return tr(`${percentOf(right, 0)} seulement (k-means : ${percentOf(plain, 0)}) : avec ${neighbours} voisins, des liens traversent d’un groupe à l’autre et la coupe ne les distingue plus.`, `Only ${percentOf(right, 0)} (k-means: ${percentOf(plain, 0)}): with ${neighbours} neighbours, links cross from one group to the other and the cut no longer tells them apart.`);
 }
 
+/** What the components found are worth, read against the parts the images are made of. */
+export function partsReading({ r, parts, readable, recovered, rounds }: { r: number; parts: number; readable: number; recovered: number; rounds: number }): string {
+  if (rounds === 0) return tr("Aucune mise à jour encore : les composantes sont des taches au hasard.", "No update yet: the components are random blotches.");
+  if (readable >= 0.9) return tr(`Chaque composante est une barre, lue proprement : les ${parts} parties sont retrouvées.`, `Each component is a bar, read cleanly: the ${parts} parts are found.`);
+  if (r < parts) return tr(`${r === 1 ? "Une seule composante" : `${r} composantes`} pour ${parts} parties : chacune doit en mêler plusieurs, ${percentOf(recovered, 0)} des parties seulement sont lues proprement.`, `${r === 1 ? "A single component" : `${r} components`} for ${parts} parts: each has to mix several, only ${percentOf(recovered, 0)} of the parts are read cleanly.`);
+  if (r > parts) return tr(`${percentOf(readable, 0)} des composantes seulement sont une barre : avec ${r} pour ${parts} parties, certaines en doublent une ou n’en prennent qu’un morceau.`, `Only ${percentOf(readable, 0)} of the components are a bar: with ${r} for ${parts} parts, some copy one or take only a fragment of it.`);
+  return tr(`Après ${rounds} mises à jour, ${percentOf(readable, 0)} des composantes sont une barre lisible : le calcul n’a pas fini de les resserrer.`, `After ${rounds} updates, ${percentOf(readable, 0)} of the components are a readable bar: the computation has not finished tightening them.`);
+}
+
+/** NMF beside PCA on the same images, with the same number of components. */
+export function versusReading({ nmfError, pcaError, negative, nmfReadable, pcaReadable }: { nmfError: number; pcaError: number; negative: number; nmfReadable: number; pcaReadable: number }): string {
+  const pcaBetter = pcaError < nmfError - 1e-4;
+  const gap = pcaBetter ? tr(`PCA reconstruit un peu mieux (${num(pcaError, 3)} contre ${num(nmfError, 3)}), c’est son rôle`, `PCA rebuilds a little better (${num(pcaError, 3)} against ${num(nmfError, 3)}), as is its job`) : tr(`Les deux reconstruisent aussi bien (${num(nmfError, 3)})`, `Both rebuild as well (${num(nmfError, 3)})`);
+  if (pcaReadable < 0.5 && nmfReadable >= 0.5) return tr(`${gap}, mais ${percentOf(negative, 0)} du poids de ses composantes est négatif et aucune n’est une partie : seules celles de NMF se lisent (${percentOf(nmfReadable, 0)}).`, `${gap}, but ${percentOf(negative, 0)} of the weight of its components is negative and none is a part: only those of NMF can be read (${percentOf(nmfReadable, 0)}).`);
+  return tr(`${gap} ; ${percentOf(negative, 0)} du poids des composantes de PCA est négatif, et ${percentOf(nmfReadable, 0)} de celles de NMF se lisent comme une partie.`, `${gap}; ${percentOf(negative, 0)} of the weight of the PCA components is negative, and ${percentOf(nmfReadable, 0)} of those of NMF read as a part.`);
+}
+
+/** The error of NMF at `r` components, against the one at r − 1 and at the most components looked at. */
+export function rankReading({ r, error, before, last, readable }: { r: number; error: number; before: number | null; last: number; readable: number }): string {
+  if (before === null) return tr(`Une composante : l’erreur est de ${num(error, 3)}, tout reste à expliquer.`, `One component: the error is ${num(error, 3)}, everything is left to explain.`);
+  const drop = before - error;
+  if (drop > 0.05) return tr(`Passer à ${r} composantes fait chuter l’erreur de ${num(before, 3)} à ${num(error, 3)} : il reste de vraies parties à trouver.`, `Going to ${r} components makes the error fall from ${num(before, 3)} to ${num(error, 3)}: real parts are left to find.`);
+  if (error - last < 0.01 && readable >= 0.9) return tr(`L’erreur (${num(error, 3)}) est déjà presque à son plus bas (${num(last, 3)}) et chaque composante est lisible : c’est le bon nombre.`, `The error (${num(error, 3)}) is already nearly at its lowest (${num(last, 3)}) and each component is readable: this is the right number.`);
+  return tr(`L’erreur ne baisse presque plus (${num(before, 3)} puis ${num(error, 3)}) et seules ${percentOf(readable, 0)} des composantes sont lisibles : les suivantes se partagent les mêmes parties.`, `The error hardly goes down any more (${num(before, 3)} then ${num(error, 3)}) and only ${percentOf(readable, 0)} of the components are readable: the next ones share the same parts.`);
+}
+
 /** AdaBoost after `count` stumps. */
 export function adaReading({ count, train }: { count: number; train: number }): string {
   if (count === 0) return tr("Aucune souche encore : tous les points pèsent autant.", "No stump yet: all the points weigh the same.");

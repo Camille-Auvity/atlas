@@ -4,7 +4,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "spline" | "kernel" | "gp" | "spectral" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "lof" | "boosting" | "gradient" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
+  | "spline" | "kernel" | "gp" | "spectral" | "nmf" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "lof" | "boosting" | "gradient" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -158,6 +158,8 @@ export const FICHES: Fiche[] = [
     blurb: tr("Dessiner un chiffre et regarder un réseau le lire, couche après couche.", "Draw a digit and watch a network read it, layer after layer.") },
   { name: tr("Analyse en composantes (PCA)", "Principal component analysis (PCA)"), theme: "Non supervisé", level: "Intermédiaire", thumb: "pca", status: "nouvelle", to: "/acp",
     blurb: tr("Projeter sur les directions de plus grande variance.", "Project onto the directions of greatest variance.") },
+  { name: tr("NMF", "NMF"), theme: "Non supervisé", level: "Avancé", thumb: "nmf", status: "nouvelle", to: "/nmf",
+    blurb: tr("Une table positive écrite comme une somme de parties positives : des composantes que l’on peut lire, où celles de PCA se compensent.", "A positive table written as a sum of positive parts: components that can be read, where those of PCA cancel each other out.") },
   { name: tr("t-SNE", "t-SNE"), theme: "Non supervisé", level: "Avancé", thumb: "tsne", status: "nouvelle", to: "/t-sne",
     blurb: tr("Dessiner à plat des données à dix variables en gardant les voisins ensemble.", "Draw ten-variable data flat while keeping neighbors together.") },
   { name: tr("UMAP", "UMAP"), theme: "Non supervisé", level: "Avancé", thumb: "umap", status: "nouvelle", to: "/umap",

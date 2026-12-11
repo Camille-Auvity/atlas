@@ -57,6 +57,13 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [stroke("M16 86C50 84 76 74 100 54S130 22 146 12")],
       [stroke("M16 92H146", MUTED, 1.4)],
     ],
+    nmf: () => [
+      [[16, 26], [62, 26], [108, 26]].map(([x, y]) => <rect key={`n${x}`} x={x} y={y} width={38} height={38} rx={4} fill="none" stroke={MUTED} strokeWidth={1.6} />),
+      stroke("M22 38H48M22 54H48", color, 5),
+      stroke("M81 32V58", SKY, 5),
+      stroke("M114 44H140", AMBER, 5),
+      stroke("M55 45h6M58 42v6M101 45h6M104 42v6", MUTED, 1.8),
+    ],
     spectral: () => [
       stroke("M26 70C30 50 46 36 66 34M26 70L34 58L46 46L66 34M34 58L40 70M46 46L56 54M66 34L76 30", MUTED, 1.2),
       [[26, 70], [34, 58], [46, 46], [66, 34], [40, 70], [56, 54], [76, 30]].map(([x, y]) => dot(x, y, color, 4.5)),
