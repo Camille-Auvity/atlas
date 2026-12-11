@@ -201,6 +201,25 @@ export function noiseTreesReading({ noise, tries, error, clean }: { noise: boole
     : tr(`${head}. Plusieurs variables tirées aident à écarter les pires coupes, mais les colonnes de hasard prennent encore une place.`, `${head}. Several features drawn help set aside the worst cuts, but the columns of chance still take up room.`);
 }
 
+/** What the score of a point says: how many cuts isolate it, against a point of average difficulty. */
+export function isolationReading({ score, meanPath, average, trees }: { score: number; meanPath: number; average: number; trees: number }): string {
+  const head = tr(`Il faut en moyenne ${num(meanPath, 1)} coupes pour l’isoler, contre ${num(average, 1)} pour un point moyen : score ${num(score, 2)}`, `It takes ${num(meanPath, 1)} cuts on average to isolate it, against ${num(average, 1)} for an average point: score ${num(score, 2)}`);
+  const few = trees < 5 ? tr(` Avec ${trees === 1 ? "un seul arbre" : `${trees} arbres`}, ce chiffre bouge encore beaucoup d’un tirage à l’autre.`, ` With ${trees === 1 ? "a single tree" : `${trees} trees`}, this figure still moves a lot from one draw to the next.`) : "";
+  if (score >= 0.6) return tr(`${head} : quelques coupes au hasard suffisent, c’est ce qui fait une anomalie.${few}`, `${head}: a few random cuts are enough, which is what makes an anomaly.${few}`);
+  if (score <= 0.45) return tr(`${head} : il est au cœur du nuage, entouré de points qui ressemblent au sien, et il faut beaucoup de coupes pour l’en séparer.${few}`, `${head}: it is in the middle of the cloud, surrounded by points like itself, and it takes many cuts to separate it.${few}`);
+  return tr(`${head} : ni isolé ni enfoui, un point à peu près comme les autres.${few}`, `${head}: neither isolated nor buried, a point about like the others.${few}`);
+}
+
+/** What an alert catches: the share of alerts that are right, the share of anomalies found, against the anomalies there are. */
+export function alertsReading({ alerts, precision, recall, planted }: { alerts: number; precision: number; recall: number; planted: number }): string {
+  if (alerts === 0) return tr(`Aucune alerte : les ${planted} anomalies passent toutes inaperçues.`, `No alert: all ${planted} anomalies go unnoticed.`);
+  const head = tr(`${alerts} alertes pour ${planted} vraies anomalies : ${percentOf(precision, 0)} sont justes, ${percentOf(recall, 0)} des anomalies sont retrouvées`, `${alerts} alerts for ${planted} real anomalies: ${percentOf(precision, 0)} are right, ${percentOf(recall, 0)} of the anomalies are found`);
+  if (precision >= 0.8 && recall >= 0.9) return tr(`${head}. Le seuil colle au nombre d’anomalies : presque rien de raté, presque rien de faux.`, `${head}. The threshold fits the number of anomalies: hardly anything missed, hardly anything false.`);
+  if (precision < 0.5) return tr(`${head}. Les anomalies sont bien dans la liste, mais noyées : seule une alerte sur ${Math.round(1 / Math.max(precision, 0.01))} est juste.`, `${head}. The anomalies are in the list, but drowned: only one alert in ${Math.round(1 / Math.max(precision, 0.01))} is right.`);
+  if (recall < 0.6) return tr(`${head}. Le seuil est trop haut : la moitié des anomalies passe sans alerte.`, `${head}. The threshold is too high: half of the anomalies go by without an alert.`);
+  return tr(`${head}. Ni trop, ni trop peu : monter le seuil écarte de fausses alertes, le baisser retrouve plus d’anomalies.`, `${head}. Neither too many nor too few: raising the threshold drops false alerts, lowering it finds more anomalies.`);
+}
+
 export function alertReading({ caught, missed, accuracy, baseline }: { caught: number; missed: number; accuracy: number; baseline: number }): string {
   const events = caught + missed;
   if (events === 0) return tr("Aucune récession dans ces données : il n’y a rien à détecter.", "No recession in this data: there is nothing to detect.");

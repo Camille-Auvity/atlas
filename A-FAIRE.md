@@ -87,7 +87,7 @@ Dans l'ordre de construction, une par étape, chacune avec ses trois couches, se
 - [x] Régression de Poisson, GLM (Régression) : fiche faite, 3 couches, 3 défis (un compte négatif, des intervalles trop sûrs, des durées d'observation différentes)
 - [x] Analyse discriminante LDA/QDA (Classification) : fiche faite, 3 couches, 3 défis (une frontière droite pour des formes différentes, trop peu de points pour QDA, des classes déséquilibrées réglées à 50 / 50)
 - [x] Extra-trees (Arbres) : fiche faite, 3 couches, 3 défis (des feuilles d’une observation, des colonnes de hasard avec une seule variable tirée, un budget de coupes que la recherche dépasse)
-- [ ] Isolation forest (Arbres)
+- [x] Isolation forest (Arbres) : fiche faite, 3 couches, 3 défis (un groupe d’anomalies serrées qui se cache dans de grands échantillons, trop peu d’arbres, un seuil d’alerte à 0,5)
 - [ ] Détection d'anomalies, LOF (Non supervisé)
 - [ ] Gradient boosting : taux d'apprentissage et régularisation, en prolongeant la fiche Boosting (Arbres)
 - [ ] SVM à noyau (Classification)

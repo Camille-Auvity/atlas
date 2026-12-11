@@ -26,6 +26,7 @@ import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import Discriminant from "./Discriminant";
 import ExtraTrees from "./ExtraTrees";
+import IsolationForest from "./IsolationForest";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -134,6 +135,11 @@ const FICHES: Fiche[] = [
     name: "extra-trees", Page: ExtraTrees, route: "/?moment=atelier", headline: /^Erreur sur des clients neufs$/,
     sliders: ["Combien d’arbres (B) ?"],
     act: () => set("Combien d’arbres (B) ?", 100), says: /Les extra-trees se trompent/,
+  },
+  {
+    name: "isolation forest", Page: IsolationForest, route: "/?moment=atelier", headline: /^Score du point$/,
+    sliders: ["Combien d’arbres (B) ?"],
+    act: () => press("au centre du nuage"), says: /au cœur du nuage/,
   },
   {
     name: "logistic regression", Page: LogisticRegression, route: "/?moment=atelier", headline: /^Exactitude$/,

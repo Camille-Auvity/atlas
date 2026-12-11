@@ -4,7 +4,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "spline" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
+  | "spline" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "boosting" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -110,6 +110,8 @@ export const FICHES: Fiche[] = [
     blurb: tr("Faire voter des arbres entraînés sur des tirages différents.", "Have trees trained on different draws vote.") },
   { name: tr("Extra-trees", "Extra-trees"), theme: "Arbres", level: "Intermédiaire", thumb: "extra", status: "nouvelle", to: "/extra-trees",
     blurb: tr("Tirer chaque coupe au hasard au lieu de la chercher : bien moins de calcul, une moyenne qui rattrape.", "Draw each cut at random instead of searching for it: far less work, an average that makes up.") },
+  { name: tr("Isolation forest", "Isolation forest"), theme: "Arbres", level: "Avancé", thumb: "isolation", status: "nouvelle", to: "/isolation-forest",
+    blurb: tr("Repérer les points inhabituels : ceux que quelques coupes au hasard suffisent à isoler.", "Spot unusual points: those that a few random cuts are enough to isolate.") },
   { name: tr("Boosting", "Boosting"), theme: "Arbres", level: "Avancé", thumb: "boosting", status: "nouvelle", to: "/boosting",
     blurb: tr("Ajouter de petits arbres qui corrigent les précédents : AdaBoost, XGBoost.", "Add small trees that correct the previous ones: AdaBoost, XGBoost.") },
   { name: tr("k plus proches voisins", "k-nearest neighbors"), theme: "Classification", level: "Débutant", thumb: "knn", status: "nouvelle", to: "/k-plus-proches-voisins",

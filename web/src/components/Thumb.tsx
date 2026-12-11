@@ -174,6 +174,11 @@ export function Thumb({ kind, color }: { kind: ThumbKind; color: string }): JSX.
       [[30, 30], [52, 60], [74, 40], [96, 66], [120, 30], [132, 58], [60, 78], [108, 80]].map(([x, y], i) => dot(x, y, i % 2 ? AMBER : SKY, 3.4)),
       [stroke("M20 18H140V90H20Z", MUTED, 1.4), stroke("M62 18V90", TEXT, 2), stroke("M20 54H62", TEXT, 2), stroke("M62 36H140", TEXT, 2), stroke("M104 36V90", TEXT, 2), stroke("M104 66H140", TEXT, 2)],
     ],
+    isolation: () => [
+      [[70, 56], [82, 62], [76, 70], [90, 52], [64, 66], [86, 72], [78, 48], [96, 64], [68, 76]].map(([x, y]) => dot(x, y, SKY, 3.4)),
+      [stroke("M20 18H140V90H20Z", MUTED, 1.4), stroke("M44 18V90", TEXT, 2), stroke("M44 40H140", TEXT, 2), stroke("M118 40V90", TEXT, 2)],
+      dot(30, 28, AMBER, 6),
+    ],
     boosting: () => [
       scatter(16, (x) => 70 - 40 * dmath.sin(x / 40)),
       stroke("M14 52H80V36H146", MUTED, 1.5), stroke("M14 62H46V38H80V30H112V44H146", SKY, 1.8),

@@ -27,6 +27,7 @@ import Lasso from "./Lasso";
 import LinearRegression from "./LinearRegression";
 import Discriminant from "./Discriminant";
 import ExtraTrees from "./ExtraTrees";
+import IsolationForest from "./IsolationForest";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -111,6 +112,7 @@ const LAYERED: [name: string, Page: ComponentType][] = [
   ["poisson regression", Poisson],
   ["discriminant analysis", Discriminant],
   ["extra-trees", ExtraTrees],
+  ["isolation forest", IsolationForest],
   ["logistic regression", LogisticRegression],
   ["confusion matrix", ConfusionMatrix],
   ["precision, recall and F1", PrecisionRecall],

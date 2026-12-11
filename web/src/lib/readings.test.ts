@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
+import { alertsReading, isolationReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1157,5 +1157,24 @@ describe("extra-trees", () => {
     expect(noiseTreesReading({ noise: true, tries: 1, error: 0.247, clean: 0.225 })).toMatch(/passe de 23 % à 25 %\. Une seule variable tirée à chaque nœud/);
     expect(noiseTreesReading({ noise: true, tries: 2, error: 0.28, clean: 0.22 })).toMatch(/Plusieurs variables tirées aident/);
     expect(noiseTreesReading({ noise: true, tries: 4, error: 0.2, clean: 0.195 })).toMatch(/à peine un changement/);
+  });
+});
+
+describe("isolation forest readings", () => {
+  test("the score of a point says whether a few cuts isolate it", () => {
+    expect(isolationReading({ score: 0.74, meanPath: 3.1, average: 10.2, trees: 100 })).toBe(
+      "Il faut en moyenne 3,1 coupes pour l’isoler, contre 10,2 pour un point moyen : score 0,74 : quelques coupes au hasard suffisent, c’est ce qui fait une anomalie.");
+    expect(isolationReading({ score: 0.38, meanPath: 14.5, average: 10.2, trees: 100 })).toMatch(/score 0,38 : il est au cœur du nuage/);
+    expect(isolationReading({ score: 0.5, meanPath: 10.2, average: 10.2, trees: 100 })).toMatch(/ni isolé ni enfoui/);
+    expect(isolationReading({ score: 0.6, meanPath: 7, average: 10.2, trees: 1 })).toMatch(/Avec un seul arbre, ce chiffre bouge encore beaucoup/);
+    expect(isolationReading({ score: 0.6, meanPath: 7, average: 10.2, trees: 3 })).toMatch(/Avec 3 arbres/);
+  });
+  test("the alerts are judged by what they catch", () => {
+    expect(alertsReading({ alerts: 0, precision: 1, recall: 0, planted: 15 })).toBe("Aucune alerte : les 15 anomalies passent toutes inaperçues.");
+    expect(alertsReading({ alerts: 15, precision: 1, recall: 1, planted: 15 })).toBe(
+      "15 alertes pour 15 vraies anomalies : 100 % sont justes, 100 % des anomalies sont retrouvées. Le seuil colle au nombre d’anomalies : presque rien de raté, presque rien de faux.");
+    expect(alertsReading({ alerts: 42, precision: 0.36, recall: 1, planted: 15 })).toMatch(/noyées : seule une alerte sur 3 est juste\.$/);
+    expect(alertsReading({ alerts: 6, precision: 1, recall: 0.4, planted: 15 })).toMatch(/la moitié des anomalies passe sans alerte\.$/);
+    expect(alertsReading({ alerts: 24, precision: 0.63, recall: 1, planted: 15 })).toMatch(/Ni trop, ni trop peu/);
   });
 });
