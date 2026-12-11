@@ -31,6 +31,7 @@ import AnomalyDetection from "./AnomalyDetection";
 import GradientBoosting from "./GradientBoosting";
 import KernelSvm from "./KernelSvm";
 import GaussianProcess from "./GaussianProcess";
+import SpectralClustering from "./SpectralClustering";
 import Poisson from "./Poisson";
 import Quantile from "./Quantile";
 import Splines from "./Splines";
@@ -154,6 +155,11 @@ const FICHES: Fiche[] = [
     name: "gradient boosting", Page: GradientBoosting, route: "/?moment=atelier", headline: /^Distance à la vraie courbe$/,
     sliders: ["Combien d’arbres ajouter ?"],
     act: () => press("absolue"), says: /La perte absolue donne le même tirage/,
+  },
+  {
+    name: "spectral clustering", Page: SpectralClustering, route: "/?moment=atelier", headline: /^Poids qui relie deux groupes$/,
+    sliders: ["Combien de voisins ?"],
+    act: () => press("Les valeurs propres"), says: /valeurs propres sont presque nulles/,
   },
   {
     name: "gaussian process", Page: GaussianProcess, route: "/?moment=atelier", headline: /^Incertitude dans le trou$/,

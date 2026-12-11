@@ -4,7 +4,7 @@ export type Theme = "Fondations" | "Régression" | "Pénalisation" | "Arbres" | 
 export type Level = "Débutant" | "Intermédiaire" | "Avancé";
 export type ThumbKind =
   | "split" | "ushape" | "folds" | "loss" | "knn" | "bayes" | "svm" | "softmax" | "hierarchy" | "dbscan" | "tsne" | "umap" | "perceptron" | "neuron" | "forward" | "backprop" | "conv" | "cnn" | "words" | "attention" | "digit" | "line" | "sigmoid" | "precision" | "confusion" | "roc" | "ridge" | "lasso" | "elastic"
-  | "spline" | "kernel" | "gp" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "lof" | "boosting" | "gradient" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
+  | "spline" | "kernel" | "gp" | "spectral" | "quantile" | "poisson" | "discriminant" | "model" | "scale" | "encoding" | "boundary" | "tree" | "bagging" | "forest" | "extra" | "isolation" | "lof" | "boosting" | "gradient" | "descent" | "optim" | "activation" | "net" | "mountain" | "pca" | "kmeans" | "mixture" | "regimes" | "autoencoder";
 
 /**
  * "nouvelle": the full interactive fiche. "classique": the method is covered
@@ -168,6 +168,8 @@ export const FICHES: Fiche[] = [
     blurb: tr("Des groupes qui se chevauchent : chaque point reçoit une part de chaque groupe, et EM les refait tour après tour.", "Overlapping groups: each point gets a share of every group, and EM redoes them round after round.") },
   { name: tr("DBSCAN", "DBSCAN"), theme: "Non supervisé", level: "Intermédiaire", thumb: "dbscan", status: "nouvelle", to: "/dbscan",
     blurb: tr("Suivre les zones denses et laisser les points isolés de côté.", "Follow the dense areas and leave isolated points aside.") },
+  { name: tr("Clustering spectral", "Spectral clustering"), theme: "Non supervisé", level: "Avancé", thumb: "spectral", status: "nouvelle", to: "/clustering-spectral",
+    blurb: tr("Des groupes reconnus de voisin en voisin plutôt qu’à la distance d’un centre : un graphe, coupé là où il tient le moins.", "Groups recognised from neighbour to neighbour rather than by the distance to a centre: a graph, cut where it holds the least.") },
   { name: tr("Détection d’anomalies (LOF)", "Anomaly detection (LOF)"), theme: "Non supervisé", level: "Avancé", thumb: "lof", status: "nouvelle", to: "/detection-anomalies",
     blurb: tr("Juger un point contre son voisinage : le facteur local d’anomalie reste juste quand une partie des données est plus clairsemée.", "Judge a point against its neighbourhood: the local outlier factor stays right when part of the data is looser.") },
   { name: tr("Classification hiérarchique", "Hierarchical clustering"), theme: "Non supervisé", level: "Intermédiaire", thumb: "hierarchy", status: "nouvelle", to: "/classification-hierarchique",

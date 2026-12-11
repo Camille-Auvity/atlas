@@ -26,6 +26,7 @@ const PAGES: Record<string, ComponentType> = {
   "/frontieres-de-decision": lazy(() => import("./pages/Boundaries")),
   "/classification-hierarchique": lazy(() => import("./pages/Hierarchy")),
   "/dbscan": lazy(() => import("./pages/Dbscan")),
+  "/clustering-spectral": lazy(() => import("./pages/SpectralClustering")),
   "/t-sne": lazy(() => import("./pages/Tsne")),
   "/umap": lazy(() => import("./pages/Umap")),
   "/regression-lineaire": lazy(() => import("./pages/LinearRegression")),

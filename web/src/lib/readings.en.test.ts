@@ -184,6 +184,9 @@ function every(): void {
   for (const [seen, atSeen, inGap, beyond] of [[0, 1.02, 1.02, 1.02], [16, 0.22, 0.48, 0.94], [16, 0.2, 0.3, 0.6]] as const) say("process uncertainty", readings.uncertaintyReading({ seen, atSeen, inGap, beyond, prior: 1.02 }));
   for (const [length, amplitude, noise, rmse, coverage] of [[0.8, 1, 0.2, 0.15, 0.96], [0.8, 1, 0.01, 1.07, 0.04], [0.1, 1, 0.2, 0.52, 0.99], [3.2, 1, 0.2, 0.52, 0.56], [0.8, 0.2, 0.2, 0.36, 0.74], [0.8, 1, 0.2, 0.15, 0.7]] as const) say("process settings", readings.processReading({ length, amplitude, noise, rmse, coverage }));
   for (const [evidence, coverage, rmse, isChosen] of [[-9.3, 0.96, 0.15, true], [-36.3, 0.77, 0.08, false], [-10.1, 1, 0.09, false], [-16.1, 1, 0.3, false]] as const) say("process evidence", readings.evidenceReading({ evidence, best: -9.3, coverage, rmse, isChosen }));
+  for (const [neighbours, pieces, cross] of [[3, 12, 0], [10, 2, 0], [40, 1, 0.0438], [10, 1, 0.0016]] as const) say("links", readings.linksReading({ neighbours, pieces, groups: 2, cross }));
+  for (const [near, groups, suggested] of [[3, 3, 3], [2, 2, 5], [1, 2, 6]] as const) say("spectrum", readings.spectrumReading({ near, groups, suggested }));
+  for (const [right, plain, neighbours, pieces, groups, asked] of [[1, 0.63, 10, 2, 2, 2], [1, 1, 10, 3, 3, 3], [0.59, 0.63, 3, 12, 2, 2], [0.58, 0.63, 40, 1, 2, 2], [0.67, 0.67, 10, 3, 2, 3]] as const) say("partition", readings.partitionReading({ right, plain, neighbours, pieces, groups, asked }));
   // Perceptron, neuron, forward and backward passes
   for (const [step, left] of [[0, 40], [3, 9], [6, 1], [12, 0]]) say("correction", readings.correctionReading({ step, total: 12, left }));
   say("corridor", readings.corridorReading({ corrections: 8, ceiling: 84 }));

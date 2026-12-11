@@ -526,6 +526,31 @@ export function evidenceReading({ evidence, best, coverage, rmse, isChosen }: { 
   return tr(`Bien moins vraisemblable que le meilleur couple (${num(evidence, 1)} contre ${num(best, 1)}).`, `Far less likely than the best pair (${num(evidence, 1)} against ${num(best, 1)}).`);
 }
 
+/** What the graph of neighbours looks like: in pieces, in as many as the groups, or linked across them. */
+export function linksReading({ neighbours, pieces, groups, cross }: { neighbours: number; pieces: number; groups: number; cross: number }): string {
+  if (pieces > groups) return tr(`Avec ${neighbours} voisins, le graphe se défait en ${pieces} morceaux, pour ${groups} groupes : des îlots de points sont coupés des leurs.`, `With ${neighbours} neighbours, the graph falls apart into ${pieces} pieces for ${groups} groups: islands of points are cut off from their own.`);
+  if (pieces === groups) return tr(`Avec ${neighbours} voisins, le graphe forme exactement ${groups} morceaux, un par groupe : aucun lien ne passe d’un groupe à l’autre.`, `With ${neighbours} neighbours, the graph forms exactly ${groups} pieces, one per group: no link passes from one group to another.`);
+  if (cross >= 0.015) return tr(`${percentOf(cross, 1)} du poids relie deux groupes : avec ${neighbours} voisins, ces ponts commencent à mêler les groupes.`, `${percentOf(cross, 1)} of the weight joins two groups: with ${neighbours} neighbours, these bridges start to mingle the groups.`);
+  return tr(`Un seul morceau, mais ${percentOf(cross, 1)} seulement du poids relie deux groupes : la coupe se lira dans les valeurs propres.`, `A single piece, but only ${percentOf(cross, 1)} of the weight joins two groups: the cut will show in the eigenvalues.`);
+}
+
+/** What the smallest eigenvalues of the Laplacian say of the number of groups. */
+export function spectrumReading({ near, groups, suggested }: { near: number; groups: number; suggested: number }): string {
+  const zeros = near === 1 ? tr("Une seule valeur propre est presque nulle", "A single eigenvalue is almost null") : tr(`${near} valeurs propres sont presque nulles`, `${near} eigenvalues are almost null`);
+  if (near === groups && suggested === groups) return tr(`${zeros}, et le plus grand saut vient juste après : ${groups} groupes, comme il y en a.`, `${zeros}, and the largest jump comes just after: ${groups} groups, as there are.`);
+  if (near === groups) return tr(`${zeros} : autant que de groupes (${groups}). Le plus grand saut, lui, tombe plus loin, après les ${suggested} premières : il ne suffit pas à compter.`, `${zeros}: as many as there are groups (${groups}). The largest jump, though, falls further, after the first ${suggested}: it is not enough to count.`);
+  return tr(`${zeros}, pour ${groups} groupes : des groupes minces et allongés ont aussi de petites valeurs propres, le saut est un indice, pas une règle. Le nombre de groupes se choisit.`, `${zeros}, for ${groups} groups: thin, long groups have small eigenvalues too, the jump is a hint, not a rule. The number of groups is for you to choose.`);
+}
+
+/** Spectral clustering beside k-means on the same points. */
+export function partitionReading({ right, plain, neighbours, pieces, groups, asked }: { right: number; plain: number; neighbours: number; pieces: number; groups: number; asked: number }): string {
+  if (asked !== groups) return tr(`On demande ${asked} groupes pour ${groups} réels : ${percentOf(right, 0)} des points seulement sont bien regroupés, quelle que soit la méthode.`, `Asking for ${asked} groups for ${groups} real ones: only ${percentOf(right, 0)} of the points are rightly grouped, whatever the method.`);
+  if (right >= 0.95 && plain >= 0.95) return tr(`Les deux retrouvent presque tout (${percentOf(right, 0)} et ${percentOf(plain, 0)}) : les groupes sont des boules, k-means suffit, et coûte bien moins.`, `Both find nearly everything (${percentOf(right, 0)} and ${percentOf(plain, 0)}): the groups are balls, k-means is enough, and costs far less.`);
+  if (right >= 0.95) return tr(`Le graphe retrouve ${percentOf(right, 0)} des points, k-means ${percentOf(plain, 0)} : la distance au centre coupe la forme en deux, le chemin de voisin en voisin la suit.`, `The graph finds ${percentOf(right, 0)} of the points, k-means ${percentOf(plain, 0)}: the distance to a centre cuts the shape in two, the path from neighbour to neighbour follows it.`);
+  if (pieces > groups) return tr(`${percentOf(right, 0)} seulement : avec ${neighbours} voisins le graphe se défait en ${pieces} morceaux, et k-means ne sépare plus que des îlots.`, `Only ${percentOf(right, 0)}: with ${neighbours} neighbours the graph falls apart into ${pieces} pieces, and k-means only separates islands.`);
+  return tr(`${percentOf(right, 0)} seulement (k-means : ${percentOf(plain, 0)}) : avec ${neighbours} voisins, des liens traversent d’un groupe à l’autre et la coupe ne les distingue plus.`, `Only ${percentOf(right, 0)} (k-means: ${percentOf(plain, 0)}): with ${neighbours} neighbours, links cross from one group to the other and the cut no longer tells them apart.`);
+}
+
 /** AdaBoost after `count` stumps. */
 export function adaReading({ count, train }: { count: number; train: number }): string {
   if (count === 0) return tr("Aucune souche encore : tous les points pèsent autant.", "No stump yet: all the points weigh the same.");

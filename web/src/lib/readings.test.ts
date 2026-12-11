@@ -29,7 +29,7 @@ import { backwardReading, costReading, weightReading } from "./readings";
 import { averageReading, biasVarianceReading, resampleReading } from "./readings";
 import { arrivalReading, columnReading, unitReading } from "./readings";
 import { boundaryReading, farReading, pairReading } from "./readings";
-import { alertsReading, evidenceReading, processReading, uncertaintyReading, shapeReading, similarityReading, gridReading, lossReading, shrinkReading, stopReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading } from "./readings";
+import { alertsReading, evidenceReading, processReading, uncertaintyReading, shapeReading, similarityReading, gridReading, lossReading, shrinkReading, stopReading, isolationReading, kReading, lofReading, bandReading, countReading, discriminantReading, extraReading, noiseTreesReading, pointsReading, priorsReading, curveReading, dispersionReading, exposureReading, quantileReading, linksReading, spectrumReading, partitionReading } from "./readings";
 
 describe("train and test", () => {
   test("a gap inside the uncertainty proves nothing; beyond it, it is named with its direction", () => {
@@ -1257,5 +1257,27 @@ describe("Gaussian process readings", () => {
     expect(evidenceReading({ evidence: -36.3, best: -9.3, coverage: 0.77, rmse: 0.08, isChosen: false })).toMatch(/^La bande est trop étroite : 77 %.*−36,3/);
     expect(evidenceReading({ evidence: -10.1, best: -9.3, coverage: 1, rmse: 0.09, isChosen: false })).toMatch(/^Presque aussi vraisemblable/);
     expect(evidenceReading({ evidence: -16.1, best: -9.3, coverage: 1, rmse: 0.3, isChosen: false })).toMatch(/^Bien moins vraisemblable/);
+  });
+});
+
+describe("spectral clustering readings", () => {
+  test("the graph is read by its pieces and by the weight across groups", () => {
+    expect(linksReading({ neighbours: 3, pieces: 12, groups: 2, cross: 0 })).toBe("Avec 3 voisins, le graphe se défait en 12 morceaux, pour 2 groupes : des îlots de points sont coupés des leurs.");
+    expect(linksReading({ neighbours: 10, pieces: 2, groups: 2, cross: 0 })).toBe("Avec 10 voisins, le graphe forme exactement 2 morceaux, un par groupe : aucun lien ne passe d’un groupe à l’autre.");
+    expect(linksReading({ neighbours: 40, pieces: 1, groups: 2, cross: 0.0438 })).toMatch(/^4,4 % du poids relie deux groupes.*40 voisins/);
+    expect(linksReading({ neighbours: 10, pieces: 1, groups: 2, cross: 0.0016 })).toMatch(/^Un seul morceau, mais 0,2 % seulement/);
+  });
+  test("the eigenvalues are read against the number of groups", () => {
+    expect(spectrumReading({ near: 3, groups: 3, suggested: 3 })).toMatch(/^3 valeurs propres sont presque nulles, et le plus grand saut vient juste après : 3 groupes/);
+    expect(spectrumReading({ near: 2, groups: 2, suggested: 5 })).toMatch(/^2 valeurs propres sont presque nulles : autant que de groupes \(2\).*après les 5 premières/);
+    expect(spectrumReading({ near: 1, groups: 2, suggested: 6 })).toMatch(/^Une seule valeur propre est presque nulle, pour 2 groupes.*un indice, pas une règle/);
+  });
+  test("spectral clustering is read beside k-means", () => {
+    const base = { right: 1, plain: 0.63, neighbours: 10, pieces: 2, groups: 2, asked: 2 };
+    expect(partitionReading(base)).toMatch(/^Le graphe retrouve 100 % des points, k-means 63 %/);
+    expect(partitionReading({ ...base, plain: 1 })).toMatch(/^Les deux retrouvent presque tout.*k-means suffit/);
+    expect(partitionReading({ ...base, right: 0.59, neighbours: 3, pieces: 12 })).toMatch(/^59 % seulement : avec 3 voisins le graphe se défait en 12 morceaux/);
+    expect(partitionReading({ ...base, right: 0.58, neighbours: 40, pieces: 1 })).toMatch(/^58 % seulement \(k-means : 63 %\) : avec 40 voisins, des liens traversent/);
+    expect(partitionReading({ ...base, right: 0.67, asked: 3, groups: 2 })).toMatch(/^On demande 3 groupes pour 2 réels : 67 %/);
   });
 });
